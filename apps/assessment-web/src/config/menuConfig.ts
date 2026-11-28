@@ -89,6 +89,20 @@ export const menuSections: MenuSection[] = [
         requiredPermission: 'report-cards.read',
       },
       {
+        key: 'homeroom-legger',
+        title: 'menu.homeroomLegger',
+        url: '/wali-kelas/legger',
+        icon: FileText,
+        requiredPermission: 'homeroom-records.read',
+      },
+      {
+        key: 'homeroom-rapor-data',
+        title: 'menu.homeroomRapor',
+        url: '/wali-kelas/rapor',
+        icon: FileText,
+        requiredPermission: 'homeroom-records.read',
+      },
+      {
         key: 'rdm-settings',
         title: 'menu.rdmSettings',
         url: '/settings/rdm',

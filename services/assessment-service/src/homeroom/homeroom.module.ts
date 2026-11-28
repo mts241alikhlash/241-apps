@@ -1,0 +1,26 @@
+import { Module } from '@nestjs/common'
+import { AssessmentModule } from '../assessment/assessment.module.js'
+import { AttendanceModule } from '../attendance/attendance.module.js'
+import { IHomeroomRecordRepository } from './domain/repositories/homeroom-record.repository.js'
+import { PrismaHomeroomRecordRepository } from './infrastructure/persistence/prisma/prisma-homeroom-record.repository.js'
+import { HomeroomAccessService } from './application/services/homeroom-access.service.js'
+import { GetHomeroomDataUseCase } from './application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
+import { SaveHomeroomDataUseCase } from './application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
+import { GetLeggerUseCase } from './application/use-cases/get-legger/get-legger.use-case.js'
+import { HomeroomController } from './presentation/http/homeroom.controller.js'
+
+@Module({
+  imports: [AssessmentModule, AttendanceModule],
+  controllers: [HomeroomController],
+  providers: [
+    {
+      provide: IHomeroomRecordRepository,
+      useClass: PrismaHomeroomRecordRepository,
+    },
+    HomeroomAccessService,
+    GetHomeroomDataUseCase,
+    SaveHomeroomDataUseCase,
+    GetLeggerUseCase,
+  ],
+})
+export class HomeroomModule {}

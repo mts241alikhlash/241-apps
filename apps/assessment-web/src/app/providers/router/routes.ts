@@ -5,6 +5,7 @@ import { assessmentWeightRoutes } from '@/features/assessment/assessment-weight'
 import { examScoreRoutes } from '@/features/exam-score'
 import { attendanceRoutes } from '@/features/assessment/attendance'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
+import { homeroomRoutes } from '@/features/assessment/homeroom/routes'
 import { raporRoutes } from '@/features/assessment/rapor/routes'
 import { rdmRoutes } from '@/features/assessment/rdm'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
@@ -26,6 +27,7 @@ export const routes: RouteRecordRaw[] = [
       ...studentScoreRoutes,
       ...examScoreRoutes,
       ...raporRoutes,
+      ...homeroomRoutes,
       ...rdmRoutes,
       ...attendanceRoutes,
       ...profileRoutes,

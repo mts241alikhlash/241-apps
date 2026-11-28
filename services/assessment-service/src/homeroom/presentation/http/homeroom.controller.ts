@@ -1,0 +1,102 @@
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  ParseUUIDPipe,
+  Put,
+  Query,
+  UseGuards,
+} from '@nestjs/common'
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger'
+import { RequirePermissions } from '@mts241alikhlash/nest-core/access-control'
+import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
+import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
+import type { HomeroomCaller } from '../../application/services/homeroom-access.service.js'
+import { GetHomeroomDataUseCase } from '../../application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
+import { SaveHomeroomDataUseCase } from '../../application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
+import { GetLeggerUseCase } from '../../application/use-cases/get-legger/get-legger.use-case.js'
+import { SaveHomeroomDataDto } from './dto/request/save-homeroom-data.dto.js'
+import { HomeroomSemesterQueryDto } from './dto/request/homeroom-semester-query.dto.js'
+import { LeggerResponseDto } from './dto/response/legger-response.dto.js'
+import {
+  HomeroomDataResponseDto,
+  SaveHomeroomDataResponseDto,
+} from './dto/response/homeroom-response.dto.js'
+
+@ApiTags('Homeroom')
+@ApiBearerAuth()
+@UseGuards(JwtAuthGuard)
+@Controller('homeroom')
+export class HomeroomController {
+  constructor(
+    private readonly getData: GetHomeroomDataUseCase,
+    private readonly saveData: SaveHomeroomDataUseCase,
+    private readonly legger: GetLeggerUseCase,
+  ) {}
+
+  @Get('classrooms/:classroomId/legger')
+  @RequirePermissions('homeroom-records.read')
+  @ApiOperation({
+    summary:
+      'Class legger: final subject scores, total, average, rank and absences',
+  })
+  @ApiResponse({ status: 200, type: LeggerResponseDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  async findLegger(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<LeggerResponseDto> {
+    return LeggerResponseDto.fromDomain(
+      await this.legger.execute(user, classroomId, query.semesterId),
+    )
+  }
+
+  @Get('classrooms/:classroomId/data')
+  @RequirePermissions('homeroom-records.read')
+  @ApiOperation({
+    summary: 'Homeroom rapor data of a class (homeroom teacher or admin)',
+    description:
+      'Absence fields never saved are prefilled from the attendance totals of the semester.',
+  })
+  @ApiResponse({ status: 200, type: HomeroomDataResponseDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  async findData(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<HomeroomDataResponseDto> {
+    return HomeroomDataResponseDto.fromDomain(
+      await this.getData.execute(user, classroomId, query.semesterId),
+    )
+  }
+
+  @Put('classrooms/:classroomId/data')
+  @RequirePermissions('homeroom-records.manage')
+  @ApiOperation({
+    summary:
+      'Save homeroom rapor data of a class (replaces each listed student record)',
+  })
+  @ApiResponse({ status: 200, type: SaveHomeroomDataResponseDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  async saveDataForClass(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+    @Body() dto: SaveHomeroomDataDto,
+  ): Promise<SaveHomeroomDataResponseDto> {
+    return SaveHomeroomDataResponseDto.fromDomain(
+      await this.saveData.execute(user, classroomId, {
+        semesterId: query.semesterId,
+        students: dto.students.map((student) => student.toInput()),
+      }),
+    )
+  }
+}

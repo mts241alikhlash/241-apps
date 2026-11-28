@@ -31,6 +31,7 @@ import { MyDashboardModule } from './my-dashboard/my-dashboard.module.js'
 import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup.module.js'
 import { EnrollmentLookupModule } from './platform/enrollment-lookup/enrollment-lookup.module.js'
 import { RdmModule } from './rdm/rdm.module.js'
+import { HomeroomModule } from './homeroom/homeroom.module.js'
 
 @Module({
   imports: [
@@ -66,6 +67,7 @@ import { RdmModule } from './rdm/rdm.module.js'
     ReportCardModule,
     MyDashboardModule,
     RdmModule,
+    HomeroomModule,
   ],
   controllers: [],
   providers: [

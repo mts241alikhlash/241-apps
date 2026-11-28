@@ -495,6 +495,8 @@ export const DEFAULT_ROLES: DefaultRole[] = [
           'report-cards.read',
           'report-cards.create',
           'report-cards.update',
+          'homeroom-records.read',
+          'homeroom-records.manage',
           'students.read',
           'parents.read',
           'student-scores.read',
