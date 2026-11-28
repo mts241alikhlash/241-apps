@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
 FROM node:24.22.1-alpine AS build
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 ENV PNPM_HOME=/pnpm
 ENV npm_config_store_dir=/pnpm/store
 ENV PATH=$PNPM_HOME:$PATH
@@ -14,6 +15,9 @@ RUN pnpm --filter assessment-service deploy --prod --legacy /out
 
 FROM node:24.22.1-alpine AS runner
 ENV NODE_ENV=production
+ENV PUPPETEER_SKIP_DOWNLOAD=true
+ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium
+RUN apk add --no-cache chromium nss freetype harfbuzz ttf-freefont
 WORKDIR /app
 COPY --from=build --chown=node:node /out/ ./
 USER node
