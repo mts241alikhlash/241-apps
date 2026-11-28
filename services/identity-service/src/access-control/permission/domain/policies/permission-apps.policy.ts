@@ -53,6 +53,7 @@ const MODULE_APP: Record<string, PermissionApp> = {
   'disability-types': 'academic',
   domiciles: 'academic',
   'financing-sources': 'academic',
+  'homeroom-records': 'academic',
   'income-ranges': 'academic',
   'parent-life-statuses': 'academic',
   'parent-residences': 'academic',

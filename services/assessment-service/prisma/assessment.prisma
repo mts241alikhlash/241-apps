@@ -180,3 +180,30 @@ model RdmSetting {
 
   @@map("rdm_settings")
 }
+
+/// The homeroom teacher's part of one student's rapor for one semester. An
+/// enrollment already fixes the student, the class and the semester, so the
+/// record is keyed by enrollment. Kept apart from ReportCard so a published
+/// card is not touched when the homeroom data changes; a null column means the
+/// field was never saved.
+model HomeroomRecord {
+  id               String   @id @default(uuid()) @db.Uuid
+  enrollmentId     String   @unique @map("enrollment_id") @db.Uuid
+  extracurriculars Json     @default("[]")
+  kelakuanIbadah   String?  @map("kelakuan_ibadah") @db.VarChar(1)
+  kelakuanAkhlaq   String?  @map("kelakuan_akhlaq") @db.VarChar(1)
+  kerajinan        String?  @db.VarChar(1)
+  kedisiplinan     String?  @db.VarChar(1)
+  kerapihan        String?  @db.VarChar(1)
+  kebersihan       String?  @db.VarChar(1)
+  sakit            Int?
+  ijin             Int?
+  alpa             Int?
+  catatanWaliKelas String?  @map("catatan_wali_kelas") @db.VarChar(500)
+  kenaikanStatus   String?  @map("kenaikan_status") @db.VarChar(10)
+  kenaikanTarget   String?  @map("kenaikan_target") @db.VarChar(50)
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  @@map("homeroom_records")
+}

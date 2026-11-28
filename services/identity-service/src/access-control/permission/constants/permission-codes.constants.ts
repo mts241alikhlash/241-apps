@@ -1613,6 +1613,31 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
     code: 'report-cards.update',
     description: 'Update report cards',
   },
+  {
+    module: 'homeroom-records',
+    action: 'read',
+    code: 'homeroom-records.read',
+    description:
+      'Read the class legger and homeroom data of own homeroom class',
+  },
+  {
+    module: 'homeroom-records',
+    action: 'manage',
+    code: 'homeroom-records.manage',
+    description: 'Save homeroom data of own homeroom class',
+  },
+  {
+    module: 'homeroom-records',
+    action: 'read-all',
+    code: 'homeroom-records.read-all',
+    description: 'Read the legger and homeroom data of every class',
+  },
+  {
+    module: 'homeroom-records',
+    action: 'manage-all',
+    code: 'homeroom-records.manage-all',
+    description: 'Save homeroom data of every class',
+  },
 
   {
     module: 'roles',
