@@ -359,6 +359,44 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/homeroom/classrooms/{classroomId}/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Homeroom rapor data of a class (homeroom teacher or admin)
+         * @description Absence fields never saved are prefilled from the attendance totals of the semester.
+         */
+        get: operations["HomeroomController_findData"];
+        /** Save homeroom rapor data of a class (replaces each listed student record) */
+        put: operations["HomeroomController_saveDataForClass"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homeroom/classrooms/{classroomId}/legger": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Class legger: final subject scores, total, average, rank and absences */
+        get: operations["HomeroomController_findLegger"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rapors": {
         parameters: {
             query?: never;
@@ -1073,6 +1111,65 @@ export interface components {
             isPublished?: boolean;
             rank?: number;
         };
+        HomeroomDataResponseDto: {
+            classroomId: string;
+            isEvenSemester: boolean;
+            semesterId: string;
+            students: components["schemas"]["HomeroomStudentResponseDto"][];
+        };
+        HomeroomExtracurricularDto: {
+            name: string;
+            /** @enum {string|null} */
+            predicate?: "A" | "B" | "C" | "D" | null;
+            score?: number | null;
+        };
+        HomeroomExtracurricularResponseDto: {
+            name: string;
+            predicate: string | null;
+            score: number | null;
+        };
+        HomeroomStudentInputDto: {
+            alpa?: number | null;
+            catatanWaliKelas?: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            extracurriculars?: components["schemas"]["HomeroomExtracurricularDto"][];
+            ijin?: number | null;
+            /** @enum {string|null} */
+            kebersihan?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            kedisiplinan?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            kelakuanAkhlaq?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            kelakuanIbadah?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            kenaikanStatus?: "NAIK" | "TINGGAL" | null;
+            kenaikanTarget?: string | null;
+            /** @enum {string|null} */
+            kerajinan?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            kerapihan?: "A" | "B" | "C" | "D" | null;
+            sakit?: number | null;
+        };
+        HomeroomStudentResponseDto: {
+            alpa: number;
+            catatanWaliKelas: string | null;
+            enrollmentId: string;
+            extracurriculars: components["schemas"]["HomeroomExtracurricularResponseDto"][];
+            ijin: number;
+            kebersihan: string | null;
+            kedisiplinan: string | null;
+            kelakuanAkhlaq: string | null;
+            kelakuanIbadah: string | null;
+            kenaikanStatus: string | null;
+            kenaikanTarget: string | null;
+            kerajinan: string | null;
+            kerapihan: string | null;
+            sakit: number;
+            studentName?: string | null;
+            studentNis?: string | null;
+        };
         InstitutionAttendanceTodayResponseDto: {
             absent: number;
             /** Format: date-time */
@@ -1094,6 +1191,30 @@ export interface components {
         InstitutionSemesterResponseDto: {
             id: string;
             name: string;
+        };
+        LeggerResponseDto: {
+            classroomId: string;
+            semesterId: string;
+            students: components["schemas"]["LeggerStudentResponseDto"][];
+            subjects: components["schemas"]["LeggerSubjectResponseDto"][];
+        };
+        LeggerStudentResponseDto: {
+            absence: Record<string, never>;
+            average: number | null;
+            enrollmentId: string;
+            rank: number | null;
+            /** @description Final score per subjectId; a missing key means no score yet */
+            scores: {
+                [key: string]: number;
+            };
+            studentName?: string | null;
+            studentNis?: string | null;
+            total: number;
+        };
+        LeggerSubjectResponseDto: {
+            code?: string | null;
+            name: string;
+            subjectId: string;
         };
         MyDashboardResponseDto: {
             /** @description Null when the caller has no employee record. */
@@ -1397,6 +1518,12 @@ export interface components {
             subjectCode?: string | null;
             subjectId: string;
             subjectName: string;
+        };
+        SaveHomeroomDataDto: {
+            students: components["schemas"]["HomeroomStudentInputDto"][];
+        };
+        SaveHomeroomDataResponseDto: {
+            saved: number;
         };
         ScoreCompletenessResponseDto: {
             classroomId: string;
@@ -2547,6 +2674,100 @@ export interface operations {
                          * @enum {string}
                          */
                         status?: "error" | "shutting_down";
+                    };
+                };
+            };
+        };
+    };
+    HomeroomController_findData: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["HomeroomDataResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    HomeroomController_saveDataForClass: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveHomeroomDataDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SaveHomeroomDataResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    HomeroomController_findLegger: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["LeggerResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
                     };
                 };
             };

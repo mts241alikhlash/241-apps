@@ -21,8 +21,10 @@ import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
 import type { HomeroomCaller } from '../../application/services/homeroom-access.service.js'
 import { GetHomeroomDataUseCase } from '../../application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
 import { SaveHomeroomDataUseCase } from '../../application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
+import { GetLeggerUseCase } from '../../application/use-cases/get-legger/get-legger.use-case.js'
 import { SaveHomeroomDataDto } from './dto/request/save-homeroom-data.dto.js'
 import { HomeroomSemesterQueryDto } from './dto/request/homeroom-semester-query.dto.js'
+import { LeggerResponseDto } from './dto/response/legger-response.dto.js'
 import {
   HomeroomDataResponseDto,
   SaveHomeroomDataResponseDto,
@@ -36,7 +38,26 @@ export class HomeroomController {
   constructor(
     private readonly getData: GetHomeroomDataUseCase,
     private readonly saveData: SaveHomeroomDataUseCase,
+    private readonly legger: GetLeggerUseCase,
   ) {}
+
+  @Get('classrooms/:classroomId/legger')
+  @RequirePermissions('homeroom-records.read')
+  @ApiOperation({
+    summary:
+      'Class legger: final subject scores, total, average, rank and absences',
+  })
+  @ApiResponse({ status: 200, type: LeggerResponseDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  async findLegger(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<LeggerResponseDto> {
+    return LeggerResponseDto.fromDomain(
+      await this.legger.execute(user, classroomId, query.semesterId),
+    )
+  }
 
   @Get('classrooms/:classroomId/data')
   @RequirePermissions('homeroom-records.read')

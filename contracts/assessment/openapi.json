@@ -3258,6 +3258,195 @@
           "RDM Settings"
         ]
       }
+    },
+    "/homeroom/classrooms/{classroomId}/legger": {
+      "get": {
+        "operationId": "HomeroomController_findLegger",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LeggerResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Class legger: final subject scores, total, average, rank and absences",
+        "tags": [
+          "Homeroom"
+        ]
+      }
+    },
+    "/homeroom/classrooms/{classroomId}/data": {
+      "get": {
+        "description": "Absence fields never saved are prefilled from the attendance totals of the semester.",
+        "operationId": "HomeroomController_findData",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeroomDataResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Homeroom rapor data of a class (homeroom teacher or admin)",
+        "tags": [
+          "Homeroom"
+        ]
+      },
+      "put": {
+        "operationId": "HomeroomController_saveDataForClass",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveHomeroomDataDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SaveHomeroomDataResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save homeroom rapor data of a class (replaces each listed student record)",
+        "tags": [
+          "Homeroom"
+        ]
+      }
     }
   },
   "info": {
@@ -6537,6 +6726,395 @@
         "required": [
           "sumatifTypes",
           "sasType"
+        ]
+      },
+      "LeggerSubjectResponseDto": {
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "subjectId",
+          "name"
+        ]
+      },
+      "LeggerStudentResponseDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "scores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Final score per subjectId; a missing key means no score yet"
+          },
+          "total": {
+            "type": "number"
+          },
+          "average": {
+            "type": "number",
+            "nullable": true
+          },
+          "rank": {
+            "type": "number",
+            "nullable": true
+          },
+          "absence": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "scores",
+          "total",
+          "average",
+          "rank",
+          "absence"
+        ]
+      },
+      "LeggerResponseDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string"
+          },
+          "semesterId": {
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeggerSubjectResponseDto"
+            }
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LeggerStudentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "subjects",
+          "students"
+        ]
+      },
+      "HomeroomExtracurricularResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "predicate": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "score",
+          "predicate"
+        ]
+      },
+      "HomeroomStudentResponseDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "extracurriculars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomExtracurricularResponseDto"
+            }
+          },
+          "kelakuanIbadah": {
+            "type": "string",
+            "nullable": true
+          },
+          "kelakuanAkhlaq": {
+            "type": "string",
+            "nullable": true
+          },
+          "kerajinan": {
+            "type": "string",
+            "nullable": true
+          },
+          "kedisiplinan": {
+            "type": "string",
+            "nullable": true
+          },
+          "kerapihan": {
+            "type": "string",
+            "nullable": true
+          },
+          "kebersihan": {
+            "type": "string",
+            "nullable": true
+          },
+          "sakit": {
+            "type": "number"
+          },
+          "ijin": {
+            "type": "number"
+          },
+          "alpa": {
+            "type": "number"
+          },
+          "catatanWaliKelas": {
+            "type": "string",
+            "nullable": true
+          },
+          "kenaikanStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "kenaikanTarget": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "extracurriculars",
+          "kelakuanIbadah",
+          "kelakuanAkhlaq",
+          "kerajinan",
+          "kedisiplinan",
+          "kerapihan",
+          "kebersihan",
+          "sakit",
+          "ijin",
+          "alpa",
+          "catatanWaliKelas",
+          "kenaikanStatus",
+          "kenaikanTarget"
+        ]
+      },
+      "HomeroomDataResponseDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string"
+          },
+          "semesterId": {
+            "type": "string"
+          },
+          "isEvenSemester": {
+            "type": "boolean"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomStudentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "isEvenSemester",
+          "students"
+        ]
+      },
+      "HomeroomExtracurricularDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          },
+          "predicate": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "HomeroomStudentInputDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "extracurriculars": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomExtracurricularDto"
+            }
+          },
+          "kelakuanIbadah": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "kelakuanAkhlaq": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "kerajinan": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "kedisiplinan": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "kerapihan": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "kebersihan": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "sakit": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "ijin": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "alpa": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0
+          },
+          "catatanWaliKelas": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "kenaikanStatus": {
+            "nullable": true,
+            "enum": [
+              "NAIK",
+              "TINGGAL"
+            ],
+            "type": "string"
+          },
+          "kenaikanTarget": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "enrollmentId"
+        ]
+      },
+      "SaveHomeroomDataDto": {
+        "type": "object",
+        "properties": {
+          "students": {
+            "maxItems": 500,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomStudentInputDto"
+            }
+          }
+        },
+        "required": [
+          "students"
+        ]
+      },
+      "SaveHomeroomDataResponseDto": {
+        "type": "object",
+        "properties": {
+          "saved": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "saved"
         ]
       }
     }

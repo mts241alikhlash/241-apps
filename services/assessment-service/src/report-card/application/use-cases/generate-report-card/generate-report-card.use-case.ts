@@ -4,7 +4,6 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common'
-import { AssessmentType } from '../../../../generated/prisma/client.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import {
   IStudentScoreRepository,
@@ -19,9 +18,8 @@ import { IReportCardRepository } from '../../../domain/repositories/report-card.
 import {
   calculateSubjectGrades,
   calculateTotalAverage,
-  type ScoredAssessment,
-  type SubjectGradeInput,
 } from '../../services/calculate-subject-grades.js'
+import { groupScoresBySubject } from '../../services/group-scores-by-subject.js'
 import type { GenerateReportCardInput } from './generate-report-card.input.js'
 
 @Injectable()
@@ -71,55 +69,6 @@ export class GenerateReportCardUseCase {
     )
   }
 
-  private groupBySubject(
-    scores: ReportCardScoreRow[],
-    curriculumPassingScores: Map<string, number>,
-    defaultPassingScore: number,
-  ): SubjectGradeInput[] {
-    const bySubject = new Map<string, SubjectGradeInput>()
-
-    for (const row of scores) {
-      if (row.score === null || row.score === undefined) continue
-
-      const item = row.assessmentItem
-      const assignment = item.teachingAssignment
-      const subject = assignment.subject
-
-      let entry = bySubject.get(subject.id)
-      if (!entry) {
-        const typeWeights: Partial<Record<AssessmentType, number>> = {}
-        for (const weight of assignment.assessmentWeights) {
-          typeWeights[weight.type] = weight.weight
-        }
-
-        entry = {
-          subjectId: subject.id,
-          subjectCode: subject.code ?? null,
-          subjectName: subject.name,
-          passingScore:
-            assignment.passingScore ??
-            curriculumPassingScores.get(
-              `${assignment.classroom.gradeId}:${assignment.classroom.academicYearId}:${subject.id}`,
-            ) ??
-            defaultPassingScore,
-          typeWeights,
-          assessments: [],
-        }
-        bySubject.set(subject.id, entry)
-      }
-
-      const assessment: ScoredAssessment = {
-        type: item.type,
-        itemWeight: item.weight ?? 1,
-        maxScore: item.maxScore ?? 100,
-        score: row.score,
-      }
-      entry.assessments.push(assessment)
-    }
-
-    return [...bySubject.values()]
-  }
-
   async execute(input: GenerateReportCardInput) {
     const enrollmentId = input.enrollmentId ?? input.studentEnrollmentId ?? ''
     const enrollment = await this.enrollmentLookup.findSummary(enrollmentId)
@@ -146,7 +95,15 @@ export class GenerateReportCardUseCase {
 
     const curriculumPassingScores = await this.resolvePassingScores(scores)
     const rows = calculateSubjectGrades(
-      this.groupBySubject(scores, curriculumPassingScores, defaultPassingScore),
+      groupScoresBySubject(
+        scores,
+        (assignment, subjectId) =>
+          assignment.passingScore ??
+          curriculumPassingScores.get(
+            `${assignment.classroom.gradeId}:${assignment.classroom.academicYearId}:${subjectId}`,
+          ) ??
+          defaultPassingScore,
+      ),
     )
     const totalAverage = calculateTotalAverage(rows)
 
