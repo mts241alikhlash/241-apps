@@ -8,6 +8,7 @@ import type {
 } from '../../../domain/entities/exam-score.entity.js'
 import {
   IExamScoreRepository,
+  type ClassSubjectScope,
   type ExamScoreQuery,
 } from '../../../domain/repositories/exam-score.repository.js'
 
@@ -24,6 +25,34 @@ export class PrismaExamScoreRepository extends IExamScoreRepository {
       create: input,
       update: rest,
     })
+  }
+
+  async findForClassSubject(scope: ClassSubjectScope): Promise<ExamScore[]> {
+    return this.prisma.examScore.findMany({
+      where: {
+        classroomId: scope.classroomId,
+        subjectId: scope.subjectId,
+        semesterId: scope.semesterId,
+        ...(scope.examTitle !== undefined
+          ? { examTitle: scope.examTitle }
+          : {}),
+      },
+      orderBy: [{ studentName: 'asc' }, { id: 'asc' }],
+    })
+  }
+
+  async listTitlesForClassSubject(scope: ClassSubjectScope): Promise<string[]> {
+    const rows = await this.prisma.examScore.findMany({
+      where: {
+        classroomId: scope.classroomId,
+        subjectId: scope.subjectId,
+        semesterId: scope.semesterId,
+      },
+      distinct: ['examTitle'],
+      select: { examTitle: true },
+      orderBy: { examTitle: 'asc' },
+    })
+    return rows.map((row) => row.examTitle)
   }
 
   async findPage(query: ExamScoreQuery): Promise<PaginatedResult<ExamScore>> {

@@ -159,7 +159,11 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
     enrollmentId: string,
   ): Promise<ReportCardScoreRow[]> {
     const rows = await this.prisma.studentScore.findMany({
-      where: { enrollmentId, deletedAt: null },
+      where: {
+        enrollmentId,
+        deletedAt: null,
+        assessmentItem: { deletedAt: null },
+      },
       include: STUDENT_SCORE_INCLUDE,
     })
     if (rows.length === 0) return []

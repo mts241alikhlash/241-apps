@@ -8,7 +8,10 @@ import type {
   IAssessmentItemRepository,
   UpdateAssessmentItemRepositoryInput,
 } from '../../../domain/repositories/assessment-item.repository.js'
+import type { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
+import type { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import { UpdateAssessmentItemDto } from '../../../presentation/http/dto/request/update-assessment-item.dto.js'
+import type { UpdateAssessmentItemInput } from './update-assessment-item.input.js'
 import { UpdateAssessmentItemUseCase } from './update-assessment-item.use-case.js'
 
 const TA_ID_1 = '11111111-1111-4111-8111-111111111111'
@@ -104,11 +107,26 @@ describe('UpdateAssessmentItemUseCase', () => {
 
   function makeUseCase(
     initial: AssessmentItemWithDetails[] = [item1, item2, itemOtherTa],
+    teaches = true,
   ) {
     const { items, repository } = makeFakeRepository(initial)
+    const employeeIdentity = {
+      findEmployeeIdByUserId: vi.fn().mockResolvedValue('emp-1'),
+    } as unknown as IEmployeeIdentityReadPort
+    const gradingScope = {
+      teachesAssessmentItem: vi.fn().mockResolvedValue(teaches),
+    } as unknown as IGradingScopeReadPort
+    const real = new UpdateAssessmentItemUseCase(
+      repository,
+      employeeIdentity,
+      gradingScope,
+    )
     return {
       items,
-      useCase: new UpdateAssessmentItemUseCase(repository),
+      useCase: {
+        execute: (id: string, input: UpdateAssessmentItemInput) =>
+          real.execute(id, input, { userId: 'user-1', manageAll: false }),
+      },
     }
   }
 

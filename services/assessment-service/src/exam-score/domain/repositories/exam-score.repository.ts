@@ -4,6 +4,13 @@ import type {
   ExamScoreInput,
 } from '../entities/exam-score.entity.js'
 
+export interface ClassSubjectScope {
+  classroomId: string
+  subjectId: string
+  semesterId: string
+  examTitle?: string
+}
+
 export interface ExamScoreQuery {
   page: number
   limit: number
@@ -16,4 +23,8 @@ export interface ExamScoreQuery {
 export abstract class IExamScoreRepository {
   abstract upsert(input: ExamScoreInput): Promise<ExamScore>
   abstract findPage(query: ExamScoreQuery): Promise<PaginatedResult<ExamScore>>
+  abstract findForClassSubject(scope: ClassSubjectScope): Promise<ExamScore[]>
+  abstract listTitlesForClassSubject(
+    scope: ClassSubjectScope,
+  ): Promise<string[]>
 }

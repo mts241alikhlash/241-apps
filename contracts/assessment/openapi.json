@@ -1203,6 +1203,156 @@
         ]
       }
     },
+    "/exam-item-imports/titles": {
+      "get": {
+        "operationId": "ExamItemImportController_titles",
+        "parameters": [
+          {
+            "name": "teachingAssignmentId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Exam titles",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ExamItemImportTitlesResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the exam titles of the semester for one class and subject",
+        "tags": [
+          "Assessment Items"
+        ]
+      }
+    },
+    "/exam-item-imports/preview": {
+      "post": {
+        "operationId": "ExamItemImportController_preview",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamItemImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Matched and unmatched rows",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ExamItemImportPreviewResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Preview which exam scores would fill a FINAL item",
+        "tags": [
+          "Assessment Items"
+        ]
+      }
+    },
+    "/exam-item-imports/apply": {
+      "post": {
+        "operationId": "ExamItemImportController_apply",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExamItemImportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Scores written",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ExamItemImportResultResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or reuse the FINAL item named after the exam and write the matched scores",
+        "tags": [
+          "Assessment Items"
+        ]
+      }
+    },
     "/exam-scores": {
       "get": {
         "operationId": "ExamScoreController_findAll",
@@ -4421,6 +4571,116 @@
           }
         }
       },
+      "ExamItemImportTitlesResponseDto": {
+        "type": "object",
+        "properties": {
+          "titles": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "titles"
+        ]
+      },
+      "ExamItemImportDto": {
+        "type": "object",
+        "properties": {
+          "teachingAssignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "teachingAssignmentId",
+          "examTitle"
+        ]
+      },
+      "ExamImportRowDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "score": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentName",
+          "score"
+        ]
+      },
+      "ExamItemImportPreviewResponseDto": {
+        "type": "object",
+        "properties": {
+          "examTitle": {
+            "type": "string"
+          },
+          "itemName": {
+            "type": "string"
+          },
+          "itemExists": {
+            "type": "boolean"
+          },
+          "matched": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamImportRowDto"
+            }
+          },
+          "unmatched": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamImportRowDto"
+            }
+          }
+        },
+        "required": [
+          "examTitle",
+          "itemName",
+          "itemExists",
+          "matched",
+          "unmatched"
+        ]
+      },
+      "ExamItemImportResultResponseDto": {
+        "type": "object",
+        "properties": {
+          "assessmentItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examTitle": {
+            "type": "string"
+          },
+          "applied": {
+            "type": "number"
+          },
+          "unmatched": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "assessmentItemId",
+          "examTitle",
+          "applied",
+          "unmatched"
+        ]
+      },
       "ExamScoreDto": {
         "type": "object",
         "properties": {
@@ -4429,6 +4689,10 @@
             "format": "uuid"
           },
           "examSessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "enrollmentId": {
             "type": "string",
             "format": "uuid"
           },
@@ -4481,6 +4745,7 @@
         "required": [
           "id",
           "examSessionId",
+          "enrollmentId",
           "studentId",
           "studentName",
           "studentNis",

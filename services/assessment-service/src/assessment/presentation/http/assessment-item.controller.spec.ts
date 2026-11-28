@@ -1,5 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing'
 import { AssessmentType } from '@mts241alikhlash/nest-core/domain'
+import type { AuthenticatedUser } from '@mts241alikhlash/nest-core/types'
 import { CreateAssessmentItemDto } from './dto/request/create-assessment-item.dto.js'
 import { UpdateAssessmentItemDto } from './dto/request/update-assessment-item.dto.js'
 import { GetAssessmentItemsUseCase } from '../../application/use-cases/get-assessment-items/get-assessment-items.use-case.js'
@@ -67,8 +68,15 @@ describe('AssessmentItemController', () => {
         type: AssessmentType.DAILY,
       }
       mockCreate.execute.mockResolvedValue({ id: 'new' })
-      await controller.create(dto)
-      expect(mockCreate.execute).toHaveBeenCalledWith(dto)
+      await controller.create(dto, {
+        id: 'user-1',
+        roles: [],
+        permissions: [],
+      } as unknown as AuthenticatedUser)
+      expect(mockCreate.execute).toHaveBeenCalledWith(dto, {
+        userId: 'user-1',
+        manageAll: false,
+      })
     })
   })
 
@@ -76,16 +84,28 @@ describe('AssessmentItemController', () => {
     it('should delegate to UpdateAssessmentItemUseCase', async () => {
       const dto: UpdateAssessmentItemDto = { name: 'UAS' }
       mockUpdate.execute.mockResolvedValue({ id: 'ai-1' })
-      await controller.update('ai-1', dto)
-      expect(mockUpdate.execute).toHaveBeenCalledWith('ai-1', dto)
+      await controller.update('ai-1', dto, {
+        id: 'user-1',
+      } as AuthenticatedUser)
+      expect(mockUpdate.execute).toHaveBeenCalledWith('ai-1', dto, {
+        userId: 'user-1',
+        manageAll: false,
+      })
     })
   })
 
   describe('remove', () => {
     it('should delegate to DeleteAssessmentItemUseCase', async () => {
       mockDelete.execute.mockResolvedValue(undefined)
-      await controller.remove('ai-1')
-      expect(mockDelete.execute).toHaveBeenCalledWith('ai-1')
+      await controller.remove('ai-1', {
+        id: 'user-1',
+        roles: [],
+        permissions: [],
+      } as unknown as AuthenticatedUser)
+      expect(mockDelete.execute).toHaveBeenCalledWith('ai-1', {
+        userId: 'user-1',
+        manageAll: false,
+      })
     })
   })
 })
