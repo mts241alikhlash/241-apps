@@ -28,6 +28,10 @@ import { GradeAssignedStudentScoresUseCase } from './application/use-cases/grade
 import { IGradingScopeReadPort } from './domain/repositories/grading-scope-read.port.js'
 import { PrismaGradingScopeReadPort } from './infrastructure/persistence/prisma/prisma-grading-scope.read-port.js'
 import { EmployeeIdentityModule } from '../platform/employee-identity/employee-identity.module.js'
+import { ExamItemImportController } from './presentation/http/exam-item-import.controller.js'
+import { ExamItemImportUseCase } from './application/use-cases/exam-item-import/exam-item-import.use-case.js'
+import { IExamScoreRepository } from '../exam-score/domain/repositories/exam-score.repository.js'
+import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persistence/prisma/prisma-exam-score.repository.js'
 
 @Module({
   imports: [StudentIdentityModule, EmployeeIdentityModule],
@@ -35,8 +39,14 @@ import { EmployeeIdentityModule } from '../platform/employee-identity/employee-i
     AssessmentItemController,
     AssessmentWeightController,
     StudentScoreController,
+    ExamItemImportController,
   ],
   providers: [
+    {
+      provide: IExamScoreRepository,
+      useClass: PrismaExamScoreRepository,
+    },
+    ExamItemImportUseCase,
     {
       provide: IAssessmentItemRepository,
       useClass: PrismaAssessmentItemRepository,

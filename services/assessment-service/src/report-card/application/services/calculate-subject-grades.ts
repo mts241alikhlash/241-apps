@@ -79,11 +79,13 @@ export function calculateSubjectScore(input: SubjectGradeInput): number | null {
     else byType.set(assessment.type, [assessment])
   }
 
+  const hasWeights = Object.keys(input.typeWeights).length > 0
+
   let weighted = 0
   let totalWeight = 0
 
   for (const [type, assessments] of byType) {
-    const typeWeight = input.typeWeights[type] ?? 0
+    const typeWeight = hasWeights ? (input.typeWeights[type] ?? 0) : 1
     if (typeWeight <= 0) continue
 
     const typeScore = scoreForType(assessments)

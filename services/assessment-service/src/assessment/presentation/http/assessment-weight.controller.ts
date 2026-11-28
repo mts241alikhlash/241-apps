@@ -12,6 +12,9 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger'
 
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
+import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
+import { teachingActorOf } from './teaching-actor.js'
+import type { AuthenticatedUser } from '@mts241alikhlash/nest-core/types'
 import { ReplaceAssessmentWeightsDto } from './dto/request/replace-assessment-weights.dto.js'
 import { GetAssessmentWeightsUseCase } from '../../application/use-cases/get-assessment-weights/get-assessment-weights.use-case.js'
 import { ReplaceAssessmentWeightsUseCase } from '../../application/use-cases/replace-assessment-weights/replace-assessment-weights.use-case.js'
@@ -52,9 +55,13 @@ export class AssessmentWeightController {
   })
   async replace(
     @Body() dto: ReplaceAssessmentWeightsDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<AssessmentWeightResponseDto[]> {
-    return (await this.replaceAssessmentWeightsService.execute(dto)).map(
-      (item) => AssessmentWeightResponseDto.fromDomain(item),
-    )
+    return (
+      await this.replaceAssessmentWeightsService.execute(
+        dto,
+        teachingActorOf(user),
+      )
+    ).map((item) => AssessmentWeightResponseDto.fromDomain(item))
   }
 }

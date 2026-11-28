@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
@@ -11,21 +12,40 @@ import {
   AssessmentItemWithDetails,
   IAssessmentItemRepository,
 } from '../../../domain/repositories/assessment-item.repository.js'
+import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
+import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import type { TeachingActor } from '../../teaching-actor.js'
 import type { UpdateAssessmentItemInput } from './update-assessment-item.input.js'
 
 @Injectable()
 export class UpdateAssessmentItemUseCase {
   constructor(
     private readonly assessmentItemRepository: IAssessmentItemRepository,
+    private readonly employeeIdentity: IEmployeeIdentityReadPort,
+    private readonly gradingScope: IGradingScopeReadPort,
   ) {}
 
   async execute(
     id: string,
     input: UpdateAssessmentItemInput,
+    actor: TeachingActor,
   ): Promise<AssessmentItemWithDetails> {
     const item = await this.assessmentItemRepository.findById(id)
     if (!item) {
       throw new NotFoundException('Assessment item not found')
+    }
+
+    const employeeId = await this.employeeIdentity.findEmployeeIdByUserId(
+      actor.userId,
+    )
+    const teaches =
+      actor.manageAll ||
+      (employeeId !== null &&
+        (await this.gradingScope.teachesAssessmentItem(employeeId, id)))
+    if (!teaches) {
+      throw new ForbiddenException(
+        'You can only change items of the classes you teach',
+      )
     }
 
     let name: string | undefined

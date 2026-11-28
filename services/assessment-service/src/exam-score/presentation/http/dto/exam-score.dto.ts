@@ -74,6 +74,7 @@ export class ExamScoreQueryDto extends PaginationQueryDto {
 export class ExamScoreDto {
   @ApiProperty({ format: 'uuid' }) id!: string
   @ApiProperty({ format: 'uuid' }) examSessionId!: string
+  @ApiProperty({ format: 'uuid' }) enrollmentId!: string
   @ApiProperty({ format: 'uuid' }) studentId!: string
   @ApiProperty({ type: String, nullable: true }) studentName!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNis!: string | null
@@ -91,6 +92,7 @@ export class ExamScoreDto {
     const dto = new ExamScoreDto()
     dto.id = domain.id
     dto.examSessionId = domain.examSessionId
+    dto.enrollmentId = domain.enrollmentId
     dto.studentId = domain.studentId
     dto.studentName = domain.studentName
     dto.studentNis = domain.studentNis

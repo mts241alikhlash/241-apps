@@ -155,6 +155,32 @@ describe('calculateSubjectScore', () => {
     expect(score).toBe(80)
   })
 
+  it('counts every type that has items equally when the subject has no weights', () => {
+    const score = calculateSubjectScore(
+      subject({
+        typeWeights: {},
+        assessments: [
+          assessment('DAILY', 80),
+          assessment('MIDTERM', 60),
+          assessment('FINAL', 70),
+        ],
+      }),
+    )
+
+    expect(score).toBeCloseTo(70, 2)
+  })
+
+  it('keeps ignoring types with no weight when other types are weighted', () => {
+    const score = calculateSubjectScore(
+      subject({
+        typeWeights: { DAILY: 100 },
+        assessments: [assessment('DAILY', 80), assessment('FINAL', 10)],
+      }),
+    )
+
+    expect(score).toBe(80)
+  })
+
   it('has no score before anything is graded', () => {
     expect(calculateSubjectScore(subject({ assessments: [] }))).toBeNull()
   })

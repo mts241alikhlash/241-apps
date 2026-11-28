@@ -10,7 +10,7 @@ import {
 } from '../../../domain/repositories/institution-dashboard.repository.js'
 import { ActiveSemesterRef } from '../../../domain/repositories/my-dashboard.repository.js'
 
-const ENROLLMENT_SCAN_LIMIT = 5000
+const ENROLLMENT_SCAN_LIMIT = 2000
 
 @Injectable()
 export class PrismaInstitutionDashboardRepository extends IInstitutionDashboardRepository {

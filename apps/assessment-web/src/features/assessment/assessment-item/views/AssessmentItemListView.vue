@@ -3,6 +3,7 @@ import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.type
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
 import AssessmentItemFormDialog from '../components/AssessmentItemFormDialog.vue'
+import ExamItemImportDialog from '../components/ExamItemImportDialog.vue'
 import { createAssessmentItemColumns } from '../components/columns'
 import { useAssessmentItem } from '../composables/useAssessmentItem'
 import type { AssessmentItem } from '../types'
@@ -114,6 +115,7 @@ const pageSize = ref(25)
 
 const openForm = ref(false)
 const editingItem = ref<AssessmentItem | null>(null)
+const openExamImport = ref(false)
 const openRdmFill = ref(false)
 const openRdmImport = ref(false)
 const downloadingRdm = ref(false)
@@ -596,6 +598,15 @@ onMounted(async () => {
           </DropdownMenu>
 
           <Button
+            v-if="!waitingFor && canCreate && selectedAssignment"
+            variant="outline"
+            class="shrink-0"
+            @click="openExamImport = true"
+          >
+            Ambil nilai ujian
+          </Button>
+
+          <Button
             v-if="!waitingFor && canCreate"
             class="shrink-0"
             @click="openAddForm"
@@ -906,6 +917,13 @@ onMounted(async () => {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <ExamItemImportDialog
+      v-if="selectedAssignment"
+      v-model:open="openExamImport"
+      :teaching-assignment-id="selectedAssignment.id"
+      @imported="handleFilter"
+    />
 
     <AssessmentItemFormDialog
       v-if="canCreate || canUpdate"

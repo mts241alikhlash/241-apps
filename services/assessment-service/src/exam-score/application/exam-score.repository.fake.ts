@@ -5,6 +5,7 @@ import type {
 } from '../domain/entities/exam-score.entity.js'
 import {
   IExamScoreRepository,
+  type ClassSubjectScope,
   type ExamScoreQuery,
 } from '../domain/repositories/exam-score.repository.js'
 
@@ -24,6 +25,32 @@ export class FakeExamScoreRepository extends IExamScoreRepository {
     }
     this.rows.set(row.id, row)
     return Promise.resolve(row)
+  }
+
+  findForClassSubject(scope: ClassSubjectScope) {
+    return Promise.resolve(
+      [...this.rows.values()].filter(
+        (row) =>
+          row.classroomId === scope.classroomId &&
+          row.subjectId === scope.subjectId &&
+          row.semesterId === scope.semesterId &&
+          (scope.examTitle === undefined || row.examTitle === scope.examTitle),
+      ),
+    )
+  }
+
+  listTitlesForClassSubject(scope: ClassSubjectScope) {
+    const titles = new Set(
+      [...this.rows.values()]
+        .filter(
+          (row) =>
+            row.classroomId === scope.classroomId &&
+            row.subjectId === scope.subjectId &&
+            row.semesterId === scope.semesterId,
+        )
+        .map((row) => row.examTitle),
+    )
+    return Promise.resolve([...titles].sort())
   }
 
   findPage(query: ExamScoreQuery) {

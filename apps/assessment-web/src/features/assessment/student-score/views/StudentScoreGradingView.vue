@@ -30,7 +30,9 @@ import { toast } from 'vue-sonner'
 const route = useRoute()
 const router = useRouter()
 const { can } = useRoleGuard()
-const canManage = computed(() => can('student-scores.manage'))
+const canManage = computed(() =>
+  can('student-scores.manage', 'student-scores.manage-assigned'),
+)
 
 const assessmentItemId = computed(() => String(route.params.assessmentItemId))
 const confirmOpen = ref(false)
