@@ -324,6 +324,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exam-item-imports/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create or reuse the FINAL item named after the exam and write the matched scores */
+        post: operations["ExamItemImportController_apply"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exam-item-imports/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview which exam scores would fill a FINAL item */
+        post: operations["ExamItemImportController_preview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/exam-item-imports/titles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the exam titles of the semester for one class and subject */
+        get: operations["ExamItemImportController_titles"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/exam-scores": {
         parameters: {
             query?: never;
@@ -1030,10 +1081,40 @@ export interface components {
         EnrollmentIdsDto: {
             enrollmentIds: string[];
         };
+        ExamImportRowDto: {
+            /** Format: uuid */
+            enrollmentId: string;
+            score: number;
+            studentName: string | null;
+        };
+        ExamItemImportDto: {
+            examTitle: string;
+            /** Format: uuid */
+            teachingAssignmentId: string;
+        };
+        ExamItemImportPreviewResponseDto: {
+            examTitle: string;
+            itemExists: boolean;
+            itemName: string;
+            matched: components["schemas"]["ExamImportRowDto"][];
+            unmatched: components["schemas"]["ExamImportRowDto"][];
+        };
+        ExamItemImportResultResponseDto: {
+            applied: number;
+            /** Format: uuid */
+            assessmentItemId: string;
+            examTitle: string;
+            unmatched: number;
+        };
+        ExamItemImportTitlesResponseDto: {
+            titles: string[];
+        };
         ExamScoreDto: {
             /** Format: uuid */
             classroomId: string;
             classroomName: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
             /** Format: uuid */
             examSessionId: string;
             examTitle: string;
@@ -2309,6 +2390,94 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["MyDashboardResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExamItemImportController_apply: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamItemImportDto"];
+            };
+        };
+        responses: {
+            /** @description Scores written */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExamItemImportResultResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExamItemImportController_preview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExamItemImportDto"];
+            };
+        };
+        responses: {
+            /** @description Matched and unmatched rows */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExamItemImportPreviewResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExamItemImportController_titles: {
+        parameters: {
+            query: {
+                teachingAssignmentId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Exam titles */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExamItemImportTitlesResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
