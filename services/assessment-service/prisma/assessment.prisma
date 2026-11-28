@@ -207,3 +207,31 @@ model HomeroomRecord {
 
   @@map("homeroom_records")
 }
+
+model PersisRaporSetting {
+  key           String   @id @db.VarChar(20)
+  schoolAddress String?  @map("school_address") @db.VarChar(300)
+  principalName String?  @map("principal_name") @db.VarChar(120)
+  principalNiat String?  @map("principal_niat") @db.VarChar(40)
+  homeroomName  String?  @map("homeroom_name") @db.VarChar(120)
+  homeroomNiat  String?  @map("homeroom_niat") @db.VarChar(40)
+  subjectScale  Json     @map("subject_scale")
+  conductScale  Json     @map("conduct_scale")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("persis_rapor_settings")
+}
+
+model PersisRaporSubjectLayout {
+  id          String   @id @default(uuid()) @db.Uuid
+  gradeId     String   @map("grade_id") @db.Uuid
+  subjectId   String   @map("subject_id") @db.Uuid
+  groupCode   String   @map("group_code") @db.VarChar(20)
+  parentLabel String?  @map("parent_label") @db.VarChar(120)
+  sortOrder   Int      @default(0) @map("sort_order")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([gradeId, subjectId])
+  @@index([gradeId])
+  @@map("persis_rapor_subject_layouts")
+}
