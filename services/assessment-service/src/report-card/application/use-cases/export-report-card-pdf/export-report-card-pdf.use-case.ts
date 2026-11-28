@@ -6,6 +6,7 @@ import {
 import { ISchoolUnitIdentityReadPort } from '../../../../platform/school-unit-identity/school-unit-identity.port.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
+import { GetPersisRaporSettingsUseCase } from '../../../../persis-rapor/application/use-cases/persis-rapor-settings.use-case.js'
 import { PdfService } from '../../services/pdf.service.js'
 import { type SubjectGradeRow } from '../../services/calculate-subject-grades.js'
 import {
@@ -20,6 +21,7 @@ export class ExportReportCardPdfUseCase {
     private readonly attendanceRepository: IAttendanceRepository,
     private readonly pdfService: PdfService,
     private readonly schoolUnitIdentityReadPort: ISchoolUnitIdentityReadPort,
+    private readonly getPersisRaporSettings: GetPersisRaporSettingsUseCase,
   ) {}
 
   async execute(id: string): Promise<Buffer> {
@@ -41,7 +43,8 @@ export class ExportReportCardPdfUseCase {
     const schoolUnit =
       await this.schoolUnitIdentityReadPort.findSchoolUnitProfile()
     const schoolName = schoolUnit?.name ?? 'SIAKAD Sekolah'
-    const schoolAddress = schoolUnit?.email ?? schoolUnit?.phone ?? ''
+    const settings = await this.getPersisRaporSettings.execute()
+    const schoolAddress = settings.schoolAddress ?? ''
 
     const subjectsData: SubjectGradeRow[] = (reportCard.subjects ?? []).map(
       (subject, index) => ({
@@ -81,6 +84,12 @@ export class ExportReportCardPdfUseCase {
       excusedCount: attendanceCounts.excused,
       absentCount: attendanceCounts.absent,
       employeeNote: reportCard.employeeNote ?? reportCard.employeeNotes ?? null,
+      totalAverage: reportCard.totalAverage ?? null,
+      rank: reportCard.rank ?? null,
+      principalName: settings.principalName,
+      principalNiat: settings.principalNiat,
+      homeroomName: settings.homeroomName,
+      homeroomNiat: settings.homeroomNiat,
       subjectsData,
     }
 

@@ -12,6 +12,12 @@ export interface ReportCardPdfViewModel {
   excusedCount: number
   absentCount: number
   employeeNote: string | null
+  totalAverage: number | null
+  rank: number | null
+  principalName: string | null
+  principalNiat: string | null
+  homeroomName: string | null
+  homeroomNiat: string | null
   subjectsData: SubjectGradeRow[]
 }
 
@@ -28,6 +34,12 @@ export function buildReportCardHtml(viewModel: ReportCardPdfViewModel): string {
     excusedCount,
     absentCount,
     employeeNote,
+    totalAverage,
+    rank,
+    principalName,
+    principalNiat,
+    homeroomName,
+    homeroomNiat,
     subjectsData,
   } = viewModel
 
@@ -191,6 +203,18 @@ export function buildReportCardHtml(viewModel: ReportCardPdfViewModel): string {
                 : `<tr><td colspan="6" class="text-center" style="font-style: italic;">Belum ada data nilai pelajaran.</td></tr>`
             }
           </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="text-right">Nilai Rata-rata</td>
+              <td class="text-center" style="font-weight: bold;">${totalAverage === null ? '-' : totalAverage.toFixed(2)}</td>
+              <td colspan="2"></td>
+            </tr>
+            <tr>
+              <td colspan="3" class="text-right">Peringkat</td>
+              <td class="text-center" style="font-weight: bold;">${rank ?? '-'}</td>
+              <td colspan="2"></td>
+            </tr>
+          </tfoot>
         </table>
 
         <div style="margin-top: 30px;">
@@ -231,14 +255,16 @@ export function buildReportCardHtml(viewModel: ReportCardPdfViewModel): string {
           <div class="signature-col">
             <p>&nbsp;</p>
             <p>Wali Kelas</p>
+            <p>NIAT: ${homeroomNiat ?? '-'}</p>
             <div class="signature-space"></div>
-            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">...................................</p>
+            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${homeroomName ?? '...................................'}</p>
           </div>
           <div class="signature-col">
             <p>Mengetahui,</p>
-            <p>Kepala Sekolah</p>
+            <p>Mudir</p>
+            <p>NIAT: ${principalNiat ?? '-'}</p>
             <div class="signature-space"></div>
-            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">...................................</p>
+            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${principalName ?? '...................................'}</p>
           </div>
           <div class="clear"></div>
         </div>
