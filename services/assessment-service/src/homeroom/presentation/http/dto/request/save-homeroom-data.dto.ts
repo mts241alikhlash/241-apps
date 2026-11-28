@@ -22,7 +22,7 @@ import {
   HOMEROOM_TARGET_MAX_LENGTH,
 } from '../../../../constants/homeroom.constants.js'
 import {
-  KENAIKAN_STATUSES,
+  PROMOTION_STATUSES,
   PREDICATE_LETTERS,
 } from '../../../../domain/homeroom-record.types.js'
 import type { SaveHomeroomStudentInput } from '../../../../application/use-cases/save-homeroom-data/save-homeroom-data.input.js'
@@ -49,7 +49,7 @@ export class HomeroomExtracurricularDto {
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  predicate?: (typeof PREDICATE_LETTERS)[number] | null
+  grade?: (typeof PREDICATE_LETTERS)[number] | null
 }
 
 export class HomeroomStudentInputDto {
@@ -68,50 +68,50 @@ export class HomeroomStudentInputDto {
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  kelakuanIbadah?: (typeof PREDICATE_LETTERS)[number] | null
+  worshipConduct?: (typeof PREDICATE_LETTERS)[number] | null
 
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  kelakuanAkhlaq?: (typeof PREDICATE_LETTERS)[number] | null
+  moralConduct?: (typeof PREDICATE_LETTERS)[number] | null
 
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  kerajinan?: (typeof PREDICATE_LETTERS)[number] | null
+  diligence?: (typeof PREDICATE_LETTERS)[number] | null
 
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  kedisiplinan?: (typeof PREDICATE_LETTERS)[number] | null
+  discipline?: (typeof PREDICATE_LETTERS)[number] | null
 
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  kerapihan?: (typeof PREDICATE_LETTERS)[number] | null
+  neatness?: (typeof PREDICATE_LETTERS)[number] | null
 
   @ApiPropertyOptional({ enum: PREDICATE_LETTERS, nullable: true })
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
-  kebersihan?: (typeof PREDICATE_LETTERS)[number] | null
+  cleanliness?: (typeof PREDICATE_LETTERS)[number] | null
 
   @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @IsOptional()
   @IsInt()
   @Min(0)
-  sakit?: number | null
+  sickDays?: number | null
 
   @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @IsOptional()
   @IsInt()
   @Min(0)
-  ijin?: number | null
+  excusedDays?: number | null
 
   @ApiPropertyOptional({ type: Number, nullable: true, minimum: 0 })
   @IsOptional()
   @IsInt()
   @Min(0)
-  alpa?: number | null
+  absentDays?: number | null
 
   @ApiPropertyOptional({
     type: String,
@@ -121,12 +121,12 @@ export class HomeroomStudentInputDto {
   @IsOptional()
   @IsString()
   @MaxLength(HOMEROOM_NOTE_MAX_LENGTH)
-  catatanWaliKelas?: string | null
+  homeroomNote?: string | null
 
-  @ApiPropertyOptional({ enum: KENAIKAN_STATUSES, nullable: true })
+  @ApiPropertyOptional({ enum: PROMOTION_STATUSES, nullable: true })
   @IsOptional()
-  @IsIn(KENAIKAN_STATUSES)
-  kenaikanStatus?: (typeof KENAIKAN_STATUSES)[number] | null
+  @IsIn(PROMOTION_STATUSES)
+  promotionStatus?: (typeof PROMOTION_STATUSES)[number] | null
 
   @ApiPropertyOptional({
     type: String,
@@ -136,7 +136,7 @@ export class HomeroomStudentInputDto {
   @IsOptional()
   @IsString()
   @MaxLength(HOMEROOM_TARGET_MAX_LENGTH)
-  kenaikanTarget?: string | null
+  promotionTarget?: string | null
 
   toInput(): SaveHomeroomStudentInput {
     return {
@@ -144,20 +144,20 @@ export class HomeroomStudentInputDto {
       extracurriculars: (this.extracurriculars ?? []).map((item) => ({
         name: item.name,
         score: item.score ?? null,
-        predicate: item.predicate ?? null,
+        grade: item.grade ?? null,
       })),
-      kelakuanIbadah: this.kelakuanIbadah ?? null,
-      kelakuanAkhlaq: this.kelakuanAkhlaq ?? null,
-      kerajinan: this.kerajinan ?? null,
-      kedisiplinan: this.kedisiplinan ?? null,
-      kerapihan: this.kerapihan ?? null,
-      kebersihan: this.kebersihan ?? null,
-      sakit: this.sakit ?? null,
-      ijin: this.ijin ?? null,
-      alpa: this.alpa ?? null,
-      catatanWaliKelas: this.catatanWaliKelas ?? null,
-      kenaikanStatus: this.kenaikanStatus ?? null,
-      kenaikanTarget: this.kenaikanTarget ?? null,
+      worshipConduct: this.worshipConduct ?? null,
+      moralConduct: this.moralConduct ?? null,
+      diligence: this.diligence ?? null,
+      discipline: this.discipline ?? null,
+      neatness: this.neatness ?? null,
+      cleanliness: this.cleanliness ?? null,
+      sickDays: this.sickDays ?? null,
+      excusedDays: this.excusedDays ?? null,
+      absentDays: this.absentDays ?? null,
+      homeroomNote: this.homeroomNote ?? null,
+      promotionStatus: this.promotionStatus ?? null,
+      promotionTarget: this.promotionTarget ?? null,
     }
   }
 }

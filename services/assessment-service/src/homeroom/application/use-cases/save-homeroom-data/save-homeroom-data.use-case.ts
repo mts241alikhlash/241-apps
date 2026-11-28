@@ -43,11 +43,11 @@ export class SaveHomeroomDataUseCase {
       throw new BadRequestException('Each student may appear only once')
     }
 
-    const setsKenaikan = input.students.some(
+    const setsPromotion = input.students.some(
       (student) =>
-        student.kenaikanStatus !== null || student.kenaikanTarget !== null,
+        student.promotionStatus !== null || student.promotionTarget !== null,
     )
-    if (setsKenaikan && !semester.isEven) {
+    if (setsPromotion && !semester.isEven) {
       throw new BadRequestException(HOMEROOM_EVEN_SEMESTER_ONLY_MESSAGE)
     }
 

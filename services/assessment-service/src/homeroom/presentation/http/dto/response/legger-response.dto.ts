@@ -23,9 +23,9 @@ export class LeggerStudentResponseDto {
   @ApiProperty({ type: Number, nullable: true }) average!: number | null
   @ApiProperty({ type: Number, nullable: true }) rank!: number | null
   @ApiProperty({ type: Object }) absence!: {
-    sakit: number
-    ijin: number
-    alpa: number
+    sickDays: number
+    excusedDays: number
+    absentDays: number
   }
 }
 

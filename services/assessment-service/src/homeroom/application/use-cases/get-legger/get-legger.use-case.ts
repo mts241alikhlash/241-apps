@@ -30,7 +30,7 @@ export interface LeggerStudent {
   total: number
   average: number | null
   rank: number | null
-  absence: { sakit: number; ijin: number; alpa: number }
+  absence: { sickDays: number; excusedDays: number; absentDays: number }
 }
 
 export interface Legger {
@@ -99,9 +99,9 @@ export class GetLeggerUseCase {
         subjects,
         average: calculateTotalAverage(subjects),
         absence: {
-          sakit: totals.sick,
-          ijin: totals.excused,
-          alpa: totals.absent,
+          sickDays: totals.sick,
+          excusedDays: totals.excused,
+          absentDays: totals.absent,
         },
       })
     }

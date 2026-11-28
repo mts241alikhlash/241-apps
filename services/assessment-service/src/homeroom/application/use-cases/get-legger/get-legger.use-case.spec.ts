@@ -135,9 +135,9 @@ describe('GetLeggerUseCase', () => {
     expect(
       legger.students.find((s) => s.enrollmentId === 'enr-ali')?.absence,
     ).toEqual({
-      sakit: 1,
-      ijin: 0,
-      alpa: 2,
+      sickDays: 1,
+      excusedDays: 0,
+      absentDays: 2,
     })
   })
 

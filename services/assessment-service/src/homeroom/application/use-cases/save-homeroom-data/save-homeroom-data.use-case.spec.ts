@@ -56,14 +56,14 @@ const payload: SaveHomeroomDataInput = {
   semesterId: 'sem-2',
   students: [
     student('enr-1', {
-      extracurriculars: [{ name: 'Pramuka', score: 85, predicate: 'B' }],
-      kelakuanIbadah: 'A',
-      sakit: 1,
-      catatanWaliKelas: 'Rajin',
-      kenaikanStatus: 'NAIK',
-      kenaikanTarget: 'VIII',
+      extracurriculars: [{ name: 'Pramuka', score: 85, grade: 'B' }],
+      worshipConduct: 'A',
+      sickDays: 1,
+      homeroomNote: 'Rajin',
+      promotionStatus: 'PROMOTED',
+      promotionTarget: 'VIII',
     }),
-    student('enr-2', { alpa: 0 }),
+    student('enr-2', { absentDays: 0 }),
   ],
 }
 
@@ -116,7 +116,7 @@ describe('SaveHomeroomDataUseCase', () => {
     await expect(
       useCase.execute(caller, 'class-7a', {
         semesterId: 'sem-2',
-        students: [student('enr-1', { kenaikanStatus: 'NAIK' })],
+        students: [student('enr-1', { promotionStatus: 'PROMOTED' })],
       }),
     ).rejects.toBeInstanceOf(BadRequestException)
     expect(upsertMany).not.toHaveBeenCalled()

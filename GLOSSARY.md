@@ -38,6 +38,13 @@ Indonesian domain terms, the name used in code, and what they mean. One heading 
 - **Kalender Pendidikan** — `AcademicCalendar` — the school calendar of events; typed by `AcademicCalendarType`.
 - **Tingkat Kelas** — `Grade` — a grade level; offered in a year as `GradeAcademicYear`.
 - **Kelas** — `Classroom` — a class group, with a **wali kelas** (`ClassroomSupervisor`, homeroom teacher).
+- **Homeroom record** — `HomeroomRecord` — one student's homeroom part of the rapor for a semester (wali kelas).
+- **Legger** — class legger — the class recap: subjects by students, with totals, average and rank.
+- **Worship conduct / Moral conduct** — `worshipConduct` / `moralConduct` — Kelakuan: ketaatan beribadah / upaya peningkatan akhlaq.
+- **Diligence / Discipline / Neatness / Cleanliness** — Kerajinan / Kedisiplinan / Kerapihan / Kebersihan.
+- **Sick days / Excused days / Absent days** — `sickDays` / `excusedDays` / `absentDays` — Sakit / Ijin / Tanpa keterangan (same words as `AttendanceStatus`).
+- **Homeroom note** — `homeroomNote` — Catatan wali kelas.
+- **Promotion** — `promotionStatus` (`PROMOTED` / `RETAINED`) and `promotionTarget` — Kenaikan kelas: Naik / Tinggal, and the target grade.
 - **Kurikulum / Mata Pelajaran** — `Curricula` / `Subject` — the curriculum and its subjects (`CurriculumSubject`).
 - **KKM** — passing score — Nilai Ketuntasan Minimum, the minimum score to pass a subject.
 - **Jam Pelajaran** — `TimeSlot` — a period in the daily timetable.

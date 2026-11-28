@@ -190,18 +190,18 @@ model HomeroomRecord {
   id               String   @id @default(uuid()) @db.Uuid
   enrollmentId     String   @unique @map("enrollment_id") @db.Uuid
   extracurriculars Json     @default("[]")
-  kelakuanIbadah   String?  @map("kelakuan_ibadah") @db.VarChar(1)
-  kelakuanAkhlaq   String?  @map("kelakuan_akhlaq") @db.VarChar(1)
-  kerajinan        String?  @db.VarChar(1)
-  kedisiplinan     String?  @db.VarChar(1)
-  kerapihan        String?  @db.VarChar(1)
-  kebersihan       String?  @db.VarChar(1)
-  sakit            Int?
-  ijin             Int?
-  alpa             Int?
-  catatanWaliKelas String?  @map("catatan_wali_kelas") @db.VarChar(500)
-  kenaikanStatus   String?  @map("kenaikan_status") @db.VarChar(10)
-  kenaikanTarget   String?  @map("kenaikan_target") @db.VarChar(50)
+  worshipConduct   String?  @map("worship_conduct") @db.VarChar(1)
+  moralConduct     String?  @map("moral_conduct") @db.VarChar(1)
+  diligence        String?  @db.VarChar(1)
+  discipline       String?  @db.VarChar(1)
+  neatness         String?  @db.VarChar(1)
+  cleanliness      String?  @db.VarChar(1)
+  sickDays         Int?     @map("sick_days")
+  excusedDays      Int?     @map("excused_days")
+  absentDays       Int?     @map("absent_days")
+  homeroomNote     String?  @map("homeroom_note") @db.VarChar(500)
+  promotionStatus  String?  @map("promotion_status") @db.VarChar(10)
+  promotionTarget  String?  @map("promotion_target") @db.VarChar(50)
   createdAt        DateTime @default(now()) @map("created_at")
   updatedAt        DateTime @updatedAt @map("updated_at")
 

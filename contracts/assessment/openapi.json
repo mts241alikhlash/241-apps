@@ -6831,7 +6831,7 @@
             "type": "number",
             "nullable": true
           },
-          "predicate": {
+          "grade": {
             "type": "string",
             "nullable": true
           }
@@ -6839,7 +6839,7 @@
         "required": [
           "name",
           "score",
-          "predicate"
+          "grade"
         ]
       },
       "HomeroomStudentResponseDto": {
@@ -6862,48 +6862,48 @@
               "$ref": "#/components/schemas/HomeroomExtracurricularResponseDto"
             }
           },
-          "kelakuanIbadah": {
+          "worshipConduct": {
             "type": "string",
             "nullable": true
           },
-          "kelakuanAkhlaq": {
+          "moralConduct": {
             "type": "string",
             "nullable": true
           },
-          "kerajinan": {
+          "diligence": {
             "type": "string",
             "nullable": true
           },
-          "kedisiplinan": {
+          "discipline": {
             "type": "string",
             "nullable": true
           },
-          "kerapihan": {
+          "neatness": {
             "type": "string",
             "nullable": true
           },
-          "kebersihan": {
+          "cleanliness": {
             "type": "string",
             "nullable": true
           },
-          "sakit": {
+          "sickDays": {
             "type": "number"
           },
-          "ijin": {
+          "excusedDays": {
             "type": "number"
           },
-          "alpa": {
+          "absentDays": {
             "type": "number"
           },
-          "catatanWaliKelas": {
+          "homeroomNote": {
             "type": "string",
             "nullable": true
           },
-          "kenaikanStatus": {
+          "promotionStatus": {
             "type": "string",
             "nullable": true
           },
-          "kenaikanTarget": {
+          "promotionTarget": {
             "type": "string",
             "nullable": true
           }
@@ -6911,18 +6911,18 @@
         "required": [
           "enrollmentId",
           "extracurriculars",
-          "kelakuanIbadah",
-          "kelakuanAkhlaq",
-          "kerajinan",
-          "kedisiplinan",
-          "kerapihan",
-          "kebersihan",
-          "sakit",
-          "ijin",
-          "alpa",
-          "catatanWaliKelas",
-          "kenaikanStatus",
-          "kenaikanTarget"
+          "worshipConduct",
+          "moralConduct",
+          "diligence",
+          "discipline",
+          "neatness",
+          "cleanliness",
+          "sickDays",
+          "excusedDays",
+          "absentDays",
+          "homeroomNote",
+          "promotionStatus",
+          "promotionTarget"
         ]
       },
       "HomeroomDataResponseDto": {
@@ -6964,7 +6964,7 @@
             "minimum": 0,
             "maximum": 100
           },
-          "predicate": {
+          "grade": {
             "nullable": true,
             "enum": [
               "A",
@@ -6993,7 +6993,7 @@
               "$ref": "#/components/schemas/HomeroomExtracurricularDto"
             }
           },
-          "kelakuanIbadah": {
+          "worshipConduct": {
             "nullable": true,
             "enum": [
               "A",
@@ -7003,7 +7003,7 @@
             ],
             "type": "string"
           },
-          "kelakuanAkhlaq": {
+          "moralConduct": {
             "nullable": true,
             "enum": [
               "A",
@@ -7013,7 +7013,7 @@
             ],
             "type": "string"
           },
-          "kerajinan": {
+          "diligence": {
             "nullable": true,
             "enum": [
               "A",
@@ -7023,7 +7023,7 @@
             ],
             "type": "string"
           },
-          "kedisiplinan": {
+          "discipline": {
             "nullable": true,
             "enum": [
               "A",
@@ -7033,7 +7033,7 @@
             ],
             "type": "string"
           },
-          "kerapihan": {
+          "neatness": {
             "nullable": true,
             "enum": [
               "A",
@@ -7043,7 +7043,7 @@
             ],
             "type": "string"
           },
-          "kebersihan": {
+          "cleanliness": {
             "nullable": true,
             "enum": [
               "A",
@@ -7053,35 +7053,35 @@
             ],
             "type": "string"
           },
-          "sakit": {
+          "sickDays": {
             "type": "number",
             "nullable": true,
             "minimum": 0
           },
-          "ijin": {
+          "excusedDays": {
             "type": "number",
             "nullable": true,
             "minimum": 0
           },
-          "alpa": {
+          "absentDays": {
             "type": "number",
             "nullable": true,
             "minimum": 0
           },
-          "catatanWaliKelas": {
+          "homeroomNote": {
             "type": "string",
             "nullable": true,
             "maxLength": 500
           },
-          "kenaikanStatus": {
+          "promotionStatus": {
             "nullable": true,
             "enum": [
-              "NAIK",
-              "TINGGAL"
+              "PROMOTED",
+              "RETAINED"
             ],
             "type": "string"
           },
-          "kenaikanTarget": {
+          "promotionTarget": {
             "type": "string",
             "nullable": true,
             "maxLength": 50

@@ -16,14 +16,14 @@ import { resolveHomeroomSemester } from '../../services/resolve-homeroom-semeste
 
 export interface HomeroomStudentData extends Omit<
   HomeroomRecordValues,
-  'sakit' | 'ijin' | 'alpa'
+  'sickDays' | 'excusedDays' | 'absentDays'
 > {
   enrollmentId: string
   studentName: string | null
   studentNis: string | null
-  sakit: number
-  ijin: number
-  alpa: number
+  sickDays: number
+  excusedDays: number
+  absentDays: number
 }
 
 export interface HomeroomData {
@@ -69,12 +69,14 @@ export class GetHomeroomDataUseCase {
         ...emptyHomeroomRecordValues(),
       }
       const absence = {
-        sakit: record.sakit,
-        ijin: record.ijin,
-        alpa: record.alpa,
+        sickDays: record.sickDays,
+        excusedDays: record.excusedDays,
+        absentDays: record.absentDays,
       }
       const fromAttendance =
-        absence.sakit === null || absence.ijin === null || absence.alpa === null
+        absence.sickDays === null ||
+        absence.excusedDays === null ||
+        absence.absentDays === null
           ? await this.attendance.getStatusCounts(enrollment.id)
           : null
 
@@ -83,9 +85,9 @@ export class GetHomeroomDataUseCase {
         enrollmentId: enrollment.id,
         studentName: enrollment.studentName,
         studentNis: enrollment.studentNis,
-        sakit: absence.sakit ?? fromAttendance?.sick ?? 0,
-        ijin: absence.ijin ?? fromAttendance?.excused ?? 0,
-        alpa: absence.alpa ?? fromAttendance?.absent ?? 0,
+        sickDays: absence.sickDays ?? fromAttendance?.sick ?? 0,
+        excusedDays: absence.excusedDays ?? fromAttendance?.excused ?? 0,
+        absentDays: absence.absentDays ?? fromAttendance?.absent ?? 0,
       })
     }
 

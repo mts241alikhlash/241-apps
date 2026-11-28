@@ -16,18 +16,18 @@ function savedRecord(
   return {
     enrollmentId: 'enr-1',
     extracurriculars: [],
-    kelakuanIbadah: null,
-    kelakuanAkhlaq: null,
-    kerajinan: null,
-    kedisiplinan: null,
-    kerapihan: null,
-    kebersihan: null,
-    sakit: null,
-    ijin: null,
-    alpa: null,
-    catatanWaliKelas: null,
-    kenaikanStatus: null,
-    kenaikanTarget: null,
+    worshipConduct: null,
+    moralConduct: null,
+    diligence: null,
+    discipline: null,
+    neatness: null,
+    cleanliness: null,
+    sickDays: null,
+    excusedDays: null,
+    absentDays: null,
+    homeroomNote: null,
+    promotionStatus: null,
+    promotionTarget: null,
     ...overrides,
   }
 }
@@ -84,28 +84,42 @@ describe('GetHomeroomDataUseCase', () => {
 
     expect(result.students[0]).toMatchObject({
       enrollmentId: 'enr-1',
-      sakit: 2,
-      ijin: 1,
-      alpa: 3,
+      sickDays: 2,
+      excusedDays: 1,
+      absentDays: 3,
     })
   })
 
   it('keeps a saved absence value and prefills only the fields never saved', async () => {
     const { useCase, getStatusCounts } = build({
-      records: [savedRecord({ enrollmentId: 'enr-1', sakit: 5 })],
+      records: [savedRecord({ enrollmentId: 'enr-1', sickDays: 5 })],
     })
 
     const result = await useCase.execute(caller, 'class-7a', 'sem-1')
 
-    expect(result.students[0]).toMatchObject({ sakit: 5, ijin: 1, alpa: 3 })
+    expect(result.students[0]).toMatchObject({
+      sickDays: 5,
+      excusedDays: 1,
+      absentDays: 3,
+    })
     expect(getStatusCounts).toHaveBeenCalledWith('enr-1')
   })
 
   it('skips the attendance read when every absence field was saved', async () => {
     const { useCase, getStatusCounts } = build({
       records: [
-        savedRecord({ enrollmentId: 'enr-1', sakit: 0, ijin: 0, alpa: 0 }),
-        savedRecord({ enrollmentId: 'enr-2', sakit: 1, ijin: 1, alpa: 1 }),
+        savedRecord({
+          enrollmentId: 'enr-1',
+          sickDays: 0,
+          excusedDays: 0,
+          absentDays: 0,
+        }),
+        savedRecord({
+          enrollmentId: 'enr-2',
+          sickDays: 1,
+          excusedDays: 1,
+          absentDays: 1,
+        }),
       ],
     })
 

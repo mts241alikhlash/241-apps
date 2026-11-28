@@ -1118,57 +1118,57 @@ export interface components {
             students: components["schemas"]["HomeroomStudentResponseDto"][];
         };
         HomeroomExtracurricularDto: {
-            name: string;
             /** @enum {string|null} */
-            predicate?: "A" | "B" | "C" | "D" | null;
+            grade?: "A" | "B" | "C" | "D" | null;
+            name: string;
             score?: number | null;
         };
         HomeroomExtracurricularResponseDto: {
+            grade: string | null;
             name: string;
-            predicate: string | null;
             score: number | null;
         };
         HomeroomStudentInputDto: {
-            alpa?: number | null;
-            catatanWaliKelas?: string | null;
+            absentDays?: number | null;
+            /** @enum {string|null} */
+            cleanliness?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            diligence?: "A" | "B" | "C" | "D" | null;
+            /** @enum {string|null} */
+            discipline?: "A" | "B" | "C" | "D" | null;
             /** Format: uuid */
             enrollmentId: string;
+            excusedDays?: number | null;
             extracurriculars?: components["schemas"]["HomeroomExtracurricularDto"][];
-            ijin?: number | null;
+            homeroomNote?: string | null;
             /** @enum {string|null} */
-            kebersihan?: "A" | "B" | "C" | "D" | null;
+            moralConduct?: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
-            kedisiplinan?: "A" | "B" | "C" | "D" | null;
+            neatness?: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
-            kelakuanAkhlaq?: "A" | "B" | "C" | "D" | null;
+            promotionStatus?: "PROMOTED" | "RETAINED" | null;
+            promotionTarget?: string | null;
+            sickDays?: number | null;
             /** @enum {string|null} */
-            kelakuanIbadah?: "A" | "B" | "C" | "D" | null;
-            /** @enum {string|null} */
-            kenaikanStatus?: "NAIK" | "TINGGAL" | null;
-            kenaikanTarget?: string | null;
-            /** @enum {string|null} */
-            kerajinan?: "A" | "B" | "C" | "D" | null;
-            /** @enum {string|null} */
-            kerapihan?: "A" | "B" | "C" | "D" | null;
-            sakit?: number | null;
+            worshipConduct?: "A" | "B" | "C" | "D" | null;
         };
         HomeroomStudentResponseDto: {
-            alpa: number;
-            catatanWaliKelas: string | null;
+            absentDays: number;
+            cleanliness: string | null;
+            diligence: string | null;
+            discipline: string | null;
             enrollmentId: string;
+            excusedDays: number;
             extracurriculars: components["schemas"]["HomeroomExtracurricularResponseDto"][];
-            ijin: number;
-            kebersihan: string | null;
-            kedisiplinan: string | null;
-            kelakuanAkhlaq: string | null;
-            kelakuanIbadah: string | null;
-            kenaikanStatus: string | null;
-            kenaikanTarget: string | null;
-            kerajinan: string | null;
-            kerapihan: string | null;
-            sakit: number;
+            homeroomNote: string | null;
+            moralConduct: string | null;
+            neatness: string | null;
+            promotionStatus: string | null;
+            promotionTarget: string | null;
+            sickDays: number;
             studentName?: string | null;
             studentNis?: string | null;
+            worshipConduct: string | null;
         };
         InstitutionAttendanceTodayResponseDto: {
             absent: number;

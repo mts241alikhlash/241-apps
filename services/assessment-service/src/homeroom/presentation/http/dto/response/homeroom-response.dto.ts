@@ -5,7 +5,7 @@ import type { SaveHomeroomDataResult } from '../../../../application/use-cases/s
 export class HomeroomExtracurricularResponseDto {
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: Number, nullable: true }) score!: number | null
-  @ApiProperty({ type: String, nullable: true }) predicate!: string | null
+  @ApiProperty({ type: String, nullable: true }) grade!: string | null
 }
 
 export class HomeroomStudentResponseDto {
@@ -16,19 +16,18 @@ export class HomeroomStudentResponseDto {
     string | null
   @ApiProperty({ type: () => [HomeroomExtracurricularResponseDto] })
   extracurriculars!: HomeroomExtracurricularResponseDto[]
-  @ApiProperty({ type: String, nullable: true }) kelakuanIbadah!: string | null
-  @ApiProperty({ type: String, nullable: true }) kelakuanAkhlaq!: string | null
-  @ApiProperty({ type: String, nullable: true }) kerajinan!: string | null
-  @ApiProperty({ type: String, nullable: true }) kedisiplinan!: string | null
-  @ApiProperty({ type: String, nullable: true }) kerapihan!: string | null
-  @ApiProperty({ type: String, nullable: true }) kebersihan!: string | null
-  @ApiProperty({ type: Number }) sakit!: number
-  @ApiProperty({ type: Number }) ijin!: number
-  @ApiProperty({ type: Number }) alpa!: number
-  @ApiProperty({ type: String, nullable: true }) catatanWaliKelas!:
-    string | null
-  @ApiProperty({ type: String, nullable: true }) kenaikanStatus!: string | null
-  @ApiProperty({ type: String, nullable: true }) kenaikanTarget!: string | null
+  @ApiProperty({ type: String, nullable: true }) worshipConduct!: string | null
+  @ApiProperty({ type: String, nullable: true }) moralConduct!: string | null
+  @ApiProperty({ type: String, nullable: true }) diligence!: string | null
+  @ApiProperty({ type: String, nullable: true }) discipline!: string | null
+  @ApiProperty({ type: String, nullable: true }) neatness!: string | null
+  @ApiProperty({ type: String, nullable: true }) cleanliness!: string | null
+  @ApiProperty({ type: Number }) sickDays!: number
+  @ApiProperty({ type: Number }) excusedDays!: number
+  @ApiProperty({ type: Number }) absentDays!: number
+  @ApiProperty({ type: String, nullable: true }) homeroomNote!: string | null
+  @ApiProperty({ type: String, nullable: true }) promotionStatus!: string | null
+  @ApiProperty({ type: String, nullable: true }) promotionTarget!: string | null
 
   static fromDomain(
     domain: HomeroomData['students'][number],
@@ -38,18 +37,18 @@ export class HomeroomStudentResponseDto {
     dto.studentName = domain.studentName
     dto.studentNis = domain.studentNis
     dto.extracurriculars = domain.extracurriculars.map((item) => ({ ...item }))
-    dto.kelakuanIbadah = domain.kelakuanIbadah
-    dto.kelakuanAkhlaq = domain.kelakuanAkhlaq
-    dto.kerajinan = domain.kerajinan
-    dto.kedisiplinan = domain.kedisiplinan
-    dto.kerapihan = domain.kerapihan
-    dto.kebersihan = domain.kebersihan
-    dto.sakit = domain.sakit
-    dto.ijin = domain.ijin
-    dto.alpa = domain.alpa
-    dto.catatanWaliKelas = domain.catatanWaliKelas
-    dto.kenaikanStatus = domain.kenaikanStatus
-    dto.kenaikanTarget = domain.kenaikanTarget
+    dto.worshipConduct = domain.worshipConduct
+    dto.moralConduct = domain.moralConduct
+    dto.diligence = domain.diligence
+    dto.discipline = domain.discipline
+    dto.neatness = domain.neatness
+    dto.cleanliness = domain.cleanliness
+    dto.sickDays = domain.sickDays
+    dto.excusedDays = domain.excusedDays
+    dto.absentDays = domain.absentDays
+    dto.homeroomNote = domain.homeroomNote
+    dto.promotionStatus = domain.promotionStatus
+    dto.promotionTarget = domain.promotionTarget
     return dto
   }
 }
