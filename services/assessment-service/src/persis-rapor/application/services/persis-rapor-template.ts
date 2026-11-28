@@ -1,0 +1,176 @@
+import type {
+  PersisRaporPrintData,
+  PrintedStudent,
+  PrintedSubject,
+} from '../../domain/persis-rapor.types.js'
+
+function escapeHtml(value: string | number | null | undefined): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+}
+
+function dash(value: string | number | null | undefined): string {
+  return value === null || value === undefined || value === ''
+    ? '-'
+    : escapeHtml(value)
+}
+
+function subjectRow(
+  number: number,
+  subject: PrintedSubject,
+  letter: string | null,
+): string {
+  const label = letter
+    ? `${letter}. ${escapeHtml(subject.name)}`
+    : escapeHtml(subject.name)
+  return `<td class="center">${number}</td>
+            <td>${label}</td>
+            <td class="center">${subject.score.toFixed(2)}</td>
+            <td>${escapeHtml(subject.words)}</td>
+            <td class="center">${subject.classAverage === null ? '-' : subject.classAverage.toFixed(2)}</td>`
+}
+
+function subjectRows(student: PrintedStudent): string {
+  let number = 0
+  return student.groups
+    .map((group) => {
+      const cells: string[] = []
+      let previousParent: string | null = null
+      for (const entry of group.entries) {
+        if (
+          entry.parentLabel !== null &&
+          entry.parentLabel !== previousParent
+        ) {
+          cells.push(
+            `<td colspan="5" class="parent">${escapeHtml(entry.parentLabel)}</td>`,
+          )
+        }
+        previousParent = entry.parentLabel
+        number += 1
+        cells.push(subjectRow(number, entry.subject, entry.letter))
+      }
+      const heading = `<td class="center group" rowspan="${cells.length}">${escapeHtml(group.heading)}</td>`
+      return cells
+        .map((cell, index) => `<tr>${index === 0 ? heading : ''}${cell}</tr>`)
+        .join('')
+    })
+    .join('')
+}
+
+function studentPage(
+  student: PrintedStudent,
+  data: PersisRaporPrintData,
+): string {
+  const { settings } = data
+  const extracurriculars = student.extracurriculars.length
+    ? student.extracurriculars
+        .map(
+          (item, index) =>
+            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td>${dash(item.predicate)}</td></tr>`,
+        )
+        .join('')
+    : `<tr><td colspan="3" class="center"><i>Tidak ada data</i></td></tr>`
+  const personality = student.personality
+    .map(
+      (item, index) =>
+        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td class="center">${dash(item.letter)}</td></tr>`,
+    )
+    .join('')
+
+  return `
+    <section class="page">
+      <h2 class="title">LAPORAN PRESTASI BELAJAR</h2>
+      <table class="header">
+        <tr><td>Nama Santri</td><td>:</td><td class="bold">${escapeHtml(student.studentName)}</td>
+            <td>Semester</td><td>:</td><td>${escapeHtml(student.semesterLabel)}</td></tr>
+        <tr><td>Nomor Induk</td><td>:</td><td>${escapeHtml(student.studentNis)}</td>
+            <td>Tahun Pembelajaran</td><td>:</td><td>${escapeHtml(student.academicYearName)}</td></tr>
+        <tr><td>Kelas</td><td>:</td><td>${escapeHtml(student.className)}</td><td></td><td></td><td></td></tr>
+      </table>
+
+      <table class="grid">
+        <thead>
+          <tr>
+            <th>Bidang Kajian</th><th>No.</th><th>Mata Pelajaran</th>
+            <th>Nilai Angka</th><th>Nilai Huruf</th><th>Nilai Rata-rata Kelas</th>
+          </tr>
+        </thead>
+        <tbody>${subjectRows(student)}</tbody>
+        <tfoot>
+          <tr><td colspan="3" class="right">Jumlah Nilai</td><td class="center">${student.total.toFixed(2)}</td><td></td><td></td></tr>
+          <tr><td colspan="3" class="right">Nilai Rata-rata</td><td class="center">${student.average === null ? '-' : student.average.toFixed(2)}</td><td></td><td></td></tr>
+          <tr><td colspan="3" class="right">Peringkat No.</td><td class="center">${student.rank ?? '-'} dari ${student.classSize}</td><td></td><td></td></tr>
+        </tfoot>
+      </table>
+
+      <h3>Kegiatan Ekstrakurikuler</h3>
+      <table class="grid small">
+        <thead><tr><th>No.</th><th>Jenis Kegiatan</th><th>Keterangan</th></tr></thead>
+        <tbody>${extracurriculars}</tbody>
+      </table>
+
+      <h3>Kepribadian</h3>
+      <table class="grid small">
+        <thead><tr><th>No.</th><th>Aspek</th><th>Predikat</th></tr></thead>
+        <tbody>${personality}</tbody>
+      </table>
+
+      <h3>Ketidakhadiran</h3>
+      <table class="grid small narrow">
+        <tr><td>Sakit</td><td class="center">${student.absence.sickDays} hari</td></tr>
+        <tr><td>Ijin</td><td class="center">${student.absence.excusedDays} hari</td></tr>
+        <tr><td>Tanpa keterangan</td><td class="center">${student.absence.absentDays} hari</td></tr>
+      </table>
+
+      <h3>Catatan Wali Kelas</h3>
+      <div class="note">${dash(student.homeroomNote)}</div>
+
+      ${student.promotion ? `<p class="promotion">Keterangan Kenaikan Kelas: ${escapeHtml(student.promotion)}</p>` : ''}
+
+      <table class="signatures">
+        <tr>
+          <td>Orang Tua/Wali<br><br><br><br>……………………………</td>
+          <td>Mudir<br>NIAT: ${dash(settings.principalNiat)}<br><br><br><b>${dash(settings.principalName)}</b></td>
+          <td>Wali Kelas<br>NIAT: ${dash(settings.homeroomNiat)}<br><br><br><b>${dash(settings.homeroomName)}</b></td>
+        </tr>
+      </table>
+      <p class="place">${escapeHtml(settings.schoolAddress ?? '')}, ……………………</p>
+    </section>`
+}
+
+export function buildPersisRaporHtml(data: PersisRaporPrintData): string {
+  const pages = data.students
+    .map((student) => studentPage(student, data))
+    .join('')
+  return `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Laporan Hasil Pendidikan Santri</title>
+  <style>
+    body { font-family: Arial, sans-serif; font-size: 11px; color: #000; margin: 0; }
+    .page { page-break-after: always; }
+    .page:last-child { page-break-after: auto; }
+    .title { text-align: center; font-size: 15px; margin: 0 0 12px; }
+    h3 { font-size: 12px; margin: 14px 0 6px; }
+    table { width: 100%; border-collapse: collapse; }
+    .header td { padding: 2px 4px; }
+    .grid th, .grid td { border: 1px solid #000; padding: 4px; vertical-align: top; }
+    .grid th { background: #eee; text-align: center; }
+    .grid.small td, .grid.small th { padding: 3px; }
+    .grid.narrow { width: 50%; }
+    .parent { font-weight: bold; }
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .bold { font-weight: bold; }
+    .note { border: 1px solid #000; padding: 6px; min-height: 40px; }
+    .signatures td { width: 33%; text-align: center; padding-top: 10px; vertical-align: top; }
+    .place { text-align: right; margin-top: 10px; }
+  </style>
+</head>
+<body>${pages}</body>
+</html>`
+}

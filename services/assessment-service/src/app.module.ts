@@ -32,6 +32,7 @@ import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup
 import { EnrollmentLookupModule } from './platform/enrollment-lookup/enrollment-lookup.module.js'
 import { RdmModule } from './rdm/rdm.module.js'
 import { HomeroomModule } from './homeroom/homeroom.module.js'
+import { PersisRaporModule } from './persis-rapor/persis-rapor.module.js'
 
 @Module({
   imports: [
@@ -68,6 +69,7 @@ import { HomeroomModule } from './homeroom/homeroom.module.js'
     MyDashboardModule,
     RdmModule,
     HomeroomModule,
+    PersisRaporModule,
   ],
   controllers: [],
   providers: [

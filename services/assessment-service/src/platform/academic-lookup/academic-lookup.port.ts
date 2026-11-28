@@ -23,6 +23,9 @@ export interface ClassroomSummary {
   id: string
   code: string | null
   name: string | null
+  gradeId?: string | null
+  gradeLevel?: number | null
+  gradeName?: string | null
 }
 
 export interface ActiveSemester {
