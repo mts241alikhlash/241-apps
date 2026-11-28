@@ -442,7 +442,9 @@ const emptyMessage = computed(() => {
     : 'Belum ada tugas untuk dinilai.'
 })
 
-const canGrade = computed(() => can('student-scores.manage'))
+const canGrade = computed(() =>
+  can('student-scores.manage', 'student-scores.manage-assigned'),
+)
 
 function goTo(tipe: AssessmentType | null, mapel: string | null = null) {
   const query: Record<string, string> = {}
