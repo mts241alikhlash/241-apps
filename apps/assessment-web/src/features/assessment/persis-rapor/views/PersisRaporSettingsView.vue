@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
+import SubjectLayoutEditor from './SubjectLayoutEditor.vue'
 import {
   persisRaporApi,
   type PersisRaporSettings,
@@ -178,5 +179,7 @@ onMounted(() => void load())
         </Button>
       </section>
     </template>
+
+    <SubjectLayoutEditor />
   </div>
 </template>

@@ -109,6 +109,13 @@ export const menuSections: MenuSection[] = [
         icon: SlidersHorizontal,
         requiredPermission: 'assessment-settings.read',
       },
+      {
+        key: 'persis-rapor-settings',
+        title: 'menu.persisRaporSettings',
+        url: '/pengaturan/rapor-persis',
+        icon: SlidersHorizontal,
+        requiredPermission: 'report-cards.update',
+      },
     ],
   },
   {

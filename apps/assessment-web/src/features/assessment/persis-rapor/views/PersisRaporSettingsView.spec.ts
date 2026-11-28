@@ -1,8 +1,10 @@
 // @vitest-environment happy-dom
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import PersisRaporSettingsView from './PersisRaporSettingsView.vue'
 import { persisRaporApi } from '../api/persisRaporApi'
+import { classroomApi } from '@/features/lookup/classroom'
+import { subjectApi } from '@/features/lookup/subject'
 
 const settings = {
   schoolAddress: 'Jl. Contoh',
@@ -18,6 +20,15 @@ const settings = {
 }
 
 describe('PersisRaporSettingsView', () => {
+  beforeEach(() => {
+    vi.spyOn(classroomApi, 'getClassrooms').mockResolvedValue({
+      data: { data: [], meta: {} },
+    } as never)
+    vi.spyOn(subjectApi, 'getSubjects').mockResolvedValue({
+      data: { data: [], meta: {} },
+    } as never)
+  })
+
   it('shows the stored subject predicate bands', async () => {
     vi.spyOn(persisRaporApi, 'getSettings').mockResolvedValue({
       data: { data: structuredClone(settings) },

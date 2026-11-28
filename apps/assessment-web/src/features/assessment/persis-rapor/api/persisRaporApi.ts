@@ -1,7 +1,13 @@
 import api from '@mts241alikhlash/web-shared/utils/api'
 import type { ApiSingleResponse } from '@mts241alikhlash/web-shared/types/api'
 
+import type { LayoutEntry } from '../layout/layoutRows'
+
 export type ScalePredicate = 'A' | 'B' | 'C' | 'D'
+
+export interface SubjectLayoutResponse {
+  entries: LayoutEntry[]
+}
 
 export interface ScaleBand {
   minScore: number
@@ -26,6 +32,15 @@ export const persisRaporApi = {
     api.put<ApiSingleResponse<PersisRaporSettings>>(
       '/persis-rapor/settings',
       settings,
+    ),
+  getLayout: (gradeId: string) =>
+    api.get<ApiSingleResponse<SubjectLayoutResponse>>(
+      `/persis-rapor/grades/${gradeId}/subject-layout`,
+    ),
+  saveLayout: (gradeId: string, entries: LayoutEntry[]) =>
+    api.put<ApiSingleResponse<SubjectLayoutResponse>>(
+      `/persis-rapor/grades/${gradeId}/subject-layout`,
+      { entries },
     ),
   downloadClassPdf: (classroomId: string, semesterId?: string) =>
     api.get<Blob>(`/persis-rapor/classrooms/${classroomId}/pdf`, {
