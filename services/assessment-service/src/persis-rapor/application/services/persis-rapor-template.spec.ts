@@ -72,6 +72,36 @@ describe('buildPersisRaporHtml', () => {
     expect(html).toContain('a. Tafsir')
   })
 
+  it('prints the Nilai Angka as a whole number, rounded half up, like its spelled form', () => {
+    const subject = data.students[0].groups[0].entries[0].subject
+    const html = buildPersisRaporHtml({
+      ...data,
+      students: [
+        {
+          ...data.students[0],
+          groups: [
+            {
+              ...data.students[0].groups[0],
+              entries: [
+                {
+                  ...data.students[0].groups[0].entries[0],
+                  subject: {
+                    ...subject,
+                    score: 77.5,
+                    words: 'tujuh puluh delapan',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    })
+
+    expect(html).toContain('<td class="center">78</td>')
+    expect(html).not.toContain('77.50')
+  })
+
   it('escapes student names and leaves the promotion line out when there is none', () => {
     const html = buildPersisRaporHtml({
       ...data,

@@ -28,7 +28,7 @@ function subjectRow(
     : escapeHtml(subject.name)
   return `<td class="center">${number}</td>
             <td>${label}</td>
-            <td class="center">${subject.score.toFixed(2)}</td>
+            <td class="center">${Math.round(subject.score)}</td>
             <td>${escapeHtml(subject.words)}</td>
             <td class="center">${subject.classAverage === null ? '-' : subject.classAverage.toFixed(2)}</td>`
 }
