@@ -28,16 +28,14 @@ function setup(
     create: vi.fn().mockResolvedValue({ id: 'item-new' }),
   }
   const academicLookup = {
-    listTeachingAssignments: vi
-      .fn()
-      .mockResolvedValue([
-        {
-          id: TA,
-          classroomId: 'cls-1',
-          subjectId: 'sub-1',
-          semesterId: 'sem-1',
-        },
-      ]),
+    listTeachingAssignments: vi.fn().mockResolvedValue([
+      {
+        id: TA,
+        classroomId: 'cls-1',
+        subjectId: 'sub-1',
+        semesterId: 'sem-1',
+      },
+    ]),
   }
   const enrollmentLookup = {
     listByClassroom: vi
