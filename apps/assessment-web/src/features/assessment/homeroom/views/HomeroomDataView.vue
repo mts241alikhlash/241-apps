@@ -8,6 +8,7 @@ import {
   type PredicateLetter,
 } from '../api/homeroomApi'
 import { useDirtyState } from '../composables/useDirtyState'
+import { persisRaporApi } from '../../persis-rapor/api/persisRaporApi'
 
 const PERSONALITY = [
   ['worshipConduct', 'Kelakuan: ketaatan beribadah'],
@@ -57,6 +58,35 @@ async function save() {
   }
 }
 
+function openPdf(blob: Blob) {
+  window.open(URL.createObjectURL(blob), '_blank', 'noopener')
+}
+
+async function printClass() {
+  error.value = null
+  try {
+    openPdf((await persisRaporApi.downloadClassPdf(classroomId.value)).data)
+  } catch {
+    error.value = 'Rapor Persis tidak dapat dicetak. Coba lagi.'
+  }
+}
+
+async function printStudent(student: HomeroomStudent) {
+  error.value = null
+  try {
+    openPdf(
+      (
+        await persisRaporApi.downloadStudentPdf(
+          classroomId.value,
+          student.enrollmentId,
+        )
+      ).data,
+    )
+  } catch {
+    error.value = 'Rapor Persis tidak dapat dicetak. Coba lagi.'
+  }
+}
+
 function addExtracurricular(student: HomeroomStudent) {
   student.extracurriculars.push({ name: '', score: null, grade: null })
 }
@@ -79,12 +109,21 @@ onMounted(() => {
   <div class="space-y-6 p-4">
     <div class="flex items-center justify-between gap-2">
       <h1 class="text-xl font-semibold">Data Rapor Wali Kelas</h1>
-      <Button
-        :disabled="!isDirty || saving"
-        @click="save"
-      >
-        {{ saving ? 'Menyimpan...' : 'Simpan Semua' }}
-      </Button>
+      <div class="flex gap-2">
+        <Button
+          variant="outline"
+          :disabled="!classroomId"
+          @click="printClass"
+        >
+          Cetak Rapor Persis Kelas
+        </Button>
+        <Button
+          :disabled="!isDirty || saving"
+          @click="save"
+        >
+          {{ saving ? 'Menyimpan...' : 'Simpan Semua' }}
+        </Button>
+      </div>
     </div>
 
     <p
@@ -113,6 +152,13 @@ onMounted(() => {
         <span class="text-sm text-muted-foreground">{{
           student.studentNis
         }}</span>
+        <Button
+          variant="outline"
+          class="ml-2"
+          @click="printStudent(student)"
+        >
+          Cetak Rapor Persis
+        </Button>
       </h2>
 
       <div>

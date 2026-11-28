@@ -6,6 +6,7 @@ import { examScoreRoutes } from '@/features/exam-score'
 import { attendanceRoutes } from '@/features/assessment/attendance'
 import { myDashboardRoutes } from '@/features/assessment/my-dashboard'
 import { homeroomRoutes } from '@/features/assessment/homeroom/routes'
+import { persisRaporRoutes } from '@/features/assessment/persis-rapor/routes'
 import { raporRoutes } from '@/features/assessment/rapor/routes'
 import { rdmRoutes } from '@/features/assessment/rdm'
 import { studentScoreRoutes } from '@/features/assessment/student-score'
@@ -28,6 +29,7 @@ export const routes: RouteRecordRaw[] = [
       ...examScoreRoutes,
       ...raporRoutes,
       ...homeroomRoutes,
+      ...persisRaporRoutes,
       ...rdmRoutes,
       ...attendanceRoutes,
       ...profileRoutes,
