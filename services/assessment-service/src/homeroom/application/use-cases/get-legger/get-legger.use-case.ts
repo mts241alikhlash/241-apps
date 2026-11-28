@@ -40,7 +40,6 @@ export interface Legger {
   students: LeggerStudent[]
 }
 
-/** Dense rank, highest value first: ties share a rank and the next rank is consecutive. */
 export function denseRank(values: (number | null)[]): (number | null)[] {
   const distinct = [
     ...new Set(values.filter((v): v is number => v !== null)),
