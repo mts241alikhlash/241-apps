@@ -20,6 +20,9 @@ import {
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger'
 
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
+import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
+import { teachingActorOf } from './teaching-actor.js'
+import type { AuthenticatedUser } from '@mts241alikhlash/nest-core/types'
 
 import { CreateAssessmentItemDto } from './dto/request/create-assessment-item.dto.js'
 import { UpdateAssessmentItemDto } from './dto/request/update-assessment-item.dto.js'
@@ -69,9 +72,10 @@ export class AssessmentItemController {
   @ApiOperation({ summary: 'Create assessment item' })
   async create(
     @Body() dto: CreateAssessmentItemDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<AssessmentItemResponseDto> {
     return AssessmentItemResponseDto.fromDomain(
-      await this.createUC.execute(dto),
+      await this.createUC.execute(dto, teachingActorOf(user)),
     )
   }
 
@@ -82,9 +86,10 @@ export class AssessmentItemController {
   async update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateAssessmentItemDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<AssessmentItemResponseDto> {
     return AssessmentItemResponseDto.fromDomain(
-      await this.updateUC.execute(id, dto),
+      await this.updateUC.execute(id, dto, teachingActorOf(user)),
     )
   }
 
@@ -93,7 +98,10 @@ export class AssessmentItemController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete assessment item' })
   @ApiParam({ name: 'id', format: 'uuid' })
-  async remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
-    await this.deleteUC.execute(id)
+  async remove(
+    @Param('id', ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthenticatedUser,
+  ): Promise<void> {
+    await this.deleteUC.execute(id, teachingActorOf(user))
   }
 }

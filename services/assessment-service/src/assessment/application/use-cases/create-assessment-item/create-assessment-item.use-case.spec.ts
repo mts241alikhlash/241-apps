@@ -1,8 +1,10 @@
-import { BadRequestException } from '@nestjs/common'
+import { BadRequestException, ForbiddenException } from '@nestjs/common'
 import { AssessmentType } from '@mts241alikhlash/nest-core/domain'
 import { plainToInstance } from 'class-transformer'
 import { validate } from 'class-validator'
 import type { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import type { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import type { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import type {
   AssessmentItemWithDetails,
   CreateAssessmentItemRepositoryInput,
@@ -95,16 +97,64 @@ describe('CreateAssessmentItemUseCase', () => {
     deletedAt: null,
   }
 
-  function makeUseCase(initial: AssessmentItemWithDetails[] = []) {
+  function makeUseCase(
+    initial: AssessmentItemWithDetails[] = [],
+    teaches = true,
+  ) {
     const { items, repository } = makeFakeRepository(initial)
     const academicLookup = {
       teachingAssignmentExists: vi.fn().mockResolvedValue(true),
     } as unknown as IAcademicLookupPort
+    const employeeIdentity = {
+      findEmployeeIdByUserId: vi.fn().mockResolvedValue('emp-1'),
+    } as unknown as IEmployeeIdentityReadPort
+    const gradingScope = {
+      teachesTeachingAssignment: vi.fn().mockResolvedValue(teaches),
+    } as unknown as IGradingScopeReadPort
+    const real = new CreateAssessmentItemUseCase(
+      repository,
+      academicLookup,
+      employeeIdentity,
+      gradingScope,
+    )
     return {
       items,
-      useCase: new CreateAssessmentItemUseCase(repository, academicLookup),
+      real,
+      useCase: {
+        execute: (
+          input: Parameters<CreateAssessmentItemUseCase['execute']>[0],
+        ) => real.execute(input, { userId: 'user-1', manageAll: false }),
+      },
     }
   }
+
+  it('lets a manager of all scores add items to any class', async () => {
+    const { items, real } = makeUseCase([], false)
+
+    await real.execute(
+      {
+        teachingAssignmentId: TA_ID_2,
+        name: 'Tugas 2',
+        type: AssessmentType.ASSIGNMENT,
+      },
+      { userId: 'user-1', manageAll: true },
+    )
+
+    expect(items).toHaveLength(1)
+  })
+
+  it('refuses to create an item in a teaching assignment the caller does not teach', async () => {
+    const { useCase, items } = makeUseCase([], false)
+
+    await expect(
+      useCase.execute({
+        teachingAssignmentId: TA_ID_2,
+        name: 'Tugas 2',
+        type: AssessmentType.ASSIGNMENT,
+      }),
+    ).rejects.toThrow(ForbiddenException)
+    expect(items).toHaveLength(0)
+  })
 
   it('rejects a name that differs only in case and spaces from another item of the same teaching assignment', async () => {
     const { useCase, items } = makeUseCase([existingItem])
