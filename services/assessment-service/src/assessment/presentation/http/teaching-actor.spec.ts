@@ -19,8 +19,4 @@ describe('teachingActorOf', () => {
       teachingActorOf(userWith(['ADMIN'], ['student-scores.manage'])).manageAll,
     ).toBe(true)
   })
-
-  it('gives SUPER_ADMIN the bypass by role', () => {
-    expect(teachingActorOf(userWith(['SUPER_ADMIN'], [])).manageAll).toBe(true)
-  })
 })

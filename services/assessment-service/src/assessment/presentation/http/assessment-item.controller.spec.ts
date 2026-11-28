@@ -68,7 +68,11 @@ describe('AssessmentItemController', () => {
         type: AssessmentType.DAILY,
       }
       mockCreate.execute.mockResolvedValue({ id: 'new' })
-      await controller.create(dto, { id: 'user-1' } as AuthenticatedUser)
+      await controller.create(dto, {
+        id: 'user-1',
+        roles: [],
+        permissions: [],
+      } as unknown as AuthenticatedUser)
       expect(mockCreate.execute).toHaveBeenCalledWith(dto, {
         userId: 'user-1',
         manageAll: false,
@@ -93,7 +97,11 @@ describe('AssessmentItemController', () => {
   describe('remove', () => {
     it('should delegate to DeleteAssessmentItemUseCase', async () => {
       mockDelete.execute.mockResolvedValue(undefined)
-      await controller.remove('ai-1', { id: 'user-1' } as AuthenticatedUser)
+      await controller.remove('ai-1', {
+        id: 'user-1',
+        roles: [],
+        permissions: [],
+      } as unknown as AuthenticatedUser)
       expect(mockDelete.execute).toHaveBeenCalledWith('ai-1', {
         userId: 'user-1',
         manageAll: false,
