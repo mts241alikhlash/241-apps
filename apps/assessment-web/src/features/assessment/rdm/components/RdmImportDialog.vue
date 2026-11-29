@@ -63,7 +63,7 @@ const canConfirm = computed(
 )
 
 function handleFileChange(event: Event) {
-  const input = event.target as HTMLInputElement | null
+  const input = event.target instanceof HTMLInputElement ? event.target : null
   const file = input?.files?.[0] ?? null
   void importer.setFile(file)
 }

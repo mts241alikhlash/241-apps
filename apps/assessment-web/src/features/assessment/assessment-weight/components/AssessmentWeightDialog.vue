@@ -17,11 +17,12 @@ import {
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { CheckCircle2, Loader2, RotateCcw } from '@lucide/vue'
 import { computed, watch } from 'vue'
+import type { AssessmentType } from '@/features/assessment/assessment-item'
 import { useAssessmentWeights } from '../composables/useAssessmentWeights'
 import {
   ASSESSMENT_TYPE_LABELS,
-  ASSESSMENT_TYPE_ORDER,
   ASSESSMENT_WEIGHT_TOTAL,
+  WEIGHT_TYPES,
 } from '../types'
 
 const props = defineProps<{
@@ -64,7 +65,7 @@ const formSchema = toTypedSchema(
     })
     .refine(
       (vals) =>
-        ASSESSMENT_TYPE_ORDER.reduce((sum, type) => sum + vals[type], 0) ===
+        WEIGHT_TYPES.reduce((sum, type) => sum + vals[type], 0) ===
         ASSESSMENT_WEIGHT_TOTAL,
       { message: 'Total bobot harus 100%.', path: ['FINAL'] },
     ),
@@ -91,7 +92,7 @@ watch(
   { immediate: true },
 )
 
-const TYPE_COLORS: Record<string, string> = {
+const TYPE_COLORS: Record<AssessmentType, string> = {
   DAILY: 'bg-info',
   ASSIGNMENT: 'bg-success',
   PRACTICAL: 'bg-warning',
@@ -100,7 +101,7 @@ const TYPE_COLORS: Record<string, string> = {
 }
 
 const TYPE_BADGE_VARIANTS: Record<
-  string,
+  AssessmentType,
   'info' | 'success' | 'warning' | 'secondary' | 'destructive'
 > = {
   DAILY: 'info',
@@ -110,7 +111,7 @@ const TYPE_BADGE_VARIANTS: Record<
   FINAL: 'destructive',
 }
 
-const SAMPLE_SCORES: Record<string, number> = {
+const SAMPLE_SCORES: Record<AssessmentType, number> = {
   DAILY: 80,
   ASSIGNMENT: 75,
   PRACTICAL: 85,
@@ -119,7 +120,7 @@ const SAMPLE_SCORES: Record<string, number> = {
 }
 
 const usedTypes = computed(() =>
-  ASSESSMENT_TYPE_ORDER.filter((type) => weights.value[type] > 0),
+  WEIGHT_TYPES.filter((type) => weights.value[type] > 0),
 )
 
 const sampleResult = computed(() => {
@@ -131,10 +132,7 @@ const sampleResult = computed(() => {
   return (sum / 100).toFixed(1)
 })
 
-function setWeight(
-  type: (typeof ASSESSMENT_TYPE_ORDER)[number],
-  value: number,
-) {
+function setWeight(type: AssessmentType, value: number) {
   weights.value = {
     ...weights.value,
     [type]: Math.min(Math.max(value, 0), 100),
@@ -208,7 +206,7 @@ const onSubmit = handleSubmit(async (values) => {
                 </Button>
               </div>
               <div
-                v-for="type in ASSESSMENT_TYPE_ORDER"
+                v-for="type in WEIGHT_TYPES"
                 :key="type"
                 class="flex items-center gap-2"
               >

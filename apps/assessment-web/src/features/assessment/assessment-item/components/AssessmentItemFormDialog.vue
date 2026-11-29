@@ -3,6 +3,9 @@ import { computed, toRefs } from 'vue'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment/types'
 import { useAssessmentItemForm } from '../composables/useAssessmentItemForm'
+import type { ClassroomOption } from '../constants/category'
+import { gradeIdOf } from '@/features/lookup/classroom'
+import { ASSESSMENT_TYPES, ASSESSMENT_TYPE_LABELS } from '../constants/types'
 import type { AssessmentItem } from '../types'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -26,16 +29,6 @@ import {
 import { FormControl, FloatingField } from '@mts241alikhlash/ui/form'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { AlertCircle, AlertTriangle, Loader2 } from '@lucide/vue'
-
-interface ClassroomOption {
-  id: string
-  code?: string
-  name: string | null
-  gradeId?: string
-  grade?: { level: number; name: string } | null
-  classroomLevelId?: string
-  classroomLevel?: { level?: number; name: string } | null
-}
 
 const props = defineProps<{
   open: boolean
@@ -61,16 +54,10 @@ const open = computed({
 
 const { editData } = toRefs(props)
 
-const allAssessmentTypeOptions: {
-  value: AssessmentItem['type']
-  label: string
-}[] = [
-  { value: 'DAILY', label: 'Harian' },
-  { value: 'ASSIGNMENT', label: 'Tugas' },
-  { value: 'PRACTICAL', label: 'Praktikum' },
-  { value: 'MIDTERM', label: 'UTS' },
-  { value: 'FINAL', label: 'UAS' },
-]
+const allAssessmentTypeOptions = ASSESSMENT_TYPES.map((value) => ({
+  value,
+  label: ASSESSMENT_TYPE_LABELS[value],
+}))
 
 const assessmentTypeOptions = computed(() => {
   if (!props.allowedTypes?.length) return allAssessmentTypeOptions
@@ -84,10 +71,6 @@ const isExamOnly = computed(
     Boolean(props.allowedTypes?.length) &&
     props.allowedTypes!.every((t) => t === 'MIDTERM' || t === 'FINAL'),
 )
-
-function gradeIdOf(classroom: ClassroomOption): string {
-  return classroom.gradeId ?? classroom.classroomLevelId ?? ''
-}
 
 function gradeIdForClassroom(classroomId: string | null): string | null {
   if (!classroomId) {
@@ -389,7 +372,7 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
             name="material"
             label="Ringkasan TP/Lingkup Materi"
           >
-            <div class="content-start space-y-1">
+            <div class="content-start">
               <FormControl>
                 <Textarea
                   rows="3"
@@ -398,9 +381,6 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
                   @update:model-value="(v) => handleChange(String(v))"
                 />
               </FormControl>
-              <p class="text-right text-control text-muted-foreground">
-                Opsional · {{ String(value ?? '').length }}/500
-              </p>
             </div>
           </FloatingField>
 
@@ -431,8 +411,8 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
                 <FormControl>
                   <Input
                     type="number"
-                    min="0"
-                    max="1000"
+                    min="1"
+                    max="100"
                     :model-value="value"
                     @update:model-value="(v) => handleChange(Number(v))"
                   />
@@ -446,7 +426,7 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
             name="kktp"
             label="Nilai Batas Ketercapaian (KKTP)"
           >
-            <div class="content-start space-y-1">
+            <div class="content-start">
               <FormControl>
                 <Input
                   type="number"
@@ -464,9 +444,6 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
                   "
                 />
               </FormControl>
-              <p class="text-control text-muted-foreground">
-                Opsional, bilangan bulat 0–100.
-              </p>
             </div>
           </FloatingField>
 

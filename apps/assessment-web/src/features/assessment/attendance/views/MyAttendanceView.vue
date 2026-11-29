@@ -28,6 +28,7 @@ import {
 import { computed, onMounted, ref, useId } from 'vue'
 import { toast } from 'vue-sonner'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { attendanceApi } from '../api/attendanceApi'
 import type { Attendance, AttendanceStatus } from '../types'
 
@@ -292,7 +293,9 @@ function handleDayClick(day: CalendarDayCell) {
 async function load() {
   loading.value = true
   try {
-    const res = await attendanceApi.getMyAttendances({ limit: 500 })
+    const res = await attendanceApi.getMyAttendances({
+      limit: PAGINATION.CHILD_ENTITY_LIMIT,
+    })
     rows.value = res.data?.data ?? []
   } catch (error: unknown) {
     rows.value = []

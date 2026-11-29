@@ -56,6 +56,7 @@ export class FakeExamScoreRepository extends IExamScoreRepository {
   findPage(query: ExamScoreQuery) {
     const rows = [...this.rows.values()]
       .filter((row) => !query.semesterId || row.semesterId === query.semesterId)
+      .filter((row) => !query.gradeId || row.gradeId === query.gradeId)
       .filter(
         (row) => !query.classroomId || row.classroomId === query.classroomId,
       )

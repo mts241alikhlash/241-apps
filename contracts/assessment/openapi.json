@@ -1388,6 +1388,15 @@
             }
           },
           {
+            "name": "gradeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "name": "classroomId",
             "required": false,
             "in": "query",
@@ -2928,9 +2937,9 @@
         ]
       }
     },
-    "/persis-rapor/settings": {
+    "/rapor-format/settings": {
       "get": {
-        "operationId": "PersisRaporController_findSettings",
+        "operationId": "RaporFormatController_findSettings",
         "parameters": [],
         "responses": {
           "200": {
@@ -2949,7 +2958,7 @@
                       "example": "Success"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/PersisRaporSettingsResponseDto"
+                      "$ref": "#/components/schemas/RaporFormatSettingsResponseDto"
                     }
                   }
                 }
@@ -2962,20 +2971,20 @@
             "bearer": []
           }
         ],
-        "summary": "School-wide Persis rapor settings",
+        "summary": "School-wide rapor format settings",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       },
       "put": {
-        "operationId": "PersisRaporController_updateSettings",
+        "operationId": "RaporFormatController_updateSettings",
         "parameters": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SavePersisRaporSettingsDto"
+                "$ref": "#/components/schemas/SaveRaporFormatSettingsDto"
               }
             }
           }
@@ -2997,7 +3006,7 @@
                       "example": "Success"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/PersisRaporSettingsResponseDto"
+                      "$ref": "#/components/schemas/RaporFormatSettingsResponseDto"
                     }
                   }
                 }
@@ -3010,15 +3019,15 @@
             "bearer": []
           }
         ],
-        "summary": "Replace the Persis rapor settings",
+        "summary": "Replace the rapor format settings",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       }
     },
-    "/persis-rapor/grades/{gradeId}/subject-layout": {
+    "/rapor-format/grades/{gradeId}/subject-layout": {
       "get": {
-        "operationId": "PersisRaporController_findLayout",
+        "operationId": "RaporFormatController_findLayout",
         "parameters": [
           {
             "name": "gradeId",
@@ -3062,11 +3071,11 @@
         ],
         "summary": "Bidang Kajian placement of the subjects of a grade",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       },
       "put": {
-        "operationId": "PersisRaporController_updateLayout",
+        "operationId": "RaporFormatController_updateLayout",
         "parameters": [
           {
             "name": "gradeId",
@@ -3120,13 +3129,13 @@
         ],
         "summary": "Replace the Bidang Kajian placement of the subjects of a grade",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       }
     },
-    "/persis-rapor/classrooms/{classroomId}/data": {
+    "/rapor-format/classrooms/{classroomId}/data": {
       "get": {
-        "operationId": "PersisRaporController_findClassData",
+        "operationId": "RaporFormatController_findClassData",
         "parameters": [
           {
             "name": "classroomId",
@@ -3165,7 +3174,7 @@
                       "example": "Success"
                     },
                     "data": {
-                      "$ref": "#/components/schemas/PersisRaporDataResponseDto"
+                      "$ref": "#/components/schemas/RaporFormatDataResponseDto"
                     }
                   }
                 }
@@ -3178,15 +3187,15 @@
             "bearer": []
           }
         ],
-        "summary": "Persis rapor data of every student of a class (homeroom teacher or admin)",
+        "summary": "Rapor format data of every student of a class (homeroom teacher or admin)",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       }
     },
-    "/persis-rapor/classrooms/{classroomId}/pdf": {
+    "/rapor-format/classrooms/{classroomId}/pdf": {
       "get": {
-        "operationId": "PersisRaporController_classPdf",
+        "operationId": "RaporFormatController_classPdf",
         "parameters": [
           {
             "name": "classroomId",
@@ -3210,7 +3219,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Persis rapor PDF",
+            "description": "Rapor PDF",
             "content": {
               "application/json": {
                 "schema": {
@@ -3238,15 +3247,15 @@
             "bearer": []
           }
         ],
-        "summary": "Persis rapor PDF of a whole class, one page per student",
+        "summary": "Rapor PDF of a whole class, one page per student",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       }
     },
-    "/persis-rapor/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+    "/rapor-format/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
       "get": {
-        "operationId": "PersisRaporController_studentPdf",
+        "operationId": "RaporFormatController_studentPdf",
         "parameters": [
           {
             "name": "classroomId",
@@ -3279,7 +3288,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Persis rapor PDF",
+            "description": "Rapor PDF",
             "content": {
               "application/json": {
                 "schema": {
@@ -3307,9 +3316,9 @@
             "bearer": []
           }
         ],
-        "summary": "Persis rapor PDF of one student of a class",
+        "summary": "Rapor PDF of one student of a class",
         "tags": [
-          "PersisRapor"
+          "RaporFormat"
         ]
       }
     },
@@ -3794,6 +3803,60 @@
         ]
       }
     },
+    "/homeroom/classrooms": {
+      "get": {
+        "operationId": "HomeroomController_findClassrooms",
+        "parameters": [
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HomeroomClassroomResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Classrooms the caller is homeroom teacher of, for one term",
+        "tags": [
+          "Homeroom"
+        ]
+      }
+    },
     "/homeroom/classrooms/{classroomId}/legger": {
       "get": {
         "operationId": "HomeroomController_findLegger",
@@ -3987,7 +4050,7 @@
   "info": {
     "title": "Assessment Service API",
     "description": "Assessment Service",
-    "version": "0.1.7",
+    "version": "0.1.8",
     "contact": {}
   },
   "tags": [],
@@ -6542,7 +6605,7 @@
           "label"
         ]
       },
-      "PersisRaporSettingsResponseDto": {
+      "RaporFormatSettingsResponseDto": {
         "type": "object",
         "properties": {
           "schoolAddress": {
@@ -6611,7 +6674,7 @@
           "label"
         ]
       },
-      "SavePersisRaporSettingsDto": {
+      "SaveRaporFormatSettingsDto": {
         "type": "object",
         "properties": {
           "schoolAddress": {
@@ -6750,7 +6813,7 @@
           "entries"
         ]
       },
-      "PersisRaporDataResponseDto": {
+      "RaporFormatDataResponseDto": {
         "type": "object",
         "properties": {
           "classroomId": {
@@ -7647,6 +7710,39 @@
         "required": [
           "sumatifTypes",
           "sasType"
+        ]
+      },
+      "HomeroomClassroomResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code"
+        ]
+      },
+      "HomeroomClassroomListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomClassroomResponseDto"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "LeggerSubjectResponseDto": {

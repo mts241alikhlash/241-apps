@@ -33,6 +33,7 @@ export class ListExamScoresUseCase {
       page: number
       limit: number
       semesterId?: string
+      gradeId?: string
       classroomId?: string
       subjectId?: string
     },
@@ -62,6 +63,7 @@ export class ListExamScoresUseCase {
       page: query.page,
       limit: query.limit,
       semesterId,
+      gradeId: query.gradeId,
       classroomId: query.classroomId,
       subjectId: query.subjectId,
       pairs,

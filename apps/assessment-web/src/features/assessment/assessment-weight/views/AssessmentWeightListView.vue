@@ -1,7 +1,17 @@
 <script setup lang="ts">
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+  EVERY_SUBJECT,
+} from '@/features/lookup/teaching-assignment'
+import {
+  buildGradeFilterOptions,
+  filterClassroomsByGrade,
+  gradeIdOf,
+} from '@/features/lookup/classroom'
+import { reconcileFilter } from '@/features/lookup'
 import {
   useAssessmentItem,
   type AssessmentType,
@@ -36,6 +46,7 @@ import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { computed, onMounted, ref, useId, watch } from 'vue'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
+import { emptyWeightMap } from '../types'
 import AssessmentWeightDialog from '../components/AssessmentWeightDialog.vue'
 import {
   createAssessmentWeightColumns,
@@ -55,7 +66,7 @@ const {
   fetchAssignmentsForSemester,
 } = useAssessmentItem()
 
-const EVERY_SUBJECT = '__all__'
+const selectedGradeId = ref<string>(EVERY_GRADE)
 const selectedClassroomId = ref<string>(EVERY_CLASSROOM)
 const selectedSubjectId = ref<string>(EVERY_SUBJECT)
 
@@ -75,15 +86,20 @@ const weightsByAssignment = ref<Record<string, Record<AssessmentType, number>>>(
   {},
 )
 
-function emptyWeightMap(): Record<AssessmentType, number> {
-  return {
-    DAILY: 0,
-    ASSIGNMENT: 0,
-    PRACTICAL: 0,
-    MIDTERM: 0,
-    FINAL: 0,
-  }
-}
+const gradeFilterOptions = computed<FilterOption[]>(() =>
+  buildGradeFilterOptions(
+    classrooms.value,
+    new Set(
+      assignments.value
+        .filter(
+          (a) =>
+            selectedSubjectId.value === EVERY_SUBJECT ||
+            a.subjectId === selectedSubjectId.value,
+        )
+        .map((a) => a.classroomId),
+    ),
+  ),
+)
 
 const classroomFilterOptions = computed<FilterOption[]>(() => {
   const allowed = new Set(
@@ -95,9 +111,11 @@ const classroomFilterOptions = computed<FilterOption[]>(() => {
       )
       .map((a) => a.classroomId),
   )
-  return classrooms.value
-    .filter((c) => allowed.has(c.id))
-    .map((c) => ({ value: c.id, label: c.code ?? '-' }))
+  return filterClassroomsByGrade(
+    classrooms.value.filter((c) => allowed.has(c.id)),
+    selectedGradeId.value,
+    EVERY_GRADE,
+  ).map((c) => ({ value: c.id, label: c.code ?? '-' }))
 })
 
 const subjectFilterOptions = computed<FilterOption[]>(() => {
@@ -105,8 +123,11 @@ const subjectFilterOptions = computed<FilterOption[]>(() => {
     assignments.value
       .filter(
         (a) =>
-          selectedClassroomId.value === EVERY_CLASSROOM ||
-          a.classroomId === selectedClassroomId.value,
+          (selectedGradeId.value === EVERY_GRADE ||
+            gradeIdOf(classrooms.value.find((c) => c.id === a.classroomId)) ===
+              selectedGradeId.value) &&
+          (selectedClassroomId.value === EVERY_CLASSROOM ||
+            a.classroomId === selectedClassroomId.value),
       )
       .map((a) => a.subjectId),
   )
@@ -115,6 +136,7 @@ const subjectFilterOptions = computed<FilterOption[]>(() => {
     .map((s) => ({ value: s.id, label: s.name }))
 })
 
+const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
 const hasClassroomChoice = computed(
   () => classroomFilterOptions.value.length > 1,
 )
@@ -124,6 +146,13 @@ const semesterModel = computed({
   get: () => selectedSemesterId.value ?? '',
   set: (value: string) => {
     selectedSemesterId.value = value || null
+  },
+})
+
+const gradeModel = computed({
+  get: () => selectedGradeId.value,
+  set: (value: string) => {
+    selectedGradeId.value = value || EVERY_GRADE
   },
 })
 
@@ -147,6 +176,9 @@ const subjectById = computed(
 const classroomById = computed(
   () => new Map(classrooms.value.map((c) => [c.id, c.code ?? c.name ?? '-'])),
 )
+const classroomObjectById = computed(
+  () => new Map(classrooms.value.map((c) => [c.id, c])),
+)
 
 const filteredRows = computed<AssessmentWeightRow[]>(() => {
   if (!selectedSemesterId.value) return []
@@ -154,6 +186,9 @@ const filteredRows = computed<AssessmentWeightRow[]>(() => {
   return assignments.value
     .filter(
       (a) =>
+        (selectedGradeId.value === EVERY_GRADE ||
+          gradeIdOf(classroomObjectById.value.get(a.classroomId)) ===
+            selectedGradeId.value) &&
         (selectedClassroomId.value === EVERY_CLASSROOM ||
           a.classroomId === selectedClassroomId.value) &&
         (selectedSubjectId.value === EVERY_SUBJECT ||
@@ -187,6 +222,9 @@ const pagedRows = computed(() => {
 
 const activeFiltersCount = computed(() => {
   let count = 0
+  if (hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) {
+    count += 1
+  }
   if (
     hasClassroomChoice.value &&
     selectedClassroomId.value !== EVERY_CLASSROOM
@@ -278,6 +316,9 @@ function changePageSize(size: number) {
 }
 
 function resetFilters() {
+  if (hasGradeChoice.value) {
+    selectedGradeId.value = EVERY_GRADE
+  }
   if (hasClassroomChoice.value) {
     selectedClassroomId.value = EVERY_CLASSROOM
   }
@@ -286,37 +327,30 @@ function resetFilters() {
   }
 }
 
-function reconcileClassroom(options: FilterOption[]) {
-  if (options.length === 1) {
-    selectedClassroomId.value = options[0].value
-    return
-  }
-  if (
-    selectedClassroomId.value !== EVERY_CLASSROOM &&
-    !options.some((o) => o.value === selectedClassroomId.value)
-  ) {
-    selectedClassroomId.value = EVERY_CLASSROOM
-  }
-}
-
-function reconcileSubject(options: FilterOption[]) {
-  if (options.length === 1) {
-    selectedSubjectId.value = options[0].value
-    return
-  }
-  if (
-    selectedSubjectId.value !== EVERY_SUBJECT &&
-    !options.some((o) => o.value === selectedSubjectId.value)
-  ) {
-    selectedSubjectId.value = EVERY_SUBJECT
-  }
-}
-
-watch(classroomFilterOptions, reconcileClassroom, { immediate: true })
-watch(subjectFilterOptions, reconcileSubject, { immediate: true })
+watch(
+  gradeFilterOptions,
+  (options) => reconcileFilter(selectedGradeId, options, EVERY_GRADE),
+  { immediate: true },
+)
+watch(
+  classroomFilterOptions,
+  (options) => reconcileFilter(selectedClassroomId, options, EVERY_CLASSROOM),
+  { immediate: true },
+)
+watch(
+  subjectFilterOptions,
+  (options) => reconcileFilter(selectedSubjectId, options, EVERY_SUBJECT),
+  { immediate: true },
+)
 
 watch(
-  [search, selectedClassroomId, selectedSubjectId, selectedSemesterId],
+  [
+    search,
+    selectedGradeId,
+    selectedClassroomId,
+    selectedSubjectId,
+    selectedSemesterId,
+  ],
   () => {
     page.value = 1
   },
@@ -333,8 +367,13 @@ watch(selectedSemesterId, async (next) => {
   if (relatedLoading.value) return
   weightsByAssignment.value = {}
   await fetchAssignmentsForSemester(next)
-  reconcileClassroom(classroomFilterOptions.value)
-  reconcileSubject(subjectFilterOptions.value)
+  reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
+  reconcileFilter(
+    selectedClassroomId,
+    classroomFilterOptions.value,
+    EVERY_CLASSROOM,
+  )
+  reconcileFilter(selectedSubjectId, subjectFilterOptions.value, EVERY_SUBJECT)
   await ensurePagedWeightsLoaded()
 })
 
@@ -342,8 +381,17 @@ onMounted(async () => {
   relatedLoading.value = true
   try {
     await fetchRelatedData()
-    reconcileClassroom(classroomFilterOptions.value)
-    reconcileSubject(subjectFilterOptions.value)
+    reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
+    reconcileFilter(
+      selectedClassroomId,
+      classroomFilterOptions.value,
+      EVERY_CLASSROOM,
+    )
+    reconcileFilter(
+      selectedSubjectId,
+      subjectFilterOptions.value,
+      EVERY_SUBJECT,
+    )
   } finally {
     relatedLoading.value = false
   }
@@ -382,6 +430,33 @@ onMounted(async () => {
               v-model:semester-id="semesterModel"
               :semesters="semesters"
             />
+
+            <FloatingLabelField
+              v-if="hasGradeChoice"
+              label="Tingkat"
+              :for="`${filterId}-grade`"
+              class="w-fit min-w-28"
+              floating
+            >
+              <Select v-model="gradeModel">
+                <SelectTrigger
+                  :id="`${filterId}-grade`"
+                  class="w-full"
+                >
+                  <SelectValue placeholder="Semua tingkat" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
+                  <SelectItem
+                    v-for="g in gradeFilterOptions"
+                    :key="g.value"
+                    :value="g.value"
+                  >
+                    {{ g.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
 
             <FloatingLabelField
               v-if="hasClassroomChoice"
@@ -480,7 +555,8 @@ onMounted(async () => {
         <DialogHeader standard>
           <DialogTitle>Filter Bobot Penilaian</DialogTitle>
           <DialogDescription>
-            Pilih periode, kelas, dan mata pelajaran untuk menampilkan data.
+            Pilih periode, tingkat, kelas, dan mata pelajaran untuk menampilkan
+            data.
           </DialogDescription>
         </DialogHeader>
         <DialogBody class="space-y-4">
@@ -489,6 +565,32 @@ onMounted(async () => {
             :semesters="semesters"
             full-width
           />
+
+          <FloatingLabelField
+            v-if="hasGradeChoice"
+            label="Tingkat"
+            :for="`${mobileFilterId}-grade`"
+            floating
+          >
+            <Select v-model="gradeModel">
+              <SelectTrigger
+                :id="`${mobileFilterId}-grade`"
+                class="w-full"
+              >
+                <SelectValue placeholder="Semua tingkat" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
+                <SelectItem
+                  v-for="g in gradeFilterOptions"
+                  :key="g.value"
+                  :value="g.value"
+                >
+                  {{ g.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
 
           <FloatingLabelField
             v-if="hasClassroomChoice"

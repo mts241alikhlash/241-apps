@@ -15,6 +15,7 @@ export interface ExamScoreQuery {
   page: number
   limit: number
   semesterId?: string
+  gradeId?: string
   classroomId?: string
   subjectId?: string
   pairs: { subjectId: string; classroomId: string }[] | null

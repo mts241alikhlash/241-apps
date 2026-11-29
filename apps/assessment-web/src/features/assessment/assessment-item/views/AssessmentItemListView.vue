@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+  EVERY_SUBJECT,
+  EVERY_TYPE,
+} from '@/features/lookup/teaching-assignment'
+import { reconcileFilter } from '@/features/lookup'
 import AssessmentItemFormDialog from '../components/AssessmentItemFormDialog.vue'
 import ExamItemImportDialog from '../components/ExamItemImportDialog.vue'
 import { createAssessmentItemColumns } from '../components/columns'
 import { useAssessmentItem } from '../composables/useAssessmentItem'
-import type { AssessmentItem } from '../types'
+import type { AssessmentItem, AssessmentType } from '../types'
 import {
   RdmFillDialog,
   RdmImportDialog,
@@ -62,6 +68,7 @@ import { useRoute } from 'vue-router'
 import {
   ASSESSMENT_TYPE_LABELS,
   buildGradeFilterOptions,
+  isAssessmentType,
   CATEGORY_TYPES,
   categoryFromRoute,
   compareAssessmentItems,
@@ -97,13 +104,10 @@ const {
   deleteItem,
 } = useAssessmentItem()
 
-const EVERY_GRADE = '__all__'
-const EVERY_SUBJECT = '__all__'
-const EVERY_TYPE = '__all__'
 const selectedGradeId = ref<string>(EVERY_GRADE)
 const taskClassroomId = ref<string>(EVERY_CLASSROOM)
 const taskSubjectId = ref<string>(EVERY_SUBJECT)
-const selectedType = ref<string>(EVERY_TYPE)
+const selectedType = ref<AssessmentType | typeof EVERY_TYPE>(EVERY_TYPE)
 
 const filterId = useId()
 const mobileFilterId = useId()
@@ -197,7 +201,7 @@ const typeFilterOptions = computed<FilterOption[]>(() => {
 const typeModel = computed({
   get: () => selectedType.value,
   set: (value: string) => {
-    selectedType.value = value || EVERY_TYPE
+    selectedType.value = isAssessmentType(value) ? value : EVERY_TYPE
   },
 })
 
@@ -451,48 +455,21 @@ watch(openForm, (isOpen) => {
   }
 })
 
-function reconcileGrade(options: FilterOption[]) {
-  if (options.length === 1) {
-    selectedGradeId.value = options[0].value
-    return
-  }
-  if (
-    selectedGradeId.value !== EVERY_GRADE &&
-    !options.some((o) => o.value === selectedGradeId.value)
-  ) {
-    selectedGradeId.value = EVERY_GRADE
-  }
-}
-
-function reconcileClassroom(options: FilterOption[]) {
-  if (options.length === 1) {
-    taskClassroomId.value = options[0].value
-    return
-  }
-  if (
-    taskClassroomId.value !== EVERY_CLASSROOM &&
-    !options.some((o) => o.value === taskClassroomId.value)
-  ) {
-    taskClassroomId.value = EVERY_CLASSROOM
-  }
-}
-
-function reconcileSubject(options: FilterOption[]) {
-  if (options.length === 1) {
-    taskSubjectId.value = options[0].value
-    return
-  }
-  if (
-    taskSubjectId.value !== EVERY_SUBJECT &&
-    !options.some((o) => o.value === taskSubjectId.value)
-  ) {
-    taskSubjectId.value = EVERY_SUBJECT
-  }
-}
-
-watch(gradeFilterOptions, reconcileGrade, { immediate: true })
-watch(classroomFilterOptions, reconcileClassroom, { immediate: true })
-watch(subjectFilterOptions, reconcileSubject, { immediate: true })
+watch(
+  gradeFilterOptions,
+  (options) => reconcileFilter(selectedGradeId, options, EVERY_GRADE),
+  { immediate: true },
+)
+watch(
+  classroomFilterOptions,
+  (options) => reconcileFilter(taskClassroomId, options, EVERY_CLASSROOM),
+  { immediate: true },
+)
+watch(
+  subjectFilterOptions,
+  (options) => reconcileFilter(taskSubjectId, options, EVERY_SUBJECT),
+  { immediate: true },
+)
 
 watch(category, () => {
   selectedType.value = EVERY_TYPE
@@ -517,9 +494,13 @@ watch(
 watch(selectedSemesterId, async (next) => {
   if (relatedLoading.value) return
   await fetchAssignmentsForSemester(next)
-  reconcileGrade(gradeFilterOptions.value)
-  reconcileClassroom(classroomFilterOptions.value)
-  reconcileSubject(subjectFilterOptions.value)
+  reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
+  reconcileFilter(
+    taskClassroomId,
+    classroomFilterOptions.value,
+    EVERY_CLASSROOM,
+  )
+  reconcileFilter(taskSubjectId, subjectFilterOptions.value, EVERY_SUBJECT)
   if (isFilterReady.value) {
     await handleFilter()
   }
@@ -534,9 +515,13 @@ onMounted(async () => {
   relatedLoading.value = true
   try {
     await fetchRelatedData()
-    reconcileGrade(gradeFilterOptions.value)
-    reconcileClassroom(classroomFilterOptions.value)
-    reconcileSubject(subjectFilterOptions.value)
+    reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
+    reconcileFilter(
+      taskClassroomId,
+      classroomFilterOptions.value,
+      EVERY_CLASSROOM,
+    )
+    reconcileFilter(taskSubjectId, subjectFilterOptions.value, EVERY_SUBJECT)
   } finally {
     relatedLoading.value = false
   }
@@ -935,11 +920,7 @@ onMounted(async () => {
       :initial-subject-id="initialDialogSubjectId"
       :edit-data="editingItem"
       :allowed-types="allowedTypes"
-      :default-type="
-        selectedType !== EVERY_TYPE
-          ? (selectedType as AssessmentItem['type'])
-          : undefined
-      "
+      :default-type="selectedType !== EVERY_TYPE ? selectedType : undefined"
       @save-success="handleFilter"
     />
 

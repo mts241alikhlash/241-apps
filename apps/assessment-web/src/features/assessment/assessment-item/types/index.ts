@@ -1,3 +1,4 @@
+export { ASSESSMENT_TYPES } from './assessment-item'
 export type { AssessmentType, AssessmentItem } from './assessment-item'
 
 export type {

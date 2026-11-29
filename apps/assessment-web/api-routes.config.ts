@@ -21,7 +21,7 @@ export const SERVICE_PREFIXES = {
     '/exam-item-imports',
     '/exam-scores',
     '/homeroom',
-    '/persis-rapor',
+    '/rapor-format',
     '/rapors',
     '/student-scores',
   ],

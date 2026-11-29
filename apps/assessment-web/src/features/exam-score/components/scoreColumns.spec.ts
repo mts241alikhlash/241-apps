@@ -9,6 +9,7 @@ const row: ExamScore = {
   studentName: 'Ahmad Fauzi',
   studentNis: '2024001',
   subjectId: 'math',
+  gradeId: 'g7',
   classroomId: 'c1',
   classroomName: 'VII A',
   semesterId: 'sem',

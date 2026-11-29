@@ -5,6 +5,7 @@ export interface ExamScore {
   studentName: string | null
   studentNis: string | null
   subjectId: string
+  gradeId: string
   classroomId: string
   classroomName: string | null
   semesterId: string
@@ -19,6 +20,7 @@ export interface ExamScoreQuery {
   page?: number
   limit?: number
   semesterId?: string
+  gradeId?: string
   classroomId?: string
   subjectId?: string
 }

@@ -37,6 +37,7 @@ export class ExamScoreController {
         page: query.page ?? 1,
         limit: query.limit ?? 10,
         semesterId: query.semesterId,
+        gradeId: query.gradeId,
         classroomId: query.classroomId,
         subjectId: query.subjectId,
       }),

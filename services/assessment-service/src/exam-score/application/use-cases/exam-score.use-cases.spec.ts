@@ -120,6 +120,19 @@ describe('exam scores', () => {
       expect(page.data.map((row) => row.examSessionId)).toEqual(['ses-3'])
     })
 
+    it('filters by grade id', async () => {
+      const { useCase } = await build([
+        { subjectId: 'math', classroomId: '7a' },
+      ])
+
+      const page = await useCase.execute(
+        reader(['exam-scores.read', 'exam-scores.read-all']),
+        { page: 1, limit: 10, gradeId: 'g7' },
+      )
+
+      expect(page.data.every((row) => row.gradeId === 'g7')).toBe(true)
+    })
+
     it('shows read-all every row without asking about assignments', async () => {
       const { useCase, lookups } = await build([])
 

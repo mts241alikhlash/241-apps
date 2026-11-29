@@ -19,7 +19,7 @@ export default {
     homeroomLegger: 'Legger',
     homeroomRapor: 'Homeroom Rapor Data',
     rdmSettings: 'RDM Settings',
-    persisRaporSettings: 'Persis Rapor Settings',
+    raporFormatSettings: 'Rapor Settings',
     attendance: 'Attendance',
     attendanceInput: 'Record Attendance',
     attendanceRecap: 'Attendance Summary',

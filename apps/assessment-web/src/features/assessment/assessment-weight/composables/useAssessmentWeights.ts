@@ -3,29 +3,20 @@ import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
 import {
-  ASSESSMENT_TYPE_ORDER,
   ASSESSMENT_WEIGHT_TOTAL,
+  WEIGHT_TYPES,
+  emptyWeightMap,
   type AssessmentWeight,
 } from '../types'
 import type { AssessmentType } from '@/features/assessment/assessment-item'
 
-function emptyWeights(): Record<AssessmentType, number> {
-  return {
-    DAILY: 0,
-    ASSIGNMENT: 0,
-    PRACTICAL: 0,
-    MIDTERM: 0,
-    FINAL: 0,
-  }
-}
-
 export function useAssessmentWeights() {
-  const weights = ref<Record<AssessmentType, number>>(emptyWeights())
+  const weights = ref<Record<AssessmentType, number>>(emptyWeightMap())
   const loading = ref(false)
   const isSaving = ref(false)
 
   const total = computed(() =>
-    ASSESSMENT_TYPE_ORDER.reduce((sum, type) => sum + weights.value[type], 0),
+    WEIGHT_TYPES.reduce((sum, type) => sum + weights.value[type], 0),
   )
 
   const isBalanced = computed(
@@ -40,7 +31,7 @@ export function useAssessmentWeights() {
     loading.value = true
     try {
       const res = await assessmentWeightApi.getWeights(teachingAssignmentId)
-      const next = emptyWeights()
+      const next = emptyWeightMap()
       for (const row of res.data?.data ?? []) {
         next[row.type] = Math.round(Number(row.weight) * 100) / 100
       }
@@ -49,7 +40,7 @@ export function useAssessmentWeights() {
       toast.error(
         getIndonesianErrorMessage(error, 'Gagal memuat bobot penilaian.'),
       )
-      weights.value = emptyWeights()
+      weights.value = emptyWeightMap()
     } finally {
       loading.value = false
     }
@@ -60,7 +51,7 @@ export function useAssessmentWeights() {
 
     isSaving.value = true
     try {
-      const payload: AssessmentWeight[] = ASSESSMENT_TYPE_ORDER.map((type) => ({
+      const payload: AssessmentWeight[] = WEIGHT_TYPES.map((type) => ({
         type,
         weight: weights.value[type],
       }))
@@ -81,7 +72,7 @@ export function useAssessmentWeights() {
   }
 
   function applyDefault() {
-    weights.value = { ...emptyWeights(), DAILY: 40, MIDTERM: 30, FINAL: 30 }
+    weights.value = { ...emptyWeightMap(), DAILY: 40, MIDTERM: 30, FINAL: 30 }
   }
 
   return {

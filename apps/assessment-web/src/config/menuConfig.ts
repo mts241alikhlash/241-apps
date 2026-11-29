@@ -110,9 +110,9 @@ export const menuSections: MenuSection[] = [
         requiredPermission: 'assessment-settings.read',
       },
       {
-        key: 'persis-rapor-settings',
-        title: 'menu.persisRaporSettings',
-        url: '/pengaturan/rapor-persis',
+        key: 'rapor-format-settings',
+        title: 'menu.raporFormatSettings',
+        url: '/pengaturan/rapor',
         icon: SlidersHorizontal,
         requiredPermission: 'report-cards.update',
       },

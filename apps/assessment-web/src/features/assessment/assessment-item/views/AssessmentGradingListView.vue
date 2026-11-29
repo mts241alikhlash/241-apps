@@ -3,7 +3,11 @@ import type { ColumnDef } from '@tanstack/vue-table'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { EVERY_CLASSROOM } from '@/features/lookup/teaching-assignment'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+} from '@/features/lookup/teaching-assignment'
+import { reconcileFilter } from '@/features/lookup'
 import { createAssessmentItemColumns } from '../components/columns'
 import { useAssessmentItem } from '../composables/useAssessmentItem'
 import type { AssessmentItem, AssessmentType } from '../types'
@@ -51,6 +55,7 @@ import {
   categoryFromRoute,
   compareAssessmentItems,
   gradeIdOf,
+  isAssessmentType,
   isTypeInCategory,
   summarizeGradingStatus,
 } from '../constants/category'
@@ -104,7 +109,6 @@ const {
   fetchGradingItems,
 } = useAssessmentItem()
 
-const EVERY_GRADE = '__all__'
 const selectedGradeId = ref<string>(EVERY_GRADE)
 const gradingClassroomId = ref<string>(EVERY_CLASSROOM)
 
@@ -123,8 +127,8 @@ const queryValue = (name: string): string | null => {
 }
 
 const activeType = computed<AssessmentType | null>(() => {
-  const raw = queryValue('tipe') as AssessmentType | null
-  if (!raw || !(raw in ASSESSMENT_TYPE_LABELS)) return null
+  const raw = queryValue('tipe')
+  if (!raw || !isAssessmentType(raw)) return null
   return isTypeInCategory(raw, category.value) ? raw : null
 })
 
@@ -685,34 +689,16 @@ async function loadItems() {
   await fetchGradingItems(assignments.value.map((a) => a.id))
 }
 
-function reconcileGrade(options: FilterOption[]) {
-  if (options.length === 1) {
-    selectedGradeId.value = options[0].value
-    return
-  }
-  if (
-    selectedGradeId.value !== EVERY_GRADE &&
-    !options.some((o) => o.value === selectedGradeId.value)
-  ) {
-    selectedGradeId.value = EVERY_GRADE
-  }
-}
-
-function reconcileClassroom(options: FilterOption[]) {
-  if (options.length === 1) {
-    gradingClassroomId.value = options[0].value
-    return
-  }
-  if (
-    gradingClassroomId.value !== EVERY_CLASSROOM &&
-    !options.some((o) => o.value === gradingClassroomId.value)
-  ) {
-    gradingClassroomId.value = EVERY_CLASSROOM
-  }
-}
-
-watch(gradeFilterOptions, reconcileGrade, { immediate: true })
-watch(classroomFilterOptions, reconcileClassroom, { immediate: true })
+watch(
+  gradeFilterOptions,
+  (options) => reconcileFilter(selectedGradeId, options, EVERY_GRADE),
+  { immediate: true },
+)
+watch(
+  classroomFilterOptions,
+  (options) => reconcileFilter(gradingClassroomId, options, EVERY_CLASSROOM),
+  { immediate: true },
+)
 
 watch(category, () => {
   selectedGradeId.value = EVERY_GRADE
@@ -743,8 +729,12 @@ watch(level, () => {
 watch(selectedSemesterId, async (next) => {
   if (relatedLoading.value) return
   await fetchAssignmentsForSemester(next)
-  reconcileGrade(gradeFilterOptions.value)
-  reconcileClassroom(classroomFilterOptions.value)
+  reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
+  reconcileFilter(
+    gradingClassroomId,
+    classroomFilterOptions.value,
+    EVERY_CLASSROOM,
+  )
   if (isFilterReady.value) {
     await loadItems()
   }
@@ -754,8 +744,12 @@ onMounted(async () => {
   relatedLoading.value = true
   try {
     await fetchRelatedData()
-    reconcileGrade(gradeFilterOptions.value)
-    reconcileClassroom(classroomFilterOptions.value)
+    reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
+    reconcileFilter(
+      gradingClassroomId,
+      classroomFilterOptions.value,
+      EVERY_CLASSROOM,
+    )
   } finally {
     relatedLoading.value = false
   }

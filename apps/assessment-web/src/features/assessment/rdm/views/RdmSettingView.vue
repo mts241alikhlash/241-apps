@@ -20,7 +20,8 @@ import {
 } from '@mts241alikhlash/ui/form'
 import { RadioGroup, RadioGroupItem } from '@mts241alikhlash/ui/radio-group'
 import { ASSESSMENT_TYPE_LABELS } from '@/features/assessment/assessment-item/constants/category'
-import { isAssessmentType, useRdmSetting } from '../composables/useRdmSetting'
+import { isAssessmentType } from '@/features/assessment/assessment-item/constants/types'
+import { useRdmSetting } from '../composables/useRdmSetting'
 
 const { can } = useRoleGuard()
 const canUpdate = computed(() => can('assessment-settings.update'))
