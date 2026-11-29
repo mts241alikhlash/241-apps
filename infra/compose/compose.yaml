@@ -41,7 +41,7 @@ x-migrate-defaults: &migrate-defaults
 services:
   gateway:
     logging: *logging
-    image: ghcr.io/mts241alikhlash/gateway@sha256:8bd891aa2dcb3af1a6796f7e7f6eb7dcbe82bbcca2f15a534792092da015d9df
+    image: ghcr.io/mts241alikhlash/gateway@sha256:fc9a9f475d5b3956a2ff78c884f45468a4556360bdef6cd5c804202d64a88b41
     restart: unless-stopped
     ports:
       - '80:80'
@@ -102,7 +102,7 @@ services:
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:e3ff28b368d878a73aafd0084e8c28ad7f6c6dc5dd796c5260b969ce60aedf14
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:4d4d3571c73112925e036654549ece49dba7a649ae8c8c44157e767d16b2aea8
 
   hr-web:
     <<: *web-defaults
@@ -122,10 +122,10 @@ services:
 
   exam-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/exam-web@sha256:a2af75e2e2c14cc6cd8d735e8cd64804a1db43c77d7cfb2fc7a311cd270fd20b
+    image: ghcr.io/mts241alikhlash/exam-web@sha256:a773d97085a6428333af2e3d03c10e4c5c12c10f93da27d5cebcbcc38e912bff
   identity-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/identity-service@sha256:9d115f1a3a467fa5668e2377fd35969d6396ce9f6f20a44e0302bb5863db34e0
+    image: ghcr.io/mts241alikhlash/identity-service@sha256:278f9e34d07a6c05af4ff07882a071fc25ec0bcc4c9879f02ca9898ae21e2605
     env_file:
       - path: env/identity-service.env
     expose:
@@ -139,7 +139,7 @@ services:
 
   academic-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/academic-service@sha256:220da083744c0eb6a3c615bb6be1a95cd3356f71225d826a9398360a585bb1fa
+    image: ghcr.io/mts241alikhlash/academic-service@sha256:d39094556ccc3c1ded03fa5e5737aadf567971c9c31a4269561a641100257343
     env_file:
       - path: env/academic-service.env
     expose:
@@ -153,7 +153,7 @@ services:
 
   inventory-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/inventory-service@sha256:86b221319ebe4a8c4e82b728d452f7c29032a424d9bd07e81439789a1f3b8280
+    image: ghcr.io/mts241alikhlash/inventory-service@sha256:1fb599827f2201347800877297847817d0f1105ae48f70b8a8617482bb10ee9f
     env_file:
       - path: env/inventory-service.env
     expose:
@@ -167,7 +167,7 @@ services:
 
   presence-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/presence-service@sha256:fb07069d85eea406ba165658792564317ff9de40a57b1c7afedad896cac98fbb
+    image: ghcr.io/mts241alikhlash/presence-service@sha256:54aad9e163c5eb584b4085a817ddcfd8767b28d233e9681fb7fc8b38f0b34123
     env_file:
       - path: env/presence-service.env
     expose:
@@ -181,7 +181,7 @@ services:
 
   portal-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/portal-service@sha256:853c7b6a551b6d5080b4945e530914746d2e841e39d9c217ebe9c1b78a57c96f
+    image: ghcr.io/mts241alikhlash/portal-service@sha256:ee673c502463f18ea7eda9bb87f583ba1927105cf86756a0c9bb91acfded873c
     env_file:
       - path: env/portal-service.env
     expose:
@@ -195,7 +195,7 @@ services:
 
   admission-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/admission-service@sha256:733bf37772f26c3b080374b142717a7c89a111f4fa80547e456f123f00c5cd32
+    image: ghcr.io/mts241alikhlash/admission-service@sha256:b42aca859857d313b4b6ff4dfae6d64147b8e9d20512027542bd5d5bedc32dec
     env_file:
       - path: env/admission-service.env
     expose:
@@ -209,7 +209,7 @@ services:
 
   hr-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/hr-service@sha256:9e5031b4b8153b66712c8e741ea637480a546a3058cf5e3046ad99dba5fdbfbc
+    image: ghcr.io/mts241alikhlash/hr-service@sha256:99d2caa80f4e0f14a744f03125f5c78c50965e190e8523b3d2a3fcaf756fa9de
     env_file:
       - path: env/hr-service.env
     expose:
@@ -223,7 +223,7 @@ services:
 
   student-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/student-service@sha256:a002f950a4b3f96f4e133c40688b056ad007a7c20e38d7237df23eed333a6e7c
+    image: ghcr.io/mts241alikhlash/student-service@sha256:efd0696943eeaa875174b95bbabc434e0445951b543efd2de57a1b7c271a586e
     env_file:
       - path: env/student-service.env
     expose:
@@ -237,7 +237,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:8485f7c6941d1add9d4456ddb5f52375dce63a816ab88f179aee9f684e49722f
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:b175d75ba82112ba4cbc2961062e020dfece6cf5be9a415614c94960b64cfb19
     env_file:
       - path: env/assessment-service.env
     expose:
@@ -251,7 +251,7 @@ services:
 
   exam-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/exam-service@sha256:f54bc9c7b1f5f92156a51fe4711291d5f7a0d129d9358a0b25ba928917b70b82
+    image: ghcr.io/mts241alikhlash/exam-service@sha256:df1f8ddd98e967f9d03dc801aa7f2715acb9c1adf91fd95b3fd25e6a591453ce
     logging:
       driver: json-file
       options:
@@ -274,70 +274,70 @@ services:
 
   identity-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/identity-service@sha256:9d115f1a3a467fa5668e2377fd35969d6396ce9f6f20a44e0302bb5863db34e0
+    image: ghcr.io/mts241alikhlash/identity-service@sha256:278f9e34d07a6c05af4ff07882a071fc25ec0bcc4c9879f02ca9898ae21e2605
     profiles: ['migrate']
     env_file:
       - path: env/identity-service.env
 
   academic-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/academic-service@sha256:220da083744c0eb6a3c615bb6be1a95cd3356f71225d826a9398360a585bb1fa
+    image: ghcr.io/mts241alikhlash/academic-service@sha256:d39094556ccc3c1ded03fa5e5737aadf567971c9c31a4269561a641100257343
     profiles: ['migrate']
     env_file:
       - path: env/academic-service.env
 
   inventory-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/inventory-service@sha256:86b221319ebe4a8c4e82b728d452f7c29032a424d9bd07e81439789a1f3b8280
+    image: ghcr.io/mts241alikhlash/inventory-service@sha256:1fb599827f2201347800877297847817d0f1105ae48f70b8a8617482bb10ee9f
     profiles: ['migrate']
     env_file:
       - path: env/inventory-service.env
 
   presence-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/presence-service@sha256:fb07069d85eea406ba165658792564317ff9de40a57b1c7afedad896cac98fbb
+    image: ghcr.io/mts241alikhlash/presence-service@sha256:54aad9e163c5eb584b4085a817ddcfd8767b28d233e9681fb7fc8b38f0b34123
     profiles: ['migrate']
     env_file:
       - path: env/presence-service.env
 
   portal-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/portal-service@sha256:853c7b6a551b6d5080b4945e530914746d2e841e39d9c217ebe9c1b78a57c96f
+    image: ghcr.io/mts241alikhlash/portal-service@sha256:ee673c502463f18ea7eda9bb87f583ba1927105cf86756a0c9bb91acfded873c
     profiles: ['migrate']
     env_file:
       - path: env/portal-service.env
 
   admission-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/admission-service@sha256:733bf37772f26c3b080374b142717a7c89a111f4fa80547e456f123f00c5cd32
+    image: ghcr.io/mts241alikhlash/admission-service@sha256:b42aca859857d313b4b6ff4dfae6d64147b8e9d20512027542bd5d5bedc32dec
     profiles: ['migrate']
     env_file:
       - path: env/admission-service.env
 
   hr-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/hr-service@sha256:9e5031b4b8153b66712c8e741ea637480a546a3058cf5e3046ad99dba5fdbfbc
+    image: ghcr.io/mts241alikhlash/hr-service@sha256:99d2caa80f4e0f14a744f03125f5c78c50965e190e8523b3d2a3fcaf756fa9de
     profiles: ['migrate']
     env_file:
       - path: env/hr-service.env
 
   student-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/student-service@sha256:a002f950a4b3f96f4e133c40688b056ad007a7c20e38d7237df23eed333a6e7c
+    image: ghcr.io/mts241alikhlash/student-service@sha256:efd0696943eeaa875174b95bbabc434e0445951b543efd2de57a1b7c271a586e
     profiles: ['migrate']
     env_file:
       - path: env/student-service.env
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:8485f7c6941d1add9d4456ddb5f52375dce63a816ab88f179aee9f684e49722f
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:b175d75ba82112ba4cbc2961062e020dfece6cf5be9a415614c94960b64cfb19
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
 
   exam-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/exam-service@sha256:f54bc9c7b1f5f92156a51fe4711291d5f7a0d129d9358a0b25ba928917b70b82
+    image: ghcr.io/mts241alikhlash/exam-service@sha256:df1f8ddd98e967f9d03dc801aa7f2715acb9c1adf91fd95b3fd25e6a591453ce
     profiles: ['migrate']
     env_file:
       - path: env/exam-service.env
