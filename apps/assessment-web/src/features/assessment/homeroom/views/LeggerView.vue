@@ -1,17 +1,42 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
+import { AcademicPeriodFilter } from '@/features/lookup/semester'
+import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
 import { homeroomApi, type Legger } from '../api/homeroomApi'
 
-const classroomId = ref('')
 const legger = ref<Legger | null>(null)
 const error = ref<string | null>(null)
 
+const {
+  semesters,
+  classrooms,
+  selectedClassroomId,
+  selectedSemesterId,
+  semesterModel,
+  classroomModel,
+  loadSemesters,
+} = useHomeroomClassroom()
+
 async function load() {
   error.value = null
-  if (!classroomId.value) return
+  if (!selectedClassroomId.value) {
+    legger.value = null
+    return
+  }
   try {
-    const res = await homeroomApi.getLegger(classroomId.value)
+    const res = await homeroomApi.getLegger(
+      selectedClassroomId.value,
+      selectedSemesterId.value || undefined,
+    )
     legger.value = res.data.data
   } catch {
     error.value =
@@ -19,10 +44,11 @@ async function load() {
   }
 }
 
-onMounted(() => {
-  const id = new URLSearchParams(window.location.search).get('classroomId')
-  classroomId.value = id ?? ''
-  void load()
+watch([selectedClassroomId, selectedSemesterId], () => void load())
+
+onMounted(async () => {
+  await loadSemesters()
+  await load()
 })
 
 function print() {
@@ -39,6 +65,33 @@ function print() {
         @click="print"
         >Cetak</Button
       >
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2 print:hidden">
+      <AcademicPeriodFilter
+        v-model:semester-id="semesterModel"
+        :semesters="semesters"
+      />
+
+      <FloatingLabelField
+        label="Kelas"
+        floating
+      >
+        <Select v-model="classroomModel">
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih kelas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="c in classrooms"
+              :key="c.id"
+              :value="c.id"
+            >
+              {{ c.code }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingLabelField>
     </div>
 
     <p

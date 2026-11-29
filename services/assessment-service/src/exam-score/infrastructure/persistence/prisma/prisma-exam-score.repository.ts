@@ -61,6 +61,7 @@ export class PrismaExamScoreRepository extends IExamScoreRepository {
     }
     const where: Prisma.ExamScoreWhereInput = {
       ...(query.semesterId ? { semesterId: query.semesterId } : {}),
+      ...(query.gradeId ? { gradeId: query.gradeId } : {}),
       ...(query.classroomId ? { classroomId: query.classroomId } : {}),
       ...(query.subjectId ? { subjectId: query.subjectId } : {}),
       ...(query.pairs === null ? {} : { OR: query.pairs }),

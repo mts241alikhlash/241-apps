@@ -3,28 +3,7 @@ import type { ColumnDef } from '@tanstack/vue-table'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { RaporData } from '../types'
-
-const semesterText = (row: RaporData) => {
-  const semester = row.enrollment?.semester
-  const year = semester?.academicYear?.name
-  const term =
-    semester?.type?.name === 'ODD'
-      ? 'Ganjil'
-      : semester?.type?.name === 'EVEN'
-        ? 'Genap'
-        : null
-  return [term, year].filter(Boolean).join(' – ') || '-'
-}
-
-const classroomText = (row: RaporData) =>
-  row.enrollment?.classroom?.displayName ??
-  row.enrollment?.classroom?.name ??
-  '-'
-
-const averageText = (row: RaporData) => {
-  const val = row.totalAverage
-  return val !== null && val !== undefined ? Number(val).toFixed(2) : '-'
-}
+import { classroomText, formatAverage, semesterText } from './columns'
 
 export const createMyRaporColumns = (
   onView: (rapor: RaporData) => void,
@@ -51,9 +30,9 @@ export const createMyRaporColumns = (
     meta: {
       align: 'center',
       mobileLabel: 'Rata-rata',
-      mobileValue: averageText,
+      mobileValue: formatAverage,
     },
-    cell: ({ row }) => averageText(row.original),
+    cell: ({ row }) => formatAverage(row.original),
   },
   {
     accessorKey: 'rank',

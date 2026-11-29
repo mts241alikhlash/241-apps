@@ -3,10 +3,27 @@ import type { ColumnDef } from '@tanstack/vue-table'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import type { RaporData } from '../types'
 
-const formatAverage = (row: RaporData) => {
+export const formatAverage = (row: RaporData) => {
   const val = row.totalAverage
   return val !== null && val !== undefined ? Number(val).toFixed(2) : '-'
 }
+
+export const semesterText = (row: RaporData) => {
+  const semester = row.enrollment?.semester
+  const year = semester?.academicYear?.name
+  const term =
+    semester?.type?.name === 'ODD'
+      ? 'Ganjil'
+      : semester?.type?.name === 'EVEN'
+        ? 'Genap'
+        : null
+  return [term, year].filter(Boolean).join(' – ') || '-'
+}
+
+export const classroomText = (row: RaporData) =>
+  row.enrollment?.classroom?.displayName ??
+  row.enrollment?.classroom?.name ??
+  '-'
 
 export const columns: ColumnDef<RaporData>[] = [
   {

@@ -64,6 +64,10 @@ export class ExamScoreQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()
   @IsUUID()
+  gradeId?: string
+  @ApiPropertyOptional({ format: 'uuid' })
+  @IsOptional()
+  @IsUUID()
   classroomId?: string
   @ApiPropertyOptional({ format: 'uuid' })
   @IsOptional()

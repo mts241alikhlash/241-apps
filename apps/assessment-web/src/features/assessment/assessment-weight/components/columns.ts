@@ -5,8 +5,8 @@ import { Badge, type BadgeVariants } from '@mts241alikhlash/ui/badge'
 import type { AssessmentType } from '@/features/assessment/assessment-item'
 import {
   ASSESSMENT_TYPE_LABELS,
-  ASSESSMENT_TYPE_ORDER,
   ASSESSMENT_WEIGHT_TOTAL,
+  WEIGHT_TYPES,
 } from '../types'
 
 export interface AssessmentWeightRow {
@@ -25,7 +25,7 @@ function weightStatus(row: AssessmentWeightRow): {
   if (!row.weights) {
     return { label: '-', variant: 'outline' }
   }
-  const total = ASSESSMENT_TYPE_ORDER.reduce(
+  const total = WEIGHT_TYPES.reduce(
     (sum, type) => sum + (row.weights?.[type] ?? 0),
     0,
   )
@@ -47,8 +47,8 @@ export function createAssessmentWeightColumns(options: {
   canUpdate: boolean
   onEdit: (row: AssessmentWeightRow) => void
 }): ColumnDef<AssessmentWeightRow>[] {
-  const weightColumns: ColumnDef<AssessmentWeightRow>[] =
-    ASSESSMENT_TYPE_ORDER.map((type) => ({
+  const weightColumns: ColumnDef<AssessmentWeightRow>[] = WEIGHT_TYPES.map(
+    (type) => ({
       id: type,
       header: ASSESSMENT_TYPE_LABELS[type],
       meta: {
@@ -57,7 +57,8 @@ export function createAssessmentWeightColumns(options: {
         mobileValue: (row: AssessmentWeightRow) => formatWeight(row, type),
       },
       cell: ({ row }) => formatWeight(row.original, type),
-    }))
+    }),
+  )
 
   return [
     {

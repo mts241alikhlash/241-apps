@@ -5,7 +5,7 @@ import { IAttendanceRepository } from '../../../../attendance/domain/repositorie
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { PdfService } from '../../services/pdf.service.js'
 import { ExportReportCardPdfUseCase } from './export-report-card-pdf.use-case.js'
-import { GetPersisRaporSettingsUseCase } from '../../../../persis-rapor/application/use-cases/persis-rapor-settings.use-case.js'
+import { GetRaporFormatSettingsUseCase } from '../../../../rapor-format/application/use-cases/rapor-settings.use-case.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 
@@ -64,7 +64,7 @@ describe('ExportReportCardPdfUseCase', () => {
           provide: ISchoolUnitIdentityReadPort,
           useValue: mockSchoolUnitIdentityReadPort,
         },
-        { provide: GetPersisRaporSettingsUseCase, useValue: mockGetSettings },
+        { provide: GetRaporFormatSettingsUseCase, useValue: mockGetSettings },
         { provide: IAcademicLookupPort, useValue: mockAcademic },
         { provide: IProfileLookupPort, useValue: mockProfiles },
       ],

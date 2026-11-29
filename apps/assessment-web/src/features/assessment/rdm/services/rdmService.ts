@@ -146,7 +146,7 @@ export const rdmService = {
     const toastId = toast.loading('Sedang mengunduh template RDM...')
     try {
       const res = await rdmApi.downloadWorkbook(teachingAssignmentId, kind)
-      const headers = res.headers as Record<string, unknown> | undefined
+      const headers: Record<string, unknown> | undefined = res.headers
       const fallbackName =
         kind === 'sas' ? 'Nilai SAS.xlsx' : 'Nilai Sumatif.xlsx'
       const fileName = parseFileNameFromContentDisposition(

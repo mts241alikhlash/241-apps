@@ -1,5 +1,12 @@
-export type AssessmentType =
-  'DAILY' | 'MIDTERM' | 'FINAL' | 'ASSIGNMENT' | 'PRACTICAL'
+export const ASSESSMENT_TYPES = [
+  'DAILY',
+  'ASSIGNMENT',
+  'PRACTICAL',
+  'MIDTERM',
+  'FINAL',
+] as const
+
+export type AssessmentType = (typeof ASSESSMENT_TYPES)[number]
 
 export interface AssessmentItem {
   id: string

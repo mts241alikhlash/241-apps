@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { computed, h, onMounted, ref, useId, watch } from 'vue'
 import { Download, Filter, Loader2, ToggleLeft, ToggleRight } from '@lucide/vue'
 import {
@@ -8,6 +9,11 @@ import {
   SearchInput,
 } from '@mts241alikhlash/ui'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
+import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
+import {
+  buildGradeFilterOptions,
+  filterClassroomsByGrade,
+} from '@/features/lookup/classroom'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -91,18 +97,42 @@ const activeSemester = computed(
   () => semesters.value.find((s) => s.id === selectedSemesterId.value) ?? null,
 )
 
-const classroomOptions = computed(() =>
-  classrooms.value
-    .filter(
-      (c) =>
-        !activeSemester.value ||
-        c.academicYearId === activeSemester.value.academicYearId,
-    )
-    .map((c) => ({
-      value: c.id,
-      label: c.code ?? c.displayName,
-    })),
+const semesterClassrooms = computed(() =>
+  classrooms.value.filter(
+    (c) =>
+      !activeSemester.value ||
+      c.academicYearId === activeSemester.value.academicYearId,
+  ),
 )
+
+const gradeFilterOptions = computed<FilterOption[]>(() =>
+  buildGradeFilterOptions(
+    semesterClassrooms.value,
+    new Set(semesterClassrooms.value.map((c) => c.id)),
+  ),
+)
+
+const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
+
+const classroomOptions = computed(() =>
+  filterClassroomsByGrade(
+    semesterClassrooms.value,
+    selectedGradeId.value,
+    EVERY_GRADE,
+  ).map((c) => ({
+    value: c.id,
+    label: c.code ?? c.displayName,
+  })),
+)
+
+const selectedGradeId = ref<string>(EVERY_GRADE)
+
+const gradeModel = computed({
+  get: () => selectedGradeId.value,
+  set: (value: string) => {
+    selectedGradeId.value = value || EVERY_GRADE
+  },
+})
 
 const semesterModel = computed({
   get: () => selectedSemesterId.value ?? '',
@@ -128,6 +158,7 @@ const stats = computed(() => ({
 const activeFiltersCount = computed(
   () =>
     Number(Boolean(selectedSemesterId.value)) +
+    Number(hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) +
     Number(Boolean(selectedClassroomId.value)),
 )
 
@@ -220,8 +251,23 @@ const tableColumns = computed(() => [
 ])
 
 function resetFilters() {
+  if (hasGradeChoice.value) {
+    selectedGradeId.value = EVERY_GRADE
+  }
   selectedClassroomId.value = null
 }
+
+watch(classroomOptions, (options) => {
+  if (
+    selectedClassroomId.value &&
+    !options.some((o) => o.value === selectedClassroomId.value)
+  ) {
+    selectedClassroomId.value = null
+  }
+  if (!selectedClassroomId.value && options.length === 1) {
+    selectedClassroomId.value = options[0]?.value ?? null
+  }
+})
 
 async function handleGenerateBulk() {
   showBulkConfirm.value = false
@@ -350,6 +396,33 @@ onMounted(async () => {
             />
 
             <FloatingLabelField
+              v-if="hasGradeChoice"
+              label="Tingkat"
+              :for="`${filterId}-grade`"
+              class="w-fit min-w-28"
+              floating
+            >
+              <Select v-model="gradeModel">
+                <SelectTrigger
+                  :id="`${filterId}-grade`"
+                  class="w-full"
+                >
+                  <SelectValue placeholder="Semua tingkat" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
+                  <SelectItem
+                    v-for="g in gradeFilterOptions"
+                    :key="g.value"
+                    :value="g.value"
+                  >
+                    {{ g.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
+
+            <FloatingLabelField
               label="Kelas"
               :for="`${filterId}-classroom`"
               class="w-fit min-w-28"
@@ -417,8 +490,8 @@ onMounted(async () => {
         <DialogHeader standard>
           <DialogTitle>Filter Rapor</DialogTitle>
           <DialogDescription>
-            Pilih tahun ajaran, semester, dan kelas untuk menampilkan data
-            rapor.
+            Pilih tahun ajaran, semester, tingkat, dan kelas untuk menampilkan
+            data rapor.
           </DialogDescription>
         </DialogHeader>
         <DialogBody class="space-y-4">
@@ -427,6 +500,32 @@ onMounted(async () => {
             :semesters="semesters"
             full-width
           />
+
+          <FloatingLabelField
+            v-if="hasGradeChoice"
+            label="Tingkat"
+            :for="`${mobileFilterId}-grade`"
+            floating
+          >
+            <Select v-model="gradeModel">
+              <SelectTrigger
+                :id="`${mobileFilterId}-grade`"
+                class="w-full"
+              >
+                <SelectValue placeholder="Semua tingkat" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
+                <SelectItem
+                  v-for="g in gradeFilterOptions"
+                  :key="g.value"
+                  :value="g.value"
+                >
+                  {{ g.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
 
           <FloatingLabelField
             label="Kelas"

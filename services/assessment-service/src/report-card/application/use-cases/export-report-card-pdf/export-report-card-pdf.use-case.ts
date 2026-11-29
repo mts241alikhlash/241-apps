@@ -9,7 +9,7 @@ import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-
 import { resolveHomeroomSigner } from '../../../../homeroom/application/services/resolve-homeroom-signer.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
-import { GetPersisRaporSettingsUseCase } from '../../../../persis-rapor/application/use-cases/persis-rapor-settings.use-case.js'
+import { GetRaporFormatSettingsUseCase } from '../../../../rapor-format/application/use-cases/rapor-settings.use-case.js'
 import { PdfService } from '../../services/pdf.service.js'
 import { type SubjectGradeRow } from '../../services/calculate-subject-grades.js'
 import {
@@ -24,7 +24,7 @@ export class ExportReportCardPdfUseCase {
     private readonly attendanceRepository: IAttendanceRepository,
     private readonly pdfService: PdfService,
     private readonly schoolUnitIdentityReadPort: ISchoolUnitIdentityReadPort,
-    private readonly getPersisRaporSettings: GetPersisRaporSettingsUseCase,
+    private readonly getRaporFormatSettings: GetRaporFormatSettingsUseCase,
     private readonly academic: IAcademicLookupPort,
     private readonly profiles: IProfileLookupPort,
   ) {}
@@ -48,7 +48,7 @@ export class ExportReportCardPdfUseCase {
     const schoolUnit =
       await this.schoolUnitIdentityReadPort.findSchoolUnitProfile()
     const schoolName = schoolUnit?.name ?? 'SIAKAD Sekolah'
-    const settings = await this.getPersisRaporSettings.execute()
+    const settings = await this.getRaporFormatSettings.execute()
     const schoolAddress = settings.schoolAddress ?? ''
     const classroomId = reportCard.enrollment?.classroomId
     const semesterId = reportCard.enrollment?.semesterId

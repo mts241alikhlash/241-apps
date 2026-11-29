@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
+import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
+import {
+  buildGradeFilterOptions,
+  filterClassroomsByGrade,
+} from '@/features/lookup/classroom'
+import { reconcileRequiredFilter } from '@/features/lookup'
 import AttendanceInputTable from '../components/AttendanceInputTable.vue'
 import { useAttendance } from '../composables/useAttendance'
 import { toDateInputValue } from '@mts241alikhlash/web-shared/utils/utils'
@@ -77,17 +83,41 @@ const activeSemester = computed(
   () => semesters.value.find((s) => s.id === selectedSemesterId.value) ?? null,
 )
 
+const selectedGradeId = ref<string>(EVERY_GRADE)
+
+const semesterClassrooms = computed(() =>
+  classrooms.value.filter(
+    (c) =>
+      !activeSemester.value ||
+      c.academicYearId === activeSemester.value.academicYearId,
+  ),
+)
+
+const gradeFilterOptions = computed<FilterOption[]>(() =>
+  buildGradeFilterOptions(
+    semesterClassrooms.value,
+    new Set(semesterClassrooms.value.map((c) => c.id)),
+  ),
+)
+
+const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
+
+const gradeModel = computed({
+  get: () => selectedGradeId.value,
+  set: (value: string) => {
+    selectedGradeId.value = value || EVERY_GRADE
+  },
+})
+
 const classroomFilterOptions = computed<FilterOption[]>(() =>
-  classrooms.value
-    .filter(
-      (c) =>
-        !activeSemester.value ||
-        c.academicYearId === activeSemester.value.academicYearId,
-    )
-    .map((c) => ({
-      value: c.id,
-      label: c.code ?? '-',
-    })),
+  filterClassroomsByGrade(
+    semesterClassrooms.value,
+    selectedGradeId.value,
+    EVERY_GRADE,
+  ).map((c) => ({
+    value: c.id,
+    label: c.code ?? '-',
+  })),
 )
 
 const classroomModel = computed({
@@ -106,6 +136,7 @@ const isFilterReady = computed(() =>
 const activeFiltersCount = computed(
   () =>
     Number(Boolean(selectedSemesterId.value)) +
+    Number(hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) +
     Number(Boolean(selectedClassroomId.value)) +
     Number(Boolean(selectedDate.value)),
 )
@@ -123,17 +154,9 @@ const emptyMessage = computed(() => {
   return 'Belum ada data siswa pada kelas ini.'
 })
 
-watch(classroomFilterOptions, (options) => {
-  if (
-    selectedClassroomId.value &&
-    !options.some((o) => o.value === selectedClassroomId.value)
-  ) {
-    selectedClassroomId.value = ''
-  }
-  if (!selectedClassroomId.value && options.length > 0) {
-    selectedClassroomId.value = options[0]?.value ?? ''
-  }
-})
+watch(classroomFilterOptions, (options) =>
+  reconcileRequiredFilter(selectedClassroomId, options),
+)
 
 watch([selectedSemesterId, selectedClassroomId, selectedDate], () => {
   if (isFilterReady.value) {
@@ -161,6 +184,9 @@ async function confirmSave() {
 }
 
 function resetFilters() {
+  if (hasGradeChoice.value) {
+    selectedGradeId.value = EVERY_GRADE
+  }
   if (classroomFilterOptions.value.length > 1) {
     selectedClassroomId.value = ''
   }
@@ -233,6 +259,33 @@ onMounted(async () => {
               v-model:semester-id="selectedSemesterId"
               :semesters="semesters"
             />
+
+            <FloatingLabelField
+              v-if="hasGradeChoice"
+              label="Tingkat"
+              :for="`${filterId}-grade`"
+              class="w-fit min-w-28"
+              floating
+            >
+              <Select v-model="gradeModel">
+                <SelectTrigger
+                  :id="`${filterId}-grade`"
+                  class="w-full"
+                >
+                  <SelectValue placeholder="Semua tingkat" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
+                  <SelectItem
+                    v-for="g in gradeFilterOptions"
+                    :key="g.value"
+                    :value="g.value"
+                  >
+                    {{ g.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
 
             <FloatingLabelField
               label="Kelas"
@@ -328,7 +381,8 @@ onMounted(async () => {
         <DialogHeader standard>
           <DialogTitle>Filter Kehadiran</DialogTitle>
           <DialogDescription>
-            Pilih periode, kelas, dan tanggal untuk mengisi kehadiran siswa.
+            Pilih periode, tingkat, kelas, dan tanggal untuk mengisi kehadiran
+            siswa.
           </DialogDescription>
         </DialogHeader>
         <DialogBody class="space-y-4">
@@ -337,6 +391,32 @@ onMounted(async () => {
             :semesters="semesters"
             full-width
           />
+
+          <FloatingLabelField
+            v-if="hasGradeChoice"
+            label="Tingkat"
+            :for="`${mobileFilterId}-grade`"
+            floating
+          >
+            <Select v-model="gradeModel">
+              <SelectTrigger
+                :id="`${mobileFilterId}-grade`"
+                class="w-full"
+              >
+                <SelectValue placeholder="Semua tingkat" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
+                <SelectItem
+                  v-for="g in gradeFilterOptions"
+                  :key="g.value"
+                  :value="g.value"
+                >
+                  {{ g.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
 
           <FloatingLabelField
             label="Kelas"

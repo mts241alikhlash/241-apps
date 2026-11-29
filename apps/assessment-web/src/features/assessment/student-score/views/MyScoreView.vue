@@ -12,6 +12,12 @@ import type { ColumnDef } from '@tanstack/vue-table'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { toast } from 'vue-sonner'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import {
+  ASSESSMENT_TYPE_ORDER,
+  assessmentTypeLabel,
+  isAssessmentType,
+} from '@/features/assessment/assessment-item/constants/types'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { studentScoreApi } from '../api/studentScoreApi'
 import type { StudentScoreItem } from '../types'
 
@@ -20,22 +26,6 @@ const loading = ref(false)
 const search = ref('')
 const page = ref(1)
 const pageSize = ref(25)
-
-const TYPE_LABELS: Record<string, string> = {
-  DAILY: 'Harian',
-  MIDTERM: 'UTS',
-  FINAL: 'UAS',
-  ASSIGNMENT: 'Tugas',
-  PRACTICAL: 'Praktik',
-}
-
-const TYPE_ORDER: Record<string, number> = {
-  DAILY: 1,
-  ASSIGNMENT: 2,
-  PRACTICAL: 3,
-  MIDTERM: 4,
-  FINAL: 5,
-}
 
 const sortedRows = computed(() => {
   return [...rows.value].sort((a, b) => {
@@ -46,8 +36,8 @@ const sortedRows = computed(() => {
 
     const typeA = a.assessmentItem?.type ?? ''
     const typeB = b.assessmentItem?.type ?? ''
-    const orderA = TYPE_ORDER[typeA] ?? 99
-    const orderB = TYPE_ORDER[typeB] ?? 99
+    const orderA = isAssessmentType(typeA) ? ASSESSMENT_TYPE_ORDER[typeA] : 99
+    const orderB = isAssessmentType(typeB) ? ASSESSMENT_TYPE_ORDER[typeB] : 99
     if (orderA !== orderB) return orderA - orderB
 
     const itemA = a.assessmentItem?.name ?? ''
@@ -78,7 +68,7 @@ const pagedRows = computed(() => {
 
 const typeText = (row: StudentScoreItem) => {
   const type = row.assessmentItem?.type
-  return type ? (TYPE_LABELS[type] ?? type) : '-'
+  return type ? assessmentTypeLabel(type) : '-'
 }
 
 const scoreText = (row: StudentScoreItem) =>
@@ -129,7 +119,7 @@ const columns: ColumnDef<StudentScoreItem>[] = [
     cell: ({ row }) => {
       const type = row.original.assessmentItem?.type
       if (!type) return '-'
-      return h(Badge, { variant: 'secondary' }, () => TYPE_LABELS[type] ?? type)
+      return h(Badge, { variant: 'secondary' }, () => assessmentTypeLabel(type))
     },
   },
   {
@@ -161,7 +151,9 @@ watch(search, () => {
 async function load() {
   loading.value = true
   try {
-    const res = await studentScoreApi.getMyScores({ limit: 500 })
+    const res = await studentScoreApi.getMyScores({
+      limit: PAGINATION.CHILD_ENTITY_LIMIT,
+    })
     rows.value = res.data?.data ?? []
   } catch (error: unknown) {
     rows.value = []

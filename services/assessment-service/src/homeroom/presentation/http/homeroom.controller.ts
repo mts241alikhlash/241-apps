@@ -22,6 +22,7 @@ import type { HomeroomCaller } from '../../application/services/homeroom-access.
 import { GetHomeroomDataUseCase } from '../../application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
 import { SaveHomeroomDataUseCase } from '../../application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
 import { GetLeggerUseCase } from '../../application/use-cases/get-legger/get-legger.use-case.js'
+import { ListHomeroomClassroomsUseCase } from '../../application/use-cases/list-homeroom-classrooms/list-homeroom-classrooms.use-case.js'
 import { SaveHomeroomDataDto } from './dto/request/save-homeroom-data.dto.js'
 import { HomeroomSemesterQueryDto } from './dto/request/homeroom-semester-query.dto.js'
 import { LeggerResponseDto } from './dto/response/legger-response.dto.js'
@@ -29,6 +30,7 @@ import {
   HomeroomDataResponseDto,
   SaveHomeroomDataResponseDto,
 } from './dto/response/homeroom-response.dto.js'
+import { HomeroomClassroomListResponseDto } from './dto/response/homeroom-classroom-response.dto.js'
 
 @ApiTags('Homeroom')
 @ApiBearerAuth()
@@ -39,7 +41,23 @@ export class HomeroomController {
     private readonly getData: GetHomeroomDataUseCase,
     private readonly saveData: SaveHomeroomDataUseCase,
     private readonly legger: GetLeggerUseCase,
+    private readonly classrooms: ListHomeroomClassroomsUseCase,
   ) {}
+
+  @Get('classrooms')
+  @RequirePermissions('homeroom-records.read')
+  @ApiOperation({
+    summary: 'Classrooms the caller is homeroom teacher of, for one term',
+  })
+  @ApiResponse({ status: 200, type: HomeroomClassroomListResponseDto })
+  async findClassrooms(
+    @CurrentUser() user: HomeroomCaller,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<HomeroomClassroomListResponseDto> {
+    return HomeroomClassroomListResponseDto.fromDomain(
+      await this.classrooms.execute(user, query.semesterId),
+    )
+  }
 
   @Get('classrooms/:classroomId/legger')
   @RequirePermissions('homeroom-records.read')

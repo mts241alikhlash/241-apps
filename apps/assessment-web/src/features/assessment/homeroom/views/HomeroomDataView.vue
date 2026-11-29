@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   homeroomApi,
@@ -7,8 +7,18 @@ import {
   type HomeroomStudent,
   type PredicateLetter,
 } from '../api/homeroomApi'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
+import { AcademicPeriodFilter } from '@/features/lookup/semester'
+import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
 import { useDirtyState } from '../composables/useDirtyState'
-import { persisRaporApi } from '../../persis-rapor/api/persisRaporApi'
+import { raporFormatApi } from '../../rapor-format/api/raporFormatApi'
 
 const PERSONALITY = [
   ['worshipConduct', 'Kelakuan: ketaatan beribadah'],
@@ -21,9 +31,17 @@ const PERSONALITY = [
 
 const PREDICATES: PredicateLetter[] = ['A', 'B', 'C', 'D']
 
-const classroomId = ref(
-  new URLSearchParams(window.location.search).get('classroomId') ?? '',
-)
+const {
+  semesters,
+  classrooms,
+  selectedClassroomId,
+  selectedSemesterId,
+  semesterModel,
+  classroomModel,
+  loadSemesters,
+} = useHomeroomClassroom()
+
+const classroomId = selectedClassroomId
 const data = ref<HomeroomData | null>(null)
 const error = ref<string | null>(null)
 const saving = ref(false)
@@ -33,9 +51,15 @@ const isEven = computed(() => data.value?.isEvenSemester ?? false)
 
 async function load() {
   error.value = null
-  if (!classroomId.value) return
+  if (!classroomId.value) {
+    data.value = null
+    return
+  }
   try {
-    const res = await homeroomApi.getData(classroomId.value)
+    const res = await homeroomApi.getData(
+      classroomId.value,
+      selectedSemesterId.value || undefined,
+    )
     data.value = res.data.data
     const students: HomeroomStudent[] = res.data.data.students
     reset(students)
@@ -49,7 +73,11 @@ async function save() {
   saving.value = true
   error.value = null
   try {
-    await homeroomApi.saveData(classroomId.value, draft.value)
+    await homeroomApi.saveData(
+      classroomId.value,
+      draft.value,
+      selectedSemesterId.value || undefined,
+    )
     reset(structuredClone(draft.value))
   } catch {
     error.value = 'Data rapor gagal disimpan. Coba lagi.'
@@ -65,9 +93,16 @@ function openPdf(blob: Blob) {
 async function printClass() {
   error.value = null
   try {
-    openPdf((await persisRaporApi.downloadClassPdf(classroomId.value)).data)
+    openPdf(
+      (
+        await raporFormatApi.downloadClassPdf(
+          classroomId.value,
+          selectedSemesterId.value || undefined,
+        )
+      ).data,
+    )
   } catch {
-    error.value = 'Rapor Persis tidak dapat dicetak. Coba lagi.'
+    error.value = 'Rapor tidak dapat dicetak. Coba lagi.'
   }
 }
 
@@ -76,14 +111,14 @@ async function printStudent(student: HomeroomStudent) {
   try {
     openPdf(
       (
-        await persisRaporApi.downloadStudentPdf(
+        await raporFormatApi.downloadStudentPdf(
           classroomId.value,
           student.enrollmentId,
         )
       ).data,
     )
   } catch {
-    error.value = 'Rapor Persis tidak dapat dicetak. Coba lagi.'
+    error.value = 'Rapor tidak dapat dicetak. Coba lagi.'
   }
 }
 
@@ -99,9 +134,12 @@ function onBeforeUnload(event: BeforeUnloadEvent) {
   if (isDirty.value) event.preventDefault()
 }
 
-onMounted(() => {
+watch([classroomId, selectedSemesterId], () => void load())
+
+onMounted(async () => {
   window.addEventListener('beforeunload', onBeforeUnload)
-  void load()
+  await loadSemesters()
+  await load()
 })
 </script>
 
@@ -115,7 +153,7 @@ onMounted(() => {
           :disabled="!classroomId"
           @click="printClass"
         >
-          Cetak Rapor Persis Kelas
+          Cetak Rapor Kelas
         </Button>
         <Button
           :disabled="!isDirty || saving"
@@ -124,6 +162,33 @@ onMounted(() => {
           {{ saving ? 'Menyimpan...' : 'Simpan Semua' }}
         </Button>
       </div>
+    </div>
+
+    <div class="flex flex-wrap items-end gap-2">
+      <AcademicPeriodFilter
+        v-model:semester-id="semesterModel"
+        :semesters="semesters"
+      />
+
+      <FloatingLabelField
+        label="Kelas"
+        floating
+      >
+        <Select v-model="classroomModel">
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih kelas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="c in classrooms"
+              :key="c.id"
+              :value="c.id"
+            >
+              {{ c.code }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingLabelField>
     </div>
 
     <p
@@ -157,7 +222,7 @@ onMounted(() => {
           class="ml-2"
           @click="printStudent(student)"
         >
-          Cetak Rapor Persis
+          Cetak Rapor
         </Button>
       </h2>
 

@@ -4,21 +4,11 @@ import { useForm } from 'vee-validate'
 import { toast } from 'vue-sonner'
 import * as z from 'zod'
 import type { AssessmentType } from '@/features/assessment/assessment-item'
-import { ASSESSMENT_TYPE_ORDER } from '@/features/assessment/assessment-item/constants/category'
+import { ASSESSMENT_TYPES } from '@/features/assessment/assessment-item/constants/types'
 import { extractRdmErrorMessage, rdmService } from '../services/rdmService'
 import type { RdmSetting } from '../types'
 
-const ORDERED_ASSESSMENT_TYPES = (
-  Object.keys(ASSESSMENT_TYPE_ORDER) as AssessmentType[]
-).sort((a, b) => ASSESSMENT_TYPE_ORDER[a] - ASSESSMENT_TYPE_ORDER[b])
-
-const assessmentTypeSchema = z.enum([
-  'DAILY',
-  'ASSIGNMENT',
-  'PRACTICAL',
-  'MIDTERM',
-  'FINAL',
-])
+const assessmentTypeSchema = z.enum(ASSESSMENT_TYPES)
 
 export const rdmSettingSchema = z
   .object({
@@ -37,17 +27,13 @@ interface RdmSettingFormValues {
   sasType: AssessmentType | undefined
 }
 
-export function isAssessmentType(value: string): value is AssessmentType {
-  return value in ASSESSMENT_TYPE_ORDER
-}
-
 function normalizeSumatifTypes(
   types: AssessmentType[],
   sasType: AssessmentType | null,
 ): AssessmentType[] {
   const unique = new Set(types)
   if (sasType) unique.delete(sasType)
-  return ORDERED_ASSESSMENT_TYPES.filter((type) => unique.has(type))
+  return ASSESSMENT_TYPES.filter((type) => unique.has(type))
 }
 
 export function useRdmSetting() {
@@ -168,7 +154,7 @@ export function useRdmSetting() {
 
   return {
     form,
-    assessmentTypes: ORDERED_ASSESSMENT_TYPES,
+    assessmentTypes: ASSESSMENT_TYPES,
     sumatifTypes,
     sasType,
     loading,

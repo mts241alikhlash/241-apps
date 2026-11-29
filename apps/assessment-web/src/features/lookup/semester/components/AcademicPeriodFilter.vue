@@ -9,6 +9,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { semesterApi } from '../api/semesterApi'
 import type { Semester } from '../types'
 
@@ -108,7 +109,9 @@ onMounted(async () => {
   if (props.semesters !== undefined) return
   if (!hasPermission('semesters.read')) return
   try {
-    const response = await semesterApi.getSemesters({ limit: 100 })
+    const response = await semesterApi.getSemesters({
+      limit: PAGINATION.REFERENCE_LIMIT,
+    })
     loadedSemesters.value = response.data?.data ?? []
   } catch {
     loadedSemesters.value = []

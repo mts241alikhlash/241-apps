@@ -12,6 +12,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Loader2 } from '@lucide/vue'
+import { assessmentTypeLabel } from '@/features/assessment/assessment-item/constants/types'
 import { useRapor } from '../composables/useRapor'
 import type { RaporData, RaporDetailData, RaporScoreRow } from '../types'
 
@@ -58,17 +59,6 @@ watch(
 function formatScore(val: number | null): string {
   if (val === null || val === undefined) return '-'
   return Number(val).toFixed(1)
-}
-
-function formatType(type: string): string {
-  const map: Record<string, string> = {
-    DAILY: 'Harian',
-    MIDTERM: 'UTS',
-    FINAL: 'UAS',
-    ASSIGNMENT: 'Tugas',
-    PRACTICAL: 'Praktik',
-  }
-  return map[type] ?? type
 }
 </script>
 
@@ -261,7 +251,9 @@ function formatType(type: string): string {
                     :class="idx % 2 === 0 ? 'bg-card' : 'bg-table-stripe'"
                   >
                     <td class="px-3 py-1.5 font-medium">{{ score.subject }}</td>
-                    <td class="px-3 py-1.5">{{ formatType(score.type) }}</td>
+                    <td class="px-3 py-1.5">
+                      {{ assessmentTypeLabel(score.type) }}
+                    </td>
                     <td class="px-3 py-1.5 text-right tabular-nums">
                       {{ score.weight }}
                     </td>

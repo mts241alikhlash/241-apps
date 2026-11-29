@@ -7,6 +7,7 @@ import { HomeroomAccessService } from './application/services/homeroom-access.se
 import { GetHomeroomDataUseCase } from './application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
 import { SaveHomeroomDataUseCase } from './application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
 import { GetLeggerUseCase } from './application/use-cases/get-legger/get-legger.use-case.js'
+import { ListHomeroomClassroomsUseCase } from './application/use-cases/list-homeroom-classrooms/list-homeroom-classrooms.use-case.js'
 import { HomeroomController } from './presentation/http/homeroom.controller.js'
 
 @Module({
@@ -21,6 +22,7 @@ import { HomeroomController } from './presentation/http/homeroom.controller.js'
     GetHomeroomDataUseCase,
     SaveHomeroomDataUseCase,
     GetLeggerUseCase,
+    ListHomeroomClassroomsUseCase,
   ],
 })
 export class HomeroomModule {}

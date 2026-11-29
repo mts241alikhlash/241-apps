@@ -51,7 +51,18 @@ export interface Legger {
   }[]
 }
 
+export interface HomeroomClassroomOption {
+  id: string
+  code: string
+  name: string | null
+}
+
 export const homeroomApi = {
+  getClassrooms: (semesterId?: string) =>
+    api.get<ApiSingleResponse<HomeroomClassroomOption[]>>(
+      '/homeroom/classrooms',
+      { params: { semesterId } },
+    ),
   getLegger: (classroomId: string, semesterId?: string) =>
     api.get<ApiSingleResponse<Legger>>(
       `/homeroom/classrooms/${classroomId}/legger`,
@@ -62,9 +73,14 @@ export const homeroomApi = {
       `/homeroom/classrooms/${classroomId}/data`,
       { params: { semesterId } },
     ),
-  saveData: (classroomId: string, students: HomeroomStudent[]) =>
+  saveData: (
+    classroomId: string,
+    students: HomeroomStudent[],
+    semesterId?: string,
+  ) =>
     api.put<ApiSingleResponse<{ saved: number }>>(
       `/homeroom/classrooms/${classroomId}/data`,
       { students },
+      { params: { semesterId } },
     ),
 }

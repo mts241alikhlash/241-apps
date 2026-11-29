@@ -1,6 +1,20 @@
-import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import type { BadgeVariants } from '@mts241alikhlash/ui/badge'
 import type { AssessmentItem, AssessmentType } from '../types'
+import { ASSESSMENT_TYPE_ORDER } from './types'
+
+export {
+  buildGradeFilterOptions,
+  gradeIdOf,
+  gradeLabelOf,
+  gradeLevelOf,
+} from '@/features/lookup/classroom'
+export {
+  ASSESSMENT_TYPES,
+  ASSESSMENT_TYPE_LABELS,
+  ASSESSMENT_TYPE_ORDER,
+  assessmentTypeLabel,
+  isAssessmentType,
+} from './types'
 
 export type AssessmentCategory = 'CLASSWORK' | 'EXAM'
 
@@ -14,64 +28,9 @@ export interface ClassroomOption {
   classroomLevel?: { level?: number; name: string } | null
 }
 
-export const ASSESSMENT_TYPE_LABELS: Record<AssessmentType, string> = {
-  DAILY: 'Harian',
-  ASSIGNMENT: 'Tugas',
-  PRACTICAL: 'Praktikum',
-  MIDTERM: 'UTS',
-  FINAL: 'UAS',
-}
-
-export const ASSESSMENT_TYPE_ORDER: Record<AssessmentType, number> = {
-  DAILY: 0,
-  ASSIGNMENT: 1,
-  PRACTICAL: 2,
-  MIDTERM: 3,
-  FINAL: 4,
-}
-
 export const CATEGORY_TYPES: Record<AssessmentCategory, AssessmentType[]> = {
   CLASSWORK: ['DAILY', 'ASSIGNMENT', 'PRACTICAL'],
   EXAM: ['MIDTERM', 'FINAL'],
-}
-
-export function gradeIdOf(classroom: ClassroomOption | undefined): string {
-  return classroom?.gradeId ?? classroom?.classroomLevelId ?? ''
-}
-
-export function gradeLabelOf(classroom: ClassroomOption | undefined): string {
-  return classroom?.grade?.name ?? classroom?.classroomLevel?.name ?? '-'
-}
-
-export function gradeLevelOf(classroom: ClassroomOption | undefined): number {
-  return classroom?.grade?.level ?? classroom?.classroomLevel?.level ?? 0
-}
-
-export function buildGradeFilterOptions(
-  classrooms: ClassroomOption[],
-  allowedClassroomIds: Set<string>,
-): FilterOption[] {
-  const grades = new Map<
-    string,
-    { value: string; label: string; level: number }
-  >()
-  for (const classroom of classrooms) {
-    if (!allowedClassroomIds.has(classroom.id)) continue
-    const id = gradeIdOf(classroom)
-    if (!id || grades.has(id)) continue
-    grades.set(id, {
-      value: id,
-      label: gradeLabelOf(classroom),
-      level: gradeLevelOf(classroom),
-    })
-  }
-  return [...grades.values()]
-    .sort(
-      (a, b) =>
-        a.level - b.level ||
-        a.label.localeCompare(b.label, 'id', { numeric: true }),
-    )
-    .map(({ value, label }) => ({ value, label }))
 }
 
 export function summarizeGradingStatus(items: AssessmentItem[]): {

@@ -410,6 +410,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/homeroom/classrooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Classrooms the caller is homeroom teacher of, for one term */
+        get: operations["HomeroomController_findClassrooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/homeroom/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
@@ -448,15 +465,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/persis-rapor/classrooms/{classroomId}/data": {
+    "/rapor-format/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Persis rapor data of every student of a class (homeroom teacher or admin) */
-        get: operations["PersisRaporController_findClassData"];
+        /** Rapor format data of every student of a class (homeroom teacher or admin) */
+        get: operations["RaporFormatController_findClassData"];
         put?: never;
         post?: never;
         delete?: never;
@@ -465,15 +482,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/persis-rapor/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+    "/rapor-format/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Persis rapor PDF of one student of a class */
-        get: operations["PersisRaporController_studentPdf"];
+        /** Rapor PDF of one student of a class */
+        get: operations["RaporFormatController_studentPdf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -482,15 +499,15 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/persis-rapor/classrooms/{classroomId}/pdf": {
+    "/rapor-format/classrooms/{classroomId}/pdf": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Persis rapor PDF of a whole class, one page per student */
-        get: operations["PersisRaporController_classPdf"];
+        /** Rapor PDF of a whole class, one page per student */
+        get: operations["RaporFormatController_classPdf"];
         put?: never;
         post?: never;
         delete?: never;
@@ -499,7 +516,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/persis-rapor/grades/{gradeId}/subject-layout": {
+    "/rapor-format/grades/{gradeId}/subject-layout": {
         parameters: {
             query?: never;
             header?: never;
@@ -507,9 +524,9 @@ export interface paths {
             cookie?: never;
         };
         /** Bidang Kajian placement of the subjects of a grade */
-        get: operations["PersisRaporController_findLayout"];
+        get: operations["RaporFormatController_findLayout"];
         /** Replace the Bidang Kajian placement of the subjects of a grade */
-        put: operations["PersisRaporController_updateLayout"];
+        put: operations["RaporFormatController_updateLayout"];
         post?: never;
         delete?: never;
         options?: never;
@@ -517,17 +534,17 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/persis-rapor/settings": {
+    "/rapor-format/settings": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** School-wide Persis rapor settings */
-        get: operations["PersisRaporController_findSettings"];
-        /** Replace the Persis rapor settings */
-        put: operations["PersisRaporController_updateSettings"];
+        /** School-wide rapor format settings */
+        get: operations["RaporFormatController_findSettings"];
+        /** Replace the rapor format settings */
+        put: operations["RaporFormatController_updateSettings"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1279,6 +1296,14 @@ export interface components {
             isPublished?: boolean;
             rank?: number;
         };
+        HomeroomClassroomListResponseDto: {
+            data: components["schemas"]["HomeroomClassroomResponseDto"][];
+        };
+        HomeroomClassroomResponseDto: {
+            code: string;
+            id: string;
+            name?: string | null;
+        };
         HomeroomDataResponseDto: {
             classroomId: string;
             isEvenSemester: boolean;
@@ -1415,7 +1440,7 @@ export interface components {
             latestScores: components["schemas"]["DashboardScoreResponseDto"][];
             todayLessons: components["schemas"]["DashboardLessonResponseDto"][];
         };
-        PersisRaporDataResponseDto: {
+        RaporFormatDataResponseDto: {
             /** Format: uuid */
             classroomId: string;
             isEvenSemester: boolean;
@@ -1426,7 +1451,7 @@ export interface components {
             /** @description One printed rapor per student */
             students: Record<string, never>[];
         };
-        PersisRaporSettingsResponseDto: {
+        RaporFormatSettingsResponseDto: {
             conductScale: components["schemas"]["ScaleBandResponseDto"][];
             homeroomName?: string | null;
             homeroomNiat?: string | null;
@@ -1713,7 +1738,7 @@ export interface components {
         SaveHomeroomDataResponseDto: {
             saved: number;
         };
-        SavePersisRaporSettingsDto: {
+        SaveRaporFormatSettingsDto: {
             conductScale: components["schemas"]["ScaleBandDto"][];
             homeroomName?: string | null;
             homeroomNiat?: string | null;
@@ -2769,6 +2794,7 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string;
+                gradeId?: string;
                 limit?: number;
                 page?: number;
                 semesterId?: string;
@@ -2999,6 +3025,34 @@ export interface operations {
             };
         };
     };
+    HomeroomController_findClassrooms: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["HomeroomClassroomResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     HomeroomController_findData: {
         parameters: {
             query?: {
@@ -3093,7 +3147,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_findClassData: {
+    RaporFormatController_findClassData: {
         parameters: {
             query?: {
                 /** @description Defaults to the active semester */
@@ -3113,7 +3167,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["PersisRaporDataResponseDto"];
+                        data?: components["schemas"]["RaporFormatDataResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -3123,7 +3177,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_studentPdf: {
+    RaporFormatController_studentPdf: {
         parameters: {
             query?: {
                 /** @description Defaults to the active semester */
@@ -3138,7 +3192,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Persis rapor PDF */
+            /** @description Rapor PDF */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3155,7 +3209,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_classPdf: {
+    RaporFormatController_classPdf: {
         parameters: {
             query?: {
                 /** @description Defaults to the active semester */
@@ -3169,7 +3223,7 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Persis rapor PDF */
+            /** @description Rapor PDF */
             200: {
                 headers: {
                     [name: string]: unknown;
@@ -3186,7 +3240,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_findLayout: {
+    RaporFormatController_findLayout: {
         parameters: {
             query?: never;
             header?: never;
@@ -3213,7 +3267,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_updateLayout: {
+    RaporFormatController_updateLayout: {
         parameters: {
             query?: never;
             header?: never;
@@ -3244,7 +3298,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_findSettings: {
+    RaporFormatController_findSettings: {
         parameters: {
             query?: never;
             header?: never;
@@ -3259,7 +3313,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["PersisRaporSettingsResponseDto"];
+                        data?: components["schemas"]["RaporFormatSettingsResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -3269,7 +3323,7 @@ export interface operations {
             };
         };
     };
-    PersisRaporController_updateSettings: {
+    RaporFormatController_updateSettings: {
         parameters: {
             query?: never;
             header?: never;
@@ -3278,7 +3332,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["SavePersisRaporSettingsDto"];
+                "application/json": components["schemas"]["SaveRaporFormatSettingsDto"];
             };
         };
         responses: {
@@ -3288,7 +3342,7 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
-                        data?: components["schemas"]["PersisRaporSettingsResponseDto"];
+                        data?: components["schemas"]["RaporFormatSettingsResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
