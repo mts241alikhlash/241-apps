@@ -3,6 +3,7 @@ import type { Employee, BulkImportRowResult } from '../types'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -34,9 +35,7 @@ export function useEmployeeImportExport(options: {
       const response = await employeeService.getImportTemplate()
       downloadArrayBuffer(response.data, 'template_import_pegawai.xlsx')
     } catch (err) {
-      toast.error(
-        getIndonesianErrorMessage(err, 'Gagal mengunduh template import guru'),
-      )
+      notifyError(err, 'Gagal mengunduh template import guru')
     }
   }
 
@@ -46,7 +45,7 @@ export function useEmployeeImportExport(options: {
       const dateStr = new Date().toISOString().split('T')[0]
       downloadArrayBuffer(response.data, `Data_Pegawai_${dateStr}.xlsx`)
     } catch (err) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal mengekspor data guru'))
+      notifyError(err, 'Gagal mengekspor data guru')
     }
   }
 
@@ -106,12 +105,7 @@ export function useEmployeeImportExport(options: {
       isImportExportOpen.value = false
       options.onImportSuccess()
     } catch (err) {
-      toast.error(
-        getIndonesianErrorMessage(
-          err,
-          'Terjadi kesalahan saat memperbarui data.',
-        ),
-      )
+      notifyError(err, 'Terjadi kesalahan saat memperbarui data.')
     } finally {
       isResolvingConflicts.value = false
     }

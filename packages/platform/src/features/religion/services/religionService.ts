@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { religionApi } from '../api/religionApi'
 import type {
@@ -7,6 +6,7 @@ import type {
   ReligionUpdatePayload,
 } from '../types'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const religionService = {
   getReligions: async (): Promise<Religion[]> => {
@@ -25,7 +25,7 @@ export const religionService = {
       toast.success('Agama berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menambahkan agama'))
+      notifyError(error, 'Gagal menambahkan agama')
       return false
     }
   },
@@ -36,7 +36,7 @@ export const religionService = {
       toast.success('Agama berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memperbarui agama'))
+      notifyError(error, 'Gagal memperbarui agama')
       return false
     }
   },
@@ -55,7 +55,7 @@ export const religionService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus agama'))
+      notifyError(error, 'Gagal menghapus agama')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

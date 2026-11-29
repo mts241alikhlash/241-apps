@@ -1,8 +1,8 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { inventoryApi } from '../api/inventoryApi'
 import { inventoryReferenceService } from './inventoryReferenceService'
 import type { InventoryReferenceItem } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export type InventoryReferenceType =
   'categories' | 'conditions' | 'locations' | 'statuses' | 'funding-sources'
@@ -33,7 +33,7 @@ export function inventoryReferenceCrud(type: InventoryReferenceType) {
         )
         return response.data.data ?? []
       } catch (e) {
-        toast.error(getIndonesianErrorMessage(e, `Gagal memuat data ${noun}.`))
+        notifyError(e, `Gagal memuat data ${noun}.`)
         return []
       }
     },
@@ -53,9 +53,7 @@ export function inventoryReferenceCrud(type: InventoryReferenceType) {
         inventoryReferenceService.invalidate()
         return true
       } catch (e) {
-        toast.error(
-          getIndonesianErrorMessage(e, `Gagal menyimpan data ${noun}.`),
-        )
+        notifyError(e, `Gagal menyimpan data ${noun}.`)
         return false
       }
     },
@@ -67,9 +65,7 @@ export function inventoryReferenceCrud(type: InventoryReferenceType) {
         inventoryReferenceService.invalidate()
         return true
       } catch (e) {
-        toast.error(
-          getIndonesianErrorMessage(e, `Gagal menghapus data ${noun}.`),
-        )
+        notifyError(e, `Gagal menghapus data ${noun}.`)
         return false
       }
     },

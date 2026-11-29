@@ -13,13 +13,13 @@ import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import { DataTable, Badge, DatePicker } from '@mts241alikhlash/ui'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import type { InventoryAssetUnit } from '../types'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
 import { assetService } from '../services/assetService'
 import { loanService } from '../services/loanService'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 type LoanUnitRow = InventoryAssetUnit & {
   assetName: string
@@ -114,9 +114,7 @@ async function loadAvailableUnits() {
       categoryName: u.asset?.category?.name ?? '-',
     }))
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat daftar unit tersedia.'),
-    )
+    notifyError(error, 'Gagal memuat daftar unit tersedia.')
   } finally {
     loadingUnits.value = false
   }
@@ -145,9 +143,7 @@ async function handleCreateLoan() {
     })
     if (created) void router.push({ name: 'inventory-loans' })
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal membuat pengajuan peminjaman.'),
-    )
+    notifyError(error, 'Gagal membuat pengajuan peminjaman.')
   } finally {
     isSubmitting.value = false
   }

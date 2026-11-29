@@ -9,6 +9,7 @@ import type {
   BulkGraduationPayload,
   StudentGraduationSavePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const studentGraduationService = {
   fetchCandidates: async () => {
@@ -22,9 +23,7 @@ export const studentGraduationService = {
       store.graduationTerm = data?.academicYear ?? null
       store.finalGradeName = data?.finalGradeName ?? null
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat calon lulusan.'),
-      )
+      notifyError(error, 'Gagal memuat calon lulusan.')
     } finally {
       store.isLoadingCandidates = false
     }
@@ -43,7 +42,7 @@ export const studentGraduationService = {
       )
       return { success: true, result }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal meluluskan siswa.'))
+      notifyError(error, 'Gagal meluluskan siswa.')
       return { success: false }
     } finally {
       store.isGraduating = false
@@ -63,9 +62,7 @@ export const studentGraduationService = {
       store.students = studentRes.data?.data ?? []
       store.academicYears = academicYearRes.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data referensi.'),
-      )
+      notifyError(error, 'Gagal memuat data referensi.')
     }
   },
 
@@ -83,9 +80,7 @@ export const studentGraduationService = {
       store.items = res.data?.data ?? []
       store.totalItems = res.data?.meta?.total ?? 0
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data kelulusan siswa.'),
-      )
+      notifyError(error, 'Gagal memuat data kelulusan siswa.')
     } finally {
       store.loading = false
     }

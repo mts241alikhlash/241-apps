@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { leaveApi } from '../api/leaveApi'
@@ -8,6 +7,7 @@ import type {
   LeaveType,
   SubmitLeavePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const types = ref<LeaveType[]>([])
 export const requests = ref<LeaveRequest[]>([])
@@ -26,7 +26,7 @@ export const leaveService = {
       const res = await leaveApi.getTypes()
       types.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat jenis izin.'))
+      notifyError(error, 'Gagal memuat jenis izin.')
     }
   },
 
@@ -36,7 +36,7 @@ export const leaveService = {
       const res = await leaveApi.getRequests(params)
       requests.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat pengajuan.'))
+      notifyError(error, 'Gagal memuat pengajuan.')
       requests.value = []
     } finally {
       loading.value = false
@@ -53,9 +53,7 @@ export const leaveService = {
       myRequests.value = requestRes.data?.data ?? []
       balances.value = balanceRes.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat pengajuan Anda.'),
-      )
+      notifyError(error, 'Gagal memuat pengajuan Anda.')
     } finally {
       loading.value = false
     }
@@ -69,7 +67,7 @@ export const leaveService = {
       await leaveService.fetchMine()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengirim pengajuan.'))
+      notifyError(error, 'Gagal mengirim pengajuan.')
       return false
     } finally {
       isSaving.value = false
@@ -84,7 +82,7 @@ export const leaveService = {
       await leaveService.fetchRequests()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyetujui.'))
+      notifyError(error, 'Gagal menyetujui.')
       return false
     } finally {
       isSaving.value = false
@@ -99,7 +97,7 @@ export const leaveService = {
       await leaveService.fetchRequests()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menolak.'))
+      notifyError(error, 'Gagal menolak.')
       return false
     } finally {
       isSaving.value = false
@@ -113,7 +111,7 @@ export const leaveService = {
       await leaveService.fetchMine()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menarik pengajuan.'))
+      notifyError(error, 'Gagal menarik pengajuan.')
       return false
     }
   },

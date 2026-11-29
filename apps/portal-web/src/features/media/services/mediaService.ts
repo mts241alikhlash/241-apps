@@ -1,7 +1,7 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { mediaApi } from '../api/mediaApi'
 import type { MediaLibraryItem, MediaUsage } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
@@ -11,9 +11,7 @@ export const mediaService = {
       const { data } = await mediaApi.library()
       return data.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat galeri media.'),
-      )
+      notifyError(error, 'Gagal memuat galeri media.')
       return []
     }
   },
@@ -38,7 +36,7 @@ export const mediaService = {
         publicUrl: `/portal/public/media/${uploaded.id}`,
       }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengunggah gambar.'))
+      notifyError(error, 'Gagal mengunggah gambar.')
       return null
     }
   },
@@ -48,9 +46,7 @@ export const mediaService = {
       const { data } = await mediaApi.usage(fileId)
       return data.data
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat penggunaan berkas.'),
-      )
+      notifyError(error, 'Gagal memuat penggunaan berkas.')
       return null
     }
   },

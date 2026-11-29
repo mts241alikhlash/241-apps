@@ -1,5 +1,4 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { postApi } from '../api/postApi'
 import { publicPostApi } from '../api/publicPostApi'
 import { usePostStore } from '../stores/postStore'
@@ -14,6 +13,7 @@ import type {
   VersionPayload,
 } from '../types'
 import { POST_TYPE_SLUGS } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 interface ConflictShaped {
   response?: { status?: number; data?: { message?: unknown } }
@@ -91,7 +91,7 @@ export const postService = {
       store.posts = data.data ?? []
       store.total = data.meta?.total ?? store.posts.length
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat konten.'))
+      notifyError(error, 'Gagal memuat konten.')
     } finally {
       store.loading = false
     }
@@ -106,7 +106,7 @@ export const postService = {
       store.current = data.data
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat konten.'))
+      notifyError(error, 'Gagal memuat konten.')
       return null
     } finally {
       store.loading = false
@@ -122,7 +122,7 @@ export const postService = {
       toast.success('Draf tersimpan.')
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan draf.'))
+      notifyError(error, 'Gagal menyimpan draf.')
       return null
     } finally {
       store.isSaving = false
@@ -147,7 +147,7 @@ export const postService = {
           'Konten ini sudah diubah oleh pengguna lain. Muat ulang halaman sebelum menyimpan agar perubahan mereka tidak hilang.'
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan.'))
+      notifyError(error, 'Gagal menyimpan.')
       return null
     } finally {
       store.isSaving = false
@@ -183,7 +183,7 @@ export const postService = {
         toast.error('Konten belum lengkap untuk diterbitkan.')
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menerbitkan.'))
+      notifyError(error, 'Gagal menerbitkan.')
       return null
     } finally {
       store.isSaving = false
@@ -210,7 +210,7 @@ export const postService = {
           'Konten ini sudah diubah oleh pengguna lain. Muat ulang halaman sebelum mencoba lagi.'
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, TRANSITIONS[action].failed))
+      notifyError(error, TRANSITIONS[action].failed)
       return null
     } finally {
       store.isSaving = false
@@ -227,7 +227,7 @@ export const postService = {
       toast.success('Konten dipindahkan ke tempat sampah.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus konten.'))
+      notifyError(error, 'Gagal menghapus konten.')
       return false
     } finally {
       store.isSaving = false
@@ -243,7 +243,7 @@ export const postService = {
       toast.success('Konten dipulihkan ke keadaan sebelumnya.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memulihkan konten.'))
+      notifyError(error, 'Gagal memulihkan konten.')
       return false
     } finally {
       store.isSaving = false

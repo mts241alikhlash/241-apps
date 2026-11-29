@@ -8,6 +8,7 @@ import {
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const parentService = {
   fetchFilterOptions: async () => {
@@ -18,9 +19,7 @@ export const parentService = {
       })
       store.occupations = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data pekerjaan.'),
-      )
+      notifyError(error, 'Gagal memuat data pekerjaan.')
     }
   },
 
@@ -40,9 +39,7 @@ export const parentService = {
       store.items = res.data?.data ?? []
       store.totalItems = res.data?.meta?.total ?? 0
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data orang tua.'),
-      )
+      notifyError(error, 'Gagal memuat data orang tua.')
     } finally {
       store.loading = false
     }

@@ -26,11 +26,10 @@ import {
   UserX,
 } from '@lucide/vue'
 import { computed, onMounted, ref, useId } from 'vue'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { attendanceApi } from '../api/attendanceApi'
 import type { Attendance, AttendanceStatus } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const filterId = useId()
 const rows = ref<Attendance[]>([])
@@ -299,9 +298,7 @@ async function load() {
     rows.value = res.data?.data ?? []
   } catch (error: unknown) {
     rows.value = []
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat kehadiran Anda.'),
-    )
+    notifyError(error, 'Gagal memuat kehadiran Anda.')
   } finally {
     loading.value = false
   }

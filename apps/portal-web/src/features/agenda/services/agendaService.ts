@@ -1,5 +1,4 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { agendaApi, publicAgendaApi } from '../api/agendaApi'
 import { useAgendaStore } from '../stores/agendaStore'
 import type {
@@ -8,6 +7,7 @@ import type {
   PublicAgendaQuery,
   UpdateAgendaPayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 function statusOf(error: unknown): number | undefined {
   return (error as { response?: { status?: number } }).response?.status
@@ -25,7 +25,7 @@ export const agendaService = {
       store.entries = data.data ?? []
       store.total = data.meta?.total ?? store.entries.length
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat agenda.'))
+      notifyError(error, 'Gagal memuat agenda.')
     } finally {
       store.loading = false
     }
@@ -40,7 +40,7 @@ export const agendaService = {
       store.current = data.data
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat agenda.'))
+      notifyError(error, 'Gagal memuat agenda.')
       return null
     } finally {
       store.loading = false
@@ -56,7 +56,7 @@ export const agendaService = {
       toast.success('Draf agenda tersimpan.')
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan agenda.'))
+      notifyError(error, 'Gagal menyimpan agenda.')
       return null
     } finally {
       store.isSaving = false
@@ -80,7 +80,7 @@ export const agendaService = {
         store.conflict = CONFLICT_MESSAGE
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan.'))
+      notifyError(error, 'Gagal menyimpan.')
       return null
     } finally {
       store.isSaving = false
@@ -111,7 +111,7 @@ export const agendaService = {
         store.conflict = CONFLICT_MESSAGE
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengubah status.'))
+      notifyError(error, 'Gagal mengubah status.')
       return null
     } finally {
       store.isSaving = false
@@ -126,7 +126,7 @@ export const agendaService = {
       toast.success('Agenda dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus agenda.'))
+      notifyError(error, 'Gagal menghapus agenda.')
       return false
     }
   },

@@ -17,6 +17,7 @@ export function notifyIfOutage(err: unknown): boolean {
   if (last === undefined || now - last > DEDUPE_WINDOW_MS) {
     recentlyReported.set(message, now)
     toast.error('Layanan sedang tidak tersedia', {
+      id: message,
       description: message,
       duration: 6000,
     })

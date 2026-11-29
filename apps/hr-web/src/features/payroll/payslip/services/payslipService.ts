@@ -1,8 +1,7 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref } from 'vue'
-import { toast } from 'vue-sonner'
 import { payslipApi } from '../api/payslipApi'
 import type { Payslip } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const payslip = ref<Payslip | null>(null)
 export const loading = ref(false)
@@ -27,9 +26,7 @@ export const payslipService = {
       if (isNotFound(error)) {
         notYetPublished.value = true
       } else {
-        toast.error(
-          getIndonesianErrorMessage(error, 'Gagal memuat slip gaji Anda.'),
-        )
+        notifyError(error, 'Gagal memuat slip gaji Anda.')
       }
     } finally {
       loading.value = false
@@ -44,7 +41,7 @@ export const payslipService = {
       payslip.value = res.data?.data ?? null
     } catch (error: unknown) {
       payslip.value = null
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat slip gaji.'))
+      notifyError(error, 'Gagal memuat slip gaji.')
     } finally {
       loading.value = false
     }

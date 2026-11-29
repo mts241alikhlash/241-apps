@@ -18,9 +18,7 @@ import { getColumns } from '../components/columns'
 import { useUserRole } from '../composables/useUserRole'
 import { userRoleApi } from '../api/userRoleApi'
 import { watchDebounced } from '@vueuse/core'
-
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const {
   users,
@@ -54,7 +52,7 @@ onMounted(async () => {
     const res = await userRoleApi.getRoles()
     allRoles.value = res.data?.data ?? []
   } catch (err) {
-    toast.error(getIndonesianErrorMessage(err, 'Gagal memuat data role.'))
+    notifyError(err, 'Gagal memuat data role.')
   }
 })
 

@@ -3,6 +3,7 @@ import { useSubjectStore } from '../stores/subjectStore'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import type { SubjectSavePayload, SubjectQueryParams } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const subjectService = {
   fetchSubjects: async (params?: SubjectQueryParams) => {
@@ -20,9 +21,7 @@ export const subjectService = {
       store.subjects = res.data.data ?? []
       store.totalSubjects = res.data.meta?.total ?? store.subjects.length
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data mata pelajaran.'),
-      )
+      notifyError(error, 'Gagal memuat data mata pelajaran.')
     } finally {
       store.loading = false
     }

@@ -4,7 +4,6 @@ import type {
   AxiosRequestConfig,
   InternalAxiosRequestConfig,
 } from 'axios'
-import { toast } from 'vue-sonner'
 import {
   API_BASE_URL,
   clearSession,
@@ -15,10 +14,7 @@ import {
   setAccessToken,
 } from './auth-session'
 import type { RefreshedUser } from './auth-session'
-import {
-  isServiceUnavailable,
-  serviceUnavailableMessage,
-} from './service-error'
+import { notifyIfOutage } from './notify-outage'
 
 const api = axios.create({
   baseURL: API_BASE_URL,
@@ -30,13 +26,7 @@ async function restoreSession(): Promise<RefreshedUser | null> {
   try {
     return (await refreshSession()).user
   } catch (error) {
-    if (isServiceUnavailable(error)) {
-      toast.error('Layanan sedang tidak tersedia', {
-        description: serviceUnavailableMessage(error),
-        duration: 6000,
-      })
-      return null
-    }
+    if (notifyIfOutage(error)) return null
 
     clearSession()
     return null

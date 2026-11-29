@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
@@ -9,6 +8,7 @@ import {
   type AssessmentWeight,
 } from '../types'
 import type { AssessmentType } from '@/features/assessment/assessment-item'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export function useAssessmentWeights() {
   const weights = ref<Record<AssessmentType, number>>(emptyWeightMap())
@@ -37,9 +37,7 @@ export function useAssessmentWeights() {
       }
       weights.value = next
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat bobot penilaian.'),
-      )
+      notifyError(error, 'Gagal memuat bobot penilaian.')
       weights.value = emptyWeightMap()
     } finally {
       loading.value = false
@@ -62,9 +60,7 @@ export function useAssessmentWeights() {
       toast.success('Bobot penilaian disimpan.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan bobot penilaian.'),
-      )
+      notifyError(error, 'Gagal menyimpan bobot penilaian.')
       return false
     } finally {
       isSaving.value = false

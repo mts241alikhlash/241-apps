@@ -1,5 +1,4 @@
 import { lookupService } from '@/features/lookup'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { workPatternApi } from '../api/workPatternApi'
@@ -11,6 +10,7 @@ import type {
   WorkPatternAssignment,
   WorkPatternDay,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const patterns = ref<WorkPattern[]>([])
 export const assignments = ref<WorkPatternAssignment[]>([])
@@ -31,7 +31,7 @@ export const workPatternService = {
       const res = await workPatternApi.getPatterns()
       patterns.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat pola kerja.'))
+      notifyError(error, 'Gagal memuat pola kerja.')
     } finally {
       loading.value = false
     }
@@ -59,9 +59,7 @@ export const workPatternService = {
       await workPatternService.fetchPatterns()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan pola kerja.'),
-      )
+      notifyError(error, 'Gagal menyimpan pola kerja.')
       return false
     }
   },
@@ -72,9 +70,7 @@ export const workPatternService = {
       toast.success('Pola kerja dihapus.')
       await workPatternService.fetchPatterns()
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus pola kerja.'),
-      )
+      notifyError(error, 'Gagal menghapus pola kerja.')
     }
   },
 
@@ -84,7 +80,7 @@ export const workPatternService = {
       const res = await workPatternApi.getAssignments()
       assignments.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat penugasan.'))
+      notifyError(error, 'Gagal memuat penugasan.')
     } finally {
       loading.value = false
     }
@@ -101,9 +97,7 @@ export const workPatternService = {
       await workPatternService.fetchAssignments()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menugaskan pola kerja.'),
-      )
+      notifyError(error, 'Gagal menugaskan pola kerja.')
       return false
     }
   },
@@ -117,7 +111,7 @@ export const workPatternService = {
       })
       nonWorkingDays.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat hari libur.'))
+      notifyError(error, 'Gagal memuat hari libur.')
     } finally {
       loading.value = false
     }
@@ -141,9 +135,7 @@ export const workPatternService = {
         toast.info('Tidak ada tanggal untuk tipe kalender itu.')
       }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal membaca kalender akademik.'),
-      )
+      notifyError(error, 'Gagal membaca kalender akademik.')
       importPreview.value = []
     }
   },
@@ -159,9 +151,7 @@ export const workPatternService = {
       await workPatternService.fetchNonWorkingDays(year)
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan hari libur.'),
-      )
+      notifyError(error, 'Gagal menyimpan hari libur.')
       return false
     }
   },
@@ -171,9 +161,7 @@ export const workPatternService = {
       await workPatternApi.deleteNonWorkingDay(id)
       await workPatternService.fetchNonWorkingDays(year)
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus hari libur.'),
-      )
+      notifyError(error, 'Gagal menghapus hari libur.')
     }
   },
 
@@ -183,7 +171,7 @@ export const workPatternService = {
       const res = await workPatternApi.getPeriods(year)
       periods.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat periode.'))
+      notifyError(error, 'Gagal memuat periode.')
     } finally {
       loading.value = false
     }
@@ -198,7 +186,7 @@ export const workPatternService = {
       return true
     } catch (error: unknown) {
       blockingRecords.value = extractIncomplete(error)
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menutup periode.'))
+      notifyError(error, 'Gagal menutup periode.')
       return false
     }
   },

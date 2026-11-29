@@ -4,6 +4,7 @@ import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/err
 import { toast } from 'vue-sonner'
 import type { GradeSavePayload, GradeQueryParams } from '../types'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const gradeService = {
   fetchGrades: async (params?: GradeQueryParams) => {
@@ -21,9 +22,7 @@ export const gradeService = {
       store.items = res.data.data
       store.totalItems = res.data.meta?.total ?? res.data.data.length
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tingkat kelas.'),
-      )
+      notifyError(error, 'Gagal memuat data tingkat kelas.')
     } finally {
       store.loading = false
     }
@@ -59,9 +58,7 @@ export const gradeService = {
       useReferenceList().invalidate('grades')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus tingkat kelas.'),
-      )
+      notifyError(error, 'Gagal menghapus tingkat kelas.')
       return { success: false }
     }
   },

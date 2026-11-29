@@ -117,7 +117,7 @@ describe('examPackageService', () => {
     getPackage.mockRejectedValue(refused(503, 'academic down'))
 
     await expect(examPackageService.loadPackage('p1')).rejects.toBeDefined()
-    expect(error).toHaveBeenCalledTimes(2)
+    expect(error).toHaveBeenCalledTimes(1)
     expect(error).toHaveBeenCalledWith(
       'Layanan sedang tidak tersedia',
       expect.objectContaining({ description: expect.any(String) }),

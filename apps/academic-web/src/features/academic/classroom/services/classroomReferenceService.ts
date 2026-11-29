@@ -4,9 +4,8 @@ import { employeeRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import { gradeApi } from '@/features/academic/grade'
 import { semesterApi } from '@/features/academic/semester'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const classroomReferenceService = {
   fetchAcademicYears: async () => {
@@ -22,9 +21,7 @@ export const classroomReferenceService = {
         },
       )
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tahun ajaran.'),
-      )
+      notifyError(error, 'Gagal memuat data tahun ajaran.')
     }
   },
 
@@ -38,9 +35,7 @@ export const classroomReferenceService = {
         return res.data.data ?? []
       })
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tingkat kelas.'),
-      )
+      notifyError(error, 'Gagal memuat data tingkat kelas.')
     }
   },
 
@@ -54,7 +49,7 @@ export const classroomReferenceService = {
         return res.data.data ?? []
       })
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data guru.'))
+      notifyError(error, 'Gagal memuat data guru.')
     }
   },
 
@@ -68,9 +63,7 @@ export const classroomReferenceService = {
         return res.data.data ?? []
       })
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data semester.'),
-      )
+      notifyError(error, 'Gagal memuat data semester.')
     }
   },
 }

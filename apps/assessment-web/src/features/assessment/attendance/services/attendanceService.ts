@@ -9,6 +9,7 @@ import { semesterApi } from '@/features/lookup/semester'
 import { studentEnrollmentApi } from '@/features/lookup/classroom'
 import type { StudentEnrollment } from '@/features/lookup/classroom'
 import type { AttendanceInputRow, BulkUpsertAttendancePayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const attendanceService = {
   fetchFilterOptions: async () => {
@@ -31,9 +32,7 @@ export const attendanceService = {
       store.classrooms = classrooms
       store.semesters = semesters
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data referensi.'),
-      )
+      notifyError(error, 'Gagal memuat data referensi.')
     }
   },
 
@@ -95,9 +94,7 @@ export const attendanceService = {
         }
       })
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data kehadiran.'),
-      )
+      notifyError(error, 'Gagal memuat data kehadiran.')
     } finally {
       store.loading = false
     }
@@ -172,12 +169,7 @@ export const attendanceService = {
       })
       store.recapItems = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal memuat rekapitulasi kehadiran.',
-        ),
-      )
+      notifyError(error, 'Gagal memuat rekapitulasi kehadiran.')
     } finally {
       store.recapLoading = false
     }
@@ -198,9 +190,7 @@ export const attendanceService = {
       })
       store.trendData = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat tren kehadiran.'),
-      )
+      notifyError(error, 'Gagal memuat tren kehadiran.')
     } finally {
       store.trendLoading = false
     }

@@ -1,5 +1,4 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { navigationApi, pageApi } from '../api/pageApi'
 import { usePageStore } from '../stores/pageStore'
 import type {
@@ -9,6 +8,7 @@ import type {
   UpdateNavItemPayload,
   UpdatePagePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 function statusOf(error: unknown): number | undefined {
   return (error as { response?: { status?: number } }).response?.status
@@ -25,7 +25,7 @@ export const pageService = {
       const { data } = await pageApi.list()
       store.pages = data.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat halaman.'))
+      notifyError(error, 'Gagal memuat halaman.')
     } finally {
       store.loading = false
     }
@@ -40,7 +40,7 @@ export const pageService = {
       store.current = data.data
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat halaman.'))
+      notifyError(error, 'Gagal memuat halaman.')
       return null
     } finally {
       store.loading = false
@@ -56,7 +56,7 @@ export const pageService = {
       toast.success('Draf halaman tersimpan.')
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan halaman.'))
+      notifyError(error, 'Gagal menyimpan halaman.')
       return null
     } finally {
       store.isSaving = false
@@ -80,7 +80,7 @@ export const pageService = {
         store.conflict = CONFLICT_MESSAGE
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan.'))
+      notifyError(error, 'Gagal menyimpan.')
       return null
     } finally {
       store.isSaving = false
@@ -114,7 +114,7 @@ export const pageService = {
         store.conflict = CONFLICT_MESSAGE
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengubah status.'))
+      notifyError(error, 'Gagal mengubah status.')
       return null
     } finally {
       store.isSaving = false
@@ -129,7 +129,7 @@ export const pageService = {
       toast.success('Halaman dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus halaman.'))
+      notifyError(error, 'Gagal menghapus halaman.')
       return false
     }
   },
@@ -160,7 +160,7 @@ export const navigationService = {
         (a, b) => a.displayOrder - b.displayOrder,
       )
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat menu.'))
+      notifyError(error, 'Gagal memuat menu.')
     } finally {
       store.loading = false
     }
@@ -183,7 +183,7 @@ export const navigationService = {
       await navigationService.fetchList()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menambah menu.'))
+      notifyError(error, 'Gagal menambah menu.')
       return false
     }
   },
@@ -195,7 +195,7 @@ export const navigationService = {
       await navigationService.fetchList()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memperbarui menu.'))
+      notifyError(error, 'Gagal memperbarui menu.')
       return false
     }
   },
@@ -213,7 +213,7 @@ export const navigationService = {
       return true
     } catch (error: unknown) {
       store.navItems = previous
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengurutkan menu.'))
+      notifyError(error, 'Gagal mengurutkan menu.')
       return false
     }
   },
@@ -226,7 +226,7 @@ export const navigationService = {
       toast.success('Menu dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus menu.'))
+      notifyError(error, 'Gagal menghapus menu.')
       return false
     }
   },

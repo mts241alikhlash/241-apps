@@ -9,7 +9,6 @@ import {
   useDynamicEntryList,
   useMultiStepForm,
 } from '@/features/shared/multi-step-form'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import api from '@mts241alikhlash/web-shared/utils/api'
 import { employeeApi } from '../api/employeeApi'
@@ -22,6 +21,7 @@ import type {
   PositionListItem,
   EmployeePositionInput,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export function useEmployeeCreateForm() {
   const router = useRouter()
@@ -189,9 +189,7 @@ export function useEmployeeCreateForm() {
         },
       )
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data pilihan.'),
-      )
+      notifyError(error, 'Gagal memuat data pilihan.')
     }
   })
 
@@ -211,9 +209,7 @@ export function useEmployeeCreateForm() {
           positions.value = list
         })
         .catch((error: unknown) => {
-          toast.error(
-            getIndonesianErrorMessage(error, 'Gagal memuat data jabatan.'),
-          )
+          notifyError(error, 'Gagal memuat data jabatan.')
         })
     },
     { immediate: true },

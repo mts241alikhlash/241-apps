@@ -3,9 +3,8 @@ import { toScheduleLesson } from '../logic/toScheduleLesson'
 import { lessonService } from '@/features/academic/lesson'
 import { useScheduleStore } from '../stores/scheduleStore'
 import { timeSlotApi } from '@/features/academic/time-slot'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const scheduleService = {
   fetchClassroomsForAdmin: async (queryClassroomId?: string) => {
@@ -23,7 +22,7 @@ export const scheduleService = {
       }
       return { success: true }
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memuat daftar kelas'))
+      notifyError(e, 'Gagal memuat daftar kelas')
       return { success: false }
     } finally {
       store.isLoadingClassrooms = false
@@ -55,7 +54,7 @@ export const scheduleService = {
       )
       return { success: true }
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memuat jadwal Anda'))
+      notifyError(e, 'Gagal memuat jadwal Anda')
       return { success: false }
     } finally {
       store.isLoadingSchedule = false
@@ -107,7 +106,7 @@ export const scheduleService = {
 
       return { success: true }
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memuat jadwal pelajaran'))
+      notifyError(e, 'Gagal memuat jadwal pelajaran')
       return { success: false }
     } finally {
       store.isLoadingSchedule = false

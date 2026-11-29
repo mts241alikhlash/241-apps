@@ -13,7 +13,6 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { Hash } from '@lucide/vue'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import {
@@ -22,6 +21,7 @@ import {
 } from '@/features/exam-event/services/examEventService'
 import { participantNumberService } from '../services/participantNumberService'
 import type { IssueParticipantNumbersResult } from '../api/participantNumberApi'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 type Row = CandidateStudent & { number: string | null }
 
@@ -131,7 +131,7 @@ async function load(id: string) {
     if (current !== requestId) return
     candidates.value = []
     numbers.value = new Map()
-    toast.error(getIndonesianErrorMessage(err, 'Gagal memuat nomor peserta.'))
+    notifyError(err, 'Gagal memuat nomor peserta.')
   } finally {
     if (current === requestId) loading.value = false
   }
@@ -146,7 +146,7 @@ async function issue() {
     toast.success(`${result.issued} nomor peserta diterbitkan.`)
     await load(semesterId.value)
   } catch (err: unknown) {
-    toast.error(getIndonesianErrorMessage(err, 'Gagal menerbitkan nomor.'))
+    notifyError(err, 'Gagal menerbitkan nomor.')
   } finally {
     issuing.value = false
   }

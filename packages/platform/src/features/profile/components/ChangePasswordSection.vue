@@ -5,11 +5,11 @@ import { useForm } from 'vee-validate'
 import { changePasswordSchema } from '../schemas/change-password.schema'
 import { authApi } from '../../auth'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Loader2 } from '@lucide/vue'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const isSubmitting = ref(false)
 
@@ -36,7 +36,7 @@ const onSubmit = handleSubmit(async (values) => {
     )
     resetForm()
   } catch (error) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal mengubah password.'))
+    notifyError(error, 'Gagal mengubah password.')
   } finally {
     isSubmitting.value = false
   }

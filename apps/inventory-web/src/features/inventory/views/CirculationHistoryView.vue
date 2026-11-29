@@ -7,7 +7,6 @@ import {
   CardTitle,
   CardContent,
 } from '@mts241alikhlash/ui/card'
-import { toast } from 'vue-sonner'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
 import type {
@@ -16,9 +15,9 @@ import type {
   InventoryStatus,
   InventoryCondition,
 } from '../types'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { inventoryReferenceService } from '../services/inventoryReferenceService'
 import { loanService } from '../services/loanService'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const histories = ref<InventoryHistory[]>([])
 const loading = ref(false)
@@ -34,9 +33,7 @@ async function loadData() {
     metadata.value = meta
     histories.value = historyRes
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat riwayat sirkulasi.'),
-    )
+    notifyError(error, 'Gagal memuat riwayat sirkulasi.')
   } finally {
     loading.value = false
   }

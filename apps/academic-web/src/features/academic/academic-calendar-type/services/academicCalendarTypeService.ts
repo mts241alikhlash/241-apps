@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import { academicCalendarTypeApi } from '../api/academicCalendarTypeApi'
@@ -8,6 +7,7 @@ import type {
   AcademicCalendarTypeUpdatePayload,
 } from '../types'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const academicCalendarTypeService = {
   getAcademicCalendarTypes: async (): Promise<AcademicCalendarType[]> => {
@@ -30,9 +30,7 @@ export const academicCalendarTypeService = {
       toast.success('Tipe Kalender berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menambahkan tipe kalender'),
-      )
+      notifyError(error, 'Gagal menambahkan tipe kalender')
       return false
     }
   },
@@ -46,9 +44,7 @@ export const academicCalendarTypeService = {
       toast.success('Tipe Kalender berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui tipe kalender'),
-      )
+      notifyError(error, 'Gagal memperbarui tipe kalender')
       return false
     }
   },
@@ -67,9 +63,7 @@ export const academicCalendarTypeService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus tipe kalender'),
-      )
+      notifyError(error, 'Gagal menghapus tipe kalender')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

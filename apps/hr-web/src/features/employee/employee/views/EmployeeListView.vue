@@ -17,7 +17,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { watchDebounced } from '@vueuse/core'
 import { ArrowLeftRight, Plus, Filter } from '@lucide/vue'
 import {
@@ -51,6 +50,7 @@ import type {
   EmployeeSavePayload,
   EmployeeUpdatePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const router = useRouter()
 
@@ -157,7 +157,7 @@ const tableColumns = createColumns({
       await fetchEmployees()
       closeAlert()
     } catch (e: unknown) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal menghapus data guru'))
+      notifyError(e, 'Gagal menghapus data guru')
     } finally {
       setLoading(false)
     }

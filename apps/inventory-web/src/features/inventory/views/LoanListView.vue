@@ -20,8 +20,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
 import { inventoryReferenceService } from '../services/inventoryReferenceService'
@@ -32,6 +30,7 @@ import type {
   InventoryStatus,
   InventoryLoanItem,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const loans = ref<InventoryLoan[]>([])
 const router = useRouter()
@@ -60,9 +59,7 @@ async function loadData() {
     metadata.value = meta
     loans.value = loansRes
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat data peminjaman.'),
-    )
+    notifyError(error, 'Gagal memuat data peminjaman.')
   } finally {
     loading.value = false
   }

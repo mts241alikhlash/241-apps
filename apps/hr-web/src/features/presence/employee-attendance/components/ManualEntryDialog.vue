@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { lookupService } from '@/features/lookup'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { AppCombobox, DatePicker } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -28,6 +27,7 @@ import { employeeAttendanceService } from '../services/employeeAttendanceService
 import { useEmployeeAttendanceStore } from '../stores/employeeAttendanceStore'
 import { DAY_STATUS_LABEL } from '../types'
 import type { PresenceDayStatus } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const open = defineModel<boolean>('open', { required: true })
 
@@ -54,7 +54,7 @@ async function loadEmployees() {
       value: employee.userId,
     }))
   } catch (err) {
-    toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar pegawai.'))
+    notifyError(err, 'Gagal memuat daftar pegawai.')
   } finally {
     loadingEmployees.value = false
   }

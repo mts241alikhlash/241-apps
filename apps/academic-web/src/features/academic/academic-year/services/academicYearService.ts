@@ -5,6 +5,7 @@ import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import type { AcademicYearSavePayload } from '../types'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const academicYearService = {
   fetchAcademicYears: async () => {
@@ -17,9 +18,7 @@ export const academicYearService = {
       store.academicYears = res.data.data
       store.totalItems = res.data.meta?.total ?? res.data.data.length
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tahun ajaran.'),
-      )
+      notifyError(error, 'Gagal memuat data tahun ajaran.')
     } finally {
       store.loading = false
     }

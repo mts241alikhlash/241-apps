@@ -12,10 +12,10 @@ import type {
   ResolveBulkImportConflict,
 } from '../types'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
-import { toast } from 'vue-sonner'
 import api from '@mts241alikhlash/web-shared/utils/api'
 import type { ApiPaginatedResponse } from '@mts241alikhlash/web-shared/types/api'
 import type { GradeOption } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const studentService = {
   fetchStudents: async () => {
@@ -35,7 +35,7 @@ export const studentService = {
       store.students = res.data.data
       store.totalStudents = res.data.meta?.total ?? res.data.data.length
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data siswa.'))
+      notifyError(error, 'Gagal memuat data siswa.')
     } finally {
       store.loading = false
     }
@@ -51,7 +51,7 @@ export const studentService = {
       })
       store.classrooms = res.data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data kelas.'))
+      notifyError(error, 'Gagal memuat data kelas.')
     }
   },
 
@@ -63,9 +63,7 @@ export const studentService = {
       })
       store.grades = res.data.data
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat tingkat kelas.'),
-      )
+      notifyError(error, 'Gagal memuat tingkat kelas.')
     }
   },
 

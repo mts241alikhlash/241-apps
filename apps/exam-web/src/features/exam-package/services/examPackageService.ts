@@ -1,6 +1,5 @@
 import { toast } from 'vue-sonner'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { messageOf, statusOf } from '../utils/messageOf'
 import { examBankApi } from '@/features/exam-bank/api/examBankApi'
 import { subjectApi } from '@/features/lookup/subject'
@@ -19,6 +18,7 @@ import type {
   TakePayload,
   UpdateQuestionPayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export type ChangeResult =
   | { success: true; data: ExamPackageDetail }
@@ -50,9 +50,7 @@ export const examPackageService = {
       store.subjects = subjectRes.data
       store.grades = gradeRes.data
     } catch (err: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(err, 'Gagal memuat mapel dan tingkat.'),
-      )
+      notifyError(err, 'Gagal memuat mapel dan tingkat.')
     }
   },
 
@@ -84,7 +82,7 @@ export const examPackageService = {
     } catch (err: unknown) {
       const status = statusOf(err)
       if (status === 404 || status === 400) return null
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat paket.'))
+      notifyError(err, 'Gagal memuat paket.')
       throw err
     }
   },
@@ -177,7 +175,7 @@ export const examPackageService = {
       return question ?? null
     } catch (err: unknown) {
       if (statusOf(err) === 404) return null
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat soal.'))
+      notifyError(err, 'Gagal memuat soal.')
       throw err
     }
   },
@@ -201,7 +199,7 @@ export const examPackageService = {
         a.title.localeCompare(b.title),
       )
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar paket.'))
+      notifyError(err, 'Gagal memuat daftar paket.')
       return []
     }
   },

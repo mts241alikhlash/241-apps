@@ -1,8 +1,8 @@
 import { toast } from 'vue-sonner'
 import { isAxiosError } from 'axios'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { admissionApi } from '../api/admissionApi'
 import { useApplicationDetailStore } from '../stores/applicationDetailStore'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 interface EnrollPayload {
   nis?: string
@@ -24,7 +24,7 @@ async function runAction(
     await applicationDetailService.fetchDetail(applicationId)
     return { success: true }
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Aksi gagal dijalankan.'))
+    notifyError(error, 'Aksi gagal dijalankan.')
     return { success: false }
   } finally {
     store.acting = false
@@ -48,9 +48,7 @@ export const applicationDetailService = {
             ? 'not-found'
             : 'load-failed'
         if (store.error === 'load-failed') {
-          toast.error(
-            getIndonesianErrorMessage(error, 'Gagal memuat detail pendaftar.'),
-          )
+          notifyError(error, 'Gagal memuat detail pendaftar.')
         }
       }
     } finally {
@@ -120,7 +118,7 @@ export const applicationDetailService = {
       await applicationDetailService.fetchDetail(applicationId)
       return { success: true }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Aksi gagal dijalankan.'))
+      notifyError(error, 'Aksi gagal dijalankan.')
       return { success: false }
     } finally {
       store.acting = false

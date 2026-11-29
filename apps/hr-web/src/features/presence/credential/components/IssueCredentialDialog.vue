@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { lookupService } from '@/features/lookup'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { AppCombobox } from '@mts241alikhlash/ui'
 import type { ComboboxOption } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -28,6 +27,7 @@ import { toast } from 'vue-sonner'
 import { credentialService } from '../services/credentialService'
 import { useCredentialStore } from '../stores/credentialStore'
 import type { PersonOption, PresenceSubjectType } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const open = defineModel<boolean>('open', { required: true })
 
@@ -54,7 +54,7 @@ async function loadPersons() {
         ? await lookupService.listStudents()
         : await lookupService.listEmployees()
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data pengguna.'))
+    notifyError(error, 'Gagal memuat data pengguna.')
   } finally {
     loadingPersons.value = false
   }

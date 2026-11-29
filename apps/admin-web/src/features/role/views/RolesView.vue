@@ -11,10 +11,10 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { Plus } from '@lucide/vue'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { rolesApi } from '../api/rolesApi'
 import { getColumns } from '../components/roleColumns'
 import type { Role, RoleUsage } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const router = useRouter()
 
@@ -37,7 +37,7 @@ const fetchRoles = async () => {
     const [res] = await Promise.all([rolesApi.getRoles(), fetchUsage()])
     roles.value = res.data?.data ?? []
   } catch (error) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data role.'))
+    notifyError(error, 'Gagal memuat data role.')
   } finally {
     isLoading.value = false
   }
@@ -65,7 +65,7 @@ const handleDeleteRole = async (
     closeAlert()
     await fetchRoles()
   } catch (error) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus role.'))
+    notifyError(error, 'Gagal menghapus role.')
   } finally {
     setLoading(false)
   }

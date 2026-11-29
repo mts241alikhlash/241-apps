@@ -1,8 +1,8 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { leaveTypeApi } from '../api/leaveTypeApi'
 import type { LeaveType, LeaveTypeSavePayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const leaveTypes = ref<LeaveType[]>([])
 export const loading = ref(false)
@@ -15,7 +15,7 @@ export const leaveTypeService = {
       const res = await leaveTypeApi.getLeaveTypes()
       leaveTypes.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat jenis izin.'))
+      notifyError(error, 'Gagal memuat jenis izin.')
       leaveTypes.value = []
     } finally {
       loading.value = false
@@ -35,9 +35,7 @@ export const leaveTypeService = {
       await leaveTypeService.fetch()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan jenis izin.'),
-      )
+      notifyError(error, 'Gagal menyimpan jenis izin.')
       return false
     } finally {
       isSaving.value = false
@@ -51,9 +49,7 @@ export const leaveTypeService = {
       await leaveTypeService.fetch()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus jenis izin.'),
-      )
+      notifyError(error, 'Gagal menghapus jenis izin.')
       return false
     }
   },

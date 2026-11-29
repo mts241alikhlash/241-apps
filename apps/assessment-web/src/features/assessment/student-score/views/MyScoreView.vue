@@ -10,8 +10,6 @@ import {
 import { computed, h, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import {
   ASSESSMENT_TYPE_ORDER,
   assessmentTypeLabel,
@@ -20,6 +18,7 @@ import {
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { studentScoreApi } from '../api/studentScoreApi'
 import type { StudentScoreItem } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const rows = ref<StudentScoreItem[]>([])
 const loading = ref(false)
@@ -157,7 +156,7 @@ async function load() {
     rows.value = res.data?.data ?? []
   } catch (error: unknown) {
     rows.value = []
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat nilai Anda.'))
+    notifyError(error, 'Gagal memuat nilai Anda.')
   } finally {
     loading.value = false
   }

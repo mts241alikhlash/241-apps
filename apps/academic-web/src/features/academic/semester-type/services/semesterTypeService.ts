@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import { semesterTypeApi } from '../api/semesterTypeApi'
@@ -8,6 +7,7 @@ import type {
   SemesterTypeUpdatePayload,
 } from '../types'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const semesterTypeService = {
   getSemesterTypes: async (): Promise<SemesterType[]> => {
@@ -28,9 +28,7 @@ export const semesterTypeService = {
       toast.success('Tipe semester berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menambahkan tipe semester'),
-      )
+      notifyError(error, 'Gagal menambahkan tipe semester')
       return false
     }
   },
@@ -44,9 +42,7 @@ export const semesterTypeService = {
       toast.success('Tipe semester berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui tipe semester'),
-      )
+      notifyError(error, 'Gagal memperbarui tipe semester')
       return false
     }
   },
@@ -65,9 +61,7 @@ export const semesterTypeService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus tipe semester'),
-      )
+      notifyError(error, 'Gagal menghapus tipe semester')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

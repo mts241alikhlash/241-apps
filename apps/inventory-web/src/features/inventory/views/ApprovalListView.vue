@@ -19,8 +19,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
 import { Check, X } from '@lucide/vue'
@@ -31,6 +29,7 @@ import type {
   ApprovalStep,
   InventoryLoanItem,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const { can } = useRoleGuard()
 
@@ -64,12 +63,7 @@ async function loadApprovals() {
   try {
     pendingApprovals.value = await approvalService.listPending()
   } catch (e) {
-    toast.error(
-      getIndonesianErrorMessage(
-        e,
-        'Gagal memuat daftar persetujuan peminjaman.',
-      ),
-    )
+    notifyError(e, 'Gagal memuat daftar persetujuan peminjaman.')
   } finally {
     loading.value = false
   }
@@ -99,7 +93,7 @@ async function processApproval(action: 'APPROVE' | 'REJECT') {
       await loadApprovals()
     }
   } catch (e) {
-    toast.error(getIndonesianErrorMessage(e, 'Gagal memproses persetujuan.'))
+    notifyError(e, 'Gagal memproses persetujuan.')
   } finally {
     isSubmitting.value = false
   }

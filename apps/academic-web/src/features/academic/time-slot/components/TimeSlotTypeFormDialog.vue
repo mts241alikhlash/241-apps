@@ -7,7 +7,6 @@ import { toast } from 'vue-sonner'
 import { Loader2 } from '@lucide/vue'
 import { timeSlotApi } from '../api/timeSlotApi'
 import { WEEK_DAYS } from '../constants'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Switch } from '@mts241alikhlash/ui/switch'
@@ -22,6 +21,7 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { FormControl, FloatingField } from '@mts241alikhlash/ui/form'
 import type { TimeSlotType } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const props = defineProps<{
   open: boolean
@@ -104,7 +104,7 @@ const onSubmit = handleSubmit(async (values) => {
     emit('success')
     emit('update:open', false)
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan tipe jam'))
+    notifyError(error, 'Gagal menyimpan tipe jam')
   } finally {
     isSubmitting.value = false
   }

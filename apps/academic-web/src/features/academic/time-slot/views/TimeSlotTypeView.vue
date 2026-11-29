@@ -11,11 +11,11 @@ import {
   CardContent,
 } from '@mts241alikhlash/ui/card'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { timeSlotApi } from '../api/timeSlotApi'
 import { createTimeSlotTypeColumns } from '../components/timeSlotTypeColumns'
 import TimeSlotTypeFormDialog from '../components/TimeSlotTypeFormDialog.vue'
 import type { TimeSlotType } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const { can } = useRoleGuard()
 
@@ -31,7 +31,7 @@ async function fetchTypes() {
     const res = await timeSlotApi.getTimeSlotTypes()
     data.value = res.data.data ?? []
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat tipe jam.'))
+    notifyError(error, 'Gagal memuat tipe jam.')
   } finally {
     isLoading.value = false
   }
@@ -53,7 +53,7 @@ async function handleDelete(
     callbacks.closeAlert()
     await fetchTypes()
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus tipe jam.'))
+    notifyError(error, 'Gagal menghapus tipe jam.')
   } finally {
     callbacks.setLoading(false)
   }

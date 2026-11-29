@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { lookupService } from '@/features/lookup'
 import type { CalendarTypeOption } from '@/features/lookup'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { DataTable } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -29,7 +28,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { CalendarPlus, Check } from '@lucide/vue'
 import { computed, onMounted, ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
 import { createNonWorkingDayColumns } from '../components/nonWorkingDayColumns'
 import {
   importPreview,
@@ -38,6 +36,7 @@ import {
   workPatternService,
 } from '../services/workPatternService'
 import type { NonWorkingDay } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const currentYear = new Date().getFullYear()
 const YEAR_OPTIONS = Array.from({ length: 5 }, (_, i) => currentYear - 2 + i)
@@ -83,7 +82,7 @@ async function loadData() {
       if (first) selectedTypeId.value = first.id
     }
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data.'))
+    notifyError(error, 'Gagal memuat data.')
   }
 }
 

@@ -28,8 +28,6 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Plus, Filter } from '@lucide/vue'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import type {
   InventoryAsset,
@@ -39,6 +37,7 @@ import type {
 import { createColumns } from '../components/columns'
 import { inventoryReferenceService } from '../services/inventoryReferenceService'
 import { assetService } from '../services/assetService'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const { can } = useRoleGuard()
 const router = useRouter()
@@ -148,9 +147,7 @@ async function fetchMetadata() {
       metadata.value = data
     }
   } catch (e) {
-    toast.error(
-      getIndonesianErrorMessage(e, 'Gagal memuat parameter klasifikasi.'),
-    )
+    notifyError(e, 'Gagal memuat parameter klasifikasi.')
   }
 }
 

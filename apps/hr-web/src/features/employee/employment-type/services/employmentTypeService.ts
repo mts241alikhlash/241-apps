@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import { employmentTypeApi } from '../api/employmentTypeApi'
@@ -7,6 +6,7 @@ import type {
   EmploymentTypeCreatePayload,
   EmploymentTypeUpdatePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const employmentTypeService = {
   getEmploymentTypes: async (): Promise<EmploymentType[]> => {
@@ -26,12 +26,7 @@ export const employmentTypeService = {
       toast.success('Status kepegawaian berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal menambahkan status kepegawaian',
-        ),
-      )
+      notifyError(error, 'Gagal menambahkan status kepegawaian')
       return false
     }
   },
@@ -45,12 +40,7 @@ export const employmentTypeService = {
       toast.success('Status kepegawaian berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal memperbarui status kepegawaian',
-        ),
-      )
+      notifyError(error, 'Gagal memperbarui status kepegawaian')
       return false
     }
   },
@@ -69,9 +59,7 @@ export const employmentTypeService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus status kepegawaian'),
-      )
+      notifyError(error, 'Gagal menghapus status kepegawaian')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

@@ -7,7 +7,7 @@ import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const NAME_FIELD_ERRORS = new Set([
   'Nama penilaian sudah dipakai di kelas dan mapel ini',
@@ -74,9 +74,7 @@ export const assessmentItemService = {
         store.selectedSubjectId = store.subjects[0]?.id ?? null
       }
     } catch (err: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(err, 'Gagal memuat jadwal mengajar.'),
-      )
+      notifyError(err, 'Gagal memuat jadwal mengajar.')
     }
   },
 
@@ -102,9 +100,7 @@ export const assessmentItemService = {
         store.selectedSemesterId,
       )
     } catch (err: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(err, 'Gagal memuat data referensi.'),
-      )
+      notifyError(err, 'Gagal memuat data referensi.')
     }
   },
 
@@ -148,7 +144,7 @@ export const assessmentItemService = {
       store.items = itemsRes.data?.data ?? []
       store.totalItems = store.items.length
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar tugas.'))
+      notifyError(err, 'Gagal memuat daftar tugas.')
     } finally {
       store.loading = false
     }
@@ -189,7 +185,7 @@ export const assessmentItemService = {
       store.items = responses.flatMap((res) => res.data?.data ?? [])
       store.totalItems = store.items.length
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar tugas.'))
+      notifyError(err, 'Gagal memuat daftar tugas.')
     } finally {
       store.loading = false
     }
