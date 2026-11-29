@@ -134,8 +134,8 @@
       "healthPath": "/health"
     },
     "assessment": {
-      "version": "0.1.6",
-      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:b175d75ba82112ba4cbc2961062e020dfece6cf5be9a415614c94960b64cfb19",
+      "version": "0.1.7",
+      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:8df9933b72fd6e2f379c0a6bfba53e90a09808e34e9b8357d62f0929f741ec76",
       "upstream": "assessment-service:4000",
       "healthPath": "/health"
     },
