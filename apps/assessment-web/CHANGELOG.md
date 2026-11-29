@@ -1,5 +1,11 @@
 # assessment-web
 
+## 0.1.14
+
+### Patch Changes
+
+- 5e319cb: Route the homeroom, Persis rapor and final-exam import endpoints to assessment-service through the gateway.
+
 ## 0.1.13
 
 ### Patch Changes
