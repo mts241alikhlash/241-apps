@@ -63,18 +63,16 @@ function build(
       typeName: 'Genap',
       academicYearName: '2026/2027',
     }),
-    listClassrooms: vi
-      .fn()
-      .mockResolvedValue([
-        {
-          id: CLASS_ID,
-          code: '7A',
-          name: '7A',
-          gradeId: 'g7',
-          gradeLevel: 7,
-          gradeName: 'VII',
-        },
-      ]),
+    listClassrooms: vi.fn().mockResolvedValue([
+      {
+        id: CLASS_ID,
+        code: '7A',
+        name: '7A',
+        gradeId: 'g7',
+        gradeLevel: 7,
+        gradeName: 'VII',
+      },
+    ]),
   } as unknown as IAcademicLookupPort
   const enrollmentLookup = {
     listByClassroom: vi.fn().mockResolvedValue(
