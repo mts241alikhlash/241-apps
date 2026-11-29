@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { salaryComponentApi } from '../api/salaryComponentApi'
@@ -8,6 +7,7 @@ import type {
   SalaryComponentSavePayload,
   UpdateSalaryComponentPayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const components = ref<SalaryComponent[]>([])
 export const loading = ref(false)
@@ -20,9 +20,7 @@ export const salaryComponentService = {
       const res = await salaryComponentApi.getComponents()
       components.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat komponen gaji.'),
-      )
+      notifyError(error, 'Gagal memuat komponen gaji.')
       components.value = []
     } finally {
       loading.value = false
@@ -55,9 +53,7 @@ export const salaryComponentService = {
       await salaryComponentService.fetch()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan komponen gaji.'),
-      )
+      notifyError(error, 'Gagal menyimpan komponen gaji.')
       return false
     } finally {
       isSaving.value = false
@@ -71,9 +67,7 @@ export const salaryComponentService = {
       await salaryComponentService.fetch()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus komponen gaji.'),
-      )
+      notifyError(error, 'Gagal menghapus komponen gaji.')
       return false
     }
   },

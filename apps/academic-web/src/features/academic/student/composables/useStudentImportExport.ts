@@ -9,6 +9,7 @@ import { markFailedRows } from '@/features/academic/shared/import-preview'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref, type Ref } from 'vue'
 import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const XLSX_MIME =
   'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
@@ -44,9 +45,7 @@ export function useStudentImportExport(options: {
       const response = await studentService.getImportTemplate()
       downloadArrayBuffer(response.data, 'template_import_siswa.xlsx')
     } catch (err) {
-      toast.error(
-        getIndonesianErrorMessage(err, 'Gagal mengunduh template import siswa'),
-      )
+      notifyError(err, 'Gagal mengunduh template import siswa')
     }
   }
 
@@ -56,7 +55,7 @@ export function useStudentImportExport(options: {
       const dateStr = new Date().toISOString().split('T')[0]
       downloadArrayBuffer(response.data, `Data_Siswa_${dateStr}.xlsx`)
     } catch (err) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal mengekspor data siswa'))
+      notifyError(err, 'Gagal mengekspor data siswa')
     }
   }
 

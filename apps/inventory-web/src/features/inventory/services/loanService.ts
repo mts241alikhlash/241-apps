@@ -1,7 +1,7 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { inventoryApi } from '../api/inventoryApi'
 import type { InventoryHistory, InventoryLoan } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const loanService = {
   list: async (): Promise<InventoryLoan[]> => {
@@ -24,9 +24,7 @@ export const loanService = {
       toast.success('Pengajuan peminjaman berhasil dikirim.')
       return true
     } catch (error) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal mengajukan peminjaman.'),
-      )
+      notifyError(error, 'Gagal mengajukan peminjaman.')
       return false
     }
   },
@@ -40,9 +38,7 @@ export const loanService = {
       toast.success('Pengembalian aset berhasil diproses.')
       return true
     } catch (error) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memproses pengembalian.'),
-      )
+      notifyError(error, 'Gagal memproses pengembalian.')
       return false
     }
   },

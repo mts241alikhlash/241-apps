@@ -10,6 +10,7 @@ import { studentApi } from '@/features/academic/student'
 import { parentApi } from '@/features/academic/parent'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const studentParentService = {
   fetchAll: async (params?: StudentParentQueryParams) => {
@@ -25,9 +26,7 @@ export const studentParentService = {
       store.items = res.data?.data ?? []
       store.totalItems = res.data?.meta?.total ?? 0
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data orang tua.'),
-      )
+      notifyError(error, 'Gagal memuat data orang tua.')
       store.items = []
       store.totalItems = 0
     } finally {
@@ -96,9 +95,7 @@ export const studentParentService = {
         nisn: item.nisn ?? '-',
       }))
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat daftar siswa.'),
-      )
+      notifyError(error, 'Gagal memuat daftar siswa.')
     }
   },
 
@@ -115,9 +112,7 @@ export const studentParentService = {
         nik: item.nik ?? '-',
       }))
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat daftar orang tua.'),
-      )
+      notifyError(error, 'Gagal memuat daftar orang tua.')
     }
   },
 }

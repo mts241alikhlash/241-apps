@@ -1,6 +1,5 @@
 import { academicCalendarApi } from '../api/academicCalendarApi'
 import { useAcademicCalendarStore } from '../stores/academicCalendarStore'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import type { ApiPaginatedResponse } from '@mts241alikhlash/web-shared/types/api'
@@ -12,6 +11,7 @@ import type {
   FilterPayload,
   CalendarCreatePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 function normalizeCalendar(c: CalendarEventData): CalendarEventData {
   return {
@@ -46,7 +46,7 @@ export const academicCalendarService = {
       const cals = extractList(calRes)
       store.events = cals.map(normalizeCalendar)
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat kalender.'))
+      notifyError(error, 'Gagal memuat kalender.')
     } finally {
       store.loading = false
     }
@@ -70,9 +70,7 @@ export const academicCalendarService = {
 
       store.tableEvents = allEvents
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat daftar tabel.'),
-      )
+      notifyError(error, 'Gagal memuat daftar tabel.')
     } finally {
       store.tableLoading = false
     }
@@ -93,12 +91,7 @@ export const academicCalendarService = {
       toast.success(`${ids.length} item berhasil dihapus.`)
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Terjadi kesalahan saat penghapusan massal.',
-        ),
-      )
+      notifyError(error, 'Terjadi kesalahan saat penghapusan massal.')
       return false
     } finally {
       store.isDeletingBulk = false
@@ -127,7 +120,7 @@ export const academicCalendarService = {
       )
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan kegiatan.'))
+      notifyError(error, 'Gagal menyimpan kegiatan.')
       return false
     }
   },
@@ -138,7 +131,7 @@ export const academicCalendarService = {
       toast.success('Jadwal berhasil dihapus')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus jadwal'))
+      notifyError(error, 'Gagal menghapus jadwal')
       return false
     }
   },

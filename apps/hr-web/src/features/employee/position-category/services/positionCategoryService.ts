@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import { positionCategoryApi } from '../api/positionCategoryApi'
@@ -7,6 +6,7 @@ import type {
   PositionCategoryCreatePayload,
   PositionCategoryUpdatePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const positionCategoryService = {
   getPositionCategories: async (): Promise<PositionCategory[]> => {
@@ -26,9 +26,7 @@ export const positionCategoryService = {
       toast.success('Kategori jabatan berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menambahkan kategori jabatan'),
-      )
+      notifyError(error, 'Gagal menambahkan kategori jabatan')
       return false
     }
   },
@@ -42,9 +40,7 @@ export const positionCategoryService = {
       toast.success('Kategori jabatan berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui kategori jabatan'),
-      )
+      notifyError(error, 'Gagal memperbarui kategori jabatan')
       return false
     }
   },
@@ -63,9 +59,7 @@ export const positionCategoryService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus kategori jabatan'),
-      )
+      notifyError(error, 'Gagal menghapus kategori jabatan')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

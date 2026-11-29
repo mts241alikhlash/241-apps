@@ -1,8 +1,8 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { credentialApi } from '../api/credentialApi'
 import { useCredentialStore } from '../stores/credentialStore'
 import type { IssueCredentialPayload, RevokeCredentialPayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const credentialService = {
   fetchCredentials: async () => {
@@ -19,7 +19,7 @@ export const credentialService = {
       store.items = res.data?.data ?? []
       store.totalItems = res.data?.meta?.total ?? store.items.length
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data kartu.'))
+      notifyError(error, 'Gagal memuat data kartu.')
     } finally {
       store.loading = false
     }
@@ -35,7 +35,7 @@ export const credentialService = {
       await credentialService.fetchCredentials()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menerbitkan kartu.'))
+      notifyError(error, 'Gagal menerbitkan kartu.')
       return false
     } finally {
       store.isSaving = false
@@ -51,7 +51,7 @@ export const credentialService = {
       await credentialService.fetchCredentials()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mencabut kartu.'))
+      notifyError(error, 'Gagal mencabut kartu.')
       return false
     } finally {
       store.isSaving = false
@@ -68,7 +68,7 @@ export const credentialService = {
       await credentialService.fetchCredentials()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengganti kartu.'))
+      notifyError(error, 'Gagal mengganti kartu.')
       return false
     } finally {
       store.isSaving = false
@@ -82,9 +82,7 @@ export const credentialService = {
       const res = await credentialApi.getForPrint(userIds)
       store.printBatch = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data untuk dicetak.'),
-      )
+      notifyError(error, 'Gagal memuat data untuk dicetak.')
       store.printBatch = []
     } finally {
       store.loading = false

@@ -2,8 +2,6 @@
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useRoute } from 'vue-router'
 import { BackButton } from '@mts241alikhlash/ui'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { ref, onMounted } from 'vue'
 import { useCalendarFormPage } from '../composables/useCalendarFormPage'
@@ -39,6 +37,7 @@ import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { cn } from '@mts241alikhlash/web-shared/utils/utils'
 import { CalendarIcon } from '@lucide/vue'
 import { academicCalendarTypeApi } from '@/features/academic/academic-calendar-type/api/academicCalendarTypeApi'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const route = useRoute()
 
@@ -67,9 +66,7 @@ onMounted(async () => {
     })
     calendarTypes.value = res.data?.data ?? []
   } catch (error: unknown) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat tipe kalender akademik.'),
-    )
+    notifyError(error, 'Gagal memuat tipe kalender akademik.')
   }
 })
 

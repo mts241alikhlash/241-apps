@@ -15,13 +15,13 @@ import {
   useDynamicEntryList,
   useMultiStepForm,
 } from '@/features/academic/shared/multi-step-form'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import api from '@mts241alikhlash/web-shared/utils/api'
 import type { ApiPaginatedResponse } from '@mts241alikhlash/web-shared/types/api'
 import { studentService } from '../services/studentService'
 import type { GradeOption, StudentParentInput } from '../types'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export function useStudentCreateForm() {
   const router = useRouter()
@@ -243,9 +243,7 @@ export function useStudentCreateForm() {
       grades.value = gradeRes.data.data ?? []
       classrooms.value = classroomRes.data.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data pilihan.'),
-      )
+      notifyError(error, 'Gagal memuat data pilihan.')
     }
   })
 
@@ -264,9 +262,7 @@ export function useStudentCreateForm() {
           occupations.value = list
         })
         .catch((error: unknown) => {
-          toast.error(
-            getIndonesianErrorMessage(error, 'Gagal memuat data pekerjaan.'),
-          )
+          notifyError(error, 'Gagal memuat data pekerjaan.')
         })
     },
     { immediate: true },

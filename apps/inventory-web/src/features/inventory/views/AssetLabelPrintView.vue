@@ -17,8 +17,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Printer } from '@lucide/vue'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import type {
   InventoryAsset,
   InventoryMetadata,
@@ -34,6 +32,7 @@ import {
 import UnitLabelSheet from '../components/UnitLabelSheet.vue'
 import { inventoryReferenceService } from '../services/inventoryReferenceService'
 import { assetService } from '../services/assetService'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const assets = ref<InventoryAsset[]>([])
 const loading = ref(false)
@@ -88,9 +87,7 @@ async function fetchMetadata() {
       metadata.value = data
     }
   } catch (e) {
-    toast.error(
-      getIndonesianErrorMessage(e, 'Gagal memuat parameter klasifikasi.'),
-    )
+    notifyError(e, 'Gagal memuat parameter klasifikasi.')
   }
 }
 

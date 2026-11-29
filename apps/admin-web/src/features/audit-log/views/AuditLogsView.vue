@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { h, onMounted, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
-import { toast } from 'vue-sonner'
 import { DataTable, SearchInput } from '@mts241alikhlash/ui'
 import {
   Card,
@@ -13,11 +12,11 @@ import { Input } from '@mts241alikhlash/ui/input'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { RotateCcw } from '@lucide/vue'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { auditLogsApi } from '../api/auditLogsApi'
 import type { AuditLog } from '../types'
 import AuditLogDetailSheet from '../components/AuditLogDetailSheet.vue'
 import type { ColumnDef } from '@tanstack/vue-table'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const logs = ref<AuditLog[]>([])
 const isLoading = ref(false)
@@ -47,7 +46,7 @@ const fetchLogs = async () => {
     logs.value = res.data?.data ?? []
     totalItems.value = res.data?.meta?.total ?? 0
   } catch (error) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat log aktivitas.'))
+    notifyError(error, 'Gagal memuat log aktivitas.')
   } finally {
     isLoading.value = false
   }

@@ -1,5 +1,4 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { galleryApi, publicGalleryApi } from '../api/galleryApi'
 import { useGalleryStore } from '../stores/galleryStore'
 import type {
@@ -9,6 +8,7 @@ import type {
   UpdateAlbumPayload,
 } from '../types'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 function statusOf(error: unknown): number | undefined {
   return (error as { response?: { status?: number } }).response?.status
@@ -25,7 +25,7 @@ export const galleryService = {
       const { data } = await galleryApi.list({ search })
       store.albums = data.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat album.'))
+      notifyError(error, 'Gagal memuat album.')
     } finally {
       store.loading = false
     }
@@ -40,7 +40,7 @@ export const galleryService = {
       store.current = data.data
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat album.'))
+      notifyError(error, 'Gagal memuat album.')
       return null
     } finally {
       store.loading = false
@@ -56,7 +56,7 @@ export const galleryService = {
       toast.success('Draf album tersimpan.')
       return data.data
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan album.'))
+      notifyError(error, 'Gagal menyimpan album.')
       return null
     } finally {
       store.isSaving = false
@@ -80,7 +80,7 @@ export const galleryService = {
         store.conflict = CONFLICT_MESSAGE
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan.'))
+      notifyError(error, 'Gagal menyimpan.')
       return null
     } finally {
       store.isSaving = false
@@ -96,7 +96,7 @@ export const galleryService = {
       }
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menambah foto.'))
+      notifyError(error, 'Gagal menambah foto.')
       return false
     }
   },
@@ -130,9 +130,7 @@ export const galleryService = {
             : photo,
         )
       }
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan keterangan.'),
-      )
+      notifyError(error, 'Gagal menyimpan keterangan.')
       return false
     }
   },
@@ -148,7 +146,7 @@ export const galleryService = {
       }
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus foto.'))
+      notifyError(error, 'Gagal menghapus foto.')
       return false
     }
   },
@@ -168,7 +166,7 @@ export const galleryService = {
       return true
     } catch (error: unknown) {
       if (store.current) store.current.photos = previous
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengurutkan foto.'))
+      notifyError(error, 'Gagal mengurutkan foto.')
       return false
     }
   },
@@ -196,7 +194,7 @@ export const galleryService = {
         store.conflict = CONFLICT_MESSAGE
         return null
       }
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengubah status.'))
+      notifyError(error, 'Gagal mengubah status.')
       return null
     } finally {
       store.isSaving = false
@@ -211,7 +209,7 @@ export const galleryService = {
       toast.success('Album dihapus.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus album.'))
+      notifyError(error, 'Gagal menghapus album.')
       return false
     }
   },

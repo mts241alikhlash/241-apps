@@ -10,10 +10,10 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import AuthLogo from '../components/AuthLogo.vue'
 import LoginHero from '../components/LoginHero.vue'
 import { AlertCircle, CheckCircle2, ArrowLeft, Loader2 } from '@lucide/vue'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const router = useRouter()
 const isSubmitting = ref(false)
@@ -51,9 +51,7 @@ const onSubmit = handleSubmit(async (values) => {
     }
     toast.success('Permintaan reset password berhasil diajukan')
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal mengajukan reset password.'),
-    )
+    notifyError(error, 'Gagal mengajukan reset password.')
   } finally {
     isSubmitting.value = false
   }

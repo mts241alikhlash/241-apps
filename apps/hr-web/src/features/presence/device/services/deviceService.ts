@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { deviceApi } from '../api/deviceApi'
@@ -7,6 +6,7 @@ import type {
   GateDevice,
   RegisterDevicePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const devices = ref<GateDevice[]>([])
 export const loading = ref(false)
@@ -19,7 +19,7 @@ export const deviceService = {
       const res = await deviceApi.getDevices({ limit: 100 })
       devices.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat perangkat.'))
+      notifyError(error, 'Gagal memuat perangkat.')
     } finally {
       loading.value = false
     }
@@ -33,9 +33,7 @@ export const deviceService = {
       await deviceService.fetch()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal mendaftarkan perangkat.'),
-      )
+      notifyError(error, 'Gagal mendaftarkan perangkat.')
       return false
     }
   },
@@ -49,9 +47,7 @@ export const deviceService = {
       )
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menerbitkan token baru.'),
-      )
+      notifyError(error, 'Gagal menerbitkan token baru.')
       return false
     }
   },

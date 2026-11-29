@@ -10,11 +10,10 @@ import {
 import { DataTable } from '@mts241alikhlash/ui'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { BookOpen } from '@lucide/vue'
-import { toast } from 'vue-sonner'
 import { classroomApi } from '@/features/academic/classroom'
 import type { TeachingAssignment } from '@/features/academic/teaching-assignment'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const items = ref<TeachingAssignment[]>([])
 const loading = ref(true)
@@ -62,9 +61,7 @@ onMounted(async () => {
     classroomCode.value = classroomData.classroom.code ?? null
     items.value = classroomData.subjects ?? []
   } catch (error: unknown) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat daftar mata pelajaran.'),
-    )
+    notifyError(error, 'Gagal memuat daftar mata pelajaran.')
   } finally {
     loading.value = false
   }

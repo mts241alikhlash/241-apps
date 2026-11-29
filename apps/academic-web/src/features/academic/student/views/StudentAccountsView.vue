@@ -30,8 +30,8 @@ import { watchDebounced } from '@vueuse/core'
 import { Filter } from '@lucide/vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const { can } = useRoleGuard()
 
@@ -52,9 +52,7 @@ const tableColumns = computed(() =>
           )
           await fetchStudents()
         } catch (e: unknown) {
-          toast.error(
-            getIndonesianErrorMessage(e, 'Gagal mengubah status akun siswa'),
-          )
+          notifyError(e, 'Gagal mengubah status akun siswa')
         }
       },
       onDelete: async (student, { closeAlert, setLoading }) => {
@@ -65,9 +63,7 @@ const tableColumns = computed(() =>
           await fetchStudents()
           closeAlert()
         } catch (e: unknown) {
-          toast.error(
-            getIndonesianErrorMessage(e, 'Gagal menghapus akun siswa'),
-          )
+          notifyError(e, 'Gagal menghapus akun siswa')
         } finally {
           setLoading(false)
         }

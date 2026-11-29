@@ -1,5 +1,4 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { inventoryApi } from '../api/inventoryApi'
 import type {
   AssetQueryParams,
@@ -8,6 +7,7 @@ import type {
   InventoryAsset,
   InventoryAssetUnit,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const assetService = {
   list: async (
@@ -18,7 +18,7 @@ export const assetService = {
       const items = response.data?.data ?? []
       return { items, total: response.data?.meta?.total ?? items.length }
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memuat data aset.'))
+      notifyError(e, 'Gagal memuat data aset.')
       return { items: [], total: 0 }
     }
   },
@@ -31,7 +31,7 @@ export const assetService = {
       const items = response.data?.data ?? []
       return { items, total: response.data?.meta?.total ?? items.length }
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memuat daftar unit.'))
+      notifyError(e, 'Gagal memuat daftar unit.')
       return { items: [], total: 0 }
     }
   },
@@ -47,7 +47,7 @@ export const assetService = {
       toast.success('Aset baru berhasil ditambahkan.')
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal menambahkan aset baru.'))
+      notifyError(e, 'Gagal menambahkan aset baru.')
       return false
     }
   },
@@ -67,7 +67,7 @@ export const assetService = {
       toast.success('Detail data aset berhasil diperbarui.')
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memperbarui data aset.'))
+      notifyError(e, 'Gagal memperbarui data aset.')
       return false
     }
   },
@@ -78,7 +78,7 @@ export const assetService = {
       toast.success('Data aset berhasil dihapus.')
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal menghapus data aset.'))
+      notifyError(e, 'Gagal menghapus data aset.')
       return false
     }
   },
@@ -92,7 +92,7 @@ export const assetService = {
       toast.success('Unit baru berhasil ditambahkan.')
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal menambah unit.'))
+      notifyError(e, 'Gagal menambah unit.')
       return false
     }
   },
@@ -112,7 +112,7 @@ export const assetService = {
       toast.success('Unit berhasil diperbarui.')
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memperbarui unit.'))
+      notifyError(e, 'Gagal memperbarui unit.')
       return false
     }
   },
@@ -123,7 +123,7 @@ export const assetService = {
       toast.success('Unit berhasil dihapus.')
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal menghapus unit.'))
+      notifyError(e, 'Gagal menghapus unit.')
       return false
     }
   },

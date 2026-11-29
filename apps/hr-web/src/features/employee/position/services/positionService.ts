@@ -4,6 +4,7 @@ import { toast } from 'vue-sonner'
 import { positionApi } from '../api/positionApi'
 import { usePositionStore } from '../stores/positionStore'
 import type { PositionSavePayload, PositionQueryParams } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const positionService = {
   fetchPositions: async (params?: PositionQueryParams) => {
@@ -19,9 +20,7 @@ export const positionService = {
       store.totalItems = res.data?.meta?.total ?? res.data?.data?.length ?? 0
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data jabatan.'),
-      )
+      notifyError(error, 'Gagal memuat data jabatan.')
       return { success: false }
     } finally {
       store.loading = false

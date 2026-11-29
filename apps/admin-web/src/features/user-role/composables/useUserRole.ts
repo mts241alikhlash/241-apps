@@ -1,9 +1,9 @@
 import { storeToRefs } from 'pinia'
 import { useUserRoleStore } from '../stores/userRoleStore'
 import { userRoleApi } from '../api/userRoleApi'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import type { UserRoleQueryParams } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export function useUserRole() {
   const store = useUserRoleStore()
@@ -23,9 +23,7 @@ export function useUserRole() {
         totalPages: 0,
       }
     } catch (error) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data pengguna.'),
-      )
+      notifyError(error, 'Gagal memuat data pengguna.')
     } finally {
       store.isLoading = false
     }
@@ -44,7 +42,7 @@ export function useUserRole() {
       void fetchTableData()
       return true
     } catch (error) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menetapkan role.'))
+      notifyError(error, 'Gagal menetapkan role.')
       return false
     } finally {
       store.isUpdating = false
@@ -59,7 +57,7 @@ export function useUserRole() {
       void fetchTableData()
       return true
     } catch (error) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mencabut role.'))
+      notifyError(error, 'Gagal mencabut role.')
       return false
     } finally {
       store.isUpdating = false
@@ -88,9 +86,7 @@ export function useUserRole() {
       void fetchTableData()
       return true
     } catch (error) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui role pengguna.'),
-      )
+      notifyError(error, 'Gagal memperbarui role pengguna.')
       void fetchTableData()
       return false
     } finally {

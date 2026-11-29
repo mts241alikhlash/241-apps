@@ -4,6 +4,7 @@ import type { StudentScoreRosterItem } from '../types'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const studentScoreService = {
   fetchRoster: async (assessmentItemId: string) => {
@@ -14,9 +15,7 @@ export const studentScoreService = {
       store.assessmentItem = res.data?.data.assessmentItem ?? null
       store.roster = res.data?.data.items ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data penilaian.'),
-      )
+      notifyError(error, 'Gagal memuat data penilaian.')
     } finally {
       store.loading = false
     }

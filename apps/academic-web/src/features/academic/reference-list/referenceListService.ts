@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
 import { toast } from 'vue-sonner'
@@ -8,6 +7,7 @@ import type {
   ReferenceListItem,
   ReferenceListPayload,
 } from './lists'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const referenceListService = {
   async list(list: ReferenceList): Promise<ReferenceListItem[]> {
@@ -28,12 +28,7 @@ export const referenceListService = {
       toast.success(`${list.singular} berhasil ditambahkan`)
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          `Gagal menambahkan ${list.singular.toLowerCase()}`,
-        ),
-      )
+      notifyError(error, `Gagal menambahkan ${list.singular.toLowerCase()}`)
       return false
     }
   },
@@ -44,12 +39,7 @@ export const referenceListService = {
       toast.success(`${list.singular} berhasil diperbarui`)
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          `Gagal memperbarui ${list.singular.toLowerCase()}`,
-        ),
-      )
+      notifyError(error, `Gagal memperbarui ${list.singular.toLowerCase()}`)
       return false
     }
   },
@@ -69,12 +59,7 @@ export const referenceListService = {
       callbacks?.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          `Gagal menghapus ${list.singular.toLowerCase()}`,
-        ),
-      )
+      notifyError(error, `Gagal menghapus ${list.singular.toLowerCase()}`)
       return false
     } finally {
       callbacks?.setLoading(false)

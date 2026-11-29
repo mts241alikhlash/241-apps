@@ -17,9 +17,9 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { FormControl, FloatingField } from '@mts241alikhlash/ui/form'
 import { Loader2 } from '@lucide/vue'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { userRoleApi } from '../api/userRoleApi'
 import type { UpdateUserAccountPayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const route = useRoute()
 const router = useRouter()
@@ -81,7 +81,7 @@ onMounted(async () => {
       })
     }
   } catch (err) {
-    toast.error(getIndonesianErrorMessage(err, 'Gagal memuat data pengguna.'))
+    notifyError(err, 'Gagal memuat data pengguna.')
   } finally {
     isLoading.value = false
   }
@@ -107,7 +107,7 @@ const onSubmit = handleSubmit(async (values) => {
     toast.success('Akun pengguna berhasil diperbarui.')
     goBack()
   } catch (err) {
-    toast.error(getIndonesianErrorMessage(err, 'Gagal memperbarui akun.'))
+    notifyError(err, 'Gagal memperbarui akun.')
   } finally {
     isSaving.value = false
   }

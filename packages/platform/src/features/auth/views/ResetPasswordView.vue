@@ -10,10 +10,10 @@ import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import AuthLogo from '../components/AuthLogo.vue'
 import LoginHero from '../components/LoginHero.vue'
 import { CheckCircle2, AlertTriangle, Loader2 } from '@lucide/vue'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const router = useRouter()
 const route = useRoute()
@@ -64,7 +64,7 @@ const onSubmit = handleSubmit(async (values) => {
     success.value = true
     toast.success('Password berhasil direset')
   } catch (error) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal mereset password.'))
+    notifyError(error, 'Gagal mereset password.')
   } finally {
     isSubmitting.value = false
   }

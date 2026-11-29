@@ -17,6 +17,7 @@ import type {
   TeachingAssignmentQueryParams,
   TeachingAssignmentSubjectOption,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 async function fetchAssignableSubjects(): Promise<
   TeachingAssignmentSubjectOption[]
@@ -69,9 +70,7 @@ export const teachingAssignmentService = {
       store.subjects = subjects
       store.employees = employees
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data referensi.'),
-      )
+      notifyError(error, 'Gagal memuat data referensi.')
     }
   },
 
@@ -91,12 +90,7 @@ export const teachingAssignmentService = {
       store.items = rows
       store.totalItems = total
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal memuat data penugasan mengajar.',
-        ),
-      )
+      notifyError(error, 'Gagal memuat data penugasan mengajar.')
     } finally {
       store.loading = false
     }

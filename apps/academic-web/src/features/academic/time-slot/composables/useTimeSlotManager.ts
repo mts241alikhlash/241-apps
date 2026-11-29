@@ -1,7 +1,6 @@
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { timeSlotApi } from '../api/timeSlotApi'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import {
   addMinutes,
@@ -9,6 +8,7 @@ import {
   shiftEndWithStart,
 } from '../domain/time-of-day'
 import type { TimeSlot, TimeSlotType } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const FIRST_START_TIME = '07:00'
 
@@ -86,9 +86,7 @@ export function useTimeSlotManager() {
         .map(toRow)
       types.value = typeRes.data.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data jam pelajaran.'),
-      )
+      notifyError(error, 'Gagal memuat data jam pelajaran.')
     } finally {
       loading.value = false
     }
@@ -162,9 +160,7 @@ export function useTimeSlotManager() {
       row.original = snapshot(row)
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan jam pelajaran.'),
-      )
+      notifyError(error, 'Gagal menyimpan jam pelajaran.')
       return { success: false }
     } finally {
       row.saving = false
@@ -182,9 +178,7 @@ export function useTimeSlotManager() {
       toast.success('Jam pelajaran dihapus')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus jam pelajaran.'),
-      )
+      notifyError(error, 'Gagal menghapus jam pelajaran.')
       return { success: false }
     }
   }
@@ -229,12 +223,7 @@ export function useTimeSlotManager() {
       toast.success('Semua perubahan jam pelajaran berhasil disimpan')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal menyimpan beberapa jam pelajaran.',
-        ),
-      )
+      notifyError(error, 'Gagal menyimpan beberapa jam pelajaran.')
       await load()
       return { success: false }
     } finally {

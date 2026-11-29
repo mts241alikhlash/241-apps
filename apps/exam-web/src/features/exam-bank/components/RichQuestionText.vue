@@ -14,11 +14,11 @@ import {
   Underline,
 } from '@lucide/vue'
 import { TooltipButton } from '@mts241alikhlash/ui'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { examBankApi } from '../api/examBankApi'
 import MathDialog from './MathDialog.vue'
 import { buildExtensions } from './tiptap/extensions'
 import type { MathEdit } from './tiptap/mathInline'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -108,7 +108,7 @@ async function uploadImage(file: File) {
         .run()
     }
   } catch (err: unknown) {
-    toast.error(getIndonesianErrorMessage(err, 'Gagal mengunggah gambar.'))
+    notifyError(err, 'Gagal mengunggah gambar.')
   } finally {
     uploading.value = false
   }

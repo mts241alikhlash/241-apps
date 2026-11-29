@@ -5,6 +5,7 @@ import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/err
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
 import type { CurriculumSavePayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const curriculumService = {
   fetchCurricula: async (academicYearId?: string) => {
@@ -18,9 +19,7 @@ export const curriculumService = {
       store.curricula = res.data.data ?? []
       store.totalCurricula = res.data.meta?.total ?? store.curricula.length
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data kurikulum.'),
-      )
+      notifyError(error, 'Gagal memuat data kurikulum.')
     } finally {
       store.loading = false
     }
@@ -34,9 +33,7 @@ export const curriculumService = {
       })
       store.academicYears = res.data.data
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tahun ajaran.'),
-      )
+      notifyError(error, 'Gagal memuat data tahun ajaran.')
     }
   },
 

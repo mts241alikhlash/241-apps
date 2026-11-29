@@ -4,10 +4,10 @@ import type {
 } from '../types'
 import { classroomApi } from '../api/classroomApi'
 import { useClassroomStore } from '../stores/classroomStore'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { classroomSupervisorService } from './classroomSupervisorService'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const classroomStructureService = {
   fetchClassroomStructure: async (classroomId: string, semesterId: string) => {
@@ -42,9 +42,7 @@ export const classroomStructureService = {
       }
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan struktur kelas.'),
-      )
+      notifyError(error, 'Gagal menyimpan struktur kelas.')
       return { success: false }
     } finally {
       store.isSaving = false
@@ -76,9 +74,7 @@ export const classroomStructureService = {
       }
       return { success: false }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menyimpan struktur kelas.'),
-      )
+      notifyError(error, 'Gagal menyimpan struktur kelas.')
       return { success: false }
     }
   },
@@ -92,9 +88,7 @@ export const classroomStructureService = {
       await classroomApi.deleteClassroomStructure(id)
       return { success: true }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus struktur kelas.'),
-      )
+      notifyError(error, 'Gagal menghapus struktur kelas.')
       return { success: false }
     } finally {
       store.isSaving = false

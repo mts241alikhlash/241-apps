@@ -12,6 +12,7 @@ import type {
   RolloverSemesterPayload,
   SemesterSavePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const semesterService = {
   fetchSemesters: async () => {
@@ -24,9 +25,7 @@ export const semesterService = {
       store.semesters = res.data.data ?? []
       store.totalSemesters = res.data.meta?.total ?? store.semesters.length
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data semester.'),
-      )
+      notifyError(error, 'Gagal memuat data semester.')
     } finally {
       store.loading = false
     }
@@ -40,9 +39,7 @@ export const semesterService = {
       })
       store.academicYears = res.data.data
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tahun ajaran.'),
-      )
+      notifyError(error, 'Gagal memuat data tahun ajaran.')
     }
   },
 
@@ -54,9 +51,7 @@ export const semesterService = {
       })
       store.semesterTypes = res.data.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data tipe semester.'),
-      )
+      notifyError(error, 'Gagal memuat data tipe semester.')
     }
   },
 

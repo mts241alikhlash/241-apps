@@ -42,8 +42,8 @@ import {
 } from '@mts241alikhlash/ui/dropdown-menu'
 import { ArrowLeftRight, Plus, Filter } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const { can } = useRoleGuard()
 
@@ -103,9 +103,7 @@ const tableColumns = computed(() =>
           await fetchStudents()
           closeAlert()
         } catch (e: unknown) {
-          toast.error(
-            getIndonesianErrorMessage(e, 'Gagal menghapus data siswa'),
-          )
+          notifyError(e, 'Gagal menghapus data siswa')
         } finally {
           setLoading(false)
         }

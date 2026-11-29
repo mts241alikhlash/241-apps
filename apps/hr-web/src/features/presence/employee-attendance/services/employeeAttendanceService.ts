@@ -1,8 +1,8 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { employeeAttendanceApi } from '../api/employeeAttendanceApi'
 import { useEmployeeAttendanceStore } from '../stores/employeeAttendanceStore'
 import type { CorrectPresencePayload, CreatePresencePayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const employeeAttendanceService = {
   fetchDay: async () => {
@@ -17,9 +17,7 @@ export const employeeAttendanceService = {
       })
       store.days = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat kehadiran hari ini.'),
-      )
+      notifyError(error, 'Gagal memuat kehadiran hari ini.')
       store.days = []
     } finally {
       store.loading = false
@@ -32,9 +30,7 @@ export const employeeAttendanceService = {
       const res = await employeeAttendanceApi.getDetail(id)
       store.detail = res.data?.data ?? null
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat riwayat koreksi.'),
-      )
+      notifyError(error, 'Gagal memuat riwayat koreksi.')
       store.detail = null
     }
   },
@@ -48,7 +44,7 @@ export const employeeAttendanceService = {
       await employeeAttendanceService.fetchDay()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan koreksi.'))
+      notifyError(error, 'Gagal menyimpan koreksi.')
       return false
     } finally {
       store.isSaving = false
@@ -64,7 +60,7 @@ export const employeeAttendanceService = {
       await employeeAttendanceService.fetchDay()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mencatat kehadiran.'))
+      notifyError(error, 'Gagal mencatat kehadiran.')
       return false
     } finally {
       store.isSaving = false
@@ -82,7 +78,7 @@ export const employeeAttendanceService = {
       })
       store.recap = res.data?.data ?? null
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat rekap.'))
+      notifyError(error, 'Gagal memuat rekap.')
       store.recap = null
     } finally {
       store.loading = false
@@ -107,7 +103,7 @@ export const employeeAttendanceService = {
         `rekap-kehadiran-${store.recapYear}-${store.recapMonth}`,
       )
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengekspor rekap.'))
+      notifyError(error, 'Gagal mengekspor rekap.')
     }
   },
 
@@ -118,9 +114,7 @@ export const employeeAttendanceService = {
       const res = await employeeAttendanceApi.getMine({ year, month })
       store.mine = res.data?.data ?? null
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat kehadiran Anda.'),
-      )
+      notifyError(error, 'Gagal memuat kehadiran Anda.')
       store.mine = null
     } finally {
       store.loading = false

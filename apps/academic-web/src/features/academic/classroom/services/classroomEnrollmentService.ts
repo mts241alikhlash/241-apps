@@ -3,9 +3,9 @@ import { studentEnrollmentApi } from '../api/studentEnrollmentApi'
 import { useClassroomStore } from '../stores/classroomStore'
 import { studentRosterApi } from '@/features/academic/shared/roster/rosterApi'
 import type { StudentRosterRef } from '@/features/academic/shared/roster/rosterApi'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const classroomEnrollmentService = {
   fetchClassroomEnrollments: async (
@@ -43,9 +43,7 @@ export const classroomEnrollmentService = {
         a.student.user.profile.name.localeCompare(b.student.user.profile.name),
       )
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data siswa terdaftar.'),
-      )
+      notifyError(error, 'Gagal memuat data siswa terdaftar.')
     } finally {
       store.manageLoading = false
     }
@@ -82,9 +80,7 @@ export const classroomEnrollmentService = {
 
       store.availableStudents = available
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data siswa tersedia.'),
-      )
+      notifyError(error, 'Gagal memuat data siswa tersedia.')
     }
   },
 
@@ -125,7 +121,7 @@ export const classroomEnrollmentService = {
       ])
       return { success: true }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mendaftarkan siswa.'))
+      notifyError(error, 'Gagal mendaftarkan siswa.')
       return { success: false }
     } finally {
       store.enrolling = false
@@ -155,7 +151,7 @@ export const classroomEnrollmentService = {
       ])
       return { success: true }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengeluarkan siswa.'))
+      notifyError(error, 'Gagal mengeluarkan siswa.')
       return { success: false }
     }
   },
@@ -175,7 +171,7 @@ export const classroomEnrollmentService = {
       toast.success('Siswa berhasil dipindahkan ke kelas baru.')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memindahkan siswa.'))
+      notifyError(error, 'Gagal memindahkan siswa.')
       return { success: false }
     } finally {
       store.transferring = false
@@ -210,7 +206,7 @@ export const classroomEnrollmentService = {
 
       return { success: successCount > 0, successCount, failCount }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memindahkan siswa.'))
+      notifyError(error, 'Gagal memindahkan siswa.')
       return {
         success: false,
         successCount: 0,

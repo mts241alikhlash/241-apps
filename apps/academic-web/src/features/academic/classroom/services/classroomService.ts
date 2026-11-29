@@ -12,6 +12,7 @@ import {
 } from '@mts241alikhlash/web-shared/utils/service-error'
 import { toast } from 'vue-sonner'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const classroomService = {
   copyClassroomsToAcademicYear: async (
@@ -69,9 +70,7 @@ export const classroomService = {
         store.totalClassrooms = 0
         store.outage = serviceUnavailableMessage(error)
       } else {
-        toast.error(
-          getIndonesianErrorMessage(error, 'Gagal memuat data kelas.'),
-        )
+        notifyError(error, 'Gagal memuat data kelas.')
       }
     } finally {
       store.loading = false
@@ -85,9 +84,7 @@ export const classroomService = {
       const res = await classroomApi.getClassroomById(classroomId)
       store.currentClassroom = res.data.data
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat detail kelas.'),
-      )
+      notifyError(error, 'Gagal memuat detail kelas.')
     } finally {
       store.manageLoading = false
     }
@@ -124,7 +121,7 @@ export const classroomService = {
       useReferenceList().invalidate('classrooms')
       return { success: true }
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus kelas.'))
+      notifyError(error, 'Gagal menghapus kelas.')
       return { success: false }
     }
   },

@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { lookupService } from '@/features/lookup'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { DataTable, DatePicker } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -28,7 +27,6 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Plus } from '@lucide/vue'
 import { computed, onMounted, ref } from 'vue'
-import { toast } from 'vue-sonner'
 import {
   createCurrentAssignmentColumns,
   createHistoryAssignmentColumns,
@@ -41,6 +39,7 @@ import {
 } from '../services/workPatternService'
 
 import type { EmployeeOption } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const employees = ref<EmployeeOption[]>([])
 const dialogOpen = ref(false)
@@ -66,7 +65,7 @@ async function loadEmployees() {
   try {
     employees.value = await lookupService.listEmployees()
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data pegawai.'))
+    notifyError(error, 'Gagal memuat data pegawai.')
   }
 }
 

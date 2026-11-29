@@ -1,6 +1,4 @@
-import { toast } from 'vue-sonner'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { subjectApi } from '@/features/lookup/subject'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
@@ -13,6 +11,7 @@ import type {
   TemplateFormat,
   TemplateOptions,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const examBankService = {
   async loadReferences() {
@@ -29,9 +28,7 @@ export const examBankService = {
         store.grades = gradeRes.data
       }
     } catch (err: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(err, 'Gagal memuat mapel dan tingkat.'),
-      )
+      notifyError(err, 'Gagal memuat mapel dan tingkat.')
     }
   },
 
@@ -49,7 +46,7 @@ export const examBankService = {
         .map(([id, name]) => ({ id, name }))
         .sort((a, b) => a.name.localeCompare(b.name, 'id'))
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar guru.'))
+      notifyError(err, 'Gagal memuat daftar guru.')
       return []
     }
   },
@@ -70,7 +67,7 @@ export const examBankService = {
       link.click()
       URL.revokeObjectURL(url)
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal mengunduh template.'))
+      notifyError(err, 'Gagal mengunduh template.')
     }
   },
 

@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { payrollRunApi } from '../api/payrollRunApi'
@@ -7,6 +6,7 @@ import type {
   PayrollRun,
   PayslipSummary,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const runs = ref<PayrollRun[]>([])
 export const currentRun = ref<PayrollRun | null>(null)
@@ -29,9 +29,7 @@ export const payrollRunService = {
       const res = await payrollRunApi.getRuns(year ? { year } : undefined)
       runs.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat riwayat penggajian.'),
-      )
+      notifyError(error, 'Gagal memuat riwayat penggajian.')
       runs.value = []
     } finally {
       loading.value = false
@@ -48,7 +46,7 @@ export const payrollRunService = {
       currentRun.value = run.data?.data ?? null
       payslips.value = slips.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat penggajian.'))
+      notifyError(error, 'Gagal memuat penggajian.')
       currentRun.value = null
       payslips.value = []
     } finally {
@@ -69,9 +67,7 @@ export const payrollRunService = {
           `Belum punya komponen gaji: ${unconfigured.join(', ')}. Tetapkan dulu, jangan dibayar nol.`,
         )
       } else {
-        toast.error(
-          getIndonesianErrorMessage(error, 'Gagal menghitung penggajian.'),
-        )
+        notifyError(error, 'Gagal menghitung penggajian.')
       }
       return null
     } finally {
@@ -94,7 +90,7 @@ export const payrollRunService = {
       await payrollRunService.refreshPayslips(id)
       return run
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghitung ulang.'))
+      notifyError(error, 'Gagal menghitung ulang.')
       return null
     } finally {
       isWorking.value = false
@@ -109,7 +105,7 @@ export const payrollRunService = {
       toast.success('Penggajian diajukan untuk persetujuan.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal mengajukan.'))
+      notifyError(error, 'Gagal mengajukan.')
       return false
     } finally {
       isWorking.value = false
@@ -124,7 +120,7 @@ export const payrollRunService = {
       toast.success('Penggajian disetujui dan menjadi final.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyetujui.'))
+      notifyError(error, 'Gagal menyetujui.')
       return false
     } finally {
       isWorking.value = false

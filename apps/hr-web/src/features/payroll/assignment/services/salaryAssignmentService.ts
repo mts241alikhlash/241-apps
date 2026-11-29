@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { computed, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import { lookupService } from '@/features/lookup'
@@ -8,6 +7,7 @@ import type {
   SalaryAssignment,
   SalaryAssignmentSavePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const assignments = ref<SalaryAssignment[]>([])
 export const employees = ref<EmployeeOption[]>([])
@@ -28,9 +28,7 @@ export const salaryAssignmentService = {
     try {
       employees.value = await lookupService.listEmployees()
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data pegawai.'),
-      )
+      notifyError(error, 'Gagal memuat data pegawai.')
       employees.value = []
     }
   },
@@ -41,9 +39,7 @@ export const salaryAssignmentService = {
       const res = await salaryAssignmentApi.getAssignments(userId)
       assignments.value = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat gaji pegawai.'),
-      )
+      notifyError(error, 'Gagal memuat gaji pegawai.')
       assignments.value = []
     } finally {
       loading.value = false
@@ -60,7 +56,7 @@ export const salaryAssignmentService = {
       await salaryAssignmentService.fetch(payload.userId)
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menetapkan gaji.'))
+      notifyError(error, 'Gagal menetapkan gaji.')
       return false
     } finally {
       isSaving.value = false
@@ -74,9 +70,7 @@ export const salaryAssignmentService = {
       await salaryAssignmentService.fetch(assignment.userId)
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus penetapan gaji.'),
-      )
+      notifyError(error, 'Gagal menghapus penetapan gaji.')
       return false
     }
   },

@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { schoolUnitTypeApi } from '../api/schoolUnitTypeApi'
 import type {
@@ -6,6 +5,7 @@ import type {
   SchoolUnitTypeCreatePayload,
   SchoolUnitTypeUpdatePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const schoolUnitTypeService = {
   getSchoolUnitTypes: async (): Promise<SchoolUnitType[]> => {
@@ -23,9 +23,7 @@ export const schoolUnitTypeService = {
       toast.success('Tipe sekolah berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menambahkan tipe sekolah'),
-      )
+      notifyError(error, 'Gagal menambahkan tipe sekolah')
       return false
     }
   },
@@ -39,9 +37,7 @@ export const schoolUnitTypeService = {
       toast.success('Tipe sekolah berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui tipe sekolah'),
-      )
+      notifyError(error, 'Gagal memperbarui tipe sekolah')
       return false
     }
   },
@@ -60,9 +56,7 @@ export const schoolUnitTypeService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus tipe sekolah'),
-      )
+      notifyError(error, 'Gagal menghapus tipe sekolah')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

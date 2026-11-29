@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { admissionApi } from '../api/admissionApi'
 import type { RegionCodesForm } from '../composables/useApplicationFormState'
 import type { RegionNode } from '../types'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import OptionSelect from './OptionSelect.vue'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 defineProps<{ disabled?: boolean; invalid?: boolean }>()
 
@@ -30,7 +29,7 @@ async function childrenOf(code: string): Promise<RegionNode[]> {
   try {
     return (await admissionApi.getRegionChildren(code)).data.data
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat wilayah.'))
+    notifyError(error, 'Gagal memuat wilayah.')
     return []
   }
 }
@@ -39,7 +38,7 @@ onMounted(async () => {
   try {
     options.value[0] = (await admissionApi.getProvinces()).data.data
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat wilayah.'))
+    notifyError(error, 'Gagal memuat wilayah.')
   }
   await Promise.all(
     LEVELS.slice(0, 3).map(async ({ key }, index) => {

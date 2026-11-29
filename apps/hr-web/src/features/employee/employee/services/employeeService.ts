@@ -17,6 +17,7 @@ import type {
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const employeeService = {
   fetchEmployees: async () => {
@@ -42,7 +43,7 @@ export const employeeService = {
       store.employees = res.data.data
       store.totalEmployees = res.data.meta?.total ?? res.data.data.length
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data guru.'))
+      notifyError(error, 'Gagal memuat data guru.')
     } finally {
       store.loading = false
     }
@@ -59,9 +60,7 @@ export const employeeService = {
         return res.data.data
       })
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data jabatan.'),
-      )
+      notifyError(error, 'Gagal memuat data jabatan.')
     }
   },
 
@@ -78,9 +77,7 @@ export const employeeService = {
         },
       )
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat kategori jabatan.'),
-      )
+      notifyError(error, 'Gagal memuat kategori jabatan.')
     }
   },
 
@@ -254,9 +251,7 @@ export const employeeService = {
       const raw = res.data?.data ?? []
       return Array.isArray(raw) ? raw : []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data jabatan.'),
-      )
+      notifyError(error, 'Gagal memuat data jabatan.')
       return []
     }
   },

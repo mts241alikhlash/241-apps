@@ -1,8 +1,8 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { homepageApi } from '../api/homepageApi'
 import { useHomepageStore } from '../stores/homepageStore'
 import type { UpdateHomepageSectionPayload } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const homepageService = {
   async fetchPublic() {
@@ -27,9 +27,7 @@ export const homepageService = {
       const { data } = await homepageApi.getSections()
       store.settings = data.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat pengaturan beranda.'),
-      )
+      notifyError(error, 'Gagal memuat pengaturan beranda.')
     } finally {
       store.loading = false
     }
@@ -45,7 +43,7 @@ export const homepageService = {
       )
       toast.success('Pengaturan beranda tersimpan.')
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menyimpan.'))
+      notifyError(error, 'Gagal menyimpan.')
     } finally {
       store.isSaving = false
     }

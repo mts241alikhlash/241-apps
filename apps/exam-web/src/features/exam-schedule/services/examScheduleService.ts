@@ -1,6 +1,5 @@
 import { toast } from 'vue-sonner'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examPackageApi } from '@/features/exam-package/api/examPackageApi'
 import type { ExamPackageSummary } from '@/features/exam-package/types'
@@ -21,6 +20,7 @@ import type {
   SchedulePayload,
   ScheduleSession,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export type SaveResult =
   { success: true; data: ExamSchedule } | { success: false; error: string }
@@ -48,7 +48,7 @@ export const examScheduleService = {
         .flatMap((response) => response.data)
         .sort((a, b) => a.title.localeCompare(b.title))
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar paket.'))
+      notifyError(err, 'Gagal memuat daftar paket.')
       return []
     }
   },
@@ -69,7 +69,7 @@ export const examScheduleService = {
       })
       return response.data
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar kelas.'))
+      notifyError(err, 'Gagal memuat daftar kelas.')
       return []
     }
   },

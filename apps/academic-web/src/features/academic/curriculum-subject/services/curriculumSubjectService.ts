@@ -9,6 +9,7 @@ import type {
   CurriculumSubjectSavePayload,
   CurriculumSubjectQueryParams,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const curriculumSubjectService = {
   fetchReferenceData: async () => {
@@ -19,9 +20,7 @@ export const curriculumSubjectService = {
       })
       store.subjects = res.data?.data ?? []
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data referensi.'),
-      )
+      notifyError(error, 'Gagal memuat data referensi.')
     }
   },
 
@@ -38,12 +37,7 @@ export const curriculumSubjectService = {
       store.items = res.data?.data ?? []
       store.totalItems = res.data?.meta?.total ?? 0
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal memuat data mata pelajaran kurikulum.',
-        ),
-      )
+      notifyError(error, 'Gagal memuat data mata pelajaran kurikulum.')
     } finally {
       store.loading = false
     }
@@ -59,9 +53,7 @@ export const curriculumSubjectService = {
         store.curriculumAcademicYear = curriculum.academicYear?.name ?? ''
       }
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat data kurikulum.'),
-      )
+      notifyError(error, 'Gagal memuat data kurikulum.')
     }
   },
 

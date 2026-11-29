@@ -27,12 +27,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { watchDebounced } from '@vueuse/core'
 import { Filter } from '@lucide/vue'
 import { onMounted, ref, computed } from 'vue'
 import { toast } from 'vue-sonner'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const { can } = useRoleGuard()
 
@@ -65,9 +65,7 @@ const tableColumns = createAccountColumns({
       )
       await fetchEmployees()
     } catch (e: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(e, 'Gagal mengubah status akun guru'),
-      )
+      notifyError(e, 'Gagal mengubah status akun guru')
     }
   },
   onDelete: async (employee, { closeAlert, setLoading }) => {
@@ -78,7 +76,7 @@ const tableColumns = createAccountColumns({
       await fetchEmployees()
       closeAlert()
     } catch (e: unknown) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal menghapus akun guru'))
+      notifyError(e, 'Gagal menghapus akun guru')
     } finally {
       setLoading(false)
     }

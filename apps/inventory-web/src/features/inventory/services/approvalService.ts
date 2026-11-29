@@ -1,11 +1,11 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { inventoryApi } from '../api/inventoryApi'
 import type {
   ApprovalWorkflow,
   ApprovalInstance,
   CreateWorkflowPayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const approvalService = {
   listPending: async (): Promise<ApprovalInstance[]> => {
@@ -13,12 +13,7 @@ export const approvalService = {
       const res = await inventoryApi.getPendingApprovals()
       return res.data?.data ?? []
     } catch (e) {
-      toast.error(
-        getIndonesianErrorMessage(
-          e,
-          'Gagal memuat daftar persetujuan peminjaman.',
-        ),
-      )
+      notifyError(e, 'Gagal memuat daftar persetujuan peminjaman.')
       return []
     }
   },
@@ -28,9 +23,7 @@ export const approvalService = {
       const res = await inventoryApi.getWorkflows()
       return res.data?.data ?? []
     } catch (error) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat alur persetujuan.'),
-      )
+      notifyError(error, 'Gagal memuat alur persetujuan.')
       return []
     }
   },
@@ -41,9 +34,7 @@ export const approvalService = {
       toast.success('Alur persetujuan berhasil disimpan.')
       return true
     } catch (e) {
-      toast.error(
-        getIndonesianErrorMessage(e, 'Gagal menyimpan alur persetujuan.'),
-      )
+      notifyError(e, 'Gagal menyimpan alur persetujuan.')
       return false
     }
   },
@@ -70,7 +61,7 @@ export const approvalService = {
       )
       return true
     } catch (e) {
-      toast.error(getIndonesianErrorMessage(e, 'Gagal memproses persetujuan.'))
+      notifyError(e, 'Gagal memproses persetujuan.')
       return false
     }
   },

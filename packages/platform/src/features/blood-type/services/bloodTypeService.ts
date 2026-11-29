@@ -1,4 +1,3 @@
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { toast } from 'vue-sonner'
 import { bloodTypeApi } from '../api/bloodTypeApi'
 import type {
@@ -7,6 +6,7 @@ import type {
   BloodTypeUpdatePayload,
 } from '../types'
 import { notifyIfOutage } from '@mts241alikhlash/web-shared/utils/notify-outage'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const bloodTypeService = {
   getBloodTypes: async (): Promise<BloodType[]> => {
@@ -25,9 +25,7 @@ export const bloodTypeService = {
       toast.success('Golongan Darah berhasil ditambahkan')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menambahkan golongan darah'),
-      )
+      notifyError(error, 'Gagal menambahkan golongan darah')
       return false
     }
   },
@@ -38,9 +36,7 @@ export const bloodTypeService = {
       toast.success('Golongan Darah berhasil diperbarui')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui golongan darah'),
-      )
+      notifyError(error, 'Gagal memperbarui golongan darah')
       return false
     }
   },
@@ -59,9 +55,7 @@ export const bloodTypeService = {
       if (callbacks) callbacks.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal menghapus golongan darah'),
-      )
+      notifyError(error, 'Gagal menghapus golongan darah')
       return false
     } finally {
       if (callbacks) callbacks.setLoading(false)

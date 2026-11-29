@@ -11,6 +11,7 @@ import type {
   TagCreatePayload,
   TagUpdatePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 interface DeleteCallbacks {
   closeAlert: () => void
@@ -45,7 +46,7 @@ export const categoryService = {
         return data.data ?? []
       })
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat kategori.'))
+      notifyError(error, 'Gagal memuat kategori.')
       return []
     }
   },
@@ -72,7 +73,7 @@ export const categoryService = {
       toast.success('Kategori ditambahkan.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menambah kategori.'))
+      notifyError(error, 'Gagal menambah kategori.')
       return false
     }
   },
@@ -85,9 +86,7 @@ export const categoryService = {
       toast.success('Kategori diperbarui.')
       return true
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memperbarui kategori.'),
-      )
+      notifyError(error, 'Gagal memperbarui kategori.')
       return false
     }
   },
@@ -119,7 +118,7 @@ export const tagService = {
       const { data } = await tagApi.list(search)
       return data.data ?? []
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat tag.'))
+      notifyError(error, 'Gagal memuat tag.')
       return []
     }
   },
@@ -139,7 +138,7 @@ export const tagService = {
       toast.success('Tag ditambahkan.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menambah tag.'))
+      notifyError(error, 'Gagal menambah tag.')
       return false
     }
   },
@@ -150,7 +149,7 @@ export const tagService = {
       toast.success('Tag diperbarui.')
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memperbarui tag.'))
+      notifyError(error, 'Gagal memperbarui tag.')
       return false
     }
   },
@@ -163,7 +162,7 @@ export const tagService = {
       callbacks?.closeAlert()
       return true
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal menghapus tag.'))
+      notifyError(error, 'Gagal menghapus tag.')
       return false
     } finally {
       callbacks?.setLoading(false)

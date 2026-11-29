@@ -1,5 +1,4 @@
 import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { studentEnrollmentApi } from '@/features/lookup/classroom'
@@ -25,6 +24,7 @@ import type {
   UserOption,
   AuditLogEntry,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export type Outcome<T> =
   { success: true; data: T } | { success: false; error: string }
@@ -320,7 +320,7 @@ export const examEventService = {
       const response = await examEventApi.getAuditLogs(roomId)
       return response
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat riwayat.'))
+      notifyError(err, 'Gagal memuat riwayat.')
       return []
     }
   },
@@ -353,9 +353,7 @@ export const examEventService = {
         .sort((a, b) => a.identifier.localeCompare(b.identifier))
     } catch (err: unknown) {
       if (!quiet) {
-        toast.error(
-          getIndonesianErrorMessage(err, 'Gagal memuat daftar petugas.'),
-        )
+        notifyError(err, 'Gagal memuat daftar petugas.')
       }
       return []
     }
@@ -385,7 +383,7 @@ export const examEventService = {
         }
       })
     } catch (err: unknown) {
-      toast.error(getIndonesianErrorMessage(err, 'Gagal memuat daftar siswa.'))
+      notifyError(err, 'Gagal memuat daftar siswa.')
       return []
     }
   },

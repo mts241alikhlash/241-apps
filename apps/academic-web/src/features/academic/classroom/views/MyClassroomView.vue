@@ -10,12 +10,11 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { DataTable } from '@mts241alikhlash/ui'
 import { School, Users } from '@lucide/vue'
-import { toast } from 'vue-sonner'
 import { classroomApi } from '../api/classroomApi'
 import type { MyClassroom } from '../types'
 import { baseColumns } from '../components/enrollment-columns'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { formatEntityName } from '@mts241alikhlash/web-shared/utils/utils'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const data = ref<MyClassroom | null>(null)
 const loading = ref(true)
@@ -25,7 +24,7 @@ onMounted(async () => {
     const res = await classroomApi.getMyClassroom()
     data.value = res.data?.data ?? null
   } catch (error: unknown) {
-    toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data kelas.'))
+    notifyError(error, 'Gagal memuat data kelas.')
   } finally {
     loading.value = false
   }

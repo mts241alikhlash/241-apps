@@ -15,6 +15,7 @@ import { classroomApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { studentScoreApi } from '@/features/assessment/student-score'
 import type { StudentScoreItem } from '@/features/assessment/student-score/types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const raporService = {
   fetchFilterOptions: async () => {
@@ -37,7 +38,7 @@ export const raporService = {
       store.classrooms = classrooms
       store.semesters = semesters
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat opsi filter.'))
+      notifyError(error, 'Gagal memuat opsi filter.')
     }
   },
 
@@ -56,7 +57,7 @@ export const raporService = {
       store.rapors = []
       store.totalItems = 0
       store.summary = null
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat rapor Anda.'))
+      notifyError(error, 'Gagal memuat rapor Anda.')
     } finally {
       store.loading = false
     }
@@ -85,7 +86,7 @@ export const raporService = {
       store.totalItems = res.data?.meta?.total ?? 0
       store.summary = res.data?.meta?.summary ?? null
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data rapor.'))
+      notifyError(error, 'Gagal memuat data rapor.')
     } finally {
       store.loading = false
     }
@@ -160,9 +161,7 @@ export const raporService = {
           : await raporApi.getRaporDetail(id)
       return res.data.data
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat detail rapor.'),
-      )
+      notifyError(error, 'Gagal memuat detail rapor.')
       return null
     }
   },
@@ -252,7 +251,7 @@ export const raporService = {
         weight: s.assessmentItem?.weight ?? 1,
       }))
     } catch (error: unknown) {
-      toast.error(getIndonesianErrorMessage(error, 'Gagal memuat data nilai.'))
+      notifyError(error, 'Gagal memuat data nilai.')
       return []
     }
   },

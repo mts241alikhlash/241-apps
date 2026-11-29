@@ -8,13 +8,12 @@ import type { DateValue } from '@internationalized/date'
 import { format } from 'date-fns'
 import { id as idLocale } from 'date-fns/locale'
 import type { DateRange } from 'reka-ui'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import type { CalendarEventData, CalendarSavePayload } from '../types'
 import { useAcademicYearList } from '@/features/academic/academic-year'
 import type { AcademicYear } from '@/features/academic/academic-year'
 import { useAcademicCalendar } from './useAcademicCalendar'
 import { academicCalendarApi } from '../api/academicCalendarApi'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const calendarFormSchema = toTypedSchema(
   z
@@ -153,12 +152,7 @@ export function useCalendarFormPage() {
         populateForm(data)
       }
     } catch (error) {
-      toast.error(
-        getIndonesianErrorMessage(
-          error,
-          'Gagal memuat detail agenda kalender.',
-        ),
-      )
+      notifyError(error, 'Gagal memuat detail agenda kalender.')
       void router.push('/academic/education-calendar/manage')
     } finally {
       isLoadingEvent.value = false

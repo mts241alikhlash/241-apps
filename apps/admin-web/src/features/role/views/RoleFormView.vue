@@ -16,6 +16,7 @@ import type {
   CreateRolePayload,
   UpdateRolePayload,
 } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const route = useRoute()
 const router = useRouter()
@@ -38,9 +39,7 @@ const fetchPermissions = async () => {
     const res = await rolesApi.getPermissions()
     permissions.value = res.data?.data ?? []
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat daftar hak akses.'),
-    )
+    notifyError(error, 'Gagal memuat daftar hak akses.')
   } finally {
     isLoadingPermissions.value = false
   }
@@ -54,9 +53,7 @@ const fetchRoleDetails = async () => {
     selectedRole.value = res.data?.data ?? null
     void fetchUsageWarning(selectedRole.value?.code)
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat data detail role.'),
-    )
+    notifyError(error, 'Gagal memuat data detail role.')
     void router.push('/setting/role')
   } finally {
     isLoadingRole.value = false

@@ -10,10 +10,10 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import { RefreshCw } from '@lucide/vue'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { permissionsApi } from '../api/permissionsApi'
 import { getColumns } from '../components/permissionColumns'
 import type { Permission } from '../types'
+import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 const permissions = ref<Permission[]>([])
 const isLoading = ref(false)
@@ -25,9 +25,7 @@ const fetchPermissions = async () => {
     const res = await permissionsApi.getPermissions()
     permissions.value = res.data?.data ?? []
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal memuat data permission.'),
-    )
+    notifyError(error, 'Gagal memuat data permission.')
   } finally {
     isLoading.value = false
   }
@@ -40,9 +38,7 @@ const handleSync = async () => {
     toast.success('Katalog permission tersinkron dengan definisi backend.')
     await fetchPermissions()
   } catch (error) {
-    toast.error(
-      getIndonesianErrorMessage(error, 'Gagal menyinkronkan permission.'),
-    )
+    notifyError(error, 'Gagal menyinkronkan permission.')
   } finally {
     isSyncing.value = false
   }
