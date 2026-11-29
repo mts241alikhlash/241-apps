@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.1.7
+
+### Patch Changes
+
+- 83e3bb9: Sign the Persis rapor and the report card PDF with each class's homeroom teacher instead of the school-wide homeroom setting.
+
 ## 0.1.6
 
 ### Patch Changes
