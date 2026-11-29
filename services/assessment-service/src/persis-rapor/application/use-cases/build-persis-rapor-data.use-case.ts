@@ -20,6 +20,8 @@ import {
   type HomeroomCaller,
 } from '../../../homeroom/application/services/homeroom-access.service.js'
 import { resolveHomeroomSemester } from '../../../homeroom/application/services/resolve-homeroom-semester.js'
+import { resolveHomeroomSigner } from '../../../homeroom/application/services/resolve-homeroom-signer.js'
+import { IProfileLookupPort } from '../../../platform/profile-lookup/profile-lookup.port.js'
 import { IPersisRaporRepository } from '../../domain/repositories/persis-rapor.repository.js'
 import type {
   PersisRaporPrintData,
@@ -54,6 +56,7 @@ export class BuildPersisRaporDataUseCase {
     private readonly attendance: IAttendanceRepository,
     private readonly persisRapor: IPersisRaporRepository,
     private readonly getSettings: GetPersisRaporSettingsUseCase,
+    private readonly profiles: IProfileLookupPort,
   ) {}
 
   async execute(
@@ -134,7 +137,19 @@ export class BuildPersisRaporDataUseCase {
         },
       ]),
     )
-    const settings = await this.getSettings.execute()
+    const storedSettings = await this.getSettings.execute()
+    const signer = await resolveHomeroomSigner(
+      this.academic,
+      this.profiles,
+      classroomId,
+      semester.id,
+      { name: storedSettings.homeroomName, niat: storedSettings.homeroomNiat },
+    )
+    const settings = {
+      ...storedSettings,
+      homeroomName: signer.name,
+      homeroomNiat: signer.niat,
+    }
     const isEven = /genap/i.test(semesterSummary?.typeName ?? '')
 
     const printed = assemblePersisRapor(

@@ -4,6 +4,7 @@ import {
   AcademicSettingSummary,
   ActiveSemester,
   ClassroomSummary,
+  HomeroomSupervisor,
   IAcademicLookupPort,
   PassingScoreQuery,
   ResolvedPassingScore,
@@ -152,6 +153,33 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     )
     if (isRecord(data) && typeof data.supervises === 'boolean') {
       return data.supervises
+    }
+    return this.client.malformed(URL_KEY)
+  }
+
+  async findHomeroomSupervisor(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<HomeroomSupervisor | null> {
+    const data = await this.client.getData(
+      URL_KEY,
+      `/classrooms/${encodeURIComponent(classroomId)}/context` +
+        `?semesterId=${encodeURIComponent(semesterId)}`,
+    )
+    if (data === null) return null
+    if (!isRecord(data)) return this.client.malformed(URL_KEY)
+    if (data.supervisor === null || data.supervisor === undefined) return null
+    const supervisor = data.supervisor
+    if (
+      isRecord(supervisor) &&
+      typeof supervisor.employeeId === 'string' &&
+      isRecord(supervisor.employee) &&
+      typeof supervisor.employee.userId === 'string'
+    ) {
+      return {
+        employeeId: supervisor.employeeId,
+        userId: supervisor.employee.userId,
+      }
     }
     return this.client.malformed(URL_KEY)
   }

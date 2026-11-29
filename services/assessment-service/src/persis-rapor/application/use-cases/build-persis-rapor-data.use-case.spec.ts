@@ -6,7 +6,11 @@ import type { IStudentScoreRepository } from '../../../assessment/domain/reposit
 import type { IHomeroomRecordRepository } from '../../../homeroom/domain/repositories/homeroom-record.repository.js'
 import type { HomeroomAccessService } from '../../../homeroom/application/services/homeroom-access.service.js'
 import type { IPersisRaporRepository } from '../../domain/repositories/persis-rapor.repository.js'
-import { GetPersisRaporSettingsUseCase } from './persis-rapor-settings.use-case.js'
+import type { IProfileLookupPort } from '../../../platform/profile-lookup/profile-lookup.port.js'
+import {
+  defaultPersisRaporSettings,
+  GetPersisRaporSettingsUseCase,
+} from './persis-rapor-settings.use-case.js'
 import {
   BuildPersisRaporDataUseCase,
   classNameWithWords,
@@ -44,7 +48,12 @@ function scoreRow(
 }
 
 function build(
-  options: { ensure?: 'ok' | 'refuse'; enrollments?: string[] } = {},
+  options: {
+    ensure?: 'ok' | 'refuse'
+    enrollments?: string[]
+    supervisor?: 'none' | 'ok' | 'fail'
+    profile?: 'ok' | 'missing'
+  } = {},
 ) {
   const ensure = vi.fn()
   if (options.ensure === 'refuse') {
@@ -73,7 +82,26 @@ function build(
         gradeName: 'VII',
       },
     ]),
+    findHomeroomSupervisor:
+      options.supervisor === 'fail'
+        ? vi.fn().mockRejectedValue(new Error('academic down'))
+        : vi
+            .fn()
+            .mockResolvedValue(
+              options.supervisor === 'none'
+                ? null
+                : { employeeId: 'emp-siti', userId: 'user-siti' },
+            ),
   } as unknown as IAcademicLookupPort
+  const profiles = {
+    findByUserIds: vi
+      .fn()
+      .mockResolvedValue(
+        options.profile === 'missing'
+          ? []
+          : [{ userId: 'user-siti', name: 'Siti Aminah, S.Pd.' }],
+      ),
+  } as unknown as IProfileLookupPort
   const enrollmentLookup = {
     listByClassroom: vi.fn().mockResolvedValue(
       enrollmentIds.map((id) => ({
@@ -106,7 +134,11 @@ function build(
     findSubjectLayout: vi.fn().mockResolvedValue([]),
   } as unknown as IPersisRaporRepository
   const settingsUseCase = new GetPersisRaporSettingsUseCase({
-    findSettings: vi.fn().mockResolvedValue(null),
+    findSettings: vi.fn().mockResolvedValue({
+      ...defaultPersisRaporSettings(),
+      homeroomName: 'Settings Wali',
+      homeroomNiat: 'NIAT-SETTINGS',
+    }),
   } as unknown as IPersisRaporRepository)
 
   const useCase = new BuildPersisRaporDataUseCase(
@@ -118,11 +150,63 @@ function build(
     attendance,
     persisRapor,
     settingsUseCase,
+    profiles,
   )
-  return { useCase, ensure }
+  return { useCase, ensure, academic, profiles }
 }
 
 describe('BuildPersisRaporDataUseCase', () => {
+  it('signs with the homeroom teacher of the class and a dash for NIAT', async () => {
+    const { useCase } = build()
+
+    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
+
+    expect(data.settings.homeroomName).toBe('Siti Aminah, S.Pd.')
+    expect(data.settings.homeroomNiat).toBeNull()
+  })
+
+  it('falls back to the settings homeroom name and NIAT when the class has no supervisor', async () => {
+    const { useCase } = build({ supervisor: 'none' })
+
+    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
+
+    expect(data.settings.homeroomName).toBe('Settings Wali')
+    expect(data.settings.homeroomNiat).toBe('NIAT-SETTINGS')
+  })
+
+  it('falls back to the settings homeroom name when the supervisor lookup fails', async () => {
+    const { useCase } = build({ supervisor: 'fail' })
+
+    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
+
+    expect(data.settings.homeroomName).toBe('Settings Wali')
+    expect(data.settings.homeroomNiat).toBe('NIAT-SETTINGS')
+  })
+
+  it('falls back to the settings homeroom name when the teacher profile is missing', async () => {
+    const { useCase } = build({ profile: 'missing' })
+
+    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
+
+    expect(data.settings.homeroomName).toBe('Settings Wali')
+    expect(data.settings.homeroomNiat).toBe('NIAT-SETTINGS')
+  })
+
+  it('looks up the homeroom teacher once for the whole class', async () => {
+    const { useCase, academic, profiles } = build({
+      enrollments: ['enr-ali', 'enr-budi', 'enr-cahya'],
+    })
+
+    await useCase.execute(caller, CLASS_ID, 'sem-2')
+
+    expect(academic.findHomeroomSupervisor).toHaveBeenCalledTimes(1)
+    expect(academic.findHomeroomSupervisor).toHaveBeenCalledWith(
+      CLASS_ID,
+      'sem-2',
+    )
+    expect(profiles.findByUserIds).toHaveBeenCalledTimes(1)
+  })
+
   it('refuses a caller who does not supervise the class', async () => {
     const { useCase } = build({ ensure: 'refuse' })
 

@@ -62,6 +62,11 @@ export interface SupervisedClassroom {
   name: string | null
 }
 
+export interface HomeroomSupervisor {
+  employeeId: string
+  userId: string
+}
+
 export interface ScheduleRef {
   id: string
   teachingAssignmentId: string
@@ -106,6 +111,10 @@ export abstract class IAcademicLookupPort {
     classroomId: string,
     semesterId: string,
   ): Promise<boolean>
+  abstract findHomeroomSupervisor(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<HomeroomSupervisor | null>
   abstract listSupervisedClassrooms(
     employeeId: string,
     semesterId: string,

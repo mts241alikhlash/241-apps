@@ -4,6 +4,9 @@ import {
   NotFoundException,
 } from '@nestjs/common'
 import { ISchoolUnitIdentityReadPort } from '../../../../platform/school-unit-identity/school-unit-identity.port.js'
+import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
+import { resolveHomeroomSigner } from '../../../../homeroom/application/services/resolve-homeroom-signer.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { GetPersisRaporSettingsUseCase } from '../../../../persis-rapor/application/use-cases/persis-rapor-settings.use-case.js'
@@ -22,6 +25,8 @@ export class ExportReportCardPdfUseCase {
     private readonly pdfService: PdfService,
     private readonly schoolUnitIdentityReadPort: ISchoolUnitIdentityReadPort,
     private readonly getPersisRaporSettings: GetPersisRaporSettingsUseCase,
+    private readonly academic: IAcademicLookupPort,
+    private readonly profiles: IProfileLookupPort,
   ) {}
 
   async execute(id: string): Promise<Buffer> {
@@ -45,6 +50,18 @@ export class ExportReportCardPdfUseCase {
     const schoolName = schoolUnit?.name ?? 'SIAKAD Sekolah'
     const settings = await this.getPersisRaporSettings.execute()
     const schoolAddress = settings.schoolAddress ?? ''
+    const classroomId = reportCard.enrollment?.classroomId
+    const semesterId = reportCard.enrollment?.semesterId
+    const signer =
+      classroomId && semesterId
+        ? await resolveHomeroomSigner(
+            this.academic,
+            this.profiles,
+            classroomId,
+            semesterId,
+            { name: settings.homeroomName, niat: settings.homeroomNiat },
+          )
+        : { name: settings.homeroomName, niat: settings.homeroomNiat }
 
     const subjectsData: SubjectGradeRow[] = (reportCard.subjects ?? []).map(
       (subject, index) => ({
@@ -88,8 +105,8 @@ export class ExportReportCardPdfUseCase {
       rank: reportCard.rank ?? null,
       principalName: settings.principalName,
       principalNiat: settings.principalNiat,
-      homeroomName: settings.homeroomName,
-      homeroomNiat: settings.homeroomNiat,
+      homeroomName: signer.name,
+      homeroomNiat: signer.niat,
       subjectsData,
     }
 

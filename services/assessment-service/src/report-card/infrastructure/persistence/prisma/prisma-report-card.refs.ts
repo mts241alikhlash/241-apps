@@ -37,6 +37,8 @@ export async function decorateReportCards(
       ...row,
       enrollment: {
         id: enrollment.id,
+        classroomId: enrollment.classroomId,
+        semesterId: enrollment.semesterId,
         student: {
           nis: enrollment.studentNis,
           user: { profile: { name: enrollment.studentName } },
