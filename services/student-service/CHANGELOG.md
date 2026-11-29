@@ -1,5 +1,14 @@
 # student-service
 
+## 0.3.3
+
+### Patch Changes
+
+- 2e4e6ea: Bound each service's Postgres pool with DATABASE_POOL_MAX and DATABASE_POOL_TIMEOUT_MS (3 s for identity, student, academic and hr; 4 s otherwise) instead of queueing forever. A pool wait timeout now answers 503 with a retry message instead of 500.
+- 18cfb1a: The active enrollment lookup no longer resolves classroom, semester or profile names, so it makes no academic or identity calls. Student name and gender are null on that endpoint.
+- Updated dependencies [2e4e6ea]
+  - @mts241alikhlash/nest-core@0.2.1
+
 ## 0.3.2
 
 ### Patch Changes

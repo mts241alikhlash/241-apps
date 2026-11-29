@@ -1,5 +1,23 @@
 # exam-service
 
+## 0.10.0
+
+### Minor Changes
+
+- cbffe8e: Offline exams: timetable before package, automatic activity status, offline scores
+
+### Patch Changes
+
+- 2e4e6ea: Bound each service's Postgres pool with DATABASE_POOL_MAX and DATABASE_POOL_TIMEOUT_MS (3 s for identity, student, academic and hr; 4 s otherwise) instead of queueing forever. A pool wait timeout now answers 503 with a retry message instead of 500.
+- 77677ba: Remove a duplicated package repository declaration left by two merged changes.
+- dfd6194: Staff can extend one student's exam up to 30 minutes past the schedule end.
+- 392f52e: Lock a package once it has schedules: approving or scheduling one locks it, and an unlocked package refuses new schedules.
+- 18cfb1a: The room monitor and overview batch their lookups: one participant-number call per semester instead of one per seat, one package query, one staff-name lookup per page. New GET /exam-rooms/field-notes returns the field notes of every visible room in one call.
+- 8d25564: Student exam list batches its lookups and caches for 3 seconds, and answer saves cache question shapes.
+- 67b612a: Fill the policy keys missing from the stored exam policy presets.
+- Updated dependencies [2e4e6ea]
+  - @mts241alikhlash/nest-core@0.2.1
+
 ## 0.9.4
 
 ### Patch Changes

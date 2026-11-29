@@ -1,5 +1,13 @@
 # @mts241alikhlash/assessment-api
 
+## 0.1.3
+
+### Patch Changes
+
+- e3cf667: Add the final-exam score import endpoints to the assessment client.
+- 12474d3: Add the Persis rapor settings, subject layout and print endpoints to the assessment client.
+- de9ad46: Homeroom pages for the class legger and rapor data, and their client endpoints.
+
 ## 0.1.2
 
 ### Patch Changes

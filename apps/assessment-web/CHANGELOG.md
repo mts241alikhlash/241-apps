@@ -1,5 +1,13 @@
 # assessment-web
 
+## 0.1.13
+
+### Patch Changes
+
+- e3cf667: Teachers save scores, Chromium ships for rapor PDF, rapor counts untyped subjects equally and drops deleted items, items and weights limited to the teacher's classes, dashboard asks for at most 2000 enrollments, and final-exam scores can be pulled into a UAS item.
+- de9ad46: Homeroom pages for the class legger and rapor data, and their client endpoints.
+- 12474d3: Add the "Pengaturan Rapor Persis" admin page and the "Cetak Rapor Persis" buttons on the wali kelas rapor data page.
+
 ## 0.1.12
 
 ### Patch Changes

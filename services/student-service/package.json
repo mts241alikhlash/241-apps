@@ -1,6 +1,6 @@
 {
   "name": "student-service",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "241 Academic — student lifecycle: students, parents, enrollment, graduation, promotion",
   "author": "mhrmnvl",
   "private": true,

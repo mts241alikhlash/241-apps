@@ -1,5 +1,15 @@
 # exam-web
 
+## 0.10.0
+
+### Minor Changes
+
+- cbffe8e: Offline exams: timetable before package, automatic activity status, offline scores
+
+### Patch Changes
+
+- 18cfb1a: Proctor pages poll less (10 s room, 30 s all rooms), pause while hidden, and load field notes in one call.
+
 ## 0.9.4
 
 ### Patch Changes

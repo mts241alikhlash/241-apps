@@ -1,5 +1,13 @@
 # admission-service
 
+## 0.1.4
+
+### Patch Changes
+
+- 2e4e6ea: Bound each service's Postgres pool with DATABASE_POOL_MAX and DATABASE_POOL_TIMEOUT_MS (3 s for identity, student, academic and hr; 4 s otherwise) instead of queueing forever. A pool wait timeout now answers 503 with a retry message instead of 500.
+- Updated dependencies [2e4e6ea]
+  - @mts241alikhlash/nest-core@0.2.1
+
 ## 0.1.3
 
 ### Patch Changes
