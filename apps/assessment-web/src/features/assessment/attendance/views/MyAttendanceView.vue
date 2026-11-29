@@ -26,8 +26,6 @@ import {
   UserX,
 } from '@lucide/vue'
 import { computed, onMounted, ref, useId } from 'vue'
-import { toast } from 'vue-sonner'
-import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { attendanceApi } from '../api/attendanceApi'
 import type { Attendance, AttendanceStatus } from '../types'

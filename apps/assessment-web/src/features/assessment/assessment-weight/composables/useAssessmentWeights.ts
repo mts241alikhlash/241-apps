@@ -37,9 +37,7 @@ export function useAssessmentWeights() {
       }
       weights.value = next
     } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal memuat bobot penilaian.'),
-      )
+      notifyError(error, 'Gagal memuat bobot penilaian.')
       weights.value = emptyWeightMap()
     } finally {
       loading.value = false
