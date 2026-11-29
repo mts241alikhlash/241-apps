@@ -448,6 +448,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/persis-rapor/classrooms/{classroomId}/data": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Persis rapor data of every student of a class (homeroom teacher or admin) */
+        get: operations["PersisRaporController_findClassData"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-rapor/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Persis rapor PDF of one student of a class */
+        get: operations["PersisRaporController_studentPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-rapor/classrooms/{classroomId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Persis rapor PDF of a whole class, one page per student */
+        get: operations["PersisRaporController_classPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-rapor/grades/{gradeId}/subject-layout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Bidang Kajian placement of the subjects of a grade */
+        get: operations["PersisRaporController_findLayout"];
+        /** Replace the Bidang Kajian placement of the subjects of a grade */
+        put: operations["PersisRaporController_updateLayout"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/persis-rapor/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** School-wide Persis rapor settings */
+        get: operations["PersisRaporController_findSettings"];
+        /** Replace the Persis rapor settings */
+        put: operations["PersisRaporController_updateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/rapors": {
         parameters: {
             query?: never;
@@ -1328,6 +1415,26 @@ export interface components {
             latestScores: components["schemas"]["DashboardScoreResponseDto"][];
             todayLessons: components["schemas"]["DashboardLessonResponseDto"][];
         };
+        PersisRaporDataResponseDto: {
+            /** Format: uuid */
+            classroomId: string;
+            isEvenSemester: boolean;
+            /** Format: uuid */
+            semesterId: string;
+            /** @description Settings used for the print */
+            settings: Record<string, never>;
+            /** @description One printed rapor per student */
+            students: Record<string, never>[];
+        };
+        PersisRaporSettingsResponseDto: {
+            conductScale: components["schemas"]["ScaleBandResponseDto"][];
+            homeroomName?: string | null;
+            homeroomNiat?: string | null;
+            principalName?: string | null;
+            principalNiat?: string | null;
+            schoolAddress?: string | null;
+            subjectScale: components["schemas"]["ScaleBandResponseDto"][];
+        };
         RdmCandidateItemDto: {
             id: string;
             kktp: number | null;
@@ -1606,12 +1713,37 @@ export interface components {
         SaveHomeroomDataResponseDto: {
             saved: number;
         };
+        SavePersisRaporSettingsDto: {
+            conductScale: components["schemas"]["ScaleBandDto"][];
+            homeroomName?: string | null;
+            homeroomNiat?: string | null;
+            principalName?: string | null;
+            principalNiat?: string | null;
+            schoolAddress?: string | null;
+            subjectScale: components["schemas"]["ScaleBandDto"][];
+        };
+        SaveSubjectLayoutDto: {
+            entries: components["schemas"]["SubjectLayoutEntryDto"][];
+        };
+        ScaleBandDto: {
+            label: string;
+            /** @enum {string} */
+            letter: "A" | "B" | "C" | "D";
+            minScore: number;
+        };
+        ScaleBandResponseDto: {
+            label: string;
+            /** @enum {string} */
+            letter: "A" | "B" | "C" | "D";
+            minScore: number;
+        };
         ScoreCompletenessResponseDto: {
             classroomId: string;
             classroomName: string;
             expected: number;
             filled: number;
         };
+        StreamableFile: Record<string, never>;
         StudentScoreBulkResultResponseDto: {
             saved: number;
         };
@@ -1732,6 +1864,25 @@ export interface components {
             score: number | null;
             scoreId: string | null;
             studentName: string;
+        };
+        SubjectLayoutEntryDto: {
+            /** @enum {string} */
+            groupCode: "SHARIAH" | "HUMANITIES" | "NATURAL_SCIENCES" | "FLAGSHIP_PROGRAM";
+            parentLabel?: string | null;
+            sortOrder: number;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        SubjectLayoutEntryResponseDto: {
+            /** @enum {string} */
+            groupCode: "SHARIAH" | "HUMANITIES" | "NATURAL_SCIENCES" | "FLAGSHIP_PROGRAM";
+            parentLabel?: string | null;
+            sortOrder: number;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        SubjectLayoutResponseDto: {
+            entries: components["schemas"]["SubjectLayoutEntryResponseDto"][];
         };
         UpdateAssessmentItemDto: {
             kktp?: number | null;
@@ -2933,6 +3084,211 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["LeggerResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_findClassData: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PersisRaporDataResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_studentPdf: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Persis rapor PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StreamableFile"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_classPdf: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Persis rapor PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StreamableFile"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_findLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_updateLayout: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSubjectLayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_findSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PersisRaporSettingsResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PersisRaporController_updateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePersisRaporSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PersisRaporSettingsResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

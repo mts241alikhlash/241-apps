@@ -3,6 +3,7 @@ import { AssessmentModule } from '../assessment/assessment.module.js'
 import { AttendanceModule } from '../attendance/attendance.module.js'
 import { SchoolUnitIdentityModule } from '../platform/school-unit-identity/school-unit-identity.module.js'
 import { StudentIdentityModule } from '../platform/student-identity/student-identity.module.js'
+import { PersisRaporModule } from '../persis-rapor/persis-rapor.module.js'
 import { IReportCardRepository } from './domain/repositories/report-card.repository.js'
 import { PrismaReportCardRepository } from './infrastructure/persistence/prisma/prisma-report-card.repository.js'
 import { ReportCardController } from './presentation/http/report-card.controller.js'
@@ -26,6 +27,7 @@ import { ReportCardInternalController } from './presentation/http/report-card-in
     AttendanceModule,
     SchoolUnitIdentityModule,
     StudentIdentityModule,
+    PersisRaporModule,
   ],
   controllers: [ReportCardInternalController, ReportCardController],
   providers: [

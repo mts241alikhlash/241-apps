@@ -335,6 +335,9 @@ function toClassroom(row: unknown): ClassroomSummary | null {
     id: row.id,
     code: asNullableString(row.code),
     name: asNullableString(row.name),
+    gradeId: asNullableString(row.gradeId),
+    gradeLevel: typeof row.gradeLevel === 'number' ? row.gradeLevel : null,
+    gradeName: asNullableString(row.gradeName),
   }
 }
 

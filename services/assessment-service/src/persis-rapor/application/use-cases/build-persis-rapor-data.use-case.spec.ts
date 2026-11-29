@@ -1,0 +1,176 @@
+import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import type { IAcademicLookupPort } from '../../../platform/academic-lookup/academic-lookup.port.js'
+import type { IEnrollmentLookupPort } from '../../../platform/enrollment-lookup/enrollment-lookup.port.js'
+import type { IAttendanceRepository } from '../../../attendance/domain/repositories/attendance.repository.js'
+import type { IStudentScoreRepository } from '../../../assessment/domain/repositories/student-score.repository.js'
+import type { IHomeroomRecordRepository } from '../../../homeroom/domain/repositories/homeroom-record.repository.js'
+import type { HomeroomAccessService } from '../../../homeroom/application/services/homeroom-access.service.js'
+import type { IPersisRaporRepository } from '../../domain/repositories/persis-rapor.repository.js'
+import { GetPersisRaporSettingsUseCase } from './persis-rapor-settings.use-case.js'
+import {
+  BuildPersisRaporDataUseCase,
+  classNameWithWords,
+} from './build-persis-rapor-data.use-case.js'
+
+const caller = { id: 'user-1', permissions: ['homeroom-records.read'] }
+const CLASS_ID = 'cls-7a'
+
+function scoreRow(
+  enrollmentId: string,
+  subjectId: string,
+  name: string,
+  score: number,
+) {
+  return {
+    id: `${enrollmentId}-${subjectId}`,
+    enrollmentId,
+    assessmentItemId: `item-${subjectId}`,
+    score,
+    assessmentItem: {
+      id: `item-${subjectId}`,
+      name: 'Harian',
+      type: 'DAILY' as const,
+      weight: 1,
+      maxScore: 100,
+      teachingAssignment: {
+        id: `ta-${subjectId}`,
+        passingScore: null,
+        subject: { id: subjectId, name, code: null },
+        classroom: { gradeId: 'g7', academicYearId: 'y1' },
+        assessmentWeights: [{ type: 'DAILY' as const, weight: 100 }],
+      },
+    },
+  }
+}
+
+function build(
+  options: { ensure?: 'ok' | 'refuse'; enrollments?: string[] } = {},
+) {
+  const ensure = vi.fn()
+  if (options.ensure === 'refuse') {
+    ensure.mockRejectedValue(new ForbiddenException('refused'))
+  } else {
+    ensure.mockResolvedValue(undefined)
+  }
+  const enrollmentIds = options.enrollments ?? ['enr-ali', 'enr-budi']
+  const scores: Record<string, ReturnType<typeof scoreRow>[]> = {
+    'enr-ali': [scoreRow('enr-ali', 'mtk', 'Matematika', 80)],
+    'enr-budi': [scoreRow('enr-budi', 'mtk', 'Matematika', 90)],
+  }
+  const academic = {
+    findSemester: vi.fn().mockResolvedValue({
+      id: 'sem-2',
+      typeName: 'Genap',
+      academicYearName: '2026/2027',
+    }),
+    listClassrooms: vi.fn().mockResolvedValue([
+      {
+        id: CLASS_ID,
+        code: '7A',
+        name: '7A',
+        gradeId: 'g7',
+        gradeLevel: 7,
+        gradeName: 'VII',
+      },
+    ]),
+  } as unknown as IAcademicLookupPort
+  const enrollmentLookup = {
+    listByClassroom: vi.fn().mockResolvedValue(
+      enrollmentIds.map((id) => ({
+        id,
+        studentId: `stu-${id}`,
+        classroomId: CLASS_ID,
+        semesterId: 'sem-2',
+        status: 'ACTIVE',
+        studentUserId: null,
+        studentNis: `NIS-${id}`,
+        studentNisn: null,
+        studentName: id === 'enr-ali' ? 'Ali' : 'Budi',
+      })),
+    ),
+  } as unknown as IEnrollmentLookupPort
+  const studentScores = {
+    findAllForReportCard: vi.fn((id: string) =>
+      Promise.resolve(scores[id] ?? []),
+    ),
+  } as unknown as IStudentScoreRepository
+  const records = {
+    findByEnrollmentIds: vi.fn().mockResolvedValue([]),
+  } as unknown as IHomeroomRecordRepository
+  const attendance = {
+    getStatusCounts: vi
+      .fn()
+      .mockResolvedValue({ sick: 1, excused: 0, absent: 0 }),
+  } as unknown as IAttendanceRepository
+  const persisRapor = {
+    findSubjectLayout: vi.fn().mockResolvedValue([]),
+  } as unknown as IPersisRaporRepository
+  const settingsUseCase = new GetPersisRaporSettingsUseCase({
+    findSettings: vi.fn().mockResolvedValue(null),
+  } as unknown as IPersisRaporRepository)
+
+  const useCase = new BuildPersisRaporDataUseCase(
+    { ensure } as unknown as HomeroomAccessService,
+    academic,
+    enrollmentLookup,
+    studentScores,
+    records,
+    attendance,
+    persisRapor,
+    settingsUseCase,
+  )
+  return { useCase, ensure }
+}
+
+describe('BuildPersisRaporDataUseCase', () => {
+  it('refuses a caller who does not supervise the class', async () => {
+    const { useCase } = build({ ensure: 'refuse' })
+
+    await expect(useCase.execute(caller, CLASS_ID, 'sem-2')).rejects.toThrow(
+      ForbiddenException,
+    )
+  })
+
+  it('assembles every student of the class with the class average and rank', async () => {
+    const { useCase, ensure } = build()
+
+    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
+
+    expect(ensure).toHaveBeenCalledWith(caller, CLASS_ID, 'sem-2', 'read')
+    expect(data.isEvenSemester).toBe(true)
+    expect(data.students.map((s) => s.studentName)).toEqual(['Ali', 'Budi'])
+    expect(data.students[0].className).toBe('VII (Tujuh)')
+    expect(data.students[0].semesterLabel).toBe('2 (Genap)')
+    expect(data.students[0].groups[0].entries[0].subject.classAverage).toBe(85)
+    expect(data.students[1].rank).toBe(1)
+    expect(data.students[0].absence.sickDays).toBe(1)
+  })
+
+  it('prints one student when an enrollment of the class is asked for', async () => {
+    const { useCase } = build()
+
+    const data = await useCase.execute(caller, CLASS_ID, 'sem-2', 'enr-budi')
+
+    expect(data.students.map((s) => s.enrollmentId)).toEqual(['enr-budi'])
+  })
+
+  it('refuses a student who is not enrolled in the class', async () => {
+    const { useCase } = build()
+
+    await expect(
+      useCase.execute(caller, CLASS_ID, 'sem-2', 'enr-other'),
+    ).rejects.toThrow(NotFoundException)
+  })
+})
+
+describe('classNameWithWords', () => {
+  it('spells the grade level after the grade name', () => {
+    expect(classNameWithWords('VII', 7)).toBe('VII (Tujuh)')
+    expect(classNameWithWords('IX', 9)).toBe('IX (Sembilan)')
+  })
+
+  it('returns the grade name alone when the level is unknown', () => {
+    expect(classNameWithWords('VII', null)).toBe('VII')
+    expect(classNameWithWords(null, 7)).toBeNull()
+  })
+})

@@ -5,6 +5,7 @@ import { IAttendanceRepository } from '../../../../attendance/domain/repositorie
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { PdfService } from '../../services/pdf.service.js'
 import { ExportReportCardPdfUseCase } from './export-report-card-pdf.use-case.js'
+import { GetPersisRaporSettingsUseCase } from '../../../../persis-rapor/application/use-cases/persis-rapor-settings.use-case.js'
 
 vi.mock('../../services/pdf.service.js', () => ({
   PdfService: vi.fn(),
@@ -17,6 +18,7 @@ describe('ExportReportCardPdfUseCase', () => {
   const mockAttendanceRepository = { getStatusCounts: vi.fn() }
   const mockPdfService = { generatePdf: vi.fn() }
   const mockSchoolUnitIdentityReadPort = { findSchoolUnitProfile: vi.fn() }
+  const mockGetSettings = { execute: vi.fn() }
 
   const baseReportCard = {
     id: 'rap-1',
@@ -56,6 +58,7 @@ describe('ExportReportCardPdfUseCase', () => {
           provide: ISchoolUnitIdentityReadPort,
           useValue: mockSchoolUnitIdentityReadPort,
         },
+        { provide: GetPersisRaporSettingsUseCase, useValue: mockGetSettings },
       ],
     }).compile()
 
@@ -71,6 +74,15 @@ describe('ExportReportCardPdfUseCase', () => {
       name: 'MTs Persis 241',
       email: 'info@mts241alikhlash.sch.id',
       phone: null,
+    })
+    mockGetSettings.execute.mockResolvedValue({
+      schoolAddress: 'Jl. Contoh No. 1',
+      principalName: 'Mudir Contoh',
+      principalNiat: '001',
+      homeroomName: 'Wali Contoh',
+      homeroomNiat: '002',
+      subjectScale: [],
+      conductScale: [],
     })
     mockPdfService.generatePdf.mockResolvedValue(Buffer.from('pdf'))
   })
@@ -132,5 +144,22 @@ describe('ExportReportCardPdfUseCase', () => {
 
     const html = mockPdfService.generatePdf.mock.calls[0][0] as string
     expect(html).toContain('SIAKAD Sekolah')
+  })
+
+  it('prints the average, rank, school address and signers', async () => {
+    mockRepo.findById.mockResolvedValue({
+      ...baseReportCard,
+      totalAverage: 90,
+      rank: 2,
+    })
+
+    await useCase.execute('rap-1')
+
+    const html = mockPdfService.generatePdf.mock.calls[0][0] as string
+    expect(html).toContain('Jl. Contoh No. 1')
+    expect(html).not.toContain('info@mts241alikhlash.sch.id')
+    expect(html).toContain('90.00')
+    expect(html).toContain('Mudir Contoh')
+    expect(html).toContain('Wali Contoh')
   })
 })

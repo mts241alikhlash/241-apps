@@ -19,6 +19,7 @@ export default {
     homeroomLegger: 'Legger',
     homeroomRapor: 'Data Rapor',
     rdmSettings: 'Pengaturan RDM',
+    persisRaporSettings: 'Pengaturan Rapor Persis',
     attendance: 'Presensi',
     attendanceInput: 'Input Presensi',
     attendanceRecap: 'Rekapitulasi',
