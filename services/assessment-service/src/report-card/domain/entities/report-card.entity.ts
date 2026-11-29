@@ -32,6 +32,8 @@ export interface ReportCardWithDetails extends ReportCardEntity {
   subjects?: ReportCardSubjectEntity[]
   enrollment?: {
     id: string
+    classroomId?: string | null
+    semesterId?: string | null
     student?: {
       nis?: string | null
       user?: {

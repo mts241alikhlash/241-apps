@@ -6,6 +6,8 @@ import { IReportCardRepository } from '../../../domain/repositories/report-card.
 import { PdfService } from '../../services/pdf.service.js'
 import { ExportReportCardPdfUseCase } from './export-report-card-pdf.use-case.js'
 import { GetPersisRaporSettingsUseCase } from '../../../../persis-rapor/application/use-cases/persis-rapor-settings.use-case.js'
+import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 
 vi.mock('../../services/pdf.service.js', () => ({
   PdfService: vi.fn(),
@@ -19,6 +21,8 @@ describe('ExportReportCardPdfUseCase', () => {
   const mockPdfService = { generatePdf: vi.fn() }
   const mockSchoolUnitIdentityReadPort = { findSchoolUnitProfile: vi.fn() }
   const mockGetSettings = { execute: vi.fn() }
+  const mockAcademic = { findHomeroomSupervisor: vi.fn() }
+  const mockProfiles = { findByUserIds: vi.fn() }
 
   const baseReportCard = {
     id: 'rap-1',
@@ -38,6 +42,8 @@ describe('ExportReportCardPdfUseCase', () => {
       },
     ],
     enrollment: {
+      classroomId: 'cls-7a',
+      semesterId: 'sem-2',
       student: { nis: '12345', user: { profile: { name: 'Budi' } } },
       classroom: { name: 'VII A' },
       semester: {
@@ -59,6 +65,8 @@ describe('ExportReportCardPdfUseCase', () => {
           useValue: mockSchoolUnitIdentityReadPort,
         },
         { provide: GetPersisRaporSettingsUseCase, useValue: mockGetSettings },
+        { provide: IAcademicLookupPort, useValue: mockAcademic },
+        { provide: IProfileLookupPort, useValue: mockProfiles },
       ],
     }).compile()
 
@@ -85,6 +93,38 @@ describe('ExportReportCardPdfUseCase', () => {
       conductScale: [],
     })
     mockPdfService.generatePdf.mockResolvedValue(Buffer.from('pdf'))
+    mockAcademic.findHomeroomSupervisor.mockResolvedValue({
+      employeeId: 'emp-siti',
+      userId: 'user-siti',
+    })
+    mockProfiles.findByUserIds.mockResolvedValue([
+      { userId: 'user-siti', name: 'Siti Aminah, S.Pd.' },
+    ])
+  })
+
+  it('signs with the homeroom teacher of the class', async () => {
+    mockRepo.findById.mockResolvedValue(baseReportCard)
+
+    await useCase.execute('rap-1')
+
+    expect(mockAcademic.findHomeroomSupervisor).toHaveBeenCalledWith(
+      'cls-7a',
+      'sem-2',
+    )
+    const html = mockPdfService.generatePdf.mock.calls[0][0] as string
+    expect(html).toContain('Siti Aminah, S.Pd.')
+    expect(html).not.toContain('Wali Contoh')
+  })
+
+  it('falls back to the settings homeroom name when the class has no supervisor', async () => {
+    mockRepo.findById.mockResolvedValue(baseReportCard)
+    mockAcademic.findHomeroomSupervisor.mockResolvedValue(null)
+
+    await useCase.execute('rap-1')
+
+    const html = mockPdfService.generatePdf.mock.calls[0][0] as string
+    expect(html).toContain('Wali Contoh')
+    expect(html).toContain('002')
   })
 
   it('should throw NotFoundException when the report card does not exist', async () => {
@@ -160,6 +200,6 @@ describe('ExportReportCardPdfUseCase', () => {
     expect(html).not.toContain('info@mts241alikhlash.sch.id')
     expect(html).toContain('90.00')
     expect(html).toContain('Mudir Contoh')
-    expect(html).toContain('Wali Contoh')
+    expect(html).toContain('Siti Aminah, S.Pd.')
   })
 })
