@@ -1,5 +1,16 @@
 # assessment-service
 
+## 0.1.6
+
+### Patch Changes
+
+- e3cf667: Teachers save scores, Chromium ships for rapor PDF, rapor counts untyped subjects equally and drops deleted items, items and weights limited to the teacher's classes, dashboard asks for at most 2000 enrollments, and final-exam scores can be pulled into a UAS item.
+- 2e4e6ea: Bound each service's Postgres pool with DATABASE_POOL_MAX and DATABASE_POOL_TIMEOUT_MS (3 s for identity, student, academic and hr; 4 s otherwise) instead of queueing forever. A pool wait timeout now answers 503 with a retry message instead of 500.
+- de9ad46: Store the homeroom teacher's rapor data per student (extracurriculars, personality grades, absences, catatan, kenaikan) with GET and PUT endpoints for a class, limited to its homeroom teacher or admin, and the homeroom-records permissions.
+- 12474d3: Add the Persis rapor ("Laporan Hasil Pendidikan Santri"): school-wide settings, Bidang Kajian placement per grade, predicate scales and signatories, and per-student or whole-class PDF for the wali kelas. The existing rapor PDF now prints the class average, rank, the school address from settings and the signer names.
+- Updated dependencies [2e4e6ea]
+  - @mts241alikhlash/nest-core@0.2.1
+
 ## 0.1.5
 
 ### Patch Changes

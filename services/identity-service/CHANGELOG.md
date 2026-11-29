@@ -1,5 +1,14 @@
 # identity-service
 
+## 0.4.2
+
+### Patch Changes
+
+- 2e4e6ea: Bound each service's Postgres pool with DATABASE_POOL_MAX and DATABASE_POOL_TIMEOUT_MS (3 s for identity, student, academic and hr; 4 s otherwise) instead of queueing forever. A pool wait timeout now answers 503 with a retry message instead of 500.
+- de9ad46: Store the homeroom teacher's rapor data per student (extracurriculars, personality grades, absences, catatan, kenaikan) with GET and PUT endpoints for a class, limited to its homeroom teacher or admin, and the homeroom-records permissions.
+- Updated dependencies [2e4e6ea]
+  - @mts241alikhlash/nest-core@0.2.1
+
 ## 0.4.1
 
 ### Patch Changes

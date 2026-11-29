@@ -1,5 +1,11 @@
 # @mts241alikhlash/student-api
 
+## 0.3.2
+
+### Patch Changes
+
+- 18cfb1a: The active enrollment lookup no longer resolves classroom, semester or profile names, so it makes no academic or identity calls. Student name and gender are null on that endpoint.
+
 ## 0.3.1
 
 ### Patch Changes

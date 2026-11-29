@@ -1,5 +1,11 @@
 # infra
 
+## 0.2.2
+
+### Patch Changes
+
+- 2e4e6ea: Keep more exam-service logs: 5 files of 50 MB each instead of 3 of 10 MB.
+
 ## 0.2.1
 
 ### Patch Changes
