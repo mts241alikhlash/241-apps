@@ -1,10 +1,7 @@
 import axios from 'axios'
 import { toast } from 'vue-sonner'
 import { AUTH_USER_STORAGE_KEY } from '../constants/storage'
-import {
-  isServiceUnavailable,
-  serviceUnavailableMessage,
-} from './service-error'
+import { notifyIfOutage } from './notify-outage'
 
 export interface RefreshedUser {
   id: string
@@ -77,13 +74,7 @@ function handleRefreshFailure(error: unknown) {
     handled.add(error)
   }
 
-  if (isServiceUnavailable(error)) {
-    toast.error('Layanan sedang tidak tersedia', {
-      description: serviceUnavailableMessage(error),
-      duration: 6000,
-    })
-    return
-  }
+  if (notifyIfOutage(error)) return
 
   clearSession()
   toast.error('Sesi telah berakhir', {
