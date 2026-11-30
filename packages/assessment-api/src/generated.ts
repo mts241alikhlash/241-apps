@@ -1263,6 +1263,8 @@ export interface components {
             /** Format: date-time */
             gradedAt: string;
             /** Format: uuid */
+            gradeId: string;
+            /** Format: uuid */
             id: string;
             maxScore: number;
             rawScore: number;

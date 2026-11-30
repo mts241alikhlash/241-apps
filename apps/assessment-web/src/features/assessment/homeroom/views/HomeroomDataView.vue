@@ -194,7 +194,7 @@ onMounted(async () => {
     <p
       v-if="isDirty"
       role="status"
-      class="text-amber-700"
+      class="text-warning"
     >
       Ada perubahan yang belum disimpan.
     </p>

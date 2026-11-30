@@ -73,6 +73,7 @@ import {
   categoryFromRoute,
   compareAssessmentItems,
   gradeIdOf,
+  gradeLabelOf,
   isTypeInCategory,
 } from '../constants/category'
 
@@ -304,6 +305,16 @@ const classroomNameByAssignment = computed(
     ),
 )
 
+const gradeNameByAssignment = computed(
+  () =>
+    new Map(
+      assignments.value.map((a) => [
+        a.id,
+        gradeLabelOf(classroomObjectById.value.get(a.classroomId)),
+      ]),
+    ),
+)
+
 const subjectName = (item: AssessmentItem): string =>
   item.teachingAssignment?.subject?.name ??
   subjectNameByAssignment.value.get(item.teachingAssignmentId) ??
@@ -314,6 +325,9 @@ const classroomName = (item: AssessmentItem): string =>
   item.teachingAssignment?.classroom?.name ??
   classroomNameByAssignment.value.get(item.teachingAssignmentId) ??
   '-'
+
+const gradeName = (item: AssessmentItem): string =>
+  gradeNameByAssignment.value.get(item.teachingAssignmentId) ?? '-'
 
 const canCreate = computed(() => can('assessment-items.create'))
 const canUpdate = computed(() => can('assessment-items.update'))
@@ -390,6 +404,7 @@ const columns = computed(() =>
     typeFirst: true,
     nameLabel: isExam.value ? 'Nama Ujian' : 'Nama Tugas',
     subjectName,
+    gradeName,
     classroomName,
     onEdit: (item) => {
       editingItem.value = item

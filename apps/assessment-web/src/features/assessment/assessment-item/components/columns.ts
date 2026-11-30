@@ -13,7 +13,7 @@ function filledText(item: AssessmentItem): string {
   return `${item.gradedCount ?? 0}/${item.studentCount}`
 }
 
-function gradingStatus(item: AssessmentItem): {
+export function gradingStatus(item: AssessmentItem): {
   label: string
   variant: BadgeVariants['variant']
 } {
@@ -72,6 +72,22 @@ export const createAssessmentItemColumns = (
               actions.subjectName?.(row) ?? '-',
           },
           cell: ({ row }) => actions.subjectName?.(row.original) ?? '-',
+        },
+      ]
+    : []
+
+  const gradeColumns: ColumnDef<AssessmentItem>[] = actions.gradeName
+    ? [
+        {
+          id: 'grade',
+          header: 'Tingkat',
+          meta: {
+            align: 'center',
+            mobileLabel: 'Tingkat',
+            mobileValue: (row: AssessmentItem) =>
+              actions.gradeName?.(row) ?? '-',
+          },
+          cell: ({ row }) => actions.gradeName?.(row.original) ?? '-',
         },
       ]
     : []
@@ -179,6 +195,7 @@ export const createAssessmentItemColumns = (
     return [
       ...typeColumns,
       ...subjectColumns,
+      ...gradeColumns,
       ...classroomColumns,
       nameColumn,
       ...detailColumns,
@@ -191,6 +208,7 @@ export const createAssessmentItemColumns = (
     nameColumn,
     ...typeColumns,
     ...subjectColumns,
+    ...gradeColumns,
     ...classroomColumns,
     ...detailColumns,
     ...statusColumns,

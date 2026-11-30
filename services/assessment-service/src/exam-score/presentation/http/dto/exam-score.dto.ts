@@ -82,6 +82,7 @@ export class ExamScoreDto {
   @ApiProperty({ format: 'uuid' }) studentId!: string
   @ApiProperty({ type: String, nullable: true }) studentName!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNis!: string | null
+  @ApiProperty({ format: 'uuid' }) gradeId!: string
   @ApiProperty({ format: 'uuid' }) subjectId!: string
   @ApiProperty({ format: 'uuid' }) classroomId!: string
   @ApiProperty({ type: String, nullable: true }) classroomName!: string | null
@@ -98,6 +99,7 @@ export class ExamScoreDto {
     dto.examSessionId = domain.examSessionId
     dto.enrollmentId = domain.enrollmentId
     dto.studentId = domain.studentId
+    dto.gradeId = domain.gradeId
     dto.studentName = domain.studentName
     dto.studentNis = domain.studentNis
     dto.subjectId = domain.subjectId

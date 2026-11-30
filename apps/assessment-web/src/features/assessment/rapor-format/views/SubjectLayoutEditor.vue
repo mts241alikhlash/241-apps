@@ -1,6 +1,30 @@
 <script setup lang="ts">
-import { onMounted, ref, watch } from 'vue'
+import type { ColumnDef } from '@tanstack/vue-table'
+import { computed, h, onMounted, ref, toRaw, watch } from 'vue'
+import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from '@mts241alikhlash/ui/empty'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { Input } from '@mts241alikhlash/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
+import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { classroomApi } from '@/features/lookup/classroom'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { subjectApi } from '@/features/lookup/subject'
@@ -9,10 +33,10 @@ import {
   RAPOR_GROUPS,
   buildLayoutRows,
   moveRow,
-  groupCodeOf,
   setRowGroup,
   toLayoutPayload,
   type LayoutRow,
+  type RaporGroupCode,
 } from '../layout/layoutRows'
 
 interface GradeOption {
@@ -24,9 +48,18 @@ const grades = ref<GradeOption[]>([])
 const gradeId = ref('')
 const subjects = ref<{ id: string; name: string }[]>([])
 const rows = ref<LayoutRow[]>([])
+const draftRows = ref<LayoutRow[] | null>(null)
+const editing = ref(false)
 const error = ref<string | null>(null)
 const saved = ref(false)
 const saving = ref(false)
+
+const gradeModel = computed({
+  get: () => gradeId.value,
+  set: (value: string) => {
+    gradeId.value = value
+  },
+})
 
 async function loadOptions() {
   try {
@@ -52,6 +85,8 @@ async function loadOptions() {
 
 async function loadLayout(id: string) {
   rows.value = []
+  editing.value = false
+  draftRows.value = null
   saved.value = false
   if (!id) return
   try {
@@ -62,12 +97,27 @@ async function loadLayout(id: string) {
   }
 }
 
+function startEdit() {
+  draftRows.value = structuredClone(toRaw(rows.value))
+  editing.value = true
+  saved.value = false
+  error.value = null
+}
+
+function cancelEdit() {
+  if (draftRows.value) rows.value = draftRows.value
+  draftRows.value = null
+  editing.value = false
+}
+
 async function save() {
   saving.value = true
   error.value = null
   saved.value = false
   try {
     await raporFormatApi.saveLayout(gradeId.value, toLayoutPayload(rows.value))
+    draftRows.value = null
+    editing.value = false
     saved.value = true
   } catch {
     error.value = 'Susunan gagal disimpan. Coba lagi.'
@@ -76,135 +126,230 @@ async function save() {
   }
 }
 
+function changeGroup(index: number, value: string) {
+  const group = RAPOR_GROUPS.find((item) => item.code === value)
+  if (group) rows.value = setRowGroup(rows.value, index, group.code)
+}
+
+function groupLabel(code: RaporGroupCode): string {
+  return RAPOR_GROUPS.find((item) => item.code === code)?.label ?? '-'
+}
+
+function updateParent(index: number, value: string) {
+  rows.value = rows.value.map((row, position) =>
+    position === index ? { ...row, parentLabel: value } : row,
+  )
+}
+
+const layoutColumns = computed<ColumnDef<LayoutRow>[]>(() => {
+  const columns: ColumnDef<LayoutRow>[] = [
+    {
+      accessorKey: 'name',
+      header: 'Mata Pelajaran',
+      meta: { align: 'left', strong: true },
+      cell: ({ row }) => row.original.name,
+    },
+    {
+      id: 'group',
+      header: 'Bidang Kajian',
+      meta: {
+        align: 'left',
+        mobileLabel: 'Bidang Kajian',
+        mobileValue: (row: LayoutRow) => groupLabel(row.groupCode),
+      },
+      cell: ({ row }) =>
+        editing.value
+          ? h(
+              Select,
+              {
+                modelValue: row.original.groupCode,
+                'onUpdate:modelValue': (value: AcceptableValue) => {
+                  if (typeof value === 'string') {
+                    changeGroup(row.index, value)
+                  }
+                },
+              },
+              () => [
+                h(
+                  SelectTrigger,
+                  {
+                    class: 'w-full',
+                    'aria-label': `Bidang Kajian ${row.original.name}`,
+                  },
+                  () =>
+                    h(SelectValue, null, () =>
+                      groupLabel(row.original.groupCode),
+                    ),
+                ),
+                h(SelectContent, null, () =>
+                  RAPOR_GROUPS.map((group) =>
+                    h(
+                      SelectItem,
+                      { key: group.code, value: group.code },
+                      () => group.label,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : groupLabel(row.original.groupCode),
+    },
+    {
+      id: 'parentLabel',
+      header: 'Induk (opsional)',
+      meta: {
+        align: 'left',
+        mobileLabel: 'Induk (opsional)',
+        mobileValue: (row: LayoutRow) => row.parentLabel || '-',
+      },
+      cell: ({ row }) =>
+        editing.value
+          ? h(Input, {
+              modelValue: row.original.parentLabel,
+              'onUpdate:modelValue': (value: string | number) =>
+                updateParent(row.index, String(value ?? '')),
+              maxlength: 120,
+              'aria-label': `Induk ${row.original.name}`,
+              class: 'w-48',
+            })
+          : row.original.parentLabel || '-',
+    },
+  ]
+
+  if (editing.value) {
+    columns.push({
+      id: 'order',
+      header: 'Urutan',
+      enableSorting: false,
+      meta: { align: 'center' },
+      cell: ({ row }) =>
+        h('div', { class: 'flex gap-2' }, [
+          h(
+            Button,
+            {
+              variant: 'outline',
+              'aria-label': `Naik ${row.original.name}`,
+              onClick: () => {
+                rows.value = moveRow(rows.value, row.index, -1)
+              },
+            },
+            () => 'Naik',
+          ),
+          h(
+            Button,
+            {
+              variant: 'outline',
+              'aria-label': `Turun ${row.original.name}`,
+              onClick: () => {
+                rows.value = moveRow(rows.value, row.index, 1)
+              },
+            },
+            () => 'Turun',
+          ),
+        ]),
+    })
+  }
+
+  return columns
+})
+
 watch(gradeId, (id) => void loadLayout(id))
 
 onMounted(() => void loadOptions())
 </script>
 
 <template>
-  <section
-    class="space-y-3"
-    aria-labelledby="rapor-layout-title"
-  >
-    <h2
-      id="rapor-layout-title"
-      class="font-medium"
-    >
-      Bidang Kajian per kelas
-    </h2>
-
-    <label class="flex flex-col gap-1 md:w-64">
-      Kelas
-      <select
-        v-model="gradeId"
-        aria-label="Pilih kelas"
-        class="rounded border px-2 py-1"
-      >
-        <option
-          value=""
-          disabled
-        >
-          Pilih kelas
-        </option>
-        <option
-          v-for="grade in grades"
-          :key="grade.id"
-          :value="grade.id"
-        >
-          {{ grade.name }}
-        </option>
-      </select>
-    </label>
-
-    <p
-      v-if="error"
-      role="alert"
-      class="text-destructive"
-    >
-      {{ error }}
-    </p>
-    <p
-      v-if="saved"
-      role="status"
-    >
-      Susunan Bidang Kajian tersimpan.
-    </p>
-
-    <div
-      v-if="gradeId"
-      class="overflow-x-auto"
-    >
-      <table class="w-full border-collapse text-sm">
-        <thead>
-          <tr class="border-b text-left">
-            <th class="py-2 pr-2">Mata Pelajaran</th>
-            <th class="py-2 pr-2">Bidang Kajian</th>
-            <th class="py-2 pr-2">Induk (opsional)</th>
-            <th class="py-2">Urutan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr
-            v-for="(row, index) in rows"
-            :key="row.subjectId"
-            class="border-b"
+  <Card gap="none">
+    <CardHeader standard>
+      <CardTitle size="md">Bidang Kajian per kelas</CardTitle>
+      <template v-if="editing">
+        <div class="flex items-center gap-2">
+          <Button
+            variant="outline"
+            :disabled="saving"
+            @click="cancelEdit"
           >
-            <td class="py-2 pr-2">{{ row.name }}</td>
-            <td class="py-2 pr-2">
-              <select
-                :value="row.groupCode"
-                :aria-label="`Bidang Kajian ${row.name}`"
-                class="rounded border px-2 py-1"
-                @change="
-                  rows = setRowGroup(rows, index, groupCodeOf($event.target))
-                "
-              >
-                <option
-                  v-for="group in RAPOR_GROUPS"
-                  :key="group.code"
-                  :value="group.code"
-                >
-                  {{ group.label }}
-                </option>
-              </select>
-            </td>
-            <td class="py-2 pr-2">
-              <input
-                v-model="row.parentLabel"
-                maxlength="120"
-                :aria-label="`Induk ${row.name}`"
-                class="w-48 rounded border px-2 py-1"
-              />
-            </td>
-            <td class="py-2">
-              <div class="flex gap-1">
-                <Button
-                  variant="outline"
-                  :aria-label="`Naik ${row.name}`"
-                  @click="rows = moveRow(rows, index, -1)"
-                >
-                  Naik
-                </Button>
-                <Button
-                  variant="outline"
-                  :aria-label="`Turun ${row.name}`"
-                  @click="rows = moveRow(rows, index, 1)"
-                >
-                  Turun
-                </Button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+            Batal
+          </Button>
+          <Button
+            :disabled="saving || rows.length === 0"
+            @click="save"
+          >
+            {{ saving ? 'Menyimpan...' : 'Simpan' }}
+          </Button>
+        </div>
+      </template>
+      <Button
+        v-else
+        variant="outline"
+        :disabled="!gradeId"
+        @click="startEdit"
+      >
+        Ubah
+      </Button>
+    </CardHeader>
 
-    <Button
-      v-if="gradeId"
-      :disabled="saving || rows.length === 0"
-      @click="save"
+    <CardContent
+      variant="standard"
+      class="space-y-4"
     >
-      {{ saving ? 'Menyimpan...' : 'Simpan Bidang Kajian' }}
-    </Button>
-  </section>
+      <FloatingLabelField
+        label="Kelas"
+        floating
+        class="md:w-64"
+      >
+        <Select v-model="gradeModel">
+          <SelectTrigger class="w-full">
+            <SelectValue placeholder="Pilih kelas" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem
+              v-for="grade in grades"
+              :key="grade.id"
+              :value="grade.id"
+            >
+              {{ grade.name }}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      </FloatingLabelField>
+
+      <p
+        v-if="error"
+        role="alert"
+        class="text-control text-destructive"
+      >
+        {{ error }}
+      </p>
+      <p
+        v-if="saved"
+        role="status"
+        class="text-control text-success"
+      >
+        Susunan Bidang Kajian tersimpan.
+      </p>
+
+      <DataTable
+        v-if="gradeId"
+        mobile="cards"
+        :columns="layoutColumns"
+        :data="rows"
+        hide-per-page
+        hide-pagination
+      >
+        <template #empty>
+          <DataTableEmpty message="Belum ada mata pelajaran untuk kelas ini." />
+        </template>
+      </DataTable>
+
+      <Empty v-else>
+        <EmptyHeader>
+          <EmptyTitle>Pilih kelas</EmptyTitle>
+          <EmptyDescription>
+            Susunan Bidang Kajian dimuat setelah kelas dipilih.
+          </EmptyDescription>
+        </EmptyHeader>
+      </Empty>
+    </CardContent>
+  </Card>
 </template>

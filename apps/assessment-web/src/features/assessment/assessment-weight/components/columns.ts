@@ -46,6 +46,7 @@ function formatWeight(row: AssessmentWeightRow, type: AssessmentType): string {
 export function createAssessmentWeightColumns(options: {
   canUpdate: boolean
   onEdit: (row: AssessmentWeightRow) => void
+  showSubject?: boolean
 }): ColumnDef<AssessmentWeightRow>[] {
   const weightColumns: ColumnDef<AssessmentWeightRow>[] = WEIGHT_TYPES.map(
     (type) => ({
@@ -60,13 +61,24 @@ export function createAssessmentWeightColumns(options: {
     }),
   )
 
+  const subjectColumn: ColumnDef<AssessmentWeightRow>[] =
+    options.showSubject === false
+      ? []
+      : [
+          {
+            accessorKey: 'subjectName',
+            header: 'Mata Pelajaran',
+            meta: {
+              align: 'left',
+              strong: true,
+              mobileLabel: 'Mata Pelajaran',
+            },
+            cell: ({ row }) => row.original.subjectName,
+          },
+        ]
+
   return [
-    {
-      accessorKey: 'subjectName',
-      header: 'Mata Pelajaran',
-      meta: { align: 'left', strong: true, mobileLabel: 'Mata Pelajaran' },
-      cell: ({ row }) => row.original.subjectName,
-    },
+    ...subjectColumn,
     {
       accessorKey: 'classroomCode',
       header: 'Kelas',

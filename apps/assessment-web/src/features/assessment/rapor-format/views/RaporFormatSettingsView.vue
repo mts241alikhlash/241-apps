@@ -1,6 +1,24 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import type { ColumnDef } from '@tanstack/vue-table'
+import { onMounted, ref, toRaw } from 'vue'
+import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { Input } from '@mts241alikhlash/ui/input'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
+import { DataTable } from '@mts241alikhlash/ui'
 import SubjectLayoutEditor from './SubjectLayoutEditor.vue'
 import {
   raporFormatApi,
@@ -8,15 +26,39 @@ import {
   type ScaleBand,
 } from '../api/raporFormatApi'
 
+type Section = 'identity' | 'subjectScale' | 'conductScale'
+type SettingsTextField =
+  | 'schoolAddress'
+  | 'principalName'
+  | 'principalNiat'
+  | 'homeroomName'
+  | 'homeroomNiat'
+
+const LETTERS = ['A', 'B', 'C', 'D'] as const
+
+const IDENTITY_FIELDS: {
+  key: SettingsTextField
+  label: string
+  maxlength: number
+}[] = [
+  { key: 'schoolAddress', label: 'Alamat madrasah', maxlength: 300 },
+  { key: 'principalName', label: 'Nama Mudir', maxlength: 120 },
+  { key: 'principalNiat', label: 'NIAT Mudir', maxlength: 40 },
+  { key: 'homeroomName', label: 'Nama Wali Kelas', maxlength: 120 },
+  { key: 'homeroomNiat', label: 'NIAT Wali Kelas', maxlength: 40 },
+]
+
+const SCALES: { key: 'subjectScale' | 'conductScale'; title: string }[] = [
+  { key: 'subjectScale', title: 'Predikat mata pelajaran' },
+  { key: 'conductScale', title: 'Predikat sikap dan ekstrakurikuler' },
+]
+
 const settings = ref<RaporFormatSettings | null>(null)
+const editing = ref<Section | null>(null)
+const draft = ref<RaporFormatSettings | null>(null)
 const error = ref<string | null>(null)
 const saved = ref(false)
 const saving = ref(false)
-
-const SCALES = [
-  { key: 'subjectScale', title: 'Predikat mata pelajaran' },
-  { key: 'conductScale', title: 'Predikat sikap dan ekstrakurikuler' },
-] as const
 
 async function load() {
   try {
@@ -27,6 +69,20 @@ async function load() {
   }
 }
 
+function startEdit(section: Section) {
+  if (!settings.value) return
+  draft.value = structuredClone(toRaw(settings.value))
+  editing.value = section
+  error.value = null
+  saved.value = false
+}
+
+function cancelEdit() {
+  if (draft.value) settings.value = draft.value
+  draft.value = null
+  editing.value = null
+}
+
 async function save() {
   if (!settings.value) return
   saving.value = true
@@ -35,6 +91,8 @@ async function save() {
   try {
     const res = await raporFormatApi.saveSettings(settings.value)
     settings.value = res.data.data
+    draft.value = null
+    editing.value = null
     saved.value = true
   } catch {
     error.value =
@@ -43,6 +101,34 @@ async function save() {
     saving.value = false
   }
 }
+
+function updateField(field: SettingsTextField, value: string | number) {
+  if (!settings.value) return
+  settings.value = { ...settings.value, [field]: String(value ?? '') }
+}
+
+const SCALE_COLUMNS: ColumnDef<ScaleBand>[] = [
+  {
+    accessorKey: 'minScore',
+    header: 'Minimum',
+    meta: { align: 'center', mobileLabel: 'Minimum' },
+  },
+  {
+    accessorKey: 'letter',
+    header: 'Huruf',
+    meta: { align: 'center', mobileLabel: 'Huruf' },
+  },
+  {
+    accessorKey: 'label',
+    header: 'Predikat',
+    meta: {
+      align: 'left',
+      mobileLabel: 'Predikat',
+      mobileValue: (row: ScaleBand) => row.label || '-',
+    },
+    cell: ({ row }) => row.original.label || '-',
+  },
+]
 
 function addBand(scale: ScaleBand[]) {
   scale.push({ minScore: 0, letter: 'D', label: '' })
@@ -54,132 +140,217 @@ function removeBand(scale: ScaleBand[], index: number) {
 
 onMounted(() => void load())
 </script>
-
 <template>
-  <div class="space-y-6 p-4">
-    <div class="flex items-center justify-between gap-2">
-      <h1 class="text-xl font-semibold">Pengaturan Rapor</h1>
-      <Button
-        :disabled="!settings || saving"
-        @click="save"
+  <Card
+    gap="none"
+    class="shrink-0"
+  >
+    <CardHeader standard>
+      <CardTitle class="truncate font-semibold">Pengaturan Rapor</CardTitle>
+    </CardHeader>
+
+    <CardContent
+      variant="standard"
+      class="space-y-4"
+    >
+      <Alert
+        v-if="error"
+        variant="destructive"
       >
-        {{ saving ? 'Menyimpan...' : 'Simpan' }}
-      </Button>
-    </div>
+        <AlertDescription>{{ error }}</AlertDescription>
+      </Alert>
+      <p
+        v-if="saved"
+        role="status"
+        class="text-control text-success"
+      >
+        Pengaturan tersimpan.
+      </p>
 
-    <p
-      v-if="error"
-      role="alert"
-      class="text-destructive"
-    >
-      {{ error }}
-    </p>
-    <p
-      v-if="saved"
-      role="status"
-    >
-      Pengaturan tersimpan.
-    </p>
+      <Card gap="none">
+        <CardHeader standard>
+          <CardTitle size="md">Identitas rapor</CardTitle>
+          <div
+            v-if="editing === 'identity'"
+            class="flex items-center gap-2"
+          >
+            <Button
+              variant="outline"
+              :disabled="saving"
+              @click="cancelEdit"
+            >
+              Batal
+            </Button>
+            <Button
+              :disabled="saving"
+              @click="save"
+            >
+              {{ saving ? 'Menyimpan...' : 'Simpan' }}
+            </Button>
+          </div>
+          <Button
+            v-else-if="settings"
+            variant="outline"
+            @click="startEdit('identity')"
+          >
+            Ubah
+          </Button>
+        </CardHeader>
 
-    <template v-if="settings">
-      <section class="grid gap-3 md:grid-cols-2">
-        <label class="flex flex-col gap-1">
-          Alamat madrasah
-          <input
-            v-model="settings.schoolAddress"
-            maxlength="300"
-            class="rounded border px-2 py-1"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          Nama Mudir
-          <input
-            v-model="settings.principalName"
-            maxlength="120"
-            class="rounded border px-2 py-1"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          NIAT Mudir
-          <input
-            v-model="settings.principalNiat"
-            maxlength="40"
-            class="rounded border px-2 py-1"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          Nama Wali Kelas
-          <input
-            v-model="settings.homeroomName"
-            maxlength="120"
-            class="rounded border px-2 py-1"
-          />
-        </label>
-        <label class="flex flex-col gap-1">
-          NIAT Wali Kelas
-          <input
-            v-model="settings.homeroomNiat"
-            maxlength="40"
-            class="rounded border px-2 py-1"
-          />
-        </label>
-      </section>
+        <CardContent
+          variant="standard"
+          class="space-y-4"
+        >
+          <div
+            v-if="settings && editing !== 'identity'"
+            class="grid gap-4 md:grid-cols-2"
+          >
+            <div
+              v-for="field in IDENTITY_FIELDS"
+              :key="field.key"
+              class="space-y-1"
+            >
+              <p class="text-control text-muted-foreground">
+                {{ field.label }}
+              </p>
+              <p class="text-control">{{ settings[field.key] || '-' }}</p>
+            </div>
+          </div>
 
-      <section
+          <div
+            v-else-if="settings"
+            class="grid gap-4 md:grid-cols-2"
+          >
+            <FloatingLabelField
+              v-for="field in IDENTITY_FIELDS"
+              :key="field.key"
+              :label="field.label"
+              floating
+            >
+              <Input
+                :model-value="settings[field.key] ?? ''"
+                :maxlength="field.maxlength"
+                @update:model-value="(value) => updateField(field.key, value)"
+              />
+            </FloatingLabelField>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card
         v-for="scale in SCALES"
         :key="scale.key"
-        class="space-y-2"
+        gap="none"
       >
-        <h2 class="font-medium">{{ scale.title }}</h2>
-        <p class="text-sm text-muted-foreground">
-          Urutkan dari nilai minimum tertinggi; band terakhir harus mulai dari
-          0.
-        </p>
-        <div
-          v-for="(band, index) in settings[scale.key]"
-          :key="index"
-          class="flex flex-wrap items-center gap-2"
-        >
-          <input
-            v-model.number="band.minScore"
-            type="number"
-            min="0"
-            max="100"
-            :aria-label="`${scale.title} nilai minimum ${index + 1}`"
-            class="w-24 rounded border px-2 py-1"
-          />
-          <select
-            v-model="band.letter"
-            :aria-label="`${scale.title} huruf ${index + 1}`"
-            class="rounded border px-2 py-1"
+        <CardHeader standard>
+          <CardTitle size="md">{{ scale.title }}</CardTitle>
+          <div
+            v-if="editing === scale.key"
+            class="flex items-center gap-2"
           >
-            <option value="A">A</option>
-            <option value="B">B</option>
-            <option value="C">C</option>
-            <option value="D">D</option>
-          </select>
-          <input
-            v-model="band.label"
-            maxlength="60"
-            :aria-label="`${scale.title} predikat ${index + 1}`"
-            class="rounded border px-2 py-1"
-          />
+            <Button
+              variant="outline"
+              :disabled="saving"
+              @click="cancelEdit"
+            >
+              Batal
+            </Button>
+            <Button
+              :disabled="saving"
+              @click="save"
+            >
+              {{ saving ? 'Menyimpan...' : 'Simpan' }}
+            </Button>
+          </div>
           <Button
+            v-else-if="settings"
             variant="outline"
-            @click="removeBand(settings[scale.key], index)"
+            @click="startEdit(scale.key)"
           >
-            Hapus
+            Ubah
           </Button>
-        </div>
-        <Button
-          variant="outline"
-          @click="addBand(settings[scale.key])"
-        >
-          Tambah predikat
-        </Button>
-      </section>
-    </template>
+        </CardHeader>
 
-    <SubjectLayoutEditor />
-  </div>
+        <CardContent
+          variant="standard"
+          class="space-y-4"
+        >
+          <template v-if="settings">
+            <template v-if="editing === scale.key">
+              <div
+                v-for="(band, index) in settings[scale.key]"
+                :key="index"
+                class="grid gap-2 md:grid-cols-[9rem_8rem_1fr_auto] md:items-end"
+              >
+                <FloatingLabelField
+                  label="Minimum"
+                  floating
+                >
+                  <Input
+                    v-model.number="band.minScore"
+                    type="number"
+                    min="0"
+                    max="100"
+                  />
+                </FloatingLabelField>
+                <FloatingLabelField
+                  label="Huruf"
+                  floating
+                >
+                  <Select v-model="band.letter">
+                    <SelectTrigger class="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem
+                        v-for="letter in LETTERS"
+                        :key="letter"
+                        :value="letter"
+                      >
+                        {{ letter }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </FloatingLabelField>
+                <FloatingLabelField
+                  label="Predikat"
+                  floating
+                >
+                  <Input
+                    v-model="band.label"
+                    maxlength="60"
+                  />
+                </FloatingLabelField>
+                <Button
+                  variant="outline"
+                  @click="removeBand(settings[scale.key], index)"
+                >
+                  Hapus
+                </Button>
+              </div>
+              <div class="flex justify-end">
+                <Button
+                  variant="outline"
+                  @click="addBand(settings[scale.key])"
+                >
+                  Tambah predikat
+                </Button>
+              </div>
+            </template>
+
+            <DataTable
+              v-else
+              mobile="cards"
+              :columns="SCALE_COLUMNS"
+              :data="settings[scale.key]"
+              hide-per-page
+              hide-pagination
+            />
+          </template>
+        </CardContent>
+      </Card>
+
+      <SubjectLayoutEditor />
+    </CardContent>
+  </Card>
 </template>

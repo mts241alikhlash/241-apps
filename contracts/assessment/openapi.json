@@ -5156,6 +5156,10 @@
             "type": "string",
             "nullable": true
           },
+          "gradeId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "subjectId": {
             "type": "string",
             "format": "uuid"
@@ -5197,6 +5201,7 @@
           "studentId",
           "studentName",
           "studentNis",
+          "gradeId",
           "subjectId",
           "classroomId",
           "classroomName",
