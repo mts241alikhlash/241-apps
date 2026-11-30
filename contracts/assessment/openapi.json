@@ -4069,6 +4069,120 @@
           "Homeroom"
         ]
       }
+    },
+    "/final-scores/classrooms": {
+      "get": {
+        "operationId": "FinalScoreController_classrooms",
+        "parameters": [
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HomeroomClassroomResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Classrooms whose final scores the caller may see: all of them for admins, else the homeroom class and the taught classes",
+        "tags": [
+          "Final Scores"
+        ]
+      }
+    },
+    "/final-scores/classrooms/{classroomId}": {
+      "get": {
+        "operationId": "FinalScoreController_forClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ClassFinalScoresDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Final score of every subject of a class, with its daily, assignment, UTS and UAS averages; a subject teacher sees only their subjects",
+        "tags": [
+          "Final Scores"
+        ]
+      }
     }
   },
   "info": {
@@ -8207,6 +8321,130 @@
         },
         "required": [
           "saved"
+        ]
+      },
+      "FinalScoreStudentDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "daily": {
+            "type": "number",
+            "nullable": true
+          },
+          "assignment": {
+            "type": "number",
+            "nullable": true
+          },
+          "midterm": {
+            "type": "number",
+            "nullable": true
+          },
+          "final": {
+            "type": "number",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "predicate": {
+            "type": "string",
+            "nullable": true
+          },
+          "isComplete": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentName",
+          "studentNis",
+          "daily",
+          "assignment",
+          "midterm",
+          "final",
+          "score",
+          "predicate",
+          "isComplete"
+        ]
+      },
+      "FinalScoreSubjectDto": {
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "passingScore": {
+            "type": "number"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinalScoreStudentDto"
+            }
+          }
+        },
+        "required": [
+          "subjectId",
+          "name",
+          "code",
+          "passingScore",
+          "students"
+        ]
+      },
+      "ClassFinalScoresDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinalScoreSubjectDto"
+            }
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "subjects"
+        ]
+      },
+      "ClassFinalScoresResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClassFinalScoresDto"
+          }
+        },
+        "required": [
+          "data"
         ]
       }
     }

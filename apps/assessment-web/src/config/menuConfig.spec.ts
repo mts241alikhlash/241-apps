@@ -10,6 +10,7 @@ describe('menuConfig', () => {
     expect(rapor?.items?.map((entry) => entry.url)).toEqual([
       '/pengaturan/rapor',
       '/settings/rdm',
+      '/rapor/nilai-akhir',
       '/wali-kelas/rapor',
       '/wali-kelas/legger',
       '/report-card',

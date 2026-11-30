@@ -15,6 +15,7 @@ export default {
     reportCard: 'Rapor',
     reportCardStudents: 'Rapor Siswa',
     homeroomLegger: 'Legger',
+    finalScores: 'Nilai Akhir',
     homeroomRapor: 'Data Rapor',
     rdmSettings: 'Pengaturan RDM',
     raporFormatSettings: 'Pengaturan Rapor',

@@ -15,6 +15,7 @@ export default {
     reportCard: 'Report Cards',
     reportCardStudents: 'Student Report Cards',
     homeroomLegger: 'Legger',
+    finalScores: 'Final Scores',
     homeroomRapor: 'Homeroom Rapor Data',
     rdmSettings: 'RDM Settings',
     raporFormatSettings: 'Rapor Settings',

@@ -71,6 +71,23 @@ function scoreForType(assessments: ScoredAssessment[]): number | null {
   return totalWeight > 0 ? weighted / totalWeight : null
 }
 
+export function scoresByType(
+  input: SubjectGradeInput,
+): Partial<Record<AssessmentType, number>> {
+  const byType = new Map<AssessmentType, ScoredAssessment[]>()
+  for (const assessment of input.assessments) {
+    const bucket = byType.get(assessment.type)
+    if (bucket) bucket.push(assessment)
+    else byType.set(assessment.type, [assessment])
+  }
+  const result: Partial<Record<AssessmentType, number>> = {}
+  for (const [type, assessments] of byType) {
+    const score = scoreForType(assessments)
+    if (score !== null) result[type] = round2(score)
+  }
+  return result
+}
+
 export function calculateSubjectScore(input: SubjectGradeInput): number | null {
   const byType = new Map<AssessmentType, ScoredAssessment[]>()
   for (const assessment of input.assessments) {

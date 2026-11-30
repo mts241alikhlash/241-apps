@@ -393,6 +393,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/final-scores/classrooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Classrooms whose final scores the caller may see: all of them for admins, else the homeroom class and the taught classes */
+        get: operations["FinalScoreController_classrooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/final-scores/classrooms/{classroomId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Final score of every subject of a class, with its daily, assignment, UTS and UAS averages; a subject teacher sees only their subjects */
+        get: operations["FinalScoreController_forClassroom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1060,6 +1094,16 @@ export interface components {
             assessmentItemId: string;
             records: components["schemas"]["BulkStudentScoreRecordDto"][];
         };
+        ClassFinalScoresDto: {
+            /** Format: uuid */
+            classroomId: string;
+            /** Format: uuid */
+            semesterId: string;
+            subjects: components["schemas"]["FinalScoreSubjectDto"][];
+        };
+        ClassFinalScoresResponseDto: {
+            data: components["schemas"]["ClassFinalScoresDto"];
+        };
         CreateAssessmentItemDto: {
             kktp?: number | null;
             material?: string | null;
@@ -1293,6 +1337,27 @@ export interface components {
             examSessionId: string;
             /** Format: uuid */
             id: string;
+        };
+        FinalScoreStudentDto: {
+            assignment: number | null;
+            daily: number | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            final: number | null;
+            isComplete: boolean | null;
+            midterm: number | null;
+            predicate: string | null;
+            score: number | null;
+            studentName: string | null;
+            studentNis: string | null;
+        };
+        FinalScoreSubjectDto: {
+            code: string | null;
+            name: string;
+            passingScore: number;
+            students: components["schemas"]["FinalScoreStudentDto"][];
+            /** Format: uuid */
+            subjectId: string;
         };
         GenerateReportCardDto: {
             employeeNote?: string;
@@ -2873,6 +2938,64 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FinalScoreController_classrooms: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["HomeroomClassroomResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinalScoreController_forClassroom: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ClassFinalScoresDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
             };
         };
     };

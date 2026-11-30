@@ -37,6 +37,7 @@ import type { Classroom } from '@/features/lookup/classroom'
 import { subjectApi } from '@/features/lookup/subject'
 import { studentApi } from '@/features/lookup/student'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { useSsoApps } from '@mts241alikhlash/platform/auth'
 import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { buildScoreColumns } from '../components/scoreColumns'
 import ScoreImportDialog from '../components/ScoreImportDialog.vue'
@@ -418,6 +419,13 @@ watch(
   [level, activePeriodKey, activeSubjectId, activeGradeId, semesterId, scores],
   () => void loadNisn(),
 )
+
+const { apps: ssoApps, load: loadSsoApps } = useSsoApps()
+
+const offlineScoresUrl = computed(() => {
+  const exam = ssoApps.value.find((app) => app.key === 'exam')
+  return exam ? new URL('/exam/offline-scores', exam.url).toString() : null
+})
 
 const importOpen = ref(false)
 const importAssignmentId = ref<string | null>(null)
@@ -803,6 +811,7 @@ async function loadSemester() {
 }
 
 onMounted(() => {
+  void loadSsoApps()
   void loadLookups()
   void loadSemester()
 })
@@ -823,6 +832,14 @@ onMounted(() => {
           />
           <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
         </div>
+        <Button
+          v-if="level === 'period' && offlineScoresUrl"
+          variant="outline"
+          class="shrink-0"
+          as-child
+        >
+          <a :href="offlineScoresUrl">Isi Nilai Offline</a>
+        </Button>
         <Button
           v-if="level === 'student' && classroomScores.length > 0"
           class="shrink-0"

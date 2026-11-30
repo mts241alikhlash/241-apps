@@ -81,6 +81,11 @@ export const menuSections: MenuSection[] = [
             requiredPermission: 'assessment-settings.read',
           },
           {
+            title: 'menu.finalScores',
+            url: '/rapor/nilai-akhir',
+            requiredPermission: 'student-scores.read',
+          },
+          {
             title: 'menu.homeroomRapor',
             url: '/wali-kelas/rapor',
             requiredPermission: 'homeroom-records.read',

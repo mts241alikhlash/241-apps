@@ -8,11 +8,13 @@ import { GetHomeroomDataUseCase } from './application/use-cases/get-homeroom-dat
 import { SaveHomeroomDataUseCase } from './application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
 import { GetLeggerUseCase } from './application/use-cases/get-legger/get-legger.use-case.js'
 import { ListHomeroomClassroomsUseCase } from './application/use-cases/list-homeroom-classrooms/list-homeroom-classrooms.use-case.js'
+import { FinalScoresUseCase } from './application/use-cases/final-scores/final-scores.use-case.js'
+import { FinalScoreController } from './presentation/http/final-score.controller.js'
 import { HomeroomController } from './presentation/http/homeroom.controller.js'
 
 @Module({
   imports: [AssessmentModule, AttendanceModule],
-  controllers: [HomeroomController],
+  controllers: [HomeroomController, FinalScoreController],
   providers: [
     {
       provide: IHomeroomRecordRepository,
@@ -23,6 +25,7 @@ import { HomeroomController } from './presentation/http/homeroom.controller.js'
     SaveHomeroomDataUseCase,
     GetLeggerUseCase,
     ListHomeroomClassroomsUseCase,
+    FinalScoresUseCase,
   ],
 })
 export class HomeroomModule {}
