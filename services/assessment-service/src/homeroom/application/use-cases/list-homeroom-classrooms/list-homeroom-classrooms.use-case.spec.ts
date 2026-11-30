@@ -10,6 +10,10 @@ function build(options: {
 }) {
   const findEmployeeIdByUserId = vi.fn().mockResolvedValue(options.employeeId)
   const listSupervisedClassrooms = vi.fn().mockResolvedValue(options.classrooms)
+  const listSemesterClassrooms = vi.fn().mockResolvedValue([
+    { id: 'cls-1', code: '7A', name: null },
+    { id: 'cls-2', code: '7B', name: null },
+  ])
   const findActiveSemester = vi.fn().mockResolvedValue({
     id: 'sem-1',
     academicYearId: 'ay-1',
@@ -28,10 +32,12 @@ function build(options: {
         findActiveSemester,
         findSemester,
         listSupervisedClassrooms,
+        listSemesterClassrooms,
       } as unknown as IAcademicLookupPort,
     ),
     findEmployeeIdByUserId,
     listSupervisedClassrooms,
+    listSemesterClassrooms,
   }
 }
 
@@ -66,6 +72,28 @@ describe('ListHomeroomClassroomsUseCase', () => {
     })
 
     await expect(useCase.execute(caller)).resolves.toEqual([])
+    expect(listSupervisedClassrooms).not.toHaveBeenCalled()
+  })
+
+  it('lists every classroom of the term for a caller who may read all homeroom records', async () => {
+    const {
+      useCase,
+      findEmployeeIdByUserId,
+      listSupervisedClassrooms,
+      listSemesterClassrooms,
+    } = build({ employeeId: null, classrooms: [] })
+
+    await expect(
+      useCase.execute(
+        { id: 'admin-1', permissions: ['homeroom-records.read-all'] },
+        'sem-0',
+      ),
+    ).resolves.toEqual([
+      { id: 'cls-1', code: '7A', name: null },
+      { id: 'cls-2', code: '7B', name: null },
+    ])
+    expect(listSemesterClassrooms).toHaveBeenCalledWith('sem-0')
+    expect(findEmployeeIdByUserId).not.toHaveBeenCalled()
     expect(listSupervisedClassrooms).not.toHaveBeenCalled()
   })
 })

@@ -119,6 +119,9 @@ export abstract class IAcademicLookupPort {
     employeeId: string,
     semesterId: string,
   ): Promise<SupervisedClassroom[]>
+  abstract listSemesterClassrooms(
+    semesterId: string,
+  ): Promise<SupervisedClassroom[]>
   abstract listLessons(
     scope: { classroomId?: string; employeeId?: string },
     day: string,

@@ -197,6 +197,24 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     return this.parseList(data, toSupervisedClassroom)
   }
 
+  async listSemesterClassrooms(
+    semesterId: string,
+  ): Promise<SupervisedClassroom[]> {
+    const semester = await this.client.getData(
+      URL_KEY,
+      `/semesters/${encodeURIComponent(semesterId)}/context`,
+    )
+    if (semester === null) return []
+    if (!isRecord(semester) || typeof semester.academicYearId !== 'string') {
+      return this.client.malformed(URL_KEY)
+    }
+    const data = await this.client.getData(
+      URL_KEY,
+      `/classrooms/by-academic-year/${encodeURIComponent(semester.academicYearId)}`,
+    )
+    return this.parseList(data, toSupervisedClassroom)
+  }
+
   async listLessons(
     scope: { classroomId?: string; employeeId?: string },
     day: string,
