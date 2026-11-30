@@ -1,5 +1,12 @@
 # @mts241alikhlash/ui
 
+## 0.3.2
+
+### Patch Changes
+
+- Updated dependencies [326a1fd]
+  - @mts241alikhlash/web-shared@0.2.3
+
 ## 0.3.1
 
 ### Patch Changes
