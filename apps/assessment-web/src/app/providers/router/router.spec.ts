@@ -162,6 +162,7 @@ describe('rdm settings route', () => {
   it('registers /settings/rdm in the menu with assessment-settings.read', () => {
     const item = menuSections
       .flatMap((section) => section.items)
+      .flatMap((entry) => [entry, ...(entry.items ?? [])])
       .find((entry) => entry.url === '/settings/rdm')
 
     expect(item).toBeDefined()

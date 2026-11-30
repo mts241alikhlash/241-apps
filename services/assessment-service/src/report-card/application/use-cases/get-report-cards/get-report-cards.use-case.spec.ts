@@ -40,5 +40,20 @@ describe('GetReportCardsUseCase', () => {
       expect(mockRepo.findAll).toHaveBeenCalledWith(query)
       expect(result).toEqual(expected)
     })
+
+    it('passes the classroom list of a grade to the repository', async () => {
+      mockRepo.findAll.mockResolvedValue({ data: [], total: 0 })
+
+      await useCase.execute({
+        page: 1,
+        limit: 10,
+        semesterId: 'sem-1',
+        classroomIds: ['cls-1', 'cls-2'],
+      })
+
+      expect(mockRepo.findAll).toHaveBeenCalledWith(
+        expect.objectContaining({ classroomIds: ['cls-1', 'cls-2'] }),
+      )
+    })
   })
 })

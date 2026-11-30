@@ -1,0 +1,92 @@
+<script setup lang="ts">
+import { useId } from 'vue'
+import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
+import { AcademicPeriodFilter } from '@/features/lookup/semester'
+import type { Semester } from '@/features/lookup/semester'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+} from '@/features/lookup/teaching-assignment'
+import type { HomeroomClassroom } from '../composables/useHomeroomClassroom'
+
+defineProps<{
+  semesters: Semester[]
+  gradeOptions: FilterOption[]
+  classrooms: HomeroomClassroom[]
+  fullWidth?: boolean
+}>()
+
+const semesterId = defineModel<string>('semesterId', { required: true })
+const gradeId = defineModel<string>('gradeId', { required: true })
+const classroomId = defineModel<string>('classroomId', { required: true })
+
+const id = useId()
+</script>
+
+<template>
+  <AcademicPeriodFilter
+    v-model:semester-id="semesterId"
+    :semesters="semesters"
+    :full-width="fullWidth"
+  />
+
+  <FloatingLabelField
+    label="Tingkat"
+    :for="`${id}-grade`"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
+    floating
+  >
+    <Select v-model="gradeId">
+      <SelectTrigger
+        :id="`${id}-grade`"
+        class="w-full"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem :value="EVERY_GRADE">Semua</SelectItem>
+        <SelectItem
+          v-for="g in gradeOptions"
+          :key="g.value"
+          :value="g.value"
+        >
+          {{ g.label }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  </FloatingLabelField>
+
+  <FloatingLabelField
+    label="Kelas"
+    :for="`${id}-classroom`"
+    :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
+    floating
+  >
+    <Select v-model="classroomId">
+      <SelectTrigger
+        :id="`${id}-classroom`"
+        class="w-full"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem :value="EVERY_CLASSROOM">Semua</SelectItem>
+        <SelectItem
+          v-for="c in classrooms"
+          :key="c.id"
+          :value="c.id"
+        >
+          {{ c.code }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  </FloatingLabelField>
+</template>

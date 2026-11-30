@@ -5453,6 +5453,9 @@ export interface components {
         };
         SupervisedClassroomDto: {
             code: string;
+            gradeId: string;
+            gradeLevel: number | null;
+            gradeName: string | null;
             id: string;
             name: Record<string, never> | null;
         };

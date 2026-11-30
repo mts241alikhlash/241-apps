@@ -103,6 +103,9 @@ export class SupervisedClassroomDto {
   @ApiProperty() id!: string
   @ApiProperty() code!: string
   @ApiProperty({ nullable: true }) name!: string | null
+  @ApiProperty() gradeId!: string
+  @ApiProperty({ type: String, nullable: true }) gradeName!: string | null
+  @ApiProperty({ type: Number, nullable: true }) gradeLevel!: number | null
 }
 
 export class SupervisedClassroomListResponseDto {

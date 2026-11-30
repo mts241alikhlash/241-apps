@@ -122,10 +122,25 @@ export class PrismaClassroomSupervisorRepository extends IClassroomSupervisorRep
     const rows = await this.prisma.classroomSupervisor.findMany({
       where: { employeeId, semesterId, deletedAt: null },
       select: {
-        classroom: { select: { id: true, code: true, name: true } },
+        classroom: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            gradeId: true,
+            grade: { select: { name: true, level: true } },
+          },
+        },
       },
     })
-    return rows.map((row) => row.classroom)
+    return rows.map(({ classroom }) => ({
+      id: classroom.id,
+      code: classroom.code,
+      name: classroom.name,
+      gradeId: classroom.gradeId,
+      gradeName: classroom.grade?.name ?? null,
+      gradeLevel: classroom.grade?.level ?? null,
+    }))
   }
 
   async findEmployeeAssignment(

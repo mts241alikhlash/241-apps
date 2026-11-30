@@ -1,15 +1,14 @@
 import { Injectable } from '@nestjs/common'
-import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import {
+  IAcademicLookupPort,
+  type SupervisedClassroom,
+} from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { HOMEROOM_READ_ALL_PERMISSION } from '../../../constants/homeroom.constants.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import type { HomeroomCaller } from '../../services/homeroom-access.service.js'
 import { resolveHomeroomSemester } from '../../services/resolve-homeroom-semester.js'
 
-export interface HomeroomClassroomOption {
-  id: string
-  code: string
-  name: string | null
-}
+export type HomeroomClassroomOption = SupervisedClassroom
 
 @Injectable()
 export class ListHomeroomClassroomsUseCase {

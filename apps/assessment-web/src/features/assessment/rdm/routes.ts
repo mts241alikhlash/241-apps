@@ -9,10 +9,7 @@ export const rdmRoutes: RouteRecordRaw[] = [
       title: 'Pengaturan RDM',
       requiresAuth: true,
       requiredPermission: 'assessment-settings.read',
-      breadcrumbs: [
-        { title: 'Penilaian', href: '#' },
-        { title: 'Pengaturan RDM', href: '/settings/rdm' },
-      ],
+      breadcrumbs: [{ title: 'Rapor', href: '#' }, { title: 'Pengaturan RDM' }],
     },
   },
 ]

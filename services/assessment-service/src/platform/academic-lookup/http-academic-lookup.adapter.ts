@@ -372,7 +372,14 @@ function toScheduleRef(row: unknown): ScheduleRef | null {
 function toSupervisedClassroom(row: unknown): SupervisedClassroom | null {
   if (!isRecord(row) || typeof row.id !== 'string') return null
   if (typeof row.code !== 'string') return null
-  return { id: row.id, code: row.code, name: asNullableString(row.name) }
+  return {
+    id: row.id,
+    code: row.code,
+    name: asNullableString(row.name),
+    gradeId: asNullableString(row.gradeId),
+    gradeName: asNullableString(row.gradeName),
+    gradeLevel: typeof row.gradeLevel === 'number' ? row.gradeLevel : null,
+  }
 }
 
 function toClassroom(row: unknown): ClassroomSummary | null {

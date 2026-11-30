@@ -66,6 +66,7 @@ export interface RaporQueryParams {
   limit?: number
   studentId?: string
   classroomId?: string
+  classroomIds?: string
   semesterId?: string
   isPublished?: boolean
 }

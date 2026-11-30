@@ -66,7 +66,7 @@ export const raporService = {
   fetchRapors: async () => {
     const store = useRaporStore()
 
-    if (!store.selectedClassroomId || !store.selectedSemesterId) {
+    if (!store.selectedSemesterId) {
       store.rapors = []
       store.totalItems = 0
       store.summary = null
@@ -78,8 +78,12 @@ export const raporService = {
       const params: RaporQueryParams = {
         page: store.currentPage,
         limit: store.pageSize,
-        classroomId: store.selectedClassroomId,
         semesterId: store.selectedSemesterId,
+        ...(store.selectedClassroomId
+          ? { classroomId: store.selectedClassroomId }
+          : store.selectedClassroomIds
+            ? { classroomIds: store.selectedClassroomIds.join(',') }
+            : {}),
       }
       const res = await raporApi.getRapors(params)
       store.rapors = res.data?.data ?? []

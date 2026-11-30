@@ -6,7 +6,6 @@ import {
   ListChecks,
   Medal,
   Scale,
-  SlidersHorizontal,
 } from '@lucide/vue'
 
 export type {
@@ -82,39 +81,37 @@ export const menuSections: MenuSection[] = [
         requiredPermission: 'assessment-items.read',
       },
       {
-        key: 'report-card',
+        key: 'rapor',
         title: 'menu.reportCard',
-        url: '/report-card',
+        url: '#',
         icon: FileText,
-        requiredPermission: 'report-cards.read',
-      },
-      {
-        key: 'homeroom-legger',
-        title: 'menu.homeroomLegger',
-        url: '/wali-kelas/legger',
-        icon: FileText,
-        requiredPermission: 'homeroom-records.read',
-      },
-      {
-        key: 'homeroom-rapor-data',
-        title: 'menu.homeroomRapor',
-        url: '/wali-kelas/rapor',
-        icon: FileText,
-        requiredPermission: 'homeroom-records.read',
-      },
-      {
-        key: 'rdm-settings',
-        title: 'menu.rdmSettings',
-        url: '/settings/rdm',
-        icon: SlidersHorizontal,
-        requiredPermission: 'assessment-settings.read',
-      },
-      {
-        key: 'rapor-format-settings',
-        title: 'menu.raporFormatSettings',
-        url: '/pengaturan/rapor',
-        icon: SlidersHorizontal,
-        requiredPermission: 'report-cards.update',
+        items: [
+          {
+            title: 'menu.raporFormatSettings',
+            url: '/pengaturan/rapor',
+            requiredPermission: 'report-cards.update',
+          },
+          {
+            title: 'menu.rdmSettings',
+            url: '/settings/rdm',
+            requiredPermission: 'assessment-settings.read',
+          },
+          {
+            title: 'menu.homeroomRapor',
+            url: '/wali-kelas/rapor',
+            requiredPermission: 'homeroom-records.read',
+          },
+          {
+            title: 'menu.homeroomLegger',
+            url: '/wali-kelas/legger',
+            requiredPermission: 'homeroom-records.read',
+          },
+          {
+            title: 'menu.reportCardStudents',
+            url: '/report-card',
+            requiredPermission: 'report-cards.read',
+          },
+        ],
       },
     ],
   },

@@ -15,6 +15,7 @@ export class GetReportCardsUseCase {
       limit: query.limit,
       studentId: query.studentId,
       classroomId: query.classroomId,
+      classroomIds: query.classroomIds,
       semesterId: query.semesterId,
       isPublished: query.isPublished,
       ...(scope && { studentId: scope.studentId, isPublished: true }),

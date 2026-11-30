@@ -20,10 +20,7 @@ export const raporRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       requiredPermission: 'report-cards.read',
       title: 'Rapor Siswa',
-      breadcrumbs: [
-        { title: 'Penilaian & Rapor', href: '#' },
-        { title: 'Rapor' },
-      ],
+      breadcrumbs: [{ title: 'Rapor', href: '#' }, { title: 'Rapor Siswa' }],
     },
   },
 ]
