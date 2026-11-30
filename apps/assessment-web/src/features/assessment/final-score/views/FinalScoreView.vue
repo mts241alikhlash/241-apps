@@ -40,6 +40,7 @@ interface SubjectClassRow {
   key: string
   classroomId: string
   classroomCode: string
+  gradeName: string
   subjectId: string
   subjectName: string
   passingScore: number
@@ -65,7 +66,9 @@ const {
   loadSemesters,
 } = useHomeroomClassroom(finalScoreApi.getClassrooms)
 
-const classes = ref<{ code: string; data: ClassFinalScores }[]>([])
+const classes = ref<
+  { code: string; gradeName: string; data: ClassFinalScores }[]
+>([])
 const loading = ref(false)
 const filterOpen = ref(false)
 const search = ref('')
@@ -101,13 +104,14 @@ const subjectOptions = computed(() => {
 const listRows = computed<SubjectClassRow[]>(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')
   return classes.value
-    .flatMap(({ code, data }) =>
+    .flatMap(({ code, gradeName, data }) =>
       data.subjects.map((subject) => {
         const scored = subject.students.filter((s) => s.score !== null)
         return {
           key: `${data.classroomId}:${subject.subjectId}`,
           classroomId: data.classroomId,
           classroomCode: code,
+          gradeName,
           subjectId: subject.subjectId,
           subjectName: subject.name,
           passingScore: subject.passingScore,
@@ -188,6 +192,16 @@ const listColumns: ColumnDef<SubjectClassRow>[] = [
     header: 'Mata Pelajaran',
     meta: { align: 'left', strong: true, mobile: 'title' },
     cell: ({ row }) => row.original.subjectName,
+  },
+  {
+    id: 'grade',
+    header: 'Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Tingkat',
+      mobileValue: (row: SubjectClassRow) => row.gradeName,
+    },
+    cell: ({ row }) => row.original.gradeName,
   },
   {
     id: 'classroom',
@@ -302,6 +316,7 @@ async function load() {
     classes.value = await Promise.all(
       targets.map(async (classroom) => ({
         code: classroom.code,
+        gradeName: classroom.gradeName ?? '-',
         data: (
           await finalScoreApi.getClassroom(
             classroom.id,
