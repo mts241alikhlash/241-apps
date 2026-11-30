@@ -5,10 +5,15 @@ import { ExamItemImportUseCase } from './exam-item-import.use-case.js'
 const TA = 'ta-1'
 const actor = { userId: 'user-1', manageAll: false }
 
-const exam = (enrollmentId: string, score: number) => ({
+const exam = (
+  enrollmentId: string,
+  score: number,
+  examType: string | null = null,
+) => ({
   enrollmentId,
   studentName: enrollmentId,
   score,
+  examType,
 })
 
 function setup(
@@ -73,8 +78,12 @@ describe('ExamItemImportUseCase', () => {
 
     const preview = await useCase.preview(TA, 'ASAS Matematika', actor)
 
-    expect(preview.matched).toEqual([exam('enr-1', 80)])
-    expect(preview.unmatched).toEqual([exam('enr-2', 60)])
+    expect(preview.matched).toEqual([
+      { enrollmentId: 'enr-1', studentName: 'enr-1', score: 80 },
+    ])
+    expect(preview.unmatched).toEqual([
+      { enrollmentId: 'enr-2', studentName: 'enr-2', score: 60 },
+    ])
     expect(preview.itemExists).toBe(false)
   })
 
@@ -103,6 +112,19 @@ describe('ExamItemImportUseCase', () => {
       applied: 1,
       unmatched: 1,
     })
+  })
+
+  it('creates a MIDTERM item when the scores come from an ASTS period', async () => {
+    const { useCase, items } = setup({
+      rows: [exam('enr-1', 80, 'MIDTERM')],
+      roster: ['enr-1'],
+    })
+
+    await useCase.apply(TA, 'ASAS Matematika', actor)
+
+    expect(items.create).toHaveBeenCalledWith(
+      expect.objectContaining({ type: AssessmentType.MIDTERM }),
+    )
   })
 
   it('reuses the FINAL item of the same name on a second apply', async () => {

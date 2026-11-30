@@ -33,6 +33,24 @@ export class ReceiveExamScoreDto {
   @ApiProperty({ format: 'uuid' }) @IsUUID() classroomId!: string
   @ApiProperty({ format: 'uuid' }) @IsUUID() semesterId!: string
   @ApiProperty() @IsString() @MaxLength(200) examTitle!: string
+  @ApiPropertyOptional({ type: String, format: 'uuid', nullable: true })
+  @IsOptional()
+  @IsUUID()
+  eventId?: string | null
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(150)
+  eventName?: string | null
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    description: 'DAILY, ASSIGNMENT, MIDTERM or FINAL',
+  })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  examType?: string | null
   @ApiProperty() @Type(() => Number) @IsNumber() @Min(0) rawScore!: number
   @ApiProperty() @Type(() => Number) @IsNumber() @Min(0) maxScore!: number
   @ApiProperty({ description: '0 to 100' })
@@ -88,6 +106,9 @@ export class ExamScoreDto {
   @ApiProperty({ type: String, nullable: true }) classroomName!: string | null
   @ApiProperty({ format: 'uuid' }) semesterId!: string
   @ApiProperty() examTitle!: string
+  @ApiProperty({ type: String, nullable: true }) eventId!: string | null
+  @ApiProperty({ type: String, nullable: true }) eventName!: string | null
+  @ApiProperty({ type: String, nullable: true }) examType!: string | null
   @ApiProperty() rawScore!: number
   @ApiProperty() maxScore!: number
   @ApiProperty({ description: '0 to 100' }) score!: number
@@ -107,6 +128,9 @@ export class ExamScoreDto {
     dto.classroomName = domain.classroomName
     dto.semesterId = domain.semesterId
     dto.examTitle = domain.examTitle
+    dto.eventId = domain.eventId
+    dto.eventName = domain.eventName
+    dto.examType = domain.examType
     dto.rawScore = domain.rawScore
     dto.maxScore = domain.maxScore
     dto.score = domain.score

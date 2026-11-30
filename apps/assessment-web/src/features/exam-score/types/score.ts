@@ -10,6 +10,9 @@ export interface ExamScore {
   classroomName: string | null
   semesterId: string
   examTitle: string
+  eventId: string | null
+  eventName: string | null
+  examType: string | null
   rawScore: number
   maxScore: number
   score: number

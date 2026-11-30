@@ -51,27 +51,11 @@ export const menuSections: MenuSection[] = [
         ],
       },
       {
-        key: 'assessment-exam',
-        title: 'menu.assessmentExam',
-        url: '#',
+        key: 'exam-scores',
+        title: 'menu.examScores',
+        url: '/nilai-ujian',
         icon: Medal,
-        items: [
-          {
-            title: 'menu.examAssessmentTasks',
-            url: '/assessment/exam-tasks',
-            requiredPermission: 'assessment-items.read',
-          },
-          {
-            title: 'menu.examAssessmentItems',
-            url: '/assessment/exam-items',
-            requiredPermission: 'student-scores.read',
-          },
-          {
-            title: 'menu.examScores',
-            url: '/nilai-ujian',
-            requiredPermission: 'exam-scores.read',
-          },
-        ],
+        requiredPermission: 'exam-scores.read',
       },
       {
         key: 'assessment-weights',

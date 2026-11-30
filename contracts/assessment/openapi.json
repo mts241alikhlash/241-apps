@@ -5203,6 +5203,18 @@
           "examTitle": {
             "type": "string"
           },
+          "eventId": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventName": {
+            "type": "string",
+            "nullable": true
+          },
+          "examType": {
+            "type": "string",
+            "nullable": true
+          },
           "rawScore": {
             "type": "number"
           },
@@ -5231,6 +5243,9 @@
           "classroomName",
           "semesterId",
           "examTitle",
+          "eventId",
+          "eventName",
+          "examType",
           "rawScore",
           "maxScore",
           "score",
@@ -5307,6 +5322,22 @@
           "examTitle": {
             "type": "string",
             "maxLength": 200
+          },
+          "eventId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "eventName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "examType": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20,
+            "description": "DAILY, ASSIGNMENT, MIDTERM or FINAL"
           },
           "rawScore": {
             "type": "number",

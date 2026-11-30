@@ -29,6 +29,7 @@ export interface ExamSchedule {
   classroomId: string
   semesterId: string
   eventId: string | null
+  eventName?: string | null
   startsAt: Date
   endsAt: Date
   durationMinutes: number

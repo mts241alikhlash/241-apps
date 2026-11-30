@@ -39,6 +39,11 @@ export interface ExamImportResult {
   unmatched: number
 }
 
+const itemTypeOf = (rows: { examType: string | null }[]): AssessmentType =>
+  rows.some((row) => row.examType === 'MIDTERM')
+    ? AssessmentType.MIDTERM
+    : AssessmentType.FINAL
+
 @Injectable()
 export class ExamItemImportUseCase {
   constructor(
@@ -69,9 +74,10 @@ export class ExamItemImportUseCase {
       examTitle,
       actor,
     )
-    const itemExists = await this.findFinalItem(
+    const itemExists = await this.findExamItem(
       teachingAssignmentId,
       itemName,
+      itemTypeOf(rows),
     ).then((item) => item !== null)
     const { matched, unmatched } = this.split(rows, roster)
     return {
@@ -100,12 +106,13 @@ export class ExamItemImportUseCase {
       )
     }
 
+    const type = itemTypeOf(rows)
     const item =
-      (await this.findFinalItem(teachingAssignmentId, itemName)) ??
+      (await this.findExamItem(teachingAssignmentId, itemName, type)) ??
       (await this.assessmentItemRepository.create({
         teachingAssignmentId,
         name: itemName,
-        type: AssessmentType.FINAL,
+        type,
         weight: 1,
         maxScore: EXAM_ITEM_MAX_SCORE,
         material: null,
@@ -169,7 +176,11 @@ export class ExamItemImportUseCase {
     }
   }
 
-  private async findFinalItem(teachingAssignmentId: string, name: string) {
+  private async findExamItem(
+    teachingAssignmentId: string,
+    name: string,
+    type: AssessmentType,
+  ) {
     const items =
       await this.assessmentItemRepository.findAllByTeachingAssignment(
         teachingAssignmentId,
@@ -178,7 +189,7 @@ export class ExamItemImportUseCase {
       (item) => item.name.trim().toLowerCase() === name.trim().toLowerCase(),
     )
     if (!clash) return null
-    if (String(clash.type) !== String(AssessmentType.FINAL)) {
+    if (String(clash.type) !== String(type)) {
       throw new BadRequestException(ASSESSMENT_ITEM_NAME_CONFLICT_MESSAGE)
     }
     return clash

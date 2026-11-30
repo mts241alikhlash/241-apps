@@ -127,24 +127,24 @@ describe('exam routes', () => {
     expect(buildRouter().resolve('/bank-soal').name).toBe('not-found')
   })
 
-  it('groups the exam pages under Penilaian with exam scores behind exam-scores.read', () => {
+  it('lists Nilai Ujian as the only exam page, behind exam-scores.read', () => {
     const assessment = menuSections.find(
       (candidate) => candidate.key === 'assessment',
     )
-    const examGroup = assessment?.items.find(
-      (item) => item.key === 'assessment-exam',
+    const examScores = assessment?.items.find(
+      (item) => item.key === 'exam-scores',
     )
 
     expect(menuSections.some((candidate) => candidate.key === 'exam')).toBe(
       false,
     )
+    expect(examScores).toMatchObject({
+      url: '/nilai-ujian',
+      requiredPermission: 'exam-scores.read',
+    })
     expect(
-      examGroup?.items?.map((item) => [item.url, item.requiredPermission]),
-    ).toEqual([
-      ['/assessment/exam-tasks', 'assessment-items.read'],
-      ['/assessment/exam-items', 'student-scores.read'],
-      ['/nilai-ujian', 'exam-scores.read'],
-    ])
+      assessment?.items.some((item) => item.key === 'assessment-exam'),
+    ).toBe(false)
   })
 })
 

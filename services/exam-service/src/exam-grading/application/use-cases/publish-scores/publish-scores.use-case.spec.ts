@@ -93,6 +93,9 @@ describe('PublishScoresUseCase', () => {
         classroomId: CLASSROOM_7A.id,
         semesterId: SEMESTER_ID,
         examTitle: schedule.packageTitle,
+        eventId: schedule.eventId,
+        eventName: null,
+        examType: schedule.type,
         rawScore: 12,
         maxScore: 16,
         score: 75,
@@ -101,6 +104,26 @@ describe('PublishScoresUseCase', () => {
     ])
     expect(world.sessions.publications.get('ses-1')).toBe('SENT')
     expect(publications.states.get('ses-1')?.sentAt).toEqual(NOW)
+  })
+
+  it('sends the exam period so assessment can group scores by ASTS or ASAS', async () => {
+    const world = build()
+    const { schedule } = await graded(world)
+    world.schedules.schedules.set(schedule.id, {
+      ...schedule,
+      eventId: 'event-asas',
+      eventName: 'Ujian Akhir Semester Ganjil 2026/2027',
+      type: 'FINAL',
+    })
+    const { useCase, publisher } = make(world)
+
+    await useCase.execute(NOW)
+
+    expect(publisher.sent[0]).toMatchObject({
+      eventId: 'event-asas',
+      eventName: 'Ujian Akhir Semester Ganjil 2026/2027',
+      examType: 'FINAL',
+    })
   })
 
   it('marks the title of a makeup so the teacher can tell it from the regular exam', async () => {

@@ -1257,9 +1257,12 @@ export interface components {
             classroomName: string | null;
             /** Format: uuid */
             enrollmentId: string;
+            eventId: string | null;
+            eventName: string | null;
             /** Format: uuid */
             examSessionId: string;
             examTitle: string;
+            examType: string | null;
             /** Format: date-time */
             gradedAt: string;
             /** Format: uuid */
@@ -1538,8 +1541,13 @@ export interface components {
             /** Format: uuid */
             enrollmentId: string;
             /** Format: uuid */
+            eventId?: string | null;
+            eventName?: string | null;
+            /** Format: uuid */
             examSessionId: string;
             examTitle: string;
+            /** @description DAILY, ASSIGNMENT, MIDTERM or FINAL */
+            examType?: string | null;
             /** Format: date-time */
             gradedAt: string;
             /** Format: uuid */
