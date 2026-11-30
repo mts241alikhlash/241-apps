@@ -8,8 +8,49 @@ import { classroomApi } from '@/features/lookup/classroom'
 import { semesterApi } from '@/features/lookup/semester'
 import { studentEnrollmentApi } from '@/features/lookup/classroom'
 import type { StudentEnrollment } from '@/features/lookup/classroom'
-import type { AttendanceInputRow, BulkUpsertAttendancePayload } from '../types'
+import type {
+  AttendanceInputRow,
+  AttendanceTrendPoint,
+  BulkUpsertAttendancePayload,
+} from '../types'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
+
+function recapTargets(store: ReturnType<typeof useAttendanceStore>) {
+  return store.selectedClassroomId
+    ? [store.selectedClassroomId]
+    : store.recapClassroomIds
+}
+
+export function mergeTrend(
+  series: AttendanceTrendPoint[][],
+): AttendanceTrendPoint[] {
+  if (series.length === 1) return series[0] ?? []
+  const byMonth = new Map<string, AttendanceTrendPoint>()
+  for (const point of series.flat()) {
+    const key = `${point.year}-${point.month}`
+    const sum = byMonth.get(key)
+    if (!sum) {
+      byMonth.set(key, { ...point })
+      continue
+    }
+    sum.PRESENT += point.PRESENT
+    sum.SICK += point.SICK
+    sum.EXCUSED += point.EXCUSED
+    sum.ABSENT += point.ABSENT
+    sum.LATE += point.LATE
+    sum.total += point.total
+  }
+  return [...byMonth.values()]
+    .map((point) => ({
+      ...point,
+      percentage:
+        point.total === 0
+          ? 0
+          : Math.round(((point.PRESENT + point.LATE) / point.total) * 1000) /
+            10,
+    }))
+    .sort((a, b) => a.year - b.year || a.month - b.month)
+}
 
 export const attendanceService = {
   fetchFilterOptions: async () => {
@@ -154,20 +195,25 @@ export const attendanceService = {
 
   fetchRecap: async () => {
     const store = useAttendanceStore()
-    if (!store.selectedClassroomId || !store.selectedSemesterId) {
+    const classroomIds = recapTargets(store)
+    if (classroomIds.length === 0 || !store.selectedSemesterId) {
       store.recapItems = []
       return
     }
 
     store.recapLoading = true
     try {
-      const res = await attendanceApi.getRecap({
-        classroomId: store.selectedClassroomId,
-        semesterId: store.selectedSemesterId,
-        month: store.selectedMonth,
-        year: store.selectedYear,
-      })
-      store.recapItems = res.data?.data ?? []
+      const results = await Promise.all(
+        classroomIds.map((classroomId) =>
+          attendanceApi.getRecap({
+            classroomId,
+            semesterId: store.selectedSemesterId,
+            month: store.selectedMonth,
+            year: store.selectedYear,
+          }),
+        ),
+      )
+      store.recapItems = results.flatMap((res) => res.data?.data ?? [])
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat rekapitulasi kehadiran.')
     } finally {
@@ -177,18 +223,23 @@ export const attendanceService = {
 
   fetchTrend: async () => {
     const store = useAttendanceStore()
-    if (!store.selectedClassroomId || !store.selectedSemesterId) {
+    const classroomIds = recapTargets(store)
+    if (classroomIds.length === 0 || !store.selectedSemesterId) {
       store.trendData = []
       return
     }
 
     store.trendLoading = true
     try {
-      const res = await attendanceApi.getMonthlyTrend({
-        classroomId: store.selectedClassroomId,
-        semesterId: store.selectedSemesterId,
-      })
-      store.trendData = res.data?.data ?? []
+      const results = await Promise.all(
+        classroomIds.map((classroomId) =>
+          attendanceApi.getMonthlyTrend({
+            classroomId,
+            semesterId: store.selectedSemesterId,
+          }),
+        ),
+      )
+      store.trendData = mergeTrend(results.map((res) => res.data?.data ?? []))
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat tren kehadiran.')
     } finally {

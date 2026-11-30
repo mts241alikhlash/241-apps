@@ -29,7 +29,7 @@ describe('RaporFormatSettingsView', () => {
     } as never)
   })
 
-  it('shows the stored subject predicate bands', async () => {
+  it('shows the stored subject predicate bands as detail', async () => {
     vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue({
       data: { data: structuredClone(settings) },
     } as never)
@@ -37,11 +37,10 @@ describe('RaporFormatSettingsView', () => {
     const wrapper = mount(RaporFormatSettingsView)
     await flushPromises()
 
-    const band = wrapper.find(
-      'input[aria-label="Predikat mata pelajaran nilai minimum 1"]',
-    )
-    expect(band.element).toHaveProperty('value', '86')
     expect(wrapper.text()).toContain('Pengaturan Rapor')
+    expect(wrapper.text()).toContain('Baik Sekali')
+    expect(wrapper.text()).toContain('Kurang')
+    expect(wrapper.find('input[type="number"]').exists()).toBe(false)
   })
 
   it('saves the edited settings', async () => {
@@ -54,12 +53,14 @@ describe('RaporFormatSettingsView', () => {
 
     const wrapper = mount(RaporFormatSettingsView)
     await flushPromises()
-    await wrapper
-      .find('input[aria-label="Predikat mata pelajaran nilai minimum 1"]')
-      .setValue('90')
+    const ubah = wrapper
+      .findAll('button')
+      .filter((button) => button.text() === 'Ubah')
+    await ubah[1]?.trigger('click')
+    await wrapper.find('input[type="number"]').setValue('90')
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'Simpan')
+      .find((button) => button.text() === 'Simpan')
       ?.trigger('click')
     await flushPromises()
 

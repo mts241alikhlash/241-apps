@@ -63,6 +63,7 @@ export class PrismaReportCardRepository extends IReportCardRepository {
       limit = 10,
       studentId,
       classroomId,
+      classroomIds,
       semesterId,
       isPublished,
     } = query
@@ -79,7 +80,12 @@ export class PrismaReportCardRepository extends IReportCardRepository {
             classroomId,
             semesterId: resolvedSemesterId,
           })
-        ).map((enrollment) => enrollment.id)
+        )
+          .filter(
+            (enrollment) =>
+              !classroomIds || classroomIds.includes(enrollment.classroomId),
+          )
+          .map((enrollment) => enrollment.id)
       : null
 
     const where: Prisma.ReportCardWhereInput = {

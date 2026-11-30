@@ -20,6 +20,7 @@ export const useAttendanceStore = defineStore('attendance', () => {
   const semesters = ref<Semester[]>([])
 
   const selectedClassroomId = ref<string>('')
+  const recapClassroomIds = ref<string[]>([])
   const selectedSemesterId = ref<string>('')
   const selectedDate = ref<string>('')
 
@@ -48,6 +49,7 @@ export const useAttendanceStore = defineStore('attendance', () => {
     classrooms,
     semesters,
     selectedClassroomId,
+    recapClassroomIds,
     selectedSemesterId,
     selectedDate,
     selectedMonth,

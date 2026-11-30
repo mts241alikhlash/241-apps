@@ -16,6 +16,7 @@ export default {
     examScores: 'Nilai Ujian',
     assessmentWeights: 'Bobot Penilaian',
     reportCard: 'Rapor',
+    reportCardStudents: 'Rapor Siswa',
     homeroomLegger: 'Legger',
     homeroomRapor: 'Data Rapor',
     rdmSettings: 'Pengaturan RDM',

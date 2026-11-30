@@ -59,6 +59,6 @@ describe('LeggerView', () => {
     expect(homeroomApi.getLegger).toHaveBeenCalledWith('c1', 's1')
     const cells = wrapper.findAll('tbody tr td').map((td) => td.text())
     expect(cells).toEqual(['1', 'Ali', '80', '80', '80', '1', '1', '0', '2'])
-    expect(wrapper.find('thead').classes()).toContain('sticky')
+    expect(wrapper.find('thead').text()).toContain('Matematika')
   })
 })

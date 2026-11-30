@@ -16,6 +16,7 @@ export default {
     examScores: 'Exam Scores',
     assessmentWeights: 'Assessment Weights',
     reportCard: 'Report Cards',
+    reportCardStudents: 'Student Report Cards',
     homeroomLegger: 'Legger',
     homeroomRapor: 'Homeroom Rapor Data',
     rdmSettings: 'RDM Settings',

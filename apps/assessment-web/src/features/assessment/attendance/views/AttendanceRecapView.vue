@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+} from '@/features/lookup/teaching-assignment'
 import {
   buildGradeFilterOptions,
   filterClassroomsByGrade,
 } from '@/features/lookup/classroom'
-import { reconcileRequiredFilter } from '@/features/lookup'
 import AttendanceRecapTab from '../components/AttendanceRecapTab.vue'
 import { useAttendance } from '../composables/useAttendance'
 import {
@@ -51,6 +53,7 @@ const {
   classrooms,
   semesters,
   selectedClassroomId,
+  recapClassroomIds,
   selectedSemesterId,
   selectedMonth,
   selectedYear,
@@ -87,8 +90,6 @@ const gradeFilterOptions = computed<FilterOption[]>(() =>
   ),
 )
 
-const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
-
 const gradeModel = computed({
   get: () => selectedGradeId.value,
   set: (value: string) => {
@@ -114,11 +115,17 @@ const yearFilterOptions = computed<FilterOption[]>(() => {
 })
 
 const classroomModel = computed({
-  get: () => selectedClassroomId.value ?? '',
+  get: () => selectedClassroomId.value || EVERY_CLASSROOM,
   set: (value: string) => {
-    selectedClassroomId.value = value
+    selectedClassroomId.value = value === EVERY_CLASSROOM ? '' : value
   },
 })
+
+const recapTargetIds = computed(() =>
+  selectedClassroomId.value
+    ? [selectedClassroomId.value]
+    : classroomFilterOptions.value.map((c) => c.value),
+)
 
 const selectedMonthStr = computed({
   get: () => String(selectedMonth.value),
@@ -135,24 +142,34 @@ const selectedYearStr = computed({
 })
 
 const isFilterReady = computed(() =>
-  Boolean(selectedClassroomId.value && selectedSemesterId.value),
+  Boolean(selectedSemesterId.value && recapTargetIds.value.length > 0),
 )
 
-watch(classroomFilterOptions, (options) =>
-  reconcileRequiredFilter(selectedClassroomId, options),
-)
+watch(classroomFilterOptions, (options) => {
+  if (
+    selectedClassroomId.value &&
+    !options.some((o) => o.value === selectedClassroomId.value)
+  ) {
+    selectedClassroomId.value = ''
+  }
+})
 
 watch(
-  [selectedSemesterId, selectedClassroomId, selectedMonth, selectedYear],
-  () => {
-    if (isFilterReady.value) {
-      void fetchRecap()
-    } else {
-      recapItems.value = []
-      trendData.value = []
-    }
+  recapTargetIds,
+  (ids) => {
+    recapClassroomIds.value = ids
   },
+  { immediate: true },
 )
+
+watch([selectedSemesterId, recapTargetIds, selectedMonth, selectedYear], () => {
+  if (isFilterReady.value) {
+    void fetchRecap()
+  } else {
+    recapItems.value = []
+    trendData.value = []
+  }
+})
 
 onMounted(async () => {
   relatedLoading.value = true
@@ -162,9 +179,6 @@ onMounted(async () => {
       semesters.value.find((s) => s.isActive) ?? semesters.value[0]
     if (defaultSemester && !selectedSemesterId.value) {
       selectedSemesterId.value = defaultSemester.id
-    }
-    if (!selectedClassroomId.value && classroomFilterOptions.value.length > 0) {
-      selectedClassroomId.value = classroomFilterOptions.value[0]?.value ?? ''
     }
   } finally {
     relatedLoading.value = false
@@ -192,7 +206,6 @@ onMounted(async () => {
           />
 
           <FloatingLabelField
-            v-if="hasGradeChoice"
             label="Tingkat"
             :for="`${filterId}-grade`"
             class="w-fit min-w-28"
@@ -229,9 +242,10 @@ onMounted(async () => {
                 :id="`${filterId}-classroom`"
                 class="w-full"
               >
-                <SelectValue placeholder="Pilih kelas" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem :value="EVERY_CLASSROOM">Semua</SelectItem>
                 <SelectItem
                   v-for="c in classroomFilterOptions"
                   :key="c.value"
@@ -303,7 +317,7 @@ onMounted(async () => {
                   ? semesters.length === 0
                     ? 'Belum ada semester aktif. Aktifkan satu lewat menu Periode Akademik.'
                     : 'Pilih tahun ajaran dan semester terlebih dahulu.'
-                  : 'Pilih kelas untuk menampilkan rekapitulasi kehadiran.'
+                  : 'Tidak ada kelas untuk filter ini.'
               }}
             </EmptyDescription>
           </EmptyHeader>

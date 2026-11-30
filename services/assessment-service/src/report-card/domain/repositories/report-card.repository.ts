@@ -12,6 +12,7 @@ export type { ReportCardWithDetails }
 export interface ReportCardQueryInput extends PaginationQueryInput {
   studentId?: string
   classroomId?: string
+  classroomIds?: string[]
   semesterId?: string
   isPublished?: boolean
 }

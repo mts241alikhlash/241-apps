@@ -1263,6 +1263,8 @@ export interface components {
             /** Format: date-time */
             gradedAt: string;
             /** Format: uuid */
+            gradeId: string;
+            /** Format: uuid */
             id: string;
             maxScore: number;
             rawScore: number;
@@ -1301,6 +1303,9 @@ export interface components {
         };
         HomeroomClassroomResponseDto: {
             code: string;
+            gradeId: string | null;
+            gradeLevel: number | null;
+            gradeName: string | null;
             id: string;
             name?: string | null;
         };
@@ -3356,6 +3361,7 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string;
+                classroomIds?: string[];
                 isPublished?: boolean;
                 limit?: number;
                 page?: number;
@@ -3602,6 +3608,7 @@ export interface operations {
         parameters: {
             query?: {
                 classroomId?: string;
+                classroomIds?: string[];
                 isPublished?: boolean;
                 limit?: number;
                 page?: number;

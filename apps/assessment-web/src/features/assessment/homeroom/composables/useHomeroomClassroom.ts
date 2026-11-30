@@ -1,31 +1,59 @@
 import { computed, ref, watch } from 'vue'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { semesterApi } from '@/features/lookup/semester'
 import type { Semester } from '@/features/lookup/semester'
-import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import {
+  buildGradeFilterOptions,
+  filterClassroomsByGrade,
+} from '@/features/lookup/classroom'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+} from '@/features/lookup/teaching-assignment'
 import { homeroomApi, type HomeroomClassroomOption } from '../api/homeroomApi'
+
+export type HomeroomClassroom = HomeroomClassroomOption & {
+  grade: { level: number; name: string } | null
+}
 
 export function useHomeroomClassroom() {
   const semesters = ref<Semester[]>([])
-  const classrooms = ref<HomeroomClassroomOption[]>([])
+  const classrooms = ref<HomeroomClassroom[]>([])
   const selectedSemesterId = ref('')
+  const selectedGradeId = ref(EVERY_GRADE)
   const selectedClassroomId = ref(
-    new URLSearchParams(window.location.search).get('classroomId') ?? '',
+    new URLSearchParams(window.location.search).get('classroomId') ??
+      EVERY_CLASSROOM,
   )
-  const loading = ref(false)
 
-  const semesterModel = computed({
-    get: () => selectedSemesterId.value,
-    set: (value: string) => {
-      selectedSemesterId.value = value
-    },
-  })
+  const gradeOptions = computed(() =>
+    buildGradeFilterOptions(
+      classrooms.value,
+      new Set(classrooms.value.map((c) => c.id)),
+    ),
+  )
 
-  const classroomModel = computed({
-    get: () => selectedClassroomId.value,
-    set: (value: string) => {
-      selectedClassroomId.value = value
-    },
-  })
+  const classroomOptions = computed(() =>
+    filterClassroomsByGrade(
+      classrooms.value,
+      selectedGradeId.value,
+      EVERY_GRADE,
+    ),
+  )
+
+  const targetClassrooms = computed(() =>
+    selectedClassroomId.value === EVERY_CLASSROOM
+      ? classroomOptions.value
+      : classroomOptions.value.filter(
+          (c) => c.id === selectedClassroomId.value,
+        ),
+  )
+
+  const singleClassroomId = computed(() =>
+    targetClassrooms.value.length === 1
+      ? (targetClassrooms.value[0]?.id ?? '')
+      : '',
+  )
 
   async function loadSemesters() {
     const res = await semesterApi.getSemesters({
@@ -43,34 +71,37 @@ export function useHomeroomClassroom() {
       classrooms.value = []
       return
     }
-    loading.value = true
-    try {
-      const res = await homeroomApi.getClassrooms(semesterId)
-      classrooms.value = res.data?.data ?? []
-      if (
-        selectedClassroomId.value &&
-        !classrooms.value.some((c) => c.id === selectedClassroomId.value)
-      ) {
-        selectedClassroomId.value = ''
-      }
-      if (!selectedClassroomId.value && classrooms.value.length === 1) {
-        selectedClassroomId.value = classrooms.value[0]?.id ?? ''
-      }
-    } finally {
-      loading.value = false
-    }
+    const res = await homeroomApi.getClassrooms(semesterId)
+    classrooms.value = (res.data?.data ?? []).map((c) => ({
+      ...c,
+      grade:
+        c.gradeName === null
+          ? null
+          : { level: c.gradeLevel ?? 0, name: c.gradeName },
+    }))
   }
+
+  watch(classroomOptions, (options) => {
+    if (
+      classrooms.value.length > 0 &&
+      selectedClassroomId.value !== EVERY_CLASSROOM &&
+      !options.some((c) => c.id === selectedClassroomId.value)
+    ) {
+      selectedClassroomId.value = EVERY_CLASSROOM
+    }
+  })
 
   watch(selectedSemesterId, (next) => void loadClassrooms(next))
 
   return {
     semesters,
-    classrooms,
+    gradeOptions,
+    classroomOptions,
+    targetClassrooms,
+    singleClassroomId,
     selectedSemesterId,
+    selectedGradeId,
     selectedClassroomId,
-    semesterModel,
-    classroomModel,
-    loading,
     loadSemesters,
   }
 }

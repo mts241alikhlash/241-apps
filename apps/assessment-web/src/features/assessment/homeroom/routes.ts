@@ -9,7 +9,7 @@ export const homeroomRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       requiredPermission: 'homeroom-records.read',
       title: 'Legger',
-      breadcrumbs: [{ title: 'Wali Kelas', href: '#' }, { title: 'Legger' }],
+      breadcrumbs: [{ title: 'Rapor', href: '#' }, { title: 'Legger' }],
     },
   },
   {
@@ -20,10 +20,7 @@ export const homeroomRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       requiredPermission: 'homeroom-records.read',
       title: 'Data Rapor',
-      breadcrumbs: [
-        { title: 'Wali Kelas', href: '#' },
-        { title: 'Data Rapor' },
-      ],
+      breadcrumbs: [{ title: 'Rapor', href: '#' }, { title: 'Data Rapor' }],
     },
   },
 ]

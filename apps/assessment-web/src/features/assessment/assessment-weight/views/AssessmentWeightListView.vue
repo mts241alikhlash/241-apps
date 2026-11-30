@@ -1,22 +1,20 @@
 <script setup lang="ts">
-import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
+import type { ColumnDef } from '@tanstack/vue-table'
+import { useRoute, useRouter } from 'vue-router'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import {
-  EVERY_CLASSROOM,
-  EVERY_GRADE,
-  EVERY_SUBJECT,
-} from '@/features/lookup/teaching-assignment'
-import {
-  buildGradeFilterOptions,
-  filterClassroomsByGrade,
-  gradeIdOf,
-} from '@/features/lookup/classroom'
-import { reconcileFilter } from '@/features/lookup'
+import { gradeIdOf, gradeLabelOf } from '@/features/lookup/classroom'
 import {
   useAssessmentItem,
   type AssessmentType,
 } from '@/features/assessment/assessment-item'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  BackButton,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -34,17 +32,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import { Filter } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
-import { computed, onMounted, ref, useId, watch } from 'vue'
+import { computed, h, onMounted, ref, watch } from 'vue'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
 import { emptyWeightMap } from '../types'
 import AssessmentWeightDialog from '../components/AssessmentWeightDialog.vue'
@@ -53,6 +42,23 @@ import {
   type AssessmentWeightRow,
 } from '../components/columns'
 
+interface SubjectRow {
+  id: string
+  name: string
+  gradeCount: number
+  classroomCount: number
+}
+
+interface GradeRow {
+  id: string
+  name: string
+  classroomCount: number
+}
+
+type DrillRow = SubjectRow | GradeRow | AssessmentWeightRow
+
+const route = useRoute()
+const router = useRouter()
 const { can } = useRoleGuard()
 const canUpdate = computed(() => can('assessment-items.update'))
 
@@ -63,18 +69,10 @@ const {
   selectedSemesterId,
   assignments,
   fetchRelatedData,
-  fetchAssignmentsForSemester,
 } = useAssessmentItem()
 
-const selectedGradeId = ref<string>(EVERY_GRADE)
-const selectedClassroomId = ref<string>(EVERY_CLASSROOM)
-const selectedSubjectId = ref<string>(EVERY_SUBJECT)
-
-const filterId = useId()
-const mobileFilterId = useId()
 const search = ref('')
 const filterOpen = ref(false)
-const relatedLoading = ref(false)
 const weightsLoading = ref(false)
 const page = ref(1)
 const pageSize = ref(25)
@@ -86,61 +84,32 @@ const weightsByAssignment = ref<Record<string, Record<AssessmentType, number>>>(
   {},
 )
 
-const gradeFilterOptions = computed<FilterOption[]>(() =>
-  buildGradeFilterOptions(
-    classrooms.value,
-    new Set(
-      assignments.value
-        .filter(
-          (a) =>
-            selectedSubjectId.value === EVERY_SUBJECT ||
-            a.subjectId === selectedSubjectId.value,
-        )
-        .map((a) => a.classroomId),
-    ),
-  ),
+const queryValue = (name: string): string | null => {
+  const raw = route.query[name]
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return typeof value === 'string' && value !== '' ? value : null
+}
+
+const activeSubjectId = computed(() => queryValue('mapel'))
+const activeGradeId = computed(() =>
+  activeSubjectId.value ? queryValue('tingkat') : null,
 )
 
-const classroomFilterOptions = computed<FilterOption[]>(() => {
-  const allowed = new Set(
-    assignments.value
-      .filter(
-        (a) =>
-          selectedSubjectId.value === EVERY_SUBJECT ||
-          a.subjectId === selectedSubjectId.value,
-      )
-      .map((a) => a.classroomId),
-  )
-  return filterClassroomsByGrade(
-    classrooms.value.filter((c) => allowed.has(c.id)),
-    selectedGradeId.value,
-    EVERY_GRADE,
-  ).map((c) => ({ value: c.id, label: c.code ?? '-' }))
+const level = computed<'subject' | 'grade' | 'classroom'>(() => {
+  if (activeGradeId.value) return 'classroom'
+  if (activeSubjectId.value) return 'grade'
+  return 'subject'
 })
 
-const subjectFilterOptions = computed<FilterOption[]>(() => {
-  const allowed = new Set(
-    assignments.value
-      .filter(
-        (a) =>
-          (selectedGradeId.value === EVERY_GRADE ||
-            gradeIdOf(classrooms.value.find((c) => c.id === a.classroomId)) ===
-              selectedGradeId.value) &&
-          (selectedClassroomId.value === EVERY_CLASSROOM ||
-            a.classroomId === selectedClassroomId.value),
-      )
-      .map((a) => a.subjectId),
-  )
-  return subjects.value
-    .filter((s) => allowed.has(s.id))
-    .map((s) => ({ value: s.id, label: s.name }))
-})
-
-const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
-const hasClassroomChoice = computed(
-  () => classroomFilterOptions.value.length > 1,
+const subjectById = computed(
+  () => new Map(subjects.value.map((s) => [s.id, s.name])),
 )
-const hasSubjectChoice = computed(() => subjectFilterOptions.value.length > 1)
+const classroomObjectById = computed(
+  () => new Map(classrooms.value.map((c) => [c.id, c])),
+)
+const classroomCodeById = computed(
+  () => new Map(classrooms.value.map((c) => [c.id, c.code ?? c.name ?? '-'])),
+)
 
 const semesterModel = computed({
   get: () => selectedSemesterId.value ?? '',
@@ -149,104 +118,160 @@ const semesterModel = computed({
   },
 })
 
-const gradeModel = computed({
-  get: () => selectedGradeId.value,
-  set: (value: string) => {
-    selectedGradeId.value = value || EVERY_GRADE
-  },
-})
-
-const classroomModel = computed({
-  get: () => selectedClassroomId.value,
-  set: (value: string) => {
-    selectedClassroomId.value = value || EVERY_CLASSROOM
-  },
-})
-
-const subjectModel = computed({
-  get: () => selectedSubjectId.value,
-  set: (value: string) => {
-    selectedSubjectId.value = value || EVERY_SUBJECT
-  },
-})
-
-const subjectById = computed(
-  () => new Map(subjects.value.map((s) => [s.id, s.name])),
-)
-const classroomById = computed(
-  () => new Map(classrooms.value.map((c) => [c.id, c.code ?? c.name ?? '-'])),
-)
-const classroomObjectById = computed(
-  () => new Map(classrooms.value.map((c) => [c.id, c])),
+const subjectName = computed(() =>
+  activeSubjectId.value
+    ? (subjectById.value.get(activeSubjectId.value) ?? 'Mata Pelajaran')
+    : '',
 )
 
-const filteredRows = computed<AssessmentWeightRow[]>(() => {
-  if (!selectedSemesterId.value) return []
-  const keyword = search.value.trim().toLocaleLowerCase('id')
-  return assignments.value
-    .filter(
-      (a) =>
-        (selectedGradeId.value === EVERY_GRADE ||
+const gradeName = computed(() => {
+  if (!activeGradeId.value) return ''
+  const first = classroomObjectById.value.get(
+    subjectAssignments.value[0]?.classroomId ?? '',
+  )
+  const match = classrooms.value.find(
+    (c) => gradeIdOf(c) === activeGradeId.value,
+  )
+  return gradeLabelOf(first ?? match)
+})
+
+const pageTitle = computed(() => {
+  if (level.value === 'classroom') return gradeName.value
+  if (level.value === 'grade') return subjectName.value
+  return 'Bobot Penilaian'
+})
+
+const backLabel = computed(() =>
+  level.value === 'classroom'
+    ? 'Kembali ke daftar tingkat'
+    : 'Kembali ke daftar mapel',
+)
+
+const subjectAssignments = computed(() =>
+  activeSubjectId.value
+    ? assignments.value.filter((a) => a.subjectId === activeSubjectId.value)
+    : assignments.value,
+)
+
+const gradeAssignments = computed(() =>
+  activeGradeId.value
+    ? subjectAssignments.value.filter(
+        (a) =>
           gradeIdOf(classroomObjectById.value.get(a.classroomId)) ===
-            selectedGradeId.value) &&
-        (selectedClassroomId.value === EVERY_CLASSROOM ||
-          a.classroomId === selectedClassroomId.value) &&
-        (selectedSubjectId.value === EVERY_SUBJECT ||
-          a.subjectId === selectedSubjectId.value),
+          activeGradeId.value,
+      )
+    : subjectAssignments.value,
+)
+
+const subjectRows = computed<SubjectRow[]>(() => {
+  const grouped = new Map<
+    string,
+    { gradeIds: Set<string>; classroomIds: Set<string> }
+  >()
+  for (const assignment of assignments.value) {
+    const entry = grouped.get(assignment.subjectId) ?? {
+      gradeIds: new Set<string>(),
+      classroomIds: new Set<string>(),
+    }
+    entry.gradeIds.add(
+      gradeIdOf(classroomObjectById.value.get(assignment.classroomId)),
     )
-    .map((a) => ({
-      id: a.id,
-      classroomId: a.classroomId,
-      subjectId: a.subjectId,
-      classroomCode: classroomById.value.get(a.classroomId) ?? '-',
-      subjectName: subjectById.value.get(a.subjectId) ?? '-',
-      weights: weightsByAssignment.value[a.id] ?? null,
+    entry.classroomIds.add(assignment.classroomId)
+    grouped.set(assignment.subjectId, entry)
+  }
+  const keyword = search.value.trim().toLocaleLowerCase('id')
+  return [...grouped.entries()]
+    .map(([id, entry]) => ({
+      id,
+      name: subjectById.value.get(id) ?? '-',
+      gradeCount: entry.gradeIds.size,
+      classroomCount: entry.classroomIds.size,
+    }))
+    .filter(
+      (row) => !keyword || row.name.toLocaleLowerCase('id').includes(keyword),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+})
+
+const gradeRows = computed<GradeRow[]>(() => {
+  const grouped = new Map<string, Set<string>>()
+  for (const assignment of subjectAssignments.value) {
+    const id = gradeIdOf(classroomObjectById.value.get(assignment.classroomId))
+    const list = grouped.get(id) ?? new Set<string>()
+    list.add(assignment.classroomId)
+    grouped.set(id, list)
+  }
+  const keyword = search.value.trim().toLocaleLowerCase('id')
+  return [...grouped.entries()]
+    .map(([id, classroomIds]) => {
+      const first = classroomObjectById.value.get([...classroomIds][0] ?? '')
+      return {
+        id,
+        name: first ? gradeLabelOf(first) : '-',
+        classroomCount: classroomIds.size,
+      }
+    })
+    .filter(
+      (row) => !keyword || row.name.toLocaleLowerCase('id').includes(keyword),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+})
+
+const weightRows = computed<AssessmentWeightRow[]>(() => {
+  const keyword = search.value.trim().toLocaleLowerCase('id')
+  return gradeAssignments.value
+    .map((assignment) => ({
+      id: assignment.id,
+      classroomId: assignment.classroomId,
+      subjectId: assignment.subjectId,
+      classroomCode: classroomCodeById.value.get(assignment.classroomId) ?? '-',
+      subjectName: subjectById.value.get(assignment.subjectId) ?? '-',
+      weights: weightsByAssignment.value[assignment.id] ?? null,
     }))
     .filter(
       (row) =>
-        !keyword ||
-        row.subjectName.toLocaleLowerCase('id').includes(keyword) ||
-        row.classroomCode.toLocaleLowerCase('id').includes(keyword),
+        !keyword || row.classroomCode.toLocaleLowerCase('id').includes(keyword),
     )
-    .sort(
-      (left, right) =>
-        left.subjectName.localeCompare(right.subjectName, 'id') ||
-        left.classroomCode.localeCompare(right.classroomCode, 'id'),
+    .sort((a, b) =>
+      a.classroomCode.localeCompare(b.classroomCode, 'id', { numeric: true }),
     )
+})
+
+const levelRows = computed<DrillRow[]>(() => {
+  if (level.value === 'classroom') return weightRows.value
+  if (level.value === 'grade') return gradeRows.value
+  return subjectRows.value
 })
 
 const pagedRows = computed(() => {
   const start = (page.value - 1) * pageSize.value
-  return filteredRows.value.slice(start, start + pageSize.value)
+  return levelRows.value.slice(start, start + pageSize.value)
 })
 
-const activeFiltersCount = computed(() => {
-  let count = 0
-  if (hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) {
-    count += 1
-  }
-  if (
-    hasClassroomChoice.value &&
-    selectedClassroomId.value !== EVERY_CLASSROOM
-  ) {
-    count += 1
-  }
-  if (hasSubjectChoice.value && selectedSubjectId.value !== EVERY_SUBJECT) {
-    count += 1
-  }
-  return count
+const currentItemLabel = computed(() => {
+  if (level.value === 'classroom') return 'kelas'
+  if (level.value === 'grade') return 'tingkat'
+  return 'mapel'
+})
+
+const searchLabel = computed(() => {
+  if (level.value === 'classroom') return 'Cari kelas'
+  if (level.value === 'grade') return 'Cari tingkat'
+  return 'Cari mata pelajaran'
 })
 
 const emptyMessage = computed(() => {
-  if (!selectedSemesterId.value) {
-    return semesters.value.length === 0
-      ? 'Belum ada semester aktif. Aktifkan satu lewat menu Periode Akademik.'
-      : 'Pilih tahun ajaran dan semester terlebih dahulu.'
-  }
+  if (!selectedSemesterId.value) return 'Pilih tahun ajaran dan semester.'
   if (search.value.trim()) {
-    return 'Tidak ada mata pelajaran atau kelas yang cocok dengan pencarian.'
+    return `Tidak ada ${currentItemLabel.value} yang cocok dengan pencarian.`
   }
-  return 'Tidak ada jadwal mengajar pada semester atau filter yang dipilih.'
+  if (level.value === 'classroom') {
+    return 'Belum ada kelas untuk tingkat ini.'
+  }
+  if (level.value === 'grade') {
+    return 'Belum ada tingkat untuk mata pelajaran ini.'
+  }
+  return 'Tidak ada jadwal mengajar pada semester ini.'
 })
 
 function openWeightDialog(row: AssessmentWeightRow) {
@@ -254,12 +279,140 @@ function openWeightDialog(row: AssessmentWeightRow) {
   dialogOpen.value = true
 }
 
-const columns = computed(() =>
-  createAssessmentWeightColumns({
-    canUpdate: canUpdate.value,
-    onEdit: openWeightDialog,
-  }),
-)
+const subjectColumns = computed<ColumnDef<SubjectRow>[]>(() => [
+  {
+    accessorKey: 'name',
+    header: 'Mata Pelajaran',
+    meta: { align: 'left', strong: true },
+    cell: ({ row }) => row.original.name,
+  },
+  {
+    accessorKey: 'gradeCount',
+    header: 'Jumlah Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Jumlah Tingkat',
+      mobileValue: (row: SubjectRow) => `${row.gradeCount} tingkat`,
+    },
+    cell: ({ row }) => `${row.original.gradeCount} tingkat`,
+  },
+  {
+    accessorKey: 'classroomCount',
+    header: 'Jumlah Kelas',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Jumlah Kelas',
+      mobileValue: (row: SubjectRow) => `${row.classroomCount} kelas`,
+    },
+    cell: ({ row }) => `${row.original.classroomCount} kelas`,
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    enableSorting: false,
+    meta: { align: 'center' },
+    cell: ({ row }) =>
+      h(ActionCell, {
+        viewLabel: 'Buka',
+        hideEdit: true,
+        hideDelete: true,
+        onView: () => drillToSubject(row.original.id),
+      }),
+  },
+])
+
+const gradeColumns = computed<ColumnDef<GradeRow>[]>(() => [
+  {
+    accessorKey: 'name',
+    header: 'Tingkat',
+    meta: { align: 'left', strong: true },
+    cell: ({ row }) => row.original.name,
+  },
+  {
+    accessorKey: 'classroomCount',
+    header: 'Jumlah Kelas',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Jumlah Kelas',
+      mobileValue: (row: GradeRow) => `${row.classroomCount} kelas`,
+    },
+    cell: ({ row }) => `${row.original.classroomCount} kelas`,
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    enableSorting: false,
+    meta: { align: 'center' },
+    cell: ({ row }) =>
+      h(ActionCell, {
+        viewLabel: 'Buka',
+        hideEdit: true,
+        hideDelete: true,
+        onView: () => drillToGrade(row.original.id),
+      }),
+  },
+])
+
+const columns = computed<ColumnDef<DrillRow>[]>(() => {
+  if (level.value === 'classroom') {
+    return createAssessmentWeightColumns({
+      canUpdate: canUpdate.value,
+      onEdit: openWeightDialog,
+      showSubject: false,
+    }) as ColumnDef<DrillRow>[]
+  }
+  if (level.value === 'grade') {
+    return gradeColumns.value as ColumnDef<DrillRow>[]
+  }
+  return subjectColumns.value as ColumnDef<DrillRow>[]
+})
+
+useBreadcrumbs(() => [
+  { title: 'Penilaian', href: '#' },
+  { title: 'Bobot Penilaian', href: '/assessment/weights' },
+  ...(activeSubjectId.value
+    ? [
+        {
+          title: subjectName.value,
+          href: `/assessment/weights?mapel=${activeSubjectId.value}`,
+        },
+      ]
+    : []),
+  ...(activeGradeId.value ? [{ title: gradeName.value, href: '#' }] : []),
+])
+
+function pushDrill(query: Record<string, string>) {
+  void router.push({ path: '/assessment/weights', query })
+}
+
+function drillToSubject(id: string) {
+  pushDrill({ mapel: id })
+}
+
+function drillToGrade(id: string) {
+  if (!activeSubjectId.value) return
+  pushDrill({ mapel: activeSubjectId.value, tingkat: id })
+}
+
+function goBack() {
+  if (level.value === 'classroom') {
+    drillToSubject(activeSubjectId.value ?? '')
+    return
+  }
+  pushDrill({})
+}
+
+function openRow(row: DrillRow) {
+  if (level.value === 'subject') {
+    drillToSubject((row as SubjectRow).id)
+    return
+  }
+  if (level.value === 'grade') {
+    drillToGrade((row as GradeRow).id)
+    return
+  }
+  if (canUpdate.value) openWeightDialog(row as AssessmentWeightRow)
+}
 
 async function loadWeightFor(assignmentId: string) {
   const res = await assessmentWeightApi.getWeights(assignmentId)
@@ -270,8 +423,9 @@ async function loadWeightFor(assignmentId: string) {
   return map
 }
 
-async function ensurePagedWeightsLoaded() {
-  const missing = pagedRows.value
+async function ensureWeightsLoaded() {
+  if (level.value !== 'classroom') return
+  const missing = weightRows.value
     .map((row) => row.id)
     .filter((id) => !weightsByAssignment.value[id])
   if (missing.length === 0) return
@@ -315,87 +469,20 @@ function changePageSize(size: number) {
   page.value = 1
 }
 
-function resetFilters() {
-  if (hasGradeChoice.value) {
-    selectedGradeId.value = EVERY_GRADE
-  }
-  if (hasClassroomChoice.value) {
-    selectedClassroomId.value = EVERY_CLASSROOM
-  }
-  if (hasSubjectChoice.value) {
-    selectedSubjectId.value = EVERY_SUBJECT
-  }
-}
-
-watch(
-  gradeFilterOptions,
-  (options) => reconcileFilter(selectedGradeId, options, EVERY_GRADE),
-  { immediate: true },
-)
-watch(
-  classroomFilterOptions,
-  (options) => reconcileFilter(selectedClassroomId, options, EVERY_CLASSROOM),
-  { immediate: true },
-)
-watch(
-  subjectFilterOptions,
-  (options) => reconcileFilter(selectedSubjectId, options, EVERY_SUBJECT),
-  { immediate: true },
-)
-
-watch(
-  [
-    search,
-    selectedGradeId,
-    selectedClassroomId,
-    selectedSubjectId,
-    selectedSemesterId,
-  ],
-  () => {
-    page.value = 1
-  },
-  { flush: 'sync' },
-)
-
-watch(pagedRows, () => {
-  if (!relatedLoading.value) {
-    void ensurePagedWeightsLoaded()
-  }
+watch([search, level, selectedSemesterId], () => {
+  page.value = 1
 })
 
-watch(selectedSemesterId, async (next) => {
-  if (relatedLoading.value) return
-  weightsByAssignment.value = {}
-  await fetchAssignmentsForSemester(next)
-  reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
-  reconcileFilter(
-    selectedClassroomId,
-    classroomFilterOptions.value,
-    EVERY_CLASSROOM,
-  )
-  reconcileFilter(selectedSubjectId, subjectFilterOptions.value, EVERY_SUBJECT)
-  await ensurePagedWeightsLoaded()
+watch(weightRows, () => void ensureWeightsLoaded())
+
+watch(level, () => {
+  search.value = ''
+  void ensureWeightsLoaded()
 })
 
 onMounted(async () => {
-  relatedLoading.value = true
-  try {
-    await fetchRelatedData()
-    reconcileFilter(selectedGradeId, gradeFilterOptions.value, EVERY_GRADE)
-    reconcileFilter(
-      selectedClassroomId,
-      classroomFilterOptions.value,
-      EVERY_CLASSROOM,
-    )
-    reconcileFilter(
-      selectedSubjectId,
-      subjectFilterOptions.value,
-      EVERY_SUBJECT,
-    )
-  } finally {
-    relatedLoading.value = false
-  }
-  await ensurePagedWeightsLoaded()
+  await fetchRelatedData()
+  await ensureWeightsLoaded()
 })
 </script>
 
@@ -406,7 +493,14 @@ onMounted(async () => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Bobot Penilaian</CardTitle>
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            v-if="level !== 'subject'"
+            :label="backLabel"
+            @click="goBack"
+          />
+          <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+        </div>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto pt-2 px-4 pb-4"
@@ -414,132 +508,58 @@ onMounted(async () => {
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="pagedRows"
+          :data="level === 'classroom' ? levelRows : pagedRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="filteredRows.length"
-          :is-loading="relatedLoading || weightsLoading"
-          item-label="mapel"
-          :row-clickable="() => canUpdate"
-          @row-click="(row) => canUpdate && openWeightDialog(row)"
+          :total-items="levelRows.length"
+          :hide-per-page="level === 'classroom'"
+          :hide-pagination="level === 'classroom'"
+          :is-loading="weightsLoading"
+          :item-label="currentItemLabel"
+          :row-clickable="() => true"
+          @row-click="openRow"
           @update:page="page = $event"
           @update:page-size="changePageSize"
         >
-          <template #filters>
+          <template
+            v-if="level === 'subject'"
+            #filters
+          >
             <AcademicPeriodFilter
               v-model:semester-id="semesterModel"
               :semesters="semesters"
             />
-
-            <FloatingLabelField
-              v-if="hasGradeChoice"
-              label="Tingkat"
-              :for="`${filterId}-grade`"
-              class="w-fit min-w-28"
-              floating
-            >
-              <Select v-model="gradeModel">
-                <SelectTrigger
-                  :id="`${filterId}-grade`"
-                  class="w-full"
-                >
-                  <SelectValue placeholder="Semua tingkat" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
-                  <SelectItem
-                    v-for="g in gradeFilterOptions"
-                    :key="g.value"
-                    :value="g.value"
-                  >
-                    {{ g.label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-
-            <FloatingLabelField
-              v-if="hasClassroomChoice"
-              label="Kelas"
-              :for="`${filterId}-classroom`"
-              class="w-fit min-w-28"
-              floating
-            >
-              <Select v-model="classroomModel">
-                <SelectTrigger
-                  :id="`${filterId}-classroom`"
-                  class="w-full"
-                >
-                  <SelectValue placeholder="Semua kelas" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="EVERY_CLASSROOM"> Semua </SelectItem>
-                  <SelectItem
-                    v-for="c in classroomFilterOptions"
-                    :key="c.value"
-                    :value="c.value"
-                  >
-                    {{ c.label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-
-            <FloatingLabelField
-              v-if="hasSubjectChoice"
-              label="Mata Pelajaran"
-              :for="`${filterId}-subject`"
-              class="w-fit min-w-44"
-              floating
-            >
-              <Select v-model="subjectModel">
-                <SelectTrigger
-                  :id="`${filterId}-subject`"
-                  class="w-full"
-                >
-                  <SelectValue placeholder="Semua mapel" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="EVERY_SUBJECT"> Semua </SelectItem>
-                  <SelectItem
-                    v-for="sub in subjectFilterOptions"
-                    :key="sub.value"
-                    :value="sub.value"
-                  >
-                    {{ sub.label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
           </template>
-          <template #header-right>
+          <template
+            v-if="level === 'subject'"
+            #header-right
+          >
             <SearchInput
               v-model="search"
               class="sm:w-48"
-              label="Cari mapel atau kelas"
+              :label="searchLabel"
             />
           </template>
-          <template #mobile-toolbar>
+          <template
+            v-if="level === 'subject'"
+            #mobile-toolbar
+          >
             <SearchInput
               v-model="search"
-              label="Cari mapel atau kelas"
+              :label="searchLabel"
               class="w-full"
             />
           </template>
-          <template #mobile-filter>
+          <template
+            v-if="level === 'subject'"
+            #mobile-filter
+          >
             <Button
               variant="outline"
-              class="relative shrink-0"
+              class="shrink-0"
               @click="filterOpen = true"
             >
-              <Filter class="size-4" />
               Filter
-              <span
-                v-if="activeFiltersCount"
-                class="absolute -top-1.5 -right-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-              >
-                {{ activeFiltersCount }}
-              </span>
             </Button>
           </template>
           <template #empty>
@@ -550,13 +570,15 @@ onMounted(async () => {
       <CardFooter plain />
     </Card>
 
-    <Dialog v-model:open="filterOpen">
+    <Dialog
+      v-if="level === 'subject'"
+      v-model:open="filterOpen"
+    >
       <DialogContent size="md">
         <DialogHeader standard>
           <DialogTitle>Filter Bobot Penilaian</DialogTitle>
           <DialogDescription>
-            Pilih periode, tingkat, kelas, dan mata pelajaran untuk menampilkan
-            data.
+            Pilih tahun ajaran dan semester untuk menampilkan bobot penilaian.
           </DialogDescription>
         </DialogHeader>
         <DialogBody class="space-y-4">
@@ -565,96 +587,8 @@ onMounted(async () => {
             :semesters="semesters"
             full-width
           />
-
-          <FloatingLabelField
-            v-if="hasGradeChoice"
-            label="Tingkat"
-            :for="`${mobileFilterId}-grade`"
-            floating
-          >
-            <Select v-model="gradeModel">
-              <SelectTrigger
-                :id="`${mobileFilterId}-grade`"
-                class="w-full"
-              >
-                <SelectValue placeholder="Semua tingkat" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
-                <SelectItem
-                  v-for="g in gradeFilterOptions"
-                  :key="g.value"
-                  :value="g.value"
-                >
-                  {{ g.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
-
-          <FloatingLabelField
-            v-if="hasClassroomChoice"
-            label="Kelas"
-            :for="`${mobileFilterId}-classroom`"
-            floating
-          >
-            <Select v-model="classroomModel">
-              <SelectTrigger
-                :id="`${mobileFilterId}-classroom`"
-                class="w-full"
-              >
-                <SelectValue placeholder="Semua kelas" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="EVERY_CLASSROOM"> Semua </SelectItem>
-                <SelectItem
-                  v-for="c in classroomFilterOptions"
-                  :key="c.value"
-                  :value="c.value"
-                >
-                  {{ c.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
-
-          <FloatingLabelField
-            v-if="hasSubjectChoice"
-            label="Mata Pelajaran"
-            :for="`${mobileFilterId}-subject`"
-            floating
-          >
-            <Select v-model="subjectModel">
-              <SelectTrigger
-                :id="`${mobileFilterId}-subject`"
-                class="w-full"
-              >
-                <SelectValue placeholder="Semua mapel" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="EVERY_SUBJECT"> Semua </SelectItem>
-                <SelectItem
-                  v-for="sub in subjectFilterOptions"
-                  :key="sub.value"
-                  :value="sub.value"
-                >
-                  {{ sub.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
         </DialogBody>
-        <DialogFooter
-          standard
-          class="justify-between"
-        >
-          <Button
-            variant="outline"
-            :disabled="activeFiltersCount === 0"
-            @click="resetFilters"
-          >
-            Atur Ulang
-          </Button>
+        <DialogFooter standard>
           <Button @click="filterOpen = false"> Tutup </Button>
         </DialogFooter>
       </DialogContent>

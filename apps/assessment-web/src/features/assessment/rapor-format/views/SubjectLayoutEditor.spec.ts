@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { Select } from '@mts241alikhlash/ui/select'
 import SubjectLayoutEditor from './SubjectLayoutEditor.vue'
 import { classroomApi } from '@/features/lookup/classroom'
 import { subjectApi } from '@/features/lookup/subject'
@@ -49,20 +50,27 @@ describe('SubjectLayoutEditor', () => {
 
     const wrapper = mount(SubjectLayoutEditor)
     await flushPromises()
-    await wrapper.find('select[aria-label="Pilih kelas"]').setValue('g7')
+
+    const selects = wrapper.findAllComponents(Select)
+    selects[0]?.vm.$emit('update:modelValue', 'g7')
     await flushPromises()
 
-    const tafsirGroup = wrapper.find(
-      'select[aria-label="Bidang Kajian Tafsir"]',
-    ).element as HTMLSelectElement
-    expect(tafsirGroup.value).toBe('SHARIAH')
+    expect(wrapper.text()).toContain("Al-Ulum Asy-Syar'iyyah")
+    expect(wrapper.text()).toContain('Program Unggulan')
 
     await wrapper
-      .find('select[aria-label="Bidang Kajian Matematika"]')
-      .setValue('NATURAL_SCIENCES')
+      .findAll('button')
+      .find((button) => button.text() === 'Ubah')
+      ?.trigger('click')
+    await flushPromises()
+
+    const rowSelects = wrapper.findAllComponents(Select)
+    rowSelects[2]?.vm.$emit('update:modelValue', 'NATURAL_SCIENCES')
+    await flushPromises()
+
     await wrapper
       .findAll('button')
-      .find((b) => b.text() === 'Simpan Bidang Kajian')
+      .find((button) => button.text() === 'Simpan')
       ?.trigger('click')
     await flushPromises()
 

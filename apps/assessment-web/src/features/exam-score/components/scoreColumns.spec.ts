@@ -20,16 +20,28 @@ const row: ExamScore = {
   gradedAt: '2026-11-03T02:00:00.000Z',
 }
 
+const columns = buildScoreColumns({
+  gradeName: () => 'Kelas 7',
+  nisn: (score) => (score.studentId === 'st1' ? '0091234567' : '-'),
+})
+
 const cell = (id: string, value: ExamScore) =>
   (
-    buildScoreColumns().find((column) => column.id === id)!.cell as (ctx: {
+    columns.find((column) => column.id === id)!.cell as (ctx: {
       row: { original: ExamScore }
     }) => string
   )({ row: { original: value } })
 
 describe('buildScoreColumns', () => {
-  it('shows the student with the nis, and the classroom or a dash', () => {
-    expect(cell('student', row)).toBe('Ahmad Fauzi · 2024001')
+  it('shows the student name, nis and nisn in their own columns', () => {
+    expect(cell('name', row)).toBe('Ahmad Fauzi')
+    expect(cell('nis', row)).toBe('2024001')
+    expect(cell('nisn', row)).toBe('0091234567')
+    expect(cell('nisn', { ...row, studentId: 'other' })).toBe('-')
+  })
+
+  it('shows the grade and the classroom or a dash', () => {
+    expect(cell('grade', row)).toBe('Kelas 7')
     expect(cell('classroom', row)).toBe('VII A')
     expect(cell('classroom', { ...row, classroomName: null })).toBe('-')
   })

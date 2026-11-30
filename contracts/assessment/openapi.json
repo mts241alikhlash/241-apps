@@ -2311,6 +2311,18 @@
             }
           },
           {
+            "name": "classroomIds",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
+          },
+          {
             "name": "semesterId",
             "required": false,
             "in": "query",
@@ -2424,6 +2436,18 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "classroomIds",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             }
           },
           {
@@ -5156,6 +5180,10 @@
             "type": "string",
             "nullable": true
           },
+          "gradeId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "subjectId": {
             "type": "string",
             "format": "uuid"
@@ -5197,6 +5225,7 @@
           "studentId",
           "studentName",
           "studentNis",
+          "gradeId",
           "subjectId",
           "classroomId",
           "classroomName",
@@ -7724,11 +7753,26 @@
           "name": {
             "type": "string",
             "nullable": true
+          },
+          "gradeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeLevel": {
+            "type": "number",
+            "nullable": true
           }
         },
         "required": [
           "id",
-          "code"
+          "code",
+          "gradeId",
+          "gradeName",
+          "gradeLevel"
         ]
       },
       "HomeroomClassroomListResponseDto": {

@@ -5,6 +5,9 @@ export class HomeroomClassroomResponseDto {
   @ApiProperty({ type: String }) id!: string
   @ApiProperty({ type: String }) code!: string
   @ApiPropertyOptional({ type: String, nullable: true }) name!: string | null
+  @ApiProperty({ type: String, nullable: true }) gradeId!: string | null
+  @ApiProperty({ type: String, nullable: true }) gradeName!: string | null
+  @ApiProperty({ type: Number, nullable: true }) gradeLevel!: number | null
 
   static fromDomain(
     row: HomeroomClassroomOption,
@@ -13,6 +16,9 @@ export class HomeroomClassroomResponseDto {
     dto.id = row.id
     dto.code = row.code
     dto.name = row.name
+    dto.gradeId = row.gradeId
+    dto.gradeName = row.gradeName
+    dto.gradeLevel = row.gradeLevel
     return dto
   }
 }

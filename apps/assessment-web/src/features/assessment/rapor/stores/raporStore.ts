@@ -19,6 +19,7 @@ export const useRaporStore = defineStore('rapor', () => {
   const semesters = ref<Semester[]>([])
 
   const selectedClassroomId = ref<string | null>(null)
+  const selectedClassroomIds = ref<string[] | null>(null)
   const selectedSemesterId = ref<string | null>(null)
 
   return {
@@ -34,6 +35,7 @@ export const useRaporStore = defineStore('rapor', () => {
     classrooms,
     semesters,
     selectedClassroomId,
+    selectedClassroomIds,
     selectedSemesterId,
   }
 })

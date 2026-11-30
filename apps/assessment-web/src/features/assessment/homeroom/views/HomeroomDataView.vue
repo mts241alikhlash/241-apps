@@ -1,86 +1,211 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, h, onMounted, ref, watch } from 'vue'
+import type { ColumnDef } from '@tanstack/vue-table'
+import { Filter, Printer } from '@lucide/vue'
+import { toast } from 'vue-sonner'
+import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import {
   homeroomApi,
   type HomeroomData,
   type HomeroomStudent,
-  type PredicateLetter,
 } from '../api/homeroomApi'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
-import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
-import { useDirtyState } from '../composables/useDirtyState'
 import { raporFormatApi } from '../../rapor-format/api/raporFormatApi'
+import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
+import HomeroomFilters from '../components/HomeroomFilters.vue'
+import HomeroomFilterDialog from '../components/HomeroomFilterDialog.vue'
+import HomeroomStudentDialog from '../components/HomeroomStudentDialog.vue'
 
-const PERSONALITY = [
-  ['worshipConduct', 'Kelakuan: ketaatan beribadah'],
-  ['moralConduct', 'Kelakuan: upaya peningkatan akhlaq'],
-  ['diligence', 'Kerajinan'],
-  ['discipline', 'Kedisiplinan'],
-  ['neatness', 'Kerapihan'],
-  ['cleanliness', 'Kebersihan'],
+interface ClassData {
+  classroomId: string
+  code: string
+  data: HomeroomData
+}
+
+type StudentRow = HomeroomStudent & {
+  no: number
+  classroomId: string
+  classroomCode: string
+}
+
+const PERSONALITY_FIELDS = [
+  'worshipConduct',
+  'moralConduct',
+  'diligence',
+  'discipline',
+  'neatness',
+  'cleanliness',
 ] as const
-
-const PREDICATES: PredicateLetter[] = ['A', 'B', 'C', 'D']
 
 const {
   semesters,
-  classrooms,
-  selectedClassroomId,
+  gradeOptions,
+  classroomOptions,
+  targetClassrooms,
+  singleClassroomId,
   selectedSemesterId,
-  semesterModel,
-  classroomModel,
+  selectedGradeId,
+  selectedClassroomId,
   loadSemesters,
 } = useHomeroomClassroom()
 
-const classroomId = selectedClassroomId
-const data = ref<HomeroomData | null>(null)
-const error = ref<string | null>(null)
+const classes = ref<ClassData[]>([])
+const loading = ref(false)
 const saving = ref(false)
-const { draft, isDirty, reset } = useDirtyState<HomeroomStudent[]>([])
+const filterOpen = ref(false)
+const editOpen = ref(false)
+const editing = ref<StudentRow | null>(null)
 
-const isEven = computed(() => data.value?.isEvenSemester ?? false)
+const rows = computed<StudentRow[]>(() =>
+  classes.value
+    .flatMap(({ classroomId, code, data }) =>
+      data.students.map((student) => ({
+        ...student,
+        classroomId,
+        classroomCode: code,
+      })),
+    )
+    .map((student, index) => ({ ...student, no: index + 1 })),
+)
+
+const isEvenSemester = computed(
+  () => classes.value[0]?.data.isEvenSemester ?? false,
+)
+
+const text = (
+  id: string,
+  header: string,
+  read: (row: StudentRow) => string | number,
+  align: 'left' | 'center' = 'center',
+): ColumnDef<StudentRow> => ({
+  id,
+  header,
+  meta: { align, mobileLabel: header, mobileValue: read },
+  cell: ({ row }) => read(row.original),
+})
+
+const columns = computed<ColumnDef<StudentRow>[]>(() => [
+  {
+    id: 'no',
+    header: 'No',
+    meta: { align: 'center', mobile: 'hide' },
+    cell: ({ row }) => row.original.no,
+  },
+  {
+    id: 'name',
+    header: 'Nama',
+    meta: { align: 'left', strong: true, mobile: 'title' },
+    cell: ({ row }) => row.original.studentName ?? '-',
+  },
+  text('nis', 'NIS', (row) => row.studentNis ?? '-'),
+  ...(classes.value.length > 1
+    ? [text('classroom', 'Kelas', (row) => row.classroomCode)]
+    : []),
+  text(
+    'extracurriculars',
+    'Ekstrakurikuler',
+    (row) => row.extracurriculars.map((item) => item.name).join(', ') || '-',
+    'left',
+  ),
+  text(
+    'personality',
+    'Kepribadian',
+    (row) =>
+      `${PERSONALITY_FIELDS.filter((field) => row[field] !== null).length}/${PERSONALITY_FIELDS.length}`,
+  ),
+  text('sick', 'S', (row) => row.sickDays),
+  text('excused', 'I', (row) => row.excusedDays),
+  text('absent', 'A', (row) => row.absentDays),
+  text('note', 'Catatan', (row) => (row.homeroomNote ? 'Ada' : '-')),
+  {
+    id: 'actions',
+    header: 'Aksi',
+    enableSorting: false,
+    meta: { align: 'center' },
+    cell: ({ row }) =>
+      h(ActionCell, {
+        editLabel: 'Ubah',
+        hideDelete: true,
+        onEdit: () => openEdit(row.original),
+        items: [
+          {
+            label: 'Cetak Rapor',
+            icon: Printer,
+            onClick: () => void printStudent(row.original),
+          },
+        ],
+      }),
+  },
+])
+
+const emptyMessage = computed(() =>
+  targetClassrooms.value.length === 0
+    ? 'Tidak ada kelas untuk filter ini.'
+    : 'Belum ada siswa di kelas ini.',
+)
 
 async function load() {
-  error.value = null
-  if (!classroomId.value) {
-    data.value = null
+  const targets = targetClassrooms.value
+  if (targets.length === 0) {
+    classes.value = []
     return
   }
+  loading.value = true
   try {
-    const res = await homeroomApi.getData(
-      classroomId.value,
-      selectedSemesterId.value || undefined,
+    classes.value = await Promise.all(
+      targets.map(async (classroom) => ({
+        classroomId: classroom.id,
+        code: classroom.code,
+        data: (
+          await homeroomApi.getData(
+            classroom.id,
+            selectedSemesterId.value || undefined,
+          )
+        ).data.data,
+      })),
     )
-    data.value = res.data.data
-    const students: HomeroomStudent[] = res.data.data.students
-    reset(students)
   } catch {
-    error.value =
-      'Data rapor tidak dapat dimuat. Pastikan Anda wali kelas kelas ini.'
+    classes.value = []
+  } finally {
+    loading.value = false
   }
 }
 
-async function save() {
+function openEdit(row: StudentRow) {
+  editing.value = row
+  editOpen.value = true
+}
+
+async function save(student: HomeroomStudent) {
+  const target = classes.value.find(
+    (item) => item.classroomId === editing.value?.classroomId,
+  )
+  if (!target) return
+  const {
+    no: _no,
+    classroomId: _classroomId,
+    classroomCode: _classroomCode,
+    ...record
+  } = student as StudentRow
   saving.value = true
-  error.value = null
   try {
     await homeroomApi.saveData(
-      classroomId.value,
-      draft.value,
+      target.classroomId,
+      [record],
       selectedSemesterId.value || undefined,
     )
-    reset(structuredClone(draft.value))
-  } catch {
-    error.value = 'Data rapor gagal disimpan. Coba lagi.'
+    target.data.students = target.data.students.map((item) =>
+      item.enrollmentId === record.enrollmentId ? record : item,
+    )
+    editOpen.value = false
+    toast.success('Data rapor disimpan.')
   } finally {
     saving.value = false
   }
@@ -91,281 +216,106 @@ function openPdf(blob: Blob) {
 }
 
 async function printClass() {
-  error.value = null
-  try {
-    openPdf(
-      (
-        await raporFormatApi.downloadClassPdf(
-          classroomId.value,
-          selectedSemesterId.value || undefined,
-        )
-      ).data,
-    )
-  } catch {
-    error.value = 'Rapor tidak dapat dicetak. Coba lagi.'
-  }
+  const res = await raporFormatApi.downloadClassPdf(
+    singleClassroomId.value,
+    selectedSemesterId.value || undefined,
+  )
+  openPdf(res.data)
 }
 
-async function printStudent(student: HomeroomStudent) {
-  error.value = null
-  try {
-    openPdf(
-      (
-        await raporFormatApi.downloadStudentPdf(
-          classroomId.value,
-          student.enrollmentId,
-        )
-      ).data,
-    )
-  } catch {
-    error.value = 'Rapor tidak dapat dicetak. Coba lagi.'
-  }
+async function printStudent(row: StudentRow) {
+  const res = await raporFormatApi.downloadStudentPdf(
+    row.classroomId,
+    row.enrollmentId,
+  )
+  openPdf(res.data)
 }
 
-function addExtracurricular(student: HomeroomStudent) {
-  student.extracurriculars.push({ name: '', score: null, grade: null })
-}
-
-function removeExtracurricular(student: HomeroomStudent, index: number) {
-  student.extracurriculars.splice(index, 1)
-}
-
-function onBeforeUnload(event: BeforeUnloadEvent) {
-  if (isDirty.value) event.preventDefault()
-}
-
-watch([classroomId, selectedSemesterId], () => void load())
-
-onMounted(async () => {
-  window.addEventListener('beforeunload', onBeforeUnload)
-  await loadSemesters()
-  await load()
+watch(editOpen, (isOpen) => {
+  if (!isOpen) editing.value = null
 })
+
+watch(targetClassrooms, () => void load())
+
+onMounted(() => void loadSemesters())
 </script>
 
 <template>
-  <div class="space-y-6 p-4">
-    <div class="flex items-center justify-between gap-2">
-      <h1 class="text-xl font-semibold">Data Rapor Wali Kelas</h1>
-      <div class="flex gap-2">
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      <CardHeader standard>
+        <CardTitle size="lg">Data Rapor</CardTitle>
         <Button
           variant="outline"
-          :disabled="!classroomId"
+          class="shrink-0"
+          :disabled="!singleClassroomId || rows.length === 0"
           @click="printClass"
         >
+          <Printer />
           Cetak Rapor Kelas
         </Button>
-        <Button
-          :disabled="!isDirty || saving"
-          @click="save"
-        >
-          {{ saving ? 'Menyimpan...' : 'Simpan Semua' }}
-        </Button>
-      </div>
-    </div>
+      </CardHeader>
 
-    <div class="flex flex-wrap items-end gap-2">
-      <AcademicPeriodFilter
-        v-model:semester-id="semesterModel"
-        :semesters="semesters"
-      />
-
-      <FloatingLabelField
-        label="Kelas"
-        floating
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
       >
-        <Select v-model="classroomModel">
-          <SelectTrigger class="w-full">
-            <SelectValue placeholder="Pilih kelas" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="c in classrooms"
-              :key="c.id"
-              :value="c.id"
+        <DataTable
+          mobile="cards"
+          :columns="columns"
+          :data="rows"
+          :is-loading="loading"
+          item-label="siswa"
+          hide-pagination
+          :row-clickable="() => true"
+          @row-click="openEdit"
+        >
+          <template #filters>
+            <HomeroomFilters
+              v-model:semester-id="selectedSemesterId"
+              v-model:grade-id="selectedGradeId"
+              v-model:classroom-id="selectedClassroomId"
+              :semesters="semesters"
+              :grade-options="gradeOptions"
+              :classrooms="classroomOptions"
+            />
+          </template>
+          <template #mobile-filter>
+            <Button
+              variant="outline"
+              class="shrink-0"
+              @click="filterOpen = true"
             >
-              {{ c.code }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FloatingLabelField>
-    </div>
+              <Filter />
+              Filter
+            </Button>
+          </template>
+          <template #empty>
+            <DataTableEmpty :message="emptyMessage" />
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
-    <p
-      v-if="isDirty"
-      role="status"
-      class="text-amber-700"
-    >
-      Ada perubahan yang belum disimpan.
-    </p>
-    <p
-      v-if="error"
-      role="alert"
-      class="text-destructive"
-    >
-      {{ error }}
-    </p>
+    <HomeroomFilterDialog
+      v-model:open="filterOpen"
+      v-model:semester-id="selectedSemesterId"
+      v-model:grade-id="selectedGradeId"
+      v-model:classroom-id="selectedClassroomId"
+      :semesters="semesters"
+      :grade-options="gradeOptions"
+      :classrooms="classroomOptions"
+    />
 
-    <section
-      v-for="student in draft"
-      :key="student.enrollmentId"
-      class="space-y-3 rounded-md border p-4"
-      :aria-label="`Data rapor ${student.studentName ?? ''}`"
-    >
-      <h2 class="font-medium">
-        {{ student.studentName ?? '-' }}
-        <span class="text-sm text-muted-foreground">{{
-          student.studentNis
-        }}</span>
-        <Button
-          variant="outline"
-          class="ml-2"
-          @click="printStudent(student)"
-        >
-          Cetak Rapor
-        </Button>
-      </h2>
-
-      <div>
-        <h3 class="text-sm font-semibold">Ekstrakurikuler</h3>
-        <div
-          v-for="(item, index) in student.extracurriculars"
-          :key="index"
-          class="mt-1 flex flex-wrap gap-2"
-        >
-          <input
-            v-model="item.name"
-            :aria-label="`Nama ekstrakurikuler ${index + 1}`"
-            class="rounded border px-2 py-1"
-            maxlength="100"
-          />
-          <input
-            v-model.number="item.score"
-            type="number"
-            min="0"
-            max="100"
-            :aria-label="`Nilai ekstrakurikuler ${index + 1}`"
-            class="w-24 rounded border px-2 py-1"
-          />
-          <select
-            v-model="item.grade"
-            :aria-label="`Predikat ekstrakurikuler ${index + 1}`"
-            class="rounded border px-2 py-1"
-          >
-            <option :value="null">-</option>
-            <option
-              v-for="p in PREDICATES"
-              :key="p"
-              :value="p"
-            >
-              {{ p }}
-            </option>
-          </select>
-          <Button
-            variant="ghost"
-            size="sm"
-            @click="removeExtracurricular(student, index)"
-          >
-            Hapus
-          </Button>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          class="mt-2"
-          @click="addExtracurricular(student)"
-        >
-          Tambah ekstrakurikuler
-        </Button>
-      </div>
-
-      <div class="grid gap-2 sm:grid-cols-3">
-        <label
-          v-for="[field, label] in PERSONALITY"
-          :key="field"
-          class="text-sm"
-        >
-          {{ label }}
-          <select
-            v-model="student[field]"
-            class="mt-1 block w-full rounded border px-2 py-1"
-          >
-            <option :value="null">-</option>
-            <option
-              v-for="p in PREDICATES"
-              :key="p"
-              :value="p"
-            >
-              {{ p }}
-            </option>
-          </select>
-        </label>
-      </div>
-
-      <div class="grid gap-2 sm:grid-cols-3">
-        <label class="text-sm">
-          Sakit (hari)
-          <input
-            v-model.number="student.sickDays"
-            type="number"
-            min="0"
-            class="mt-1 block w-full rounded border px-2 py-1"
-          />
-        </label>
-        <label class="text-sm">
-          Ijin (hari)
-          <input
-            v-model.number="student.excusedDays"
-            type="number"
-            min="0"
-            class="mt-1 block w-full rounded border px-2 py-1"
-          />
-        </label>
-        <label class="text-sm">
-          Tanpa keterangan (hari)
-          <input
-            v-model.number="student.absentDays"
-            type="number"
-            min="0"
-            class="mt-1 block w-full rounded border px-2 py-1"
-          />
-        </label>
-      </div>
-
-      <label class="block text-sm">
-        Catatan wali kelas
-        <textarea
-          v-model="student.homeroomNote"
-          maxlength="500"
-          rows="2"
-          class="mt-1 block w-full rounded border px-2 py-1"
-        />
-      </label>
-
-      <div
-        v-if="isEven"
-        class="grid gap-2 sm:grid-cols-2"
-      >
-        <label class="text-sm">
-          Kenaikan kelas
-          <select
-            v-model="student.promotionStatus"
-            class="mt-1 block w-full rounded border px-2 py-1"
-          >
-            <option :value="null">-</option>
-            <option value="PROMOTED">Naik ke kelas</option>
-            <option value="RETAINED">Tinggal di kelas</option>
-          </select>
-        </label>
-        <label class="text-sm">
-          Kelas tujuan
-          <input
-            v-model="student.promotionTarget"
-            maxlength="50"
-            class="mt-1 block w-full rounded border px-2 py-1"
-          />
-        </label>
-      </div>
-    </section>
+    <HomeroomStudentDialog
+      v-model:open="editOpen"
+      :student="editing"
+      :is-even-semester="isEvenSemester"
+      :saving="saving"
+      @save="save"
+    />
   </div>
 </template>

@@ -197,6 +197,24 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     return this.parseList(data, toSupervisedClassroom)
   }
 
+  async listSemesterClassrooms(
+    semesterId: string,
+  ): Promise<SupervisedClassroom[]> {
+    const semester = await this.client.getData(
+      URL_KEY,
+      `/semesters/${encodeURIComponent(semesterId)}/context`,
+    )
+    if (semester === null) return []
+    if (!isRecord(semester) || typeof semester.academicYearId !== 'string') {
+      return this.client.malformed(URL_KEY)
+    }
+    const data = await this.client.getData(
+      URL_KEY,
+      `/classrooms/by-academic-year/${encodeURIComponent(semester.academicYearId)}`,
+    )
+    return this.parseList(data, toSupervisedClassroom)
+  }
+
   async listLessons(
     scope: { classroomId?: string; employeeId?: string },
     day: string,
@@ -354,7 +372,14 @@ function toScheduleRef(row: unknown): ScheduleRef | null {
 function toSupervisedClassroom(row: unknown): SupervisedClassroom | null {
   if (!isRecord(row) || typeof row.id !== 'string') return null
   if (typeof row.code !== 'string') return null
-  return { id: row.id, code: row.code, name: asNullableString(row.name) }
+  return {
+    id: row.id,
+    code: row.code,
+    name: asNullableString(row.name),
+    gradeId: asNullableString(row.gradeId),
+    gradeName: asNullableString(row.gradeName),
+    gradeLevel: typeof row.gradeLevel === 'number' ? row.gradeLevel : null,
+  }
 }
 
 function toClassroom(row: unknown): ClassroomSummary | null {

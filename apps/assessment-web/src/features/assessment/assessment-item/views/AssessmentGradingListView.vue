@@ -8,7 +8,10 @@ import {
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
 import { reconcileFilter } from '@/features/lookup'
-import { createAssessmentItemColumns } from '../components/columns'
+import {
+  createAssessmentItemColumns,
+  gradingStatus,
+} from '../components/columns'
 import { useAssessmentItem } from '../composables/useAssessmentItem'
 import type { AssessmentItem, AssessmentType } from '../types'
 import {
@@ -55,6 +58,7 @@ import {
   categoryFromRoute,
   compareAssessmentItems,
   gradeIdOf,
+  gradeLabelOf,
   isAssessmentType,
   isTypeInCategory,
   summarizeGradingStatus,
@@ -74,6 +78,7 @@ interface SubjectNode {
   subjectId: string
   subjectName: string
   classroomCount: number
+  gradeCount: number
   itemCount: number
   doneCount: number
   statusLabel: string
@@ -109,8 +114,17 @@ const {
   fetchGradingItems,
 } = useAssessmentItem()
 
-const selectedGradeId = ref<string>(EVERY_GRADE)
+const EVERY_STATUS = '__all__'
+const STATUS_FILTERS = [
+  'Selesai',
+  'Belum Selesai',
+  'Belum Dinilai',
+  'Belum Ada Siswa',
+]
+
 const gradingClassroomId = ref<string>(EVERY_CLASSROOM)
+const selectedGradeId = ref<string>(EVERY_GRADE)
+const statusFilter = ref<string>(EVERY_STATUS)
 
 const filterId = useId()
 const mobileFilterId = useId()
@@ -227,6 +241,13 @@ const gradeModel = computed({
   },
 })
 
+const statusModel = computed({
+  get: () => statusFilter.value,
+  set: (value: string) => {
+    statusFilter.value = value || EVERY_STATUS
+  },
+})
+
 const classroomModel = computed({
   get: () => gradingClassroomId.value,
   set: (value: string) => {
@@ -240,11 +261,9 @@ const activeSubjectName = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  if (level.value === 'item') {
-    return `${activeSubjectName.value} — ${ASSESSMENT_TYPE_LABELS[activeType.value!]}`
-  }
+  if (level.value === 'item') return activeSubjectName.value
   if (level.value === 'subject') {
-    return `${baseTitle.value} — ${ASSESSMENT_TYPE_LABELS[activeType.value!]}`
+    return ASSESSMENT_TYPE_LABELS[activeType.value!]
   }
   return baseTitle.value
 })
@@ -294,20 +313,6 @@ const categoryItems = computed(() => {
   )
 })
 
-const gradeMatchedItems = computed(() =>
-  categoryItems.value.filter((item) => {
-    if (
-      level.value !== 'type' &&
-      hasGradeChoice.value &&
-      selectedGradeId.value !== EVERY_GRADE
-    ) {
-      const cls = classroomObjectById.value.get(classroomIdOf(item))
-      if (gradeIdOf(cls) !== selectedGradeId.value) return false
-    }
-    return true
-  }),
-)
-
 const typeRows = computed<TypeNode[]>(() => {
   const grouped = new Map<AssessmentType, AssessmentItem[]>()
   for (const item of categoryItems.value) {
@@ -338,7 +343,7 @@ const typeRows = computed<TypeNode[]>(() => {
 const subjectRows = computed<SubjectNode[]>(() => {
   if (!activeType.value) return []
   const grouped = new Map<string, AssessmentItem[]>()
-  for (const item of gradeMatchedItems.value) {
+  for (const item of categoryItems.value) {
     if (item.type !== activeType.value) continue
     const sid = subjectIdOf(item)
     if (!sid) continue
@@ -354,6 +359,13 @@ const subjectRows = computed<SubjectNode[]>(() => {
         subjectId,
         subjectName: subjectById.value.get(subjectId) ?? '-',
         classroomCount: new Set(list.map(classroomIdOf).filter(Boolean)).size,
+        gradeCount: new Set(
+          list
+            .map((item) =>
+              gradeIdOf(classroomObjectById.value.get(classroomIdOf(item))),
+            )
+            .filter(Boolean),
+        ).size,
         itemCount: list.length,
         doneCount: summary.doneCount,
         statusLabel: summary.label,
@@ -372,10 +384,18 @@ const subjectRows = computed<SubjectNode[]>(() => {
 const itemRows = computed<AssessmentItem[]>(() => {
   if (!activeType.value || !activeSubjectId.value) return []
   const keyword = search.value.trim().toLocaleLowerCase('id')
-  return gradeMatchedItems.value
+  return categoryItems.value
     .filter((item) => {
       if (item.type !== activeType.value) return false
       if (subjectIdOf(item) !== activeSubjectId.value) return false
+      if (
+        hasGradeChoice.value &&
+        selectedGradeId.value !== EVERY_GRADE &&
+        gradeIdOf(classroomObjectById.value.get(classroomIdOf(item))) !==
+          selectedGradeId.value
+      ) {
+        return false
+      }
       if (
         hasClassroomChoice.value &&
         gradingClassroomId.value !== EVERY_CLASSROOM &&
@@ -394,10 +414,18 @@ const itemRows = computed<AssessmentItem[]>(() => {
     )
 })
 
+const rowStatusLabel = (row: DrillRow): string =>
+  'statusLabel' in row ? row.statusLabel : gradingStatus(row).label
+
 const levelRows = computed<DrillRow[]>(() => {
-  if (level.value === 'item') return itemRows.value
-  if (level.value === 'subject') return subjectRows.value
-  return typeRows.value
+  const rows: DrillRow[] =
+    level.value === 'item'
+      ? itemRows.value
+      : level.value === 'subject'
+        ? subjectRows.value
+        : typeRows.value
+  if (statusFilter.value === EVERY_STATUS) return rows
+  return rows.filter((row) => rowStatusLabel(row) === statusFilter.value)
 })
 
 const pagedRows = computed(() => {
@@ -420,10 +448,13 @@ const searchLabel = computed(() => {
 const activeFiltersCount = computed(() => {
   let count = 0
   if (
-    level.value !== 'type' &&
+    level.value === 'item' &&
     hasGradeChoice.value &&
     selectedGradeId.value !== EVERY_GRADE
   ) {
+    count += 1
+  }
+  if (statusFilter.value !== EVERY_STATUS) {
     count += 1
   }
   if (
@@ -577,6 +608,21 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
     cell: ({ row }) => row.original.subjectName,
   },
   {
+    accessorKey: 'gradeCount',
+    header: 'Jumlah Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Jumlah Tingkat',
+      mobileValue: (row: SubjectNode) => `${row.gradeCount} tingkat`,
+    },
+    cell: ({ row }) =>
+      h(
+        'span',
+        { class: 'tabular-nums' },
+        `${row.original.gradeCount} tingkat`,
+      ),
+  },
+  {
     accessorKey: 'classroomCount',
     header: 'Jumlah Kelas',
     meta: {
@@ -647,8 +693,27 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
   },
 ])
 
-const itemColumns = computed(() =>
-  createAssessmentItemColumns({
+const itemColumns = computed<ColumnDef<AssessmentItem>[]>(() => {
+  const gradeColumn: ColumnDef<AssessmentItem> = {
+    id: 'grade',
+    header: 'Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Tingkat',
+      mobileValue: (row: AssessmentItem) =>
+        gradeLabelOf(classroomObjectById.value.get(classroomIdOf(row))),
+    },
+    cell: ({ row }) =>
+      gradeLabelOf(classroomObjectById.value.get(classroomIdOf(row.original))),
+  }
+  const numberColumn: ColumnDef<AssessmentItem> = {
+    id: 'no',
+    header: 'No',
+    enableSorting: false,
+    meta: { align: 'center' },
+    cell: ({ row }) => (page.value - 1) * pageSize.value + row.index + 1,
+  }
+  const base = createAssessmentItemColumns({
     canUpdate: false,
     canDelete: false,
     typeFirst: true,
@@ -657,8 +722,9 @@ const itemColumns = computed(() =>
     classroomName,
     showStatus: true,
     onGrade: canGrade.value ? openGrading : undefined,
-  }).filter((column) => canGrade.value || column.id !== 'actions'),
-)
+  }).filter((column) => canGrade.value || column.id !== 'actions')
+  return [numberColumn, gradeColumn, ...base]
+})
 
 const columns = computed<ColumnDef<DrillRow>[]>(() => {
   if (level.value === 'item') {
@@ -676,6 +742,7 @@ function changePageSize(size: number) {
 }
 
 function resetFilters() {
+  statusFilter.value = EVERY_STATUS
   if (hasGradeChoice.value) {
     selectedGradeId.value = EVERY_GRADE
   }
@@ -701,6 +768,7 @@ watch(
 )
 
 watch(category, () => {
+  statusFilter.value = EVERY_STATUS
   selectedGradeId.value = EVERY_GRADE
   gradingClassroomId.value = EVERY_CLASSROOM
   search.value = ''
@@ -710,6 +778,7 @@ watch(category, () => {
 watch(
   [
     search,
+    statusFilter,
     selectedGradeId,
     gradingClassroomId,
     selectedSemesterId,
@@ -799,7 +868,7 @@ onMounted(async () => {
             />
 
             <FloatingLabelField
-              v-if="level !== 'type' && hasGradeChoice"
+              v-if="level === 'item' && hasGradeChoice"
               label="Tingkat"
               :for="`${filterId}-grade`"
               class="w-fit min-w-28"
@@ -847,6 +916,32 @@ onMounted(async () => {
                     :value="c.value"
                   >
                     {{ c.label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
+
+            <FloatingLabelField
+              label="Status"
+              :for="`${filterId}-status`"
+              class="w-fit min-w-28"
+              floating
+            >
+              <Select v-model="statusModel">
+                <SelectTrigger
+                  :id="`${filterId}-status`"
+                  class="w-full"
+                >
+                  <SelectValue placeholder="Semua status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem :value="EVERY_STATUS"> Semua </SelectItem>
+                  <SelectItem
+                    v-for="status in STATUS_FILTERS"
+                    :key="status"
+                    :value="status"
+                  >
+                    {{ status }}
                   </SelectItem>
                 </SelectContent>
               </Select>
@@ -906,7 +1001,7 @@ onMounted(async () => {
           />
 
           <FloatingLabelField
-            v-if="level !== 'type' && hasGradeChoice"
+            v-if="level === 'item' && hasGradeChoice"
             label="Tingkat"
             :for="`${mobileFilterId}-grade`"
             floating
@@ -952,6 +1047,31 @@ onMounted(async () => {
                   :value="c.value"
                 >
                   {{ c.label }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
+
+          <FloatingLabelField
+            label="Status"
+            :for="`${mobileFilterId}-status`"
+            floating
+          >
+            <Select v-model="statusModel">
+              <SelectTrigger
+                :id="`${mobileFilterId}-status`"
+                class="w-full"
+              >
+                <SelectValue placeholder="Semua status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem :value="EVERY_STATUS"> Semua </SelectItem>
+                <SelectItem
+                  v-for="status in STATUS_FILTERS"
+                  :key="status"
+                  :value="status"
+                >
+                  {{ status }}
                 </SelectItem>
               </SelectContent>
             </Select>

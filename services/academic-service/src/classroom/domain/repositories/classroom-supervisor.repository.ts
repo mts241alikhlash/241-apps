@@ -31,6 +31,9 @@ export interface SupervisedClassroomRow {
   id: string
   code: string
   name: string | null
+  gradeId: string
+  gradeName: string | null
+  gradeLevel: number | null
 }
 
 export abstract class IClassroomSupervisorRepository {

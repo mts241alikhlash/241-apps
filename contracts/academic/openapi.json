@@ -15890,12 +15890,26 @@
           "name": {
             "type": "object",
             "nullable": true
+          },
+          "gradeId": {
+            "type": "string"
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeLevel": {
+            "type": "number",
+            "nullable": true
           }
         },
         "required": [
           "id",
           "code",
-          "name"
+          "name",
+          "gradeId",
+          "gradeName",
+          "gradeLevel"
         ]
       },
       "SupervisedClassroomListResponseDto": {

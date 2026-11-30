@@ -55,6 +55,9 @@ export interface HomeroomClassroomOption {
   id: string
   code: string
   name: string | null
+  gradeId: string | null
+  gradeName: string | null
+  gradeLevel: number | null
 }
 
 export const homeroomApi = {

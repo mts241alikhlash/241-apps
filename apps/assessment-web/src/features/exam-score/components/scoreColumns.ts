@@ -1,42 +1,64 @@
 import type { ColumnDef } from '@tanstack/vue-table'
 import type { ExamScore } from '../types'
 
-const dateFormat = new Intl.DateTimeFormat('id-ID', {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-})
-
-const studentText = (row: ExamScore) =>
-  [row.studentName ?? 'Siswa', row.studentNis].filter(Boolean).join(' · ')
-const classroomText = (row: ExamScore) => row.classroomName ?? '-'
 const rawText = (row: ExamScore) => `${row.rawScore} / ${row.maxScore}`
 const scoreText = (row: ExamScore) =>
   new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(row.score)
-const dateText = (row: ExamScore) => dateFormat.format(new Date(row.gradedAt))
 
-export function buildScoreColumns(): ColumnDef<ExamScore>[] {
+export interface ScoreColumnOptions {
+  gradeName?: (row: ExamScore) => string
+  nisn?: (row: ExamScore) => string
+}
+
+export function buildScoreColumns(
+  options: ScoreColumnOptions = {},
+): ColumnDef<ExamScore>[] {
   return [
     {
-      id: 'student',
-      header: 'Siswa',
+      id: 'name',
+      header: 'Nama',
       meta: { align: 'left', strong: true },
-      cell: ({ row }) => studentText(row.original),
+      cell: ({ row }) => row.original.studentName ?? '-',
     },
     {
-      id: 'exam',
-      header: 'Ujian',
+      id: 'nis',
+      header: 'NIS',
       meta: {
-        mobileLabel: 'Ujian',
-        mobileValue: (row: ExamScore) => row.examTitle,
+        align: 'center',
+        mobileLabel: 'NIS',
+        mobileValue: (row: ExamScore) => row.studentNis ?? '-',
       },
-      cell: ({ row }) => row.original.examTitle,
+      cell: ({ row }) => row.original.studentNis ?? '-',
+    },
+    {
+      id: 'nisn',
+      header: 'NISN',
+      meta: {
+        align: 'center',
+        mobileLabel: 'NISN',
+        mobileValue: (row: ExamScore) => options.nisn?.(row) ?? '-',
+      },
+      cell: ({ row }) => options.nisn?.(row.original) ?? '-',
+    },
+    {
+      id: 'grade',
+      header: 'Tingkat',
+      meta: {
+        align: 'center',
+        mobileLabel: 'Tingkat',
+        mobileValue: (row: ExamScore) => options.gradeName?.(row) ?? '-',
+      },
+      cell: ({ row }) => options.gradeName?.(row.original) ?? '-',
     },
     {
       id: 'classroom',
       header: 'Kelas',
-      meta: { mobileLabel: 'Kelas', mobileValue: classroomText },
-      cell: ({ row }) => classroomText(row.original),
+      meta: {
+        align: 'center',
+        mobileLabel: 'Kelas',
+        mobileValue: (row: ExamScore) => row.classroomName ?? '-',
+      },
+      cell: ({ row }) => row.original.classroomName ?? '-',
     },
     {
       id: 'raw',
@@ -49,12 +71,6 @@ export function buildScoreColumns(): ColumnDef<ExamScore>[] {
       header: 'Nilai',
       meta: { align: 'center', mobileLabel: 'Nilai', mobileValue: scoreText },
       cell: ({ row }) => scoreText(row.original),
-    },
-    {
-      id: 'date',
-      header: 'Dinilai',
-      meta: { align: 'center', mobileLabel: 'Dinilai', mobileValue: dateText },
-      cell: ({ row }) => dateText(row.original),
     },
   ]
 }

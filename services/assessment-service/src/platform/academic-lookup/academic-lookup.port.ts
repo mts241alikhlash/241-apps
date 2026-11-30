@@ -60,6 +60,9 @@ export interface SupervisedClassroom {
   id: string
   code: string
   name: string | null
+  gradeId: string | null
+  gradeName: string | null
+  gradeLevel: number | null
 }
 
 export interface HomeroomSupervisor {
@@ -117,6 +120,9 @@ export abstract class IAcademicLookupPort {
   ): Promise<HomeroomSupervisor | null>
   abstract listSupervisedClassrooms(
     employeeId: string,
+    semesterId: string,
+  ): Promise<SupervisedClassroom[]>
+  abstract listSemesterClassrooms(
     semesterId: string,
   ): Promise<SupervisedClassroom[]>
   abstract listLessons(

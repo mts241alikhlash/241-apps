@@ -9,7 +9,10 @@ import {
   SearchInput,
 } from '@mts241alikhlash/ui'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import { EVERY_GRADE } from '@/features/lookup/teaching-assignment'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+} from '@/features/lookup/teaching-assignment'
 import {
   buildGradeFilterOptions,
   filterClassroomsByGrade,
@@ -68,6 +71,7 @@ const {
   classrooms,
   semesters,
   selectedClassroomId,
+  selectedClassroomIds,
   selectedSemesterId,
   fetchFilterOptions,
   fetchRapors,
@@ -89,9 +93,7 @@ const detailData = ref<RaporData | null>(null)
 const showBulkConfirm = ref(false)
 const { can } = useRoleGuard()
 
-const isFilterReady = computed(
-  () => Boolean(selectedClassroomId.value) && Boolean(selectedSemesterId.value),
-)
+const isFilterReady = computed(() => Boolean(selectedSemesterId.value))
 
 const activeSemester = computed(
   () => semesters.value.find((s) => s.id === selectedSemesterId.value) ?? null,
@@ -111,8 +113,6 @@ const gradeFilterOptions = computed<FilterOption[]>(() =>
     new Set(semesterClassrooms.value.map((c) => c.id)),
   ),
 )
-
-const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
 
 const classroomOptions = computed(() =>
   filterClassroomsByGrade(
@@ -142,11 +142,18 @@ const semesterModel = computed({
 })
 
 const classroomModel = computed({
-  get: () => selectedClassroomId.value ?? '',
+  get: () => selectedClassroomId.value ?? EVERY_CLASSROOM,
   set: (value: string) => {
-    selectedClassroomId.value = value || null
+    selectedClassroomId.value =
+      value && value !== EVERY_CLASSROOM ? value : null
   },
 })
+
+const gradeClassroomIds = computed(() =>
+  selectedGradeId.value === EVERY_GRADE
+    ? null
+    : classroomOptions.value.map((c) => c.value),
+)
 
 const stats = computed(() => ({
   total: totalItems.value,
@@ -158,7 +165,7 @@ const stats = computed(() => ({
 const activeFiltersCount = computed(
   () =>
     Number(Boolean(selectedSemesterId.value)) +
-    Number(hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) +
+    Number(selectedGradeId.value !== EVERY_GRADE) +
     Number(Boolean(selectedClassroomId.value)),
 )
 
@@ -179,10 +186,8 @@ const filteredRapors = computed(() => {
 const emptyMessage = computed(() => {
   if (!selectedSemesterId.value)
     return 'Pilih tahun ajaran dan semester terlebih dahulu.'
-  if (!selectedClassroomId.value)
-    return 'Pilih kelas untuk menampilkan data rapor.'
   if (search.value.trim()) return 'Tidak ada siswa yang cocok dengan pencarian.'
-  return 'Belum ada data rapor untuk kelas ini.'
+  return 'Belum ada data rapor. Pilih satu kelas lalu Generate Rapor Massal.'
 })
 
 function openRaporDetail(rapor: RaporData) {
@@ -251,23 +256,9 @@ const tableColumns = computed(() => [
 ])
 
 function resetFilters() {
-  if (hasGradeChoice.value) {
-    selectedGradeId.value = EVERY_GRADE
-  }
+  selectedGradeId.value = EVERY_GRADE
   selectedClassroomId.value = null
 }
-
-watch(classroomOptions, (options) => {
-  if (
-    selectedClassroomId.value &&
-    !options.some((o) => o.value === selectedClassroomId.value)
-  ) {
-    selectedClassroomId.value = null
-  }
-  if (!selectedClassroomId.value && options.length === 1) {
-    selectedClassroomId.value = options[0]?.value ?? null
-  }
-})
 
 async function handleGenerateBulk() {
   showBulkConfirm.value = false
@@ -289,12 +280,17 @@ watch(classroomOptions, (options) => {
   ) {
     selectedClassroomId.value = null
   }
-  if (!selectedClassroomId.value && options.length === 1) {
-    selectedClassroomId.value = options[0]?.value ?? null
-  }
 })
 
-watch([selectedClassroomId, selectedSemesterId], () => {
+watch(
+  gradeClassroomIds,
+  (ids) => {
+    selectedClassroomIds.value = ids
+  },
+  { immediate: true },
+)
+
+watch([selectedClassroomId, selectedClassroomIds, selectedSemesterId], () => {
   currentPage.value = 1
   if (isFilterReady.value) {
     void fetchRapors()
@@ -329,7 +325,7 @@ onMounted(async () => {
         <CardTitle class="font-semibold">Rapor Siswa</CardTitle>
         <Button
           v-if="
-            isFilterReady &&
+            selectedClassroomId &&
             (can('report-cards.create') || can('report-cards.update'))
           "
           class="shrink-0"
@@ -396,7 +392,6 @@ onMounted(async () => {
             />
 
             <FloatingLabelField
-              v-if="hasGradeChoice"
               label="Tingkat"
               :for="`${filterId}-grade`"
               class="w-fit min-w-28"
@@ -433,9 +428,10 @@ onMounted(async () => {
                   :id="`${filterId}-classroom`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Pilih kelas" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem :value="EVERY_CLASSROOM">Semua</SelectItem>
                   <SelectItem
                     v-for="c in classroomOptions"
                     :key="c.value"
@@ -502,7 +498,6 @@ onMounted(async () => {
           />
 
           <FloatingLabelField
-            v-if="hasGradeChoice"
             label="Tingkat"
             :for="`${mobileFilterId}-grade`"
             floating
@@ -537,9 +532,10 @@ onMounted(async () => {
                 :id="`${mobileFilterId}-classroom`"
                 class="w-full"
               >
-                <SelectValue placeholder="Pilih kelas" />
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem :value="EVERY_CLASSROOM">Semua</SelectItem>
                 <SelectItem
                   v-for="c in classroomOptions"
                   :key="c.value"
@@ -557,7 +553,7 @@ onMounted(async () => {
         >
           <Button
             variant="outline"
-            :disabled="!selectedClassroomId"
+            :disabled="selectedGradeId === EVERY_GRADE && !selectedClassroomId"
             @click="resetFilters"
           >
             Atur Ulang

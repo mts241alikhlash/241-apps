@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { computed, ref } from 'vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import {
+  Button,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import {
   Select,
   SelectContent,
@@ -13,6 +18,7 @@ import { createAttendanceInputColumns } from './attendanceInputColumns'
 import type { AttendanceInputRow, AttendanceStatus } from '../types'
 import {
   ATTENDANCE_STATUS_OPTIONS,
+  summarizeAttendance,
   toAttendanceStatus,
 } from '../constants/attendance-status'
 
@@ -26,6 +32,36 @@ const emit = defineEmits<{ 'update:rows': [value: AttendanceInputRow[]] }>()
 
 const selectedRows = ref<AttendanceInputRow[]>([])
 const search = ref('')
+const statusFilter = ref<AttendanceStatus | 'ALL' | 'UNDECIDED'>('ALL')
+
+const summary = computed(() => summarizeAttendance(props.rows))
+
+const statusChips = computed<
+  {
+    key: AttendanceStatus | 'ALL' | 'UNDECIDED'
+    label: string
+    count: number
+  }[]
+>(() => [
+  { key: 'ALL', label: 'Semua', count: summary.value.total },
+  { key: 'PRESENT', label: 'Hadir', count: summary.value.present },
+  { key: 'LATE', label: 'Terlambat', count: summary.value.late },
+  { key: 'EXCUSED', label: 'Izin', count: summary.value.excused },
+  { key: 'SICK', label: 'Sakit', count: summary.value.sick },
+  { key: 'ABSENT', label: 'Alpa', count: summary.value.absent },
+  {
+    key: 'UNDECIDED',
+    label: 'Perlu Keputusan',
+    count: summary.value.undecided,
+  },
+])
+
+function markAllPresent() {
+  emit(
+    'update:rows',
+    props.rows.map((row) => ({ ...confirmed(row), status: 'PRESENT' })),
+  )
+}
 
 function confirmed(row: AttendanceInputRow): AttendanceInputRow {
   return { ...row, fromGate: false, needsDecision: false }
@@ -82,6 +118,14 @@ const tableData = computed(() => {
       (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id'),
     )
     .filter((r) => {
+      if (statusFilter.value === 'UNDECIDED' && !r.needsDecision) return false
+      if (
+        statusFilter.value !== 'ALL' &&
+        statusFilter.value !== 'UNDECIDED' &&
+        r.status !== statusFilter.value
+      ) {
+        return false
+      }
       if (!keyword) return true
       return (
         (r.studentName ?? '').toLocaleLowerCase('id').includes(keyword) ||
@@ -96,81 +140,102 @@ const tableData = computed(() => {
 </script>
 
 <template>
-  <DataTable
-    mobile="cards"
-    :columns="columns"
-    :data="tableData"
-    :is-loading="loading"
-    item-label="siswa"
-    :hide-per-page="true"
-    :hide-pagination="true"
-    :page-size="500"
-    @selection-change="handleSelectionChange"
-  >
-    <template
-      v-if="$slots.filters"
-      #filters
+  <div class="space-y-3">
+    <div class="flex flex-wrap items-center gap-2">
+      <Button
+        v-for="chip in statusChips"
+        :key="chip.key"
+        size="sm"
+        :variant="statusFilter === chip.key ? 'default' : 'outline'"
+        @click="statusFilter = chip.key"
+      >
+        {{ chip.label }}
+        <span class="tabular-nums">{{ chip.count }}</span>
+      </Button>
+    </div>
+
+    <DataTable
+      mobile="cards"
+      :columns="columns"
+      :data="tableData"
+      :is-loading="loading"
+      item-label="siswa"
+      :hide-per-page="true"
+      :hide-pagination="true"
+      :page-size="500"
+      @selection-change="handleSelectionChange"
     >
-      <slot name="filters" />
-    </template>
-    <template
-      v-if="rows.length > 0"
-      #header-left
-    >
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="text-control text-muted-foreground">
-          {{ selectedRows.length }}/{{ rows.length }} dipilih
-        </span>
-        <Select
-          :disabled="selectedRows.length === 0"
-          :model-value="undefined"
-          @update:model-value="applyBulkStatus"
-        >
-          <SelectTrigger class="w-44">
-            <SelectValue
-              :placeholder="`Ubah status (${selectedRows.length}) ke...`"
-            />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem
-              v-for="option in ATTENDANCE_STATUS_OPTIONS"
-              :key="option.value"
-              :value="option.value"
-            >
-              {{ option.label }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-    </template>
-    <template #header-right>
-      <SearchInput
-        v-model="search"
-        class="sm:w-48"
-        label="Cari nama atau NIS"
-      />
-    </template>
-    <template #mobile-toolbar>
-      <SearchInput
-        v-model="search"
-        label="Cari nama atau NIS"
-        class="w-full"
-      />
-    </template>
-    <template
-      v-if="$slots['mobile-filter']"
-      #mobile-filter
-    >
-      <slot name="mobile-filter" />
-    </template>
-    <template #empty>
-      <DataTableEmpty
-        :message="
-          search.trim()
-            ? 'Tidak ada siswa yang cocok dengan pencarian.'
-            : (emptyMessage ?? 'Belum ada data siswa.')
-        "
-      />
-    </template>
-  </DataTable>
+      <template
+        v-if="$slots.filters"
+        #filters
+      >
+        <slot name="filters" />
+      </template>
+      <template
+        v-if="rows.length > 0"
+        #header-left
+      >
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            variant="outline"
+            @click="markAllPresent"
+          >
+            Semua Hadir
+          </Button>
+          <span class="text-control text-muted-foreground">
+            {{ selectedRows.length }}/{{ rows.length }} dipilih
+          </span>
+          <Select
+            :disabled="selectedRows.length === 0"
+            :model-value="undefined"
+            @update:model-value="applyBulkStatus"
+          >
+            <SelectTrigger class="w-44">
+              <SelectValue
+                :placeholder="`Ubah status (${selectedRows.length}) ke...`"
+              />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem
+                v-for="option in ATTENDANCE_STATUS_OPTIONS"
+                :key="option.value"
+                :value="option.value"
+              >
+                {{ option.label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      </template>
+      <template #header-right>
+        <SearchInput
+          v-model="search"
+          class="sm:w-48"
+          label="Cari nama atau NIS"
+        />
+      </template>
+      <template #mobile-toolbar>
+        <SearchInput
+          v-model="search"
+          label="Cari nama atau NIS"
+          class="w-full"
+        />
+      </template>
+      <template
+        v-if="$slots['mobile-filter']"
+        #mobile-filter
+      >
+        <slot name="mobile-filter" />
+      </template>
+      <template #empty>
+        <DataTableEmpty
+          :message="
+            search.trim()
+              ? 'Tidak ada siswa yang cocok dengan pencarian.'
+              : (emptyMessage ?? 'Belum ada data siswa.')
+          "
+        />
+      </template>
+    </DataTable>
+  </div>
 </template>
