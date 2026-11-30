@@ -1,5 +1,14 @@
 # account-web
 
+## 0.1.13
+
+### Patch Changes
+
+- Updated dependencies [326a1fd]
+  - @mts241alikhlash/web-shared@0.2.3
+  - @mts241alikhlash/platform@0.2.8
+  - @mts241alikhlash/ui@0.3.2
+
 ## 0.1.12
 
 ### Patch Changes

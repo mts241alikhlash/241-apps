@@ -1,5 +1,16 @@
 # admin-web
 
+## 0.1.13
+
+### Patch Changes
+
+- 326a1fd: Show one error toast per failed request: `notifyError` replaces the double toast from `getIndonesianErrorMessage` and outage notifications, and identical toasts share an id.
+- Updated dependencies [326a1fd]
+  - @mts241alikhlash/web-shared@0.2.3
+  - @mts241alikhlash/platform@0.2.8
+  - @mts241alikhlash/ui@0.3.2
+  - @mts241alikhlash/reference-data@0.1.11
+
 ## 0.1.12
 
 ### Patch Changes
