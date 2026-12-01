@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -79,9 +80,10 @@ export function buildSessionColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tingkat',
-        mobileValue: () => gradeOfClassroom(options.classroomName ?? null),
+        mobileValue: () =>
+          gradeText(gradeOfClassroom(options.classroomName ?? null)),
       },
-      cell: () => gradeOfClassroom(options.classroomName ?? null),
+      cell: () => gradeText(gradeOfClassroom(options.classroomName ?? null)),
     },
     {
       id: 'classroom',

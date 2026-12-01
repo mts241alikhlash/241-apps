@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -73,9 +74,9 @@ export function buildSeatColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tingkat',
-        mobileValue: (row: SeatedStudent) => row.gradeName ?? '-',
+        mobileValue: (row: SeatedStudent) => gradeText(row.gradeName),
       },
-      cell: ({ row }) => row.original.gradeName ?? '-',
+      cell: ({ row }) => gradeText(row.original.gradeName),
     },
     {
       id: 'classroom',

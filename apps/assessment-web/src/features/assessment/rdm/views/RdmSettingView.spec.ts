@@ -90,7 +90,7 @@ describe('RdmSettingView', () => {
     expect(rdmService.getSettings).toHaveBeenCalledTimes(1)
 
     const text = document.body.textContent ?? ''
-    for (const label of ['Harian', 'Tugas', 'Praktikum', 'UTS', 'UAS']) {
+    for (const label of ['Harian', 'Tugas', 'Praktikum', 'ASTS', 'ASAS']) {
       expect(text).toContain(label)
     }
 

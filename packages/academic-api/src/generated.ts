@@ -252,6 +252,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student achievements of a term */
+        get: operations["AchievementController_list"];
+        put?: never;
+        /** Record a student achievement */
+        post: operations["AchievementController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/achievements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a student achievement */
+        delete: operations["AchievementController_remove"];
+        options?: never;
+        head?: never;
+        /** Change a student achievement */
+        patch: operations["AchievementController_update"];
+        trace?: never;
+    };
+    "/achievements/by-enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Achievements of the given students in a term, for the rapor */
+        post: operations["AchievementInternalController_byEnrollments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classroom-structures": {
         parameters: {
             query?: never;
@@ -1097,6 +1150,77 @@ export interface paths {
         put?: never;
         /** Educations for a batch of ids */
         post: operations["EducationInternalController_byIds"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/extracurriculars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extracurriculars with schedules and member count in a term */
+        get: operations["ExtracurricularController_list"];
+        put?: never;
+        /** Create an extracurricular */
+        post: operations["ExtracurricularController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/extracurriculars/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an extracurricular */
+        delete: operations["ExtracurricularController_remove"];
+        options?: never;
+        head?: never;
+        /** Update an extracurricular and its schedules */
+        patch: operations["ExtracurricularController_update"];
+        trace?: never;
+    };
+    "/extracurriculars/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Enrollment ids of the members in a term */
+        get: operations["ExtracurricularController_members"];
+        /** Replace the members of an extracurricular in a term */
+        put: operations["ExtracurricularController_saveMembers"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/extracurriculars/rosters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every extracurricular with its supervisor and members in a term, for assessment-service scores */
+        get: operations["ExtracurricularInternalController_rosters"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2396,6 +2520,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subject-layouts/{gradeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subject order and sub-groups of a grade */
+        get: operations["SubjectLayoutController_list"];
+        /** Replace the subject order of a grade */
+        put: operations["SubjectLayoutController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subject-layouts/by-grade/{gradeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subject order of a grade, for the rapor */
+        get: operations["SubjectLayoutInternalController_byGrade"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subjects": {
         parameters: {
             query?: never;
@@ -2562,6 +2721,26 @@ export interface paths {
          * @description hr-service filters its own roster by this. Ids alone: which employees those are is its question, not this one.
          */
         get: operations["TeachingAssignmentInternalController_employeeIds"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/teaching-assignments/find": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The teaching assignment of one subject in one class and term
+         * @description Lets assessment-service file a published exam score under the right teacher.
+         */
+        get: operations["TeachingAssignmentInternalController_find"];
         put?: never;
         post?: never;
         delete?: never;
@@ -3134,6 +3313,29 @@ export interface components {
         };
         AcademicYearSummaryResponseDto: {
             data: components["schemas"]["AcademicYearSummaryDto"] | null;
+        };
+        AchievementDto: {
+            achievedOn: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            fieldId: string | null;
+            fieldName: string | null;
+            /** Format: uuid */
+            id: string;
+            levelId: string | null;
+            levelName: string | null;
+            name: string;
+            rank: string | null;
+            /** Format: uuid */
+            semesterId: string;
+        };
+        AchievementListResponseDto: {
+            data: components["schemas"]["AchievementDto"][];
+        };
+        AchievementLookupDto: {
+            enrollmentIds: string[];
+            /** Format: uuid */
+            semesterId: string;
         };
         AssignCurriculumToGradeDto: {
             /**
@@ -4563,6 +4765,50 @@ export interface components {
         EmployeeIdListResponseDto: {
             data: string[];
         };
+        ExtracurricularDto: {
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            memberCount: number;
+            name: string;
+            schedules: components["schemas"]["ExtracurricularScheduleViewDto"][];
+            /** Format: uuid */
+            supervisorEmployeeId: string | null;
+        };
+        ExtracurricularListResponseDto: {
+            data: components["schemas"]["ExtracurricularDto"][];
+        };
+        ExtracurricularMembersResponseDto: {
+            data: string[];
+        };
+        ExtracurricularRosterDto: {
+            enrollmentIds: string[];
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /** Format: uuid */
+            supervisorEmployeeId: string | null;
+        };
+        ExtracurricularRosterListResponseDto: {
+            data: components["schemas"]["ExtracurricularRosterDto"][];
+        };
+        ExtracurricularScheduleDto: {
+            /** @description 1 = Senin … 7 = Ahad */
+            dayOfWeek: number;
+            /** @example 15:30 */
+            endTime: string;
+            place?: string | null;
+            /** @example 14:00 */
+            startTime: string;
+        };
+        ExtracurricularScheduleViewDto: {
+            dayOfWeek: number;
+            endTime: string;
+            /** Format: uuid */
+            id: string;
+            place: string | null;
+            startTime: string;
+        };
         FinancingSourceIdsDto: {
             ids: string[];
         };
@@ -4976,6 +5222,33 @@ export interface components {
             schedules: components["schemas"]["RolloverCategoryResultDto"];
             supervisors: components["schemas"]["RolloverCategoryResultDto"];
             teachingAssignments: components["schemas"]["RolloverCategoryResultDto"];
+        };
+        SaveAchievementDto: {
+            /** Format: date */
+            achievedOn?: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            /** Format: uuid */
+            fieldId?: string | null;
+            /** Format: uuid */
+            levelId?: string | null;
+            name: string;
+            rank?: string | null;
+            /** Format: uuid */
+            semesterId: string;
+        };
+        SaveExtracurricularDto: {
+            description?: string | null;
+            name: string;
+            schedules: components["schemas"]["ExtracurricularScheduleDto"][];
+            /** Format: uuid */
+            supervisorEmployeeId?: string | null;
+        };
+        SaveExtracurricularMembersDto: {
+            enrollmentIds: string[];
+        };
+        SaveSubjectLayoutDto: {
+            entries: components["schemas"]["SubjectLayoutEntryDto"][];
         };
         ScheduleBatchResultResponseDto: {
             created: number;
@@ -5394,6 +5667,15 @@ export interface components {
         SubjectItemResponseTeachingAssignmentsEmployeeUserProfileDto: {
             name: string;
         };
+        SubjectLayoutEntryDto: {
+            parentLabel?: string | null;
+            sortOrder: number;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        SubjectLayoutResponseDto: {
+            data: components["schemas"]["SubjectLayoutEntryDto"][];
+        };
         SubjectPageItemResponseCountDto: {
             teachingAssignments?: number;
         };
@@ -5699,6 +5981,13 @@ export interface components {
             page: number;
             total: number;
         };
+        TeachingAssignmentRefDto: {
+            /** Format: uuid */
+            id: string;
+        };
+        TeachingAssignmentRefResponseDto: {
+            data: components["schemas"]["TeachingAssignmentRefDto"] | null;
+        };
         TeachingLoadDto: {
             classroomCount: number;
             subjectCount: number;
@@ -5760,6 +6049,7 @@ export interface components {
         };
         TimetableLessonDto: {
             classroomCode: string;
+            classroomGradeName: string;
             /** @description Null when hr-service no longer has the employee the lesson names. */
             employeeUserId: Record<string, never> | null;
             /** @description HH:mm */
@@ -7335,6 +7625,132 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["AcademicYearSummaryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementController_list: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AchievementDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    AchievementController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAchievementDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAchievementDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementInternalController_byEnrollments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AchievementLookupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AchievementDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -10090,6 +10506,192 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["EducationSummaryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExtracurricularController_list: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExtracurricularDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExtracurricularController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExtracurricularController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExtracurricularDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ExtracurricularController_members: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: string[];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularController_saveMembers: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExtracurricularMembersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: string[];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularInternalController_rosters: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularRosterDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -14186,6 +14788,98 @@ export interface operations {
             };
         };
     };
+    SubjectLayoutController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutEntryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SubjectLayoutController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSubjectLayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutEntryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SubjectLayoutInternalController_byGrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutEntryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     SubjectController_findAll: {
         parameters: {
             query?: {
@@ -14664,6 +15358,42 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: string[];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TeachingAssignmentInternalController_find: {
+        parameters: {
+            query: {
+                classroomId: string;
+                semesterId: string;
+                subjectId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TeachingAssignmentRefDto"] | null;
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

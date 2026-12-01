@@ -37,6 +37,11 @@ export function groupScoresBySubject(
       bySubject.set(subject.id, entry)
     }
 
+    if (item.isFinalOverride) {
+      entry.manualScore = (row.score / (item.maxScore ?? 100)) * 100
+      continue
+    }
+
     entry.assessments.push({
       type: item.type,
       itemWeight: item.weight ?? 1,

@@ -18,9 +18,9 @@ describe('classroomName', () => {
   })
 
   it('formats grade and classroom labels cleanly', () => {
-    expect(gradeOfClassroom('VII-A')).toBe('Kelas 7')
-    expect(gradeOfClassroom('Kelas 8-B')).toBe('Kelas 8')
-    expect(gradeOfClassroom('IX')).toBe('Kelas 9')
+    expect(gradeOfClassroom('VII-A')).toBe('Tingkat VII')
+    expect(gradeOfClassroom('Kelas 8-B')).toBe('Tingkat VIII')
+    expect(gradeOfClassroom('IX')).toBe('Tingkat IX')
     expect(gradeOfClassroom(null)).toBe('-')
     expect(classOfClassroom(' VII-A ')).toBe(' VII-A ')
     expect(classOfClassroom('   ')).toBe('-')

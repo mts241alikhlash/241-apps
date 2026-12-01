@@ -111,6 +111,34 @@ describe('EnrollExistingAccountUseCase', () => {
     )
   })
 
+  it('records the admission biodata and when and where the student was admitted', async () => {
+    vi.useFakeTimers({
+      now: new Date('2026-07-13T03:00:00Z'),
+      toFake: ['Date'],
+    })
+    students.findByUserId.mockResolvedValue(null)
+    students.findByNis.mockResolvedValue(null)
+    students.findByNisn.mockResolvedValue(null)
+    students.enrollExistingAccount.mockResolvedValue({ studentId: 's1' })
+
+    await useCase.execute({
+      ...(input as object),
+      gradeId: 'grade-7',
+      childOrder: 2,
+      previousSchoolName: 'SD Contoh',
+    } as never)
+
+    expect(students.enrollExistingAccount).toHaveBeenCalledWith(
+      expect.objectContaining({
+        childOrder: 2,
+        previousSchoolName: 'SD Contoh',
+        admittedAt: new Date('2026-07-13T03:00:00Z'),
+        admittedGradeId: 'grade-7',
+      }),
+    )
+    vi.useRealTimers()
+  })
+
   it('enrolls a new account by completing its profile and role first', async () => {
     students.findByUserId.mockResolvedValue(null)
     students.findByNis.mockResolvedValue(null)

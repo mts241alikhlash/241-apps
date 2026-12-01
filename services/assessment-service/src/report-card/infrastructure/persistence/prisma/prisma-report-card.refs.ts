@@ -44,7 +44,11 @@ export async function decorateReportCards(
           user: { profile: { name: enrollment.studentName } },
         },
         classroom: classroom
-          ? { name: classroom.name, code: classroom.code }
+          ? {
+              name: classroom.name,
+              code: classroom.code,
+              gradeName: classroom.gradeName ?? null,
+            }
           : null,
         semester: semester
           ? {

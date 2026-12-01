@@ -156,7 +156,7 @@ describe('ExamScheduleView', () => {
     expect(loadActivitySchedules).toHaveBeenCalled()
     await wrapper.get('button').trigger('click')
     await flushPromises()
-    expect(printedText).toContain('Kelas 7')
+    expect(printedText).toContain('Tingkat VII')
     expect(printedText).toContain('Akidah Akhlak')
   })
 

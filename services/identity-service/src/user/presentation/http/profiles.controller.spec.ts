@@ -3,6 +3,7 @@ import { Test, TestingModule } from '@nestjs/testing'
 import { UserGender } from '@mts241alikhlash/nest-core/domain'
 import { BatchProfileLookupDto } from './dto/request/batch-profile-lookup.dto.js'
 import { GetProfilesByIdsUseCase } from '../../application/use-cases/get-profiles-by-ids/get-profiles-by-ids.use-case.js'
+import { IUserRepository } from '../../domain/repositories/user.repository.js'
 import { ProfilesController } from './profiles.controller.js'
 
 describe('ProfilesController', () => {
@@ -14,6 +15,7 @@ describe('ProfilesController', () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ProfilesController],
       providers: [
+        { provide: IUserRepository, useValue: {} },
         {
           provide: GetProfilesByIdsUseCase,
           useValue: mockGetProfilesByIdsUseCase,
@@ -54,5 +56,20 @@ describe('ProfilesController', () => {
       ])
       expect(result).toEqual({ data: profiles })
     })
+  })
+})
+
+describe('ProfilesController by role', () => {
+  it('lists the active accounts holding a role', async () => {
+    const findUserIdsByRole = vi.fn().mockResolvedValue(['u1'])
+    const controller = new ProfilesController(
+      {} as never,
+      { findUserIdsByRole } as never,
+    )
+
+    await expect(controller.byRole('PRINCIPAL')).resolves.toEqual({
+      data: ['u1'],
+    })
+    expect(findUserIdsByRole).toHaveBeenCalledWith('PRINCIPAL')
   })
 })

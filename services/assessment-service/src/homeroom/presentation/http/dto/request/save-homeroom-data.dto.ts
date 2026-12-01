@@ -50,6 +50,12 @@ export class HomeroomExtracurricularDto {
   @IsOptional()
   @IsIn(PREDICATE_LETTERS)
   grade?: (typeof PREDICATE_LETTERS)[number] | null
+
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  description?: string | null
 }
 
 export class HomeroomStudentInputDto {
@@ -123,6 +129,18 @@ export class HomeroomStudentInputDto {
   @MaxLength(HOMEROOM_NOTE_MAX_LENGTH)
   homeroomNote?: string | null
 
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 1000 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  cocurricularNote?: string | null
+
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 500 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  parentNote?: string | null
+
   @ApiPropertyOptional({ enum: PROMOTION_STATUSES, nullable: true })
   @IsOptional()
   @IsIn(PROMOTION_STATUSES)
@@ -145,6 +163,7 @@ export class HomeroomStudentInputDto {
         name: item.name,
         score: item.score ?? null,
         grade: item.grade ?? null,
+        description: item.description ?? null,
       })),
       worshipConduct: this.worshipConduct ?? null,
       moralConduct: this.moralConduct ?? null,
@@ -156,6 +175,8 @@ export class HomeroomStudentInputDto {
       excusedDays: this.excusedDays ?? null,
       absentDays: this.absentDays ?? null,
       homeroomNote: this.homeroomNote ?? null,
+      cocurricularNote: this.cocurricularNote ?? null,
+      parentNote: this.parentNote ?? null,
       promotionStatus: this.promotionStatus ?? null,
       promotionTarget: this.promotionTarget ?? null,
     }

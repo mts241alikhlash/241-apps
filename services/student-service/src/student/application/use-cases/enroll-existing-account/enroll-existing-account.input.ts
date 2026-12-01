@@ -1,3 +1,4 @@
+import type { AdmissionBiodata } from '../../../domain/entities/student-biodata.js'
 import { UserGender } from '@mts241alikhlash/nest-core/domain'
 import { CreateAddressRepositoryInput } from '../../../../shared/domain/entities/address.entity.js'
 import { ParentRelation } from '@mts241alikhlash/nest-core/domain'
@@ -27,7 +28,7 @@ export interface EnrollParentInput {
   isPrimary?: boolean
 }
 
-export interface EnrollExistingAccountInput {
+export interface EnrollExistingAccountInput extends AdmissionBiodata {
   applicationId?: string
   userId: string
   nis: string

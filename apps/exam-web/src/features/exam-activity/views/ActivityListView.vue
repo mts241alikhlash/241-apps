@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onMounted, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -245,9 +246,9 @@ const activityColumns = computed<ColumnDef<ExamActivityRecord>[]>(() => [
     meta: {
       align: 'center',
       mobileLabel: 'Tingkat',
-      mobileValue: (row: ExamActivityRecord) => row.gradeName ?? '-',
+      mobileValue: (row: ExamActivityRecord) => gradeText(row.gradeName),
     },
-    cell: ({ row }) => row.original.gradeName ?? '-',
+    cell: ({ row }) => gradeText(row.original.gradeName),
   },
   {
     id: 'startDate',

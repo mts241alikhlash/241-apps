@@ -3,7 +3,7 @@ import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academ
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import { IStudentScoreRepository } from '../../../../assessment/domain/repositories/student-score.repository.js'
-import { DEFAULT_PASSING_SCORE } from '../../../../report-card/constants/report-card.constants.js'
+import { resolveDefaultPassingScore } from '../../services/resolve-default-passing-score.js'
 import {
   calculateSubjectGrades,
   calculateTotalAverage,
@@ -84,13 +84,18 @@ export class GetLeggerUseCase {
       HOMEROOM_ENROLLMENT_LIMIT,
     )
 
+    const defaultPassingScore = await resolveDefaultPassingScore(this.academic)
+
     const rows: LeggerRow[] = []
     for (const enrollment of enrollments) {
       const scores = await this.studentScores.findAllForReportCard(
         enrollment.id,
       )
       const subjects = calculateSubjectGrades(
-        groupScoresBySubject(scores, () => DEFAULT_PASSING_SCORE),
+        groupScoresBySubject(
+          scores,
+          (assignment) => assignment.passingScore ?? defaultPassingScore,
+        ),
       )
       const totals = await this.attendance.getStatusCounts(enrollment.id)
       rows.push({

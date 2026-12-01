@@ -67,7 +67,7 @@ const SERVICE_BY_PREFIX: Record<string, string> = {
   '/assessment-weights': 'assessment',
   '/attendances': 'assessment',
   '/dashboards': 'assessment',
-  '/rapors': 'assessment',
+  '/student-report-cards': 'assessment',
   '/student-scores': 'assessment',
 
   '/presence': 'presence',

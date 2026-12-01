@@ -393,6 +393,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/extracurricular-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extracurriculars of a term with member and scored counts, and whether the caller may fill them */
+        get: operations["ExtracurricularScoreController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/extracurricular-scores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members of an extracurricular with their scores */
+        get: operations["ExtracurricularScoreController_scores"];
+        /** Save member scores; only the supervisor or extracurricular-scores.manage-all; the rapor data of each student follows */
+        put: operations["ExtracurricularScoreController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/final-scores/classrooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Classrooms whose final scores the caller may see: all of them for admins, else the homeroom class and the taught classes */
+        get: operations["FinalScoreController_classrooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/final-scores/classrooms/{classroomId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Final score of every subject of a class, with its daily, assignment, ASTS and ASAS averages; a subject teacher sees only their subjects */
+        get: operations["FinalScoreController_forClassroom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set or clear (null) the manual final score of a subject, which replaces the calculated one */
+        put: operations["FinalScoreController_saveManual"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -465,7 +551,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/classrooms/{classroomId}/data": {
+    "/report-card-formats/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
             header?: never;
@@ -482,7 +568,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
         parameters: {
             query?: never;
             header?: never;
@@ -499,7 +585,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/classrooms/{classroomId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/pdf": {
         parameters: {
             query?: never;
             header?: never;
@@ -516,25 +602,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/grades/{gradeId}/subject-layout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Bidang Kajian placement of the subjects of a grade */
-        get: operations["RaporFormatController_findLayout"];
-        /** Replace the Bidang Kajian placement of the subjects of a grade */
-        put: operations["RaporFormatController_updateLayout"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapor-format/settings": {
+    "/report-card-formats/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -545,164 +613,6 @@ export interface paths {
         get: operations["RaporFormatController_findSettings"];
         /** Replace the rapor format settings */
         put: operations["RaporFormatController_updateSettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List reportCards (paginated, filterable) */
-        get: operations["ReportCardController_findAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get reportCard by ID */
-        get: operations["ReportCardController_findOne"];
-        put?: never;
-        post?: never;
-        /** Soft-delete a reportCard */
-        delete: operations["ReportCardController_remove"];
-        options?: never;
-        head?: never;
-        /** Update reportCard details */
-        patch: operations["ReportCardController_update"];
-        trace?: never;
-    };
-    "/rapors/{id}/detail": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Any student's report card, with its attendance */
-        get: operations["ReportCardController_findDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/{id}/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Export reportCard as PDF */
-        get: operations["ReportCardController_exportPdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Publish a reportCard */
-        patch: operations["ReportCardController_publish"];
-        trace?: never;
-    };
-    "/rapors/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate reportCard for a student */
-        post: operations["ReportCardController_generate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/generate/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate report cards for every active enrollment in a classroom
-         * @description Published cards are left untouched and reported as skipped, so one issued report does not block the rest of the class.
-         */
-        post: operations["ReportCardController_bulkGenerate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Your own published report cards — no user parameter exists */
-        get: operations["ReportCardController_findMine"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/me/{id}/detail": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Your own published report card, with its attendance */
-        get: operations["ReportCardController_findMyDetail"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -724,6 +634,164 @@ export interface paths {
          * @description Read by student-service on the promotion screen, which colors each row by whether the average clears the passing score. Enrollments with no report card are simply absent from the response.
          */
         post: operations["ReportCardInternalController_averages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List reportCards (paginated, filterable) */
+        get: operations["ReportCardController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get reportCard by ID */
+        get: operations["ReportCardController_findOne"];
+        put?: never;
+        post?: never;
+        /** Soft-delete a reportCard */
+        delete: operations["ReportCardController_remove"];
+        options?: never;
+        head?: never;
+        /** Update reportCard details */
+        patch: operations["ReportCardController_update"];
+        trace?: never;
+    };
+    "/student-report-cards/{id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Any student's report card, with its attendance */
+        get: operations["ReportCardController_findDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export reportCard as PDF */
+        get: operations["ReportCardController_exportPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Publish a reportCard */
+        patch: operations["ReportCardController_publish"];
+        trace?: never;
+    };
+    "/student-report-cards/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate reportCard for a student */
+        post: operations["ReportCardController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/generate/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate report cards for every active enrollment in a classroom
+         * @description Published cards are left untouched and reported as skipped, so one issued report does not block the rest of the class.
+         */
+        post: operations["ReportCardController_bulkGenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your own published report cards — no user parameter exists */
+        get: operations["ReportCardController_findMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/me/{id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your own published report card, with its attendance */
+        get: operations["ReportCardController_findMyDetail"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1060,6 +1128,16 @@ export interface components {
             assessmentItemId: string;
             records: components["schemas"]["BulkStudentScoreRecordDto"][];
         };
+        ClassFinalScoresDto: {
+            /** Format: uuid */
+            classroomId: string;
+            /** Format: uuid */
+            semesterId: string;
+            subjects: components["schemas"]["FinalScoreSubjectDto"][];
+        };
+        ClassFinalScoresResponseDto: {
+            data: components["schemas"]["ClassFinalScoresDto"];
+        };
         CreateAssessmentItemDto: {
             kktp?: number | null;
             material?: string | null;
@@ -1117,6 +1195,8 @@ export interface components {
              * @example VIII-A
              */
             classroomCode: string | null;
+            /** @example Kelas 8 */
+            classroomGradeName: string | null;
             /**
              * @description Who takes the lesson. Present on a student’s row.
              * @example Siti Aminah
@@ -1257,9 +1337,12 @@ export interface components {
             classroomName: string | null;
             /** Format: uuid */
             enrollmentId: string;
+            eventId: string | null;
+            eventName: string | null;
             /** Format: uuid */
             examSessionId: string;
             examTitle: string;
+            examType: string | null;
             /** Format: date-time */
             gradedAt: string;
             /** Format: uuid */
@@ -1291,12 +1374,87 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        ExtracurricularScoreDto: {
+            classroomCode: string | null;
+            description: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            /** @enum {string|null} */
+            grade: "A" | "B" | "C" | "D" | null;
+            gradeName: string | null;
+            studentGender: string | null;
+            studentName: string | null;
+            studentNis: string | null;
+            studentNisn: string | null;
+        };
+        ExtracurricularScoreInputDto: {
+            description?: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            /** @enum {string|null} */
+            grade?: "A" | "B" | "C" | "D" | null;
+        };
+        ExtracurricularScoreListResponseDto: {
+            data: components["schemas"]["ExtracurricularScoreDto"][];
+        };
+        ExtracurricularScoreSummaryDto: {
+            canManage: boolean;
+            /** Format: uuid */
+            id: string;
+            memberCount: number;
+            name: string;
+            scoredCount: number;
+        };
+        ExtracurricularScoreSummaryListResponseDto: {
+            data: components["schemas"]["ExtracurricularScoreSummaryDto"][];
+        };
+        FinalScoreItemDto: {
+            maxScore: number;
+            name: string;
+            score: number;
+            type: string;
+            weight: number;
+        };
+        FinalScoreStudentDto: {
+            assignment: number | null;
+            calculatedScore: number | null;
+            daily: number | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            final: number | null;
+            isComplete: boolean | null;
+            items: components["schemas"]["FinalScoreItemDto"][];
+            manualScore: number | null;
+            midterm: number | null;
+            predicate: string | null;
+            score: number | null;
+            studentName: string | null;
+            studentNis: string | null;
+            studentNisn: string | null;
+            /** @description Weight per assessment type; empty means equal weights */
+            typeWeights: {
+                [key: string]: number;
+            };
+        };
+        FinalScoreSubjectDto: {
+            canEditManual: boolean;
+            code: string | null;
+            name: string;
+            passingScore: number;
+            students: components["schemas"]["FinalScoreStudentDto"][];
+            /** Format: uuid */
+            subjectId: string;
+        };
         GenerateReportCardDto: {
             employeeNote?: string;
             /** Format: uuid */
             enrollmentId: string;
             isPublished?: boolean;
             rank?: number;
+        };
+        HomeroomAchievementResponseDto: {
+            name: string;
+            note: string;
         };
         HomeroomClassroomListResponseDto: {
             data: components["schemas"]["HomeroomClassroomResponseDto"][];
@@ -1316,12 +1474,14 @@ export interface components {
             students: components["schemas"]["HomeroomStudentResponseDto"][];
         };
         HomeroomExtracurricularDto: {
+            description?: string | null;
             /** @enum {string|null} */
             grade?: "A" | "B" | "C" | "D" | null;
             name: string;
             score?: number | null;
         };
         HomeroomExtracurricularResponseDto: {
+            description?: string | null;
             grade: string | null;
             name: string;
             score: number | null;
@@ -1330,6 +1490,7 @@ export interface components {
             absentDays?: number | null;
             /** @enum {string|null} */
             cleanliness?: "A" | "B" | "C" | "D" | null;
+            cocurricularNote?: string | null;
             /** @enum {string|null} */
             diligence?: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
@@ -1343,6 +1504,7 @@ export interface components {
             moralConduct?: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
             neatness?: "A" | "B" | "C" | "D" | null;
+            parentNote?: string | null;
             /** @enum {string|null} */
             promotionStatus?: "PROMOTED" | "RETAINED" | null;
             promotionTarget?: string | null;
@@ -1352,7 +1514,9 @@ export interface components {
         };
         HomeroomStudentResponseDto: {
             absentDays: number;
+            achievements: components["schemas"]["HomeroomAchievementResponseDto"][];
             cleanliness: string | null;
+            cocurricularNote?: string | null;
             diligence: string | null;
             discipline: string | null;
             enrollmentId: string;
@@ -1361,6 +1525,7 @@ export interface components {
             homeroomNote: string | null;
             moralConduct: string | null;
             neatness: string | null;
+            parentNote?: string | null;
             promotionStatus: string | null;
             promotionTarget: string | null;
             sickDays: number;
@@ -1414,6 +1579,11 @@ export interface components {
             name: string;
             subjectId: string;
         };
+        ManualScoreInputDto: {
+            /** Format: uuid */
+            enrollmentId: string;
+            score?: number | null;
+        };
         MyDashboardResponseDto: {
             /** @description Null when the caller has no employee record. */
             employee?: components["schemas"]["MyEmployeeDashboardResponseDto"] | null;
@@ -1458,12 +1628,8 @@ export interface components {
         };
         RaporFormatSettingsResponseDto: {
             conductScale: components["schemas"]["ScaleBandResponseDto"][];
-            homeroomName?: string | null;
-            homeroomNiat?: string | null;
-            principalName?: string | null;
-            principalNiat?: string | null;
-            schoolAddress?: string | null;
-            subjectScale: components["schemas"]["ScaleBandResponseDto"][];
+            printDate?: string | null;
+            printPlace?: string | null;
         };
         RdmCandidateItemDto: {
             id: string;
@@ -1538,8 +1704,13 @@ export interface components {
             /** Format: uuid */
             enrollmentId: string;
             /** Format: uuid */
+            eventId?: string | null;
+            eventName?: string | null;
+            /** Format: uuid */
             examSessionId: string;
             examTitle: string;
+            /** @description DAILY, ASSIGNMENT, MIDTERM or FINAL */
+            examType?: string | null;
             /** Format: date-time */
             gradedAt: string;
             /** Format: uuid */
@@ -1612,6 +1783,7 @@ export interface components {
         };
         ReportCardDetailResponseEnrollmentClassroomDto: {
             code?: string | null;
+            gradeName?: string | null;
             name?: string | null;
         };
         ReportCardDetailResponseEnrollmentDto: {
@@ -1692,6 +1864,7 @@ export interface components {
         };
         ReportCardResponseEnrollmentClassroomDto: {
             code?: string | null;
+            gradeName?: string | null;
             name?: string | null;
         };
         ReportCardResponseEnrollmentDto: {
@@ -1737,23 +1910,23 @@ export interface components {
             subjectId: string;
             subjectName: string;
         };
+        SaveExtracurricularScoresDto: {
+            scores: components["schemas"]["ExtracurricularScoreInputDto"][];
+        };
         SaveHomeroomDataDto: {
             students: components["schemas"]["HomeroomStudentInputDto"][];
         };
         SaveHomeroomDataResponseDto: {
             saved: number;
         };
+        SaveManualScoresDto: {
+            scores: components["schemas"]["ManualScoreInputDto"][];
+        };
         SaveRaporFormatSettingsDto: {
             conductScale: components["schemas"]["ScaleBandDto"][];
-            homeroomName?: string | null;
-            homeroomNiat?: string | null;
-            principalName?: string | null;
-            principalNiat?: string | null;
-            schoolAddress?: string | null;
-            subjectScale: components["schemas"]["ScaleBandDto"][];
-        };
-        SaveSubjectLayoutDto: {
-            entries: components["schemas"]["SubjectLayoutEntryDto"][];
+            /** Format: date */
+            printDate?: string | null;
+            printPlace?: string | null;
         };
         ScaleBandDto: {
             label: string;
@@ -1894,25 +2067,6 @@ export interface components {
             score: number | null;
             scoreId: string | null;
             studentName: string;
-        };
-        SubjectLayoutEntryDto: {
-            /** @enum {string} */
-            groupCode: "SHARIAH" | "HUMANITIES" | "NATURAL_SCIENCES" | "FLAGSHIP_PROGRAM";
-            parentLabel?: string | null;
-            sortOrder: number;
-            /** Format: uuid */
-            subjectId: string;
-        };
-        SubjectLayoutEntryResponseDto: {
-            /** @enum {string} */
-            groupCode: "SHARIAH" | "HUMANITIES" | "NATURAL_SCIENCES" | "FLAGSHIP_PROGRAM";
-            parentLabel?: string | null;
-            sortOrder: number;
-            /** Format: uuid */
-            subjectId: string;
-        };
-        SubjectLayoutResponseDto: {
-            entries: components["schemas"]["SubjectLayoutEntryResponseDto"][];
         };
         UpdateAssessmentItemDto: {
             kktp?: number | null;
@@ -2868,6 +3022,180 @@ export interface operations {
             };
         };
     };
+    ExtracurricularScoreController_list: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularScoreSummaryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularScoreController_scores: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularScoreDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularScoreController_save: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExtracurricularScoresDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularScoreDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinalScoreController_classrooms: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["HomeroomClassroomResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinalScoreController_forClassroom: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ClassFinalScoresDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinalScoreController_saveManual: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveManualScoresDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     HealthController_check: {
         parameters: {
             query?: never;
@@ -3245,64 +3573,6 @@ export interface operations {
             };
         };
     };
-    RaporFormatController_findLayout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gradeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["SubjectLayoutResponseDto"];
-                        /** @example Success */
-                        message?: string;
-                        /** @example 200 */
-                        statusCode?: number;
-                    };
-                };
-            };
-        };
-    };
-    RaporFormatController_updateLayout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gradeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveSubjectLayoutDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["SubjectLayoutResponseDto"];
-                        /** @example Success */
-                        message?: string;
-                        /** @example 200 */
-                        statusCode?: number;
-                    };
-                };
-            };
-        };
-    };
     RaporFormatController_findSettings: {
         parameters: {
             query?: never;
@@ -3354,6 +3624,42 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
+            };
+        };
+    };
+    ReportCardInternalController_averages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ReportCardAverageDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3667,42 +3973,6 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
-            };
-        };
-    };
-    ReportCardInternalController_averages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnrollmentIdsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["ReportCardAverageDto"][];
-                        /** @example Success */
-                        message?: string;
-                        /** @example 200 */
-                        statusCode?: number;
-                    };
-                };
-            };
-            /** @description Missing or invalid provisioning token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

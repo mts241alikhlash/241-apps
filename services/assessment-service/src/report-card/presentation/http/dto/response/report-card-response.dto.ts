@@ -130,6 +130,9 @@ export class ReportCardResponseEnrollmentClassroomDto {
   @ApiPropertyOptional({ type: String, nullable: true })
   code?: string | null
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  gradeName?: string | null
+
   static fromDomain(
     domain: NonNullable<
       NonNullable<ReportCardWithDetails['enrollment']>['classroom']
@@ -138,6 +141,7 @@ export class ReportCardResponseEnrollmentClassroomDto {
     const dto = new ReportCardResponseEnrollmentClassroomDto()
     dto.name = domain.name
     dto.code = domain.code
+    dto.gradeName = domain.gradeName
     return dto
   }
 }
@@ -607,6 +611,9 @@ export class ReportCardDetailResponseEnrollmentClassroomDto {
   @ApiPropertyOptional({ type: String, nullable: true })
   code?: string | null
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  gradeName?: string | null
+
   static fromDomain(
     domain: NonNullable<
       NonNullable<
@@ -617,6 +624,7 @@ export class ReportCardDetailResponseEnrollmentClassroomDto {
     const dto = new ReportCardDetailResponseEnrollmentClassroomDto()
     dto.name = domain.name
     dto.code = domain.code
+    dto.gradeName = domain.gradeName
     return dto
   }
 }

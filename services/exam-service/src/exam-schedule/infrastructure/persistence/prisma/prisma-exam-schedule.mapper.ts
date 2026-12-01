@@ -4,6 +4,7 @@ import type { ScheduleParticipant } from '../../../domain/entities/schedule-part
 
 export const SCHEDULE_INCLUDE = {
   package: { select: { title: true, subjectId: true } },
+  event: { select: { name: true } },
   activity: {
     select: {
       tokenMode: true,
@@ -26,6 +27,7 @@ export function toSchedule(row: Row): ExamSchedule {
     classroomId: row.classroomId,
     semesterId: row.semesterId,
     eventId: row.eventId,
+    eventName: row.event?.name ?? null,
     startsAt: row.startsAt,
     endsAt: row.endsAt,
     durationMinutes: row.durationMinutes,

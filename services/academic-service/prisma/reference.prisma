@@ -169,6 +169,7 @@ model CompetitionField {
   sortOrder Int       @default(0) @map("sort_order")
   isActive  Boolean   @default(true) @map("is_active")
   deletedAt DateTime? @map("deleted_at")
+  achievements StudentAchievement[]
 
   @@unique([name], where: { deletedAt: null })
   @@map("competition_fields")
@@ -180,6 +181,7 @@ model CompetitionLevel {
   sortOrder Int       @default(0) @map("sort_order")
   isActive  Boolean   @default(true) @map("is_active")
   deletedAt DateTime? @map("deleted_at")
+  achievements StudentAchievement[]
 
   @@unique([name], where: { deletedAt: null })
   @@map("competition_levels")

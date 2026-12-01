@@ -1,5 +1,6 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common'
 import type { IAcademicLookupPort } from '../../../platform/academic-lookup/academic-lookup.port.js'
+import type { IEmployeeIdentityReadPort } from '../../../platform/employee-identity/employee-identity.port.js'
 import type { IEnrollmentLookupPort } from '../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import type { IAttendanceRepository } from '../../../attendance/domain/repositories/attendance.repository.js'
 import type { IStudentScoreRepository } from '../../../assessment/domain/repositories/student-score.repository.js'
@@ -67,6 +68,7 @@ function build(
     'enr-budi': [scoreRow('enr-budi', 'mtk', 'Matematika', 90)],
   }
   const academic = {
+    findSetting: vi.fn().mockResolvedValue({ defaultPassingScore: 75 }),
     findSemester: vi.fn().mockResolvedValue({
       id: 'sem-2',
       typeName: 'Genap',
@@ -82,6 +84,8 @@ function build(
         gradeName: 'VII',
       },
     ]),
+    listAchievements: vi.fn().mockResolvedValue([]),
+    listSubjectLayout: vi.fn().mockResolvedValue([]),
     findHomeroomSupervisor:
       options.supervisor === 'fail'
         ? vi.fn().mockRejectedValue(new Error('academic down'))
@@ -94,6 +98,7 @@ function build(
             ),
   } as unknown as IAcademicLookupPort
   const profiles = {
+    findUserIdsByRole: vi.fn().mockResolvedValue([]),
     findByUserIds: vi
       .fn()
       .mockResolvedValue(
@@ -130,25 +135,20 @@ function build(
       .fn()
       .mockResolvedValue({ sick: 1, excused: 0, absent: 0 }),
   } as unknown as IAttendanceRepository
-  const raporFormat = {
-    findSubjectLayout: vi.fn().mockResolvedValue([]),
-  } as unknown as IRaporFormatRepository
   const settingsUseCase = new GetRaporFormatSettingsUseCase({
-    findSettings: vi.fn().mockResolvedValue({
-      ...defaultRaporFormatSettings(),
-      homeroomName: 'Settings Wali',
-      homeroomNiat: 'NIAT-SETTINGS',
-    }),
+    findSettings: vi.fn().mockResolvedValue(defaultRaporFormatSettings()),
   } as unknown as IRaporFormatRepository)
 
   const useCase = new BuildRaporDataUseCase(
     { ensure } as unknown as HomeroomAccessService,
     academic,
+    {
+      findNumbers: vi.fn().mockResolvedValue({ nip: '1980', nuptk: null }),
+    } as unknown as IEmployeeIdentityReadPort,
     enrollmentLookup,
     studentScores,
     records,
     attendance,
-    raporFormat,
     settingsUseCase,
     profiles,
   )
@@ -156,41 +156,28 @@ function build(
 }
 
 describe('BuildRaporDataUseCase', () => {
-  it('signs with the homeroom teacher of the class and a dash for NIAT', async () => {
+  it('signs with the homeroom teacher of the class and their NIP', async () => {
     const { useCase } = build()
 
     const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
 
-    expect(data.settings.homeroomName).toBe('Siti Aminah, S.Pd.')
-    expect(data.settings.homeroomNiat).toBeNull()
+    expect(data.signers.homeroom).toEqual({
+      name: 'Siti Aminah, S.Pd.',
+      numberLabel: 'NIP',
+      number: '1980',
+    })
   })
 
-  it('falls back to the settings homeroom name and NIAT when the class has no supervisor', async () => {
-    const { useCase } = build({ supervisor: 'none' })
+  it.each(['none', 'fail'] as const)(
+    'leaves the homeroom signature blank when the supervisor is %s',
+    async (supervisor) => {
+      const { useCase } = build({ supervisor })
 
-    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
+      const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
 
-    expect(data.settings.homeroomName).toBe('Settings Wali')
-    expect(data.settings.homeroomNiat).toBe('NIAT-SETTINGS')
-  })
-
-  it('falls back to the settings homeroom name when the supervisor lookup fails', async () => {
-    const { useCase } = build({ supervisor: 'fail' })
-
-    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
-
-    expect(data.settings.homeroomName).toBe('Settings Wali')
-    expect(data.settings.homeroomNiat).toBe('NIAT-SETTINGS')
-  })
-
-  it('falls back to the settings homeroom name when the teacher profile is missing', async () => {
-    const { useCase } = build({ profile: 'missing' })
-
-    const data = await useCase.execute(caller, CLASS_ID, 'sem-2')
-
-    expect(data.settings.homeroomName).toBe('Settings Wali')
-    expect(data.settings.homeroomNiat).toBe('NIAT-SETTINGS')
-  })
+      expect(data.signers.homeroom.name).toBeNull()
+    },
+  )
 
   it('looks up the homeroom teacher once for the whole class', async () => {
     const { useCase, academic, profiles } = build({
@@ -225,7 +212,7 @@ describe('BuildRaporDataUseCase', () => {
     expect(data.students.map((s) => s.studentName)).toEqual(['Ali', 'Budi'])
     expect(data.students[0].className).toBe('VII (Tujuh)')
     expect(data.students[0].semesterLabel).toBe('2 (Genap)')
-    expect(data.students[0].groups[0].entries[0].subject.classAverage).toBe(85)
+    expect(data.students[0].subjects[0].subject.classAverage).toBe(85)
     expect(data.students[1].rank).toBe(1)
     expect(data.students[0].absence.sickDays).toBe(1)
   })

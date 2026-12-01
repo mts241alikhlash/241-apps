@@ -9,4 +9,13 @@ export class SchoolUnitProfileResponseDto {
 
   @ApiProperty({ example: '021-1234567', nullable: true })
   phone!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  nsm!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  npsn!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  address!: string | null
 }

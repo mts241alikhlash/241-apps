@@ -16,7 +16,13 @@ export type HomeroomClassroom = HomeroomClassroomOption & {
   grade: { level: number; name: string } | null
 }
 
-export function useHomeroomClassroom() {
+type ClassroomLoader = (
+  semesterId: string,
+) => Promise<{ data?: { data?: HomeroomClassroomOption[] } }>
+
+export function useHomeroomClassroom(
+  fetchClassrooms: ClassroomLoader = homeroomApi.getClassrooms,
+) {
   const semesters = ref<Semester[]>([])
   const classrooms = ref<HomeroomClassroom[]>([])
   const selectedSemesterId = ref('')
@@ -49,12 +55,6 @@ export function useHomeroomClassroom() {
         ),
   )
 
-  const singleClassroomId = computed(() =>
-    targetClassrooms.value.length === 1
-      ? (targetClassrooms.value[0]?.id ?? '')
-      : '',
-  )
-
   async function loadSemesters() {
     const res = await semesterApi.getSemesters({
       limit: PAGINATION.REFERENCE_LIMIT,
@@ -71,7 +71,7 @@ export function useHomeroomClassroom() {
       classrooms.value = []
       return
     }
-    const res = await homeroomApi.getClassrooms(semesterId)
+    const res = await fetchClassrooms(semesterId)
     classrooms.value = (res.data?.data ?? []).map((c) => ({
       ...c,
       grade:
@@ -98,7 +98,6 @@ export function useHomeroomClassroom() {
     gradeOptions,
     classroomOptions,
     targetClassrooms,
-    singleClassroomId,
     selectedSemesterId,
     selectedGradeId,
     selectedClassroomId,

@@ -30,6 +30,7 @@ import { PrismaGradingScopeReadPort } from './infrastructure/persistence/prisma/
 import { EmployeeIdentityModule } from '../platform/employee-identity/employee-identity.module.js'
 import { ExamItemImportController } from './presentation/http/exam-item-import.controller.js'
 import { ExamItemImportUseCase } from './application/use-cases/exam-item-import/exam-item-import.use-case.js'
+import { SyncExamScoreUseCase } from './application/use-cases/sync-exam-score/sync-exam-score.use-case.js'
 import { IExamScoreRepository } from '../exam-score/domain/repositories/exam-score.repository.js'
 import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persistence/prisma/prisma-exam-score.repository.js'
 
@@ -47,6 +48,7 @@ import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persiste
       useClass: PrismaExamScoreRepository,
     },
     ExamItemImportUseCase,
+    SyncExamScoreUseCase,
     {
       provide: IAssessmentItemRepository,
       useClass: PrismaAssessmentItemRepository,
@@ -81,6 +83,8 @@ import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persiste
     },
   ],
   exports: [
+    SyncExamScoreUseCase,
+    BulkUpsertStudentScoresUseCase,
     IAssessmentItemRepository,
     IAssessmentWeightRepository,
     IStudentScoreRepository,

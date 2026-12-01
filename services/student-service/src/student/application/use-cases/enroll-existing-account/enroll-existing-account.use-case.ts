@@ -60,6 +60,13 @@ export class EnrollExistingAccountUseCase {
         birthDate: new Date(parent.birthDate),
       })),
       address: input.address,
+      childOrder: input.childOrder,
+      siblingCount: input.siblingCount,
+      previousSchoolName: input.previousSchoolName,
+      previousSchoolNpsn: input.previousSchoolNpsn,
+      previousSchoolAddress: input.previousSchoolAddress,
+      admittedAt: new Date(),
+      admittedGradeId: input.gradeId,
     })
 
     this.logger.log(

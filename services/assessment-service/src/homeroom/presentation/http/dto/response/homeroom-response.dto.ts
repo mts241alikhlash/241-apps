@@ -6,9 +6,19 @@ export class HomeroomExtracurricularResponseDto {
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: Number, nullable: true }) score!: number | null
   @ApiProperty({ type: String, nullable: true }) grade!: string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) description?:
+    string | null
+}
+
+export class HomeroomAchievementResponseDto {
+  @ApiProperty({ type: String }) name!: string
+  @ApiProperty({ type: String }) note!: string
 }
 
 export class HomeroomStudentResponseDto {
+  @ApiProperty({ type: () => [HomeroomAchievementResponseDto] })
+  achievements!: HomeroomAchievementResponseDto[]
+
   @ApiProperty({ type: String }) enrollmentId!: string
   @ApiPropertyOptional({ type: String, nullable: true }) studentName!:
     string | null
@@ -26,6 +36,10 @@ export class HomeroomStudentResponseDto {
   @ApiProperty({ type: Number }) excusedDays!: number
   @ApiProperty({ type: Number }) absentDays!: number
   @ApiProperty({ type: String, nullable: true }) homeroomNote!: string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) cocurricularNote?:
+    string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) parentNote?:
+    string | null
   @ApiProperty({ type: String, nullable: true }) promotionStatus!: string | null
   @ApiProperty({ type: String, nullable: true }) promotionTarget!: string | null
 
@@ -36,6 +50,7 @@ export class HomeroomStudentResponseDto {
     dto.enrollmentId = domain.enrollmentId
     dto.studentName = domain.studentName
     dto.studentNis = domain.studentNis
+    dto.achievements = domain.achievements.map((item) => ({ ...item }))
     dto.extracurriculars = domain.extracurriculars.map((item) => ({ ...item }))
     dto.worshipConduct = domain.worshipConduct
     dto.moralConduct = domain.moralConduct
@@ -47,6 +62,8 @@ export class HomeroomStudentResponseDto {
     dto.excusedDays = domain.excusedDays
     dto.absentDays = domain.absentDays
     dto.homeroomNote = domain.homeroomNote
+    dto.cocurricularNote = domain.cocurricularNote ?? null
+    dto.parentNote = domain.parentNote ?? null
     dto.promotionStatus = domain.promotionStatus
     dto.promotionTarget = domain.promotionTarget
     return dto

@@ -83,11 +83,36 @@ export interface TimetableLesson {
   order: number
   subjectName: string
   classroomCode: string
+  classroomGradeName: string | null
   employeeUserId: string | null
   room: string | null
 }
 
+export interface StudentAchievement {
+  enrollmentId: string
+  name: string
+  fieldName: string | null
+  levelName: string | null
+  rank: string | null
+}
+
+export interface SubjectPlacementRef {
+  subjectId: string
+  parentLabel: string | null
+  sortOrder: number
+}
+
+export interface ExtracurricularRoster {
+  id: string
+  name: string
+  supervisorEmployeeId: string | null
+  enrollmentIds: string[]
+}
+
 export abstract class IAcademicLookupPort {
+  abstract listExtracurricularRosters(
+    semesterId: string,
+  ): Promise<ExtracurricularRoster[]>
   abstract findSetting(): Promise<AcademicSettingSummary | null>
   abstract findPassingScores(
     queries: PassingScoreQuery[],
@@ -101,6 +126,11 @@ export abstract class IAcademicLookupPort {
     ids: string[],
   ): Promise<TeachingAssignmentDetail[]>
   abstract listSchedules(ids: string[]): Promise<ScheduleRef[]>
+  abstract findTeachingAssignmentId(
+    classroomId: string,
+    subjectId: string,
+    semesterId: string,
+  ): Promise<string | null>
   abstract listTeachingAssignmentsByEmployee(
     employeeId: string,
     semesterId: string,
@@ -134,5 +164,10 @@ export abstract class IAcademicLookupPort {
   abstract findSemester(id: string): Promise<SemesterSummary | null>
   abstract findClassroom(id: string): Promise<ClassroomSummary | null>
   abstract listClassrooms(ids: string[]): Promise<ClassroomSummary[]>
+  abstract listSubjectLayout(gradeId: string): Promise<SubjectPlacementRef[]>
+  abstract listAchievements(
+    semesterId: string,
+    enrollmentIds: string[],
+  ): Promise<StudentAchievement[]>
   abstract listSemesters(ids: string[]): Promise<SemesterSummary[]>
 }

@@ -163,6 +163,9 @@ export class PublishScoresUseCase {
         schedule.kind === 'MAKEUP'
           ? `${schedule.packageTitle} (Susulan)`
           : (schedule.packageTitle ?? ''),
+      eventId: schedule.eventId,
+      eventName: schedule.eventName ?? null,
+      examType: schedule.type,
       rawScore,
       maxScore,
       score: maxScore > 0 ? Math.round((rawScore / maxScore) * 10000) / 100 : 0,

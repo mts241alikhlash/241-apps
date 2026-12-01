@@ -1,7 +1,7 @@
+import type { Signer } from '../../../homeroom/application/services/resolve-signers.js'
 import type {
   RaporPrintData,
   PrintedStudent,
-  PrintedSubject,
 } from '../../domain/rapor-format.types.js'
 
 function escapeHtml(value: string | number | null | undefined): string {
@@ -18,62 +18,61 @@ function dash(value: string | number | null | undefined): string {
     : escapeHtml(value)
 }
 
-function subjectRow(
-  number: number,
-  subject: PrintedSubject,
-  letter: string | null,
-): string {
-  const label = letter
-    ? `${letter}. ${escapeHtml(subject.name)}`
-    : escapeHtml(subject.name)
-  return `<td class="center">${number}</td>
+function subjectRows(student: PrintedStudent): string {
+  let previousParent: string | null = null
+  return student.subjects
+    .map((entry) => {
+      const { subject } = entry
+      const heading =
+        entry.parentLabel !== null && entry.parentLabel !== previousParent
+          ? `<tr><td class="center">${entry.number}</td><td colspan="4" class="parent">${escapeHtml(entry.parentLabel)}</td></tr>`
+          : ''
+      previousParent = entry.parentLabel
+      const label = entry.letter
+        ? `${entry.letter}. ${escapeHtml(subject.name)}`
+        : escapeHtml(subject.name)
+      return `${heading}<tr><td class="center">${entry.letter ? '' : entry.number}</td>
             <td>${label}</td>
             <td class="center">${Math.round(subject.score)}</td>
             <td>${escapeHtml(subject.words)}</td>
-            <td class="center">${subject.classAverage === null ? '-' : subject.classAverage.toFixed(2)}</td>`
-}
-
-function subjectRows(student: PrintedStudent): string {
-  let number = 0
-  return student.groups
-    .map((group) => {
-      const cells: string[] = []
-      let previousParent: string | null = null
-      for (const entry of group.entries) {
-        if (
-          entry.parentLabel !== null &&
-          entry.parentLabel !== previousParent
-        ) {
-          cells.push(
-            `<td colspan="5" class="parent">${escapeHtml(entry.parentLabel)}</td>`,
-          )
-        }
-        previousParent = entry.parentLabel
-        number += 1
-        cells.push(subjectRow(number, entry.subject, entry.letter))
-      }
-      const heading = `<td class="center group" rowspan="${cells.length}">${escapeHtml(group.heading)}</td>`
-      return cells
-        .map((cell, index) => `<tr>${index === 0 ? heading : ''}${cell}</tr>`)
-        .join('')
+            <td class="center">${subject.classAverage === null ? '-' : subject.classAverage.toFixed(2)}</td></tr>`
     })
     .join('')
 }
 
+const formatPrintDate = (value: string): string =>
+  new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(value))
+
+const signature = (role: string, signer: Signer): string =>
+  `${role}<br>${signer.numberLabel}: ${dash(signer.number)}<br><br><br><b>${dash(signer.name)}</b>`
+
 function studentPage(student: PrintedStudent, data: RaporPrintData): string {
   const { settings } = data
+  const achievements = student.achievements?.length
+    ? student.achievements
+        .map(
+          (item, index) =>
+            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td>${escapeHtml(item.note)}</td></tr>`,
+        )
+        .join('')
+    : `<tr><td colspan="3" class="center"><i>Tidak ada data</i></td></tr>`
   const extracurriculars = student.extracurriculars.length
     ? student.extracurriculars
         .map(
           (item, index) =>
-            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td>${dash(item.predicate)}</td></tr>`,
+            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td class="center">${dash(item.predicate)}</td><td>${item.description ? escapeHtml(item.description) : '-'}</td></tr>`,
         )
         .join('')
-    : `<tr><td colspan="3" class="center"><i>Tidak ada data</i></td></tr>`
+    : `<tr><td colspan="4" class="center"><i>Tidak ada data</i></td></tr>`
   const personality = student.personality
     .map(
       (item, index) =>
-        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td class="center">${dash(item.letter)}</td></tr>`,
+        `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.aspect)}</td><td>${escapeHtml(item.description)}</td><td class="center">${dash(item.letter)}</td></tr>`,
     )
     .join('')
 
@@ -91,27 +90,36 @@ function studentPage(student: PrintedStudent, data: RaporPrintData): string {
       <table class="grid">
         <thead>
           <tr>
-            <th>Bidang Kajian</th><th>No.</th><th>Mata Pelajaran</th>
+            <th>No.</th><th>Mata Pelajaran</th>
             <th>Nilai Angka</th><th>Nilai Huruf</th><th>Nilai Rata-rata Kelas</th>
           </tr>
         </thead>
         <tbody>${subjectRows(student)}</tbody>
         <tfoot>
-          <tr><td colspan="3" class="right">Jumlah Nilai</td><td class="center">${student.total.toFixed(2)}</td><td></td><td></td></tr>
-          <tr><td colspan="3" class="right">Nilai Rata-rata</td><td class="center">${student.average === null ? '-' : student.average.toFixed(2)}</td><td></td><td></td></tr>
-          <tr><td colspan="3" class="right">Peringkat No.</td><td class="center">${student.rank ?? '-'} dari ${student.classSize}</td><td></td><td></td></tr>
+          <tr><td colspan="2" class="right">Jumlah Nilai</td><td class="center">${student.total.toFixed(2)}</td><td></td><td></td></tr>
+          <tr><td colspan="2" class="right">Nilai Rata-rata</td><td class="center">${student.average === null ? '-' : student.average.toFixed(2)}</td><td></td><td></td></tr>
+          <tr><td colspan="2" class="right">Peringkat No.</td><td class="center">${student.rank ?? '-'} dari ${student.classSize}</td><td></td><td></td></tr>
         </tfoot>
       </table>
 
+      <h3>Kokurikuler</h3>
+      <div class="note">${student.cocurricularNote ? escapeHtml(student.cocurricularNote) : '-'}</div>
+
       <h3>Kegiatan Ekstrakurikuler</h3>
       <table class="grid small">
-        <thead><tr><th>No.</th><th>Jenis Kegiatan</th><th>Keterangan</th></tr></thead>
+        <thead><tr><th>No.</th><th>Jenis Kegiatan</th><th>Predikat</th><th>Keterangan</th></tr></thead>
         <tbody>${extracurriculars}</tbody>
+      </table>
+
+      <h3>Prestasi</h3>
+      <table class="grid small">
+        <thead><tr><th>No.</th><th>Jenis Prestasi</th><th>Keterangan</th></tr></thead>
+        <tbody>${achievements}</tbody>
       </table>
 
       <h3>Kepribadian</h3>
       <table class="grid small">
-        <thead><tr><th>No.</th><th>Aspek</th><th>Predikat</th></tr></thead>
+        <thead><tr><th>No.</th><th>Aspek</th><th>Keterangan</th><th>Predikat</th></tr></thead>
         <tbody>${personality}</tbody>
       </table>
 
@@ -125,16 +133,19 @@ function studentPage(student: PrintedStudent, data: RaporPrintData): string {
       <h3>Catatan Wali Kelas</h3>
       <div class="note">${dash(student.homeroomNote)}</div>
 
+      <h3>Tanggapan Orang Tua/Wali</h3>
+      <div class="note">${student.parentNote ? escapeHtml(student.parentNote) : '&nbsp;<br><br>'}</div>
+
       ${student.promotion ? `<p class="promotion">Keterangan Kenaikan Kelas: ${escapeHtml(student.promotion)}</p>` : ''}
 
       <table class="signatures">
         <tr>
           <td>Orang Tua/Wali<br><br><br><br>……………………………</td>
-          <td>Mudir<br>NIAT: ${dash(settings.principalNiat)}<br><br><br><b>${dash(settings.principalName)}</b></td>
-          <td>Wali Kelas<br>NIAT: ${dash(settings.homeroomNiat)}<br><br><br><b>${dash(settings.homeroomName)}</b></td>
+          <td>${signature('Kepala Madrasah', data.signers.principal)}</td>
+          <td>${signature('Wali Kelas', data.signers.homeroom)}</td>
         </tr>
       </table>
-      <p class="place">${escapeHtml(settings.schoolAddress ?? '')}, ……………………</p>
+      <p class="place">${escapeHtml(settings.printPlace ?? '……………')}, ${settings.printDate ? formatPrintDate(settings.printDate) : '……………………'}</p>
     </section>`
 }
 

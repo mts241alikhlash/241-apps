@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, ref, useId, watch } from 'vue'
 import { Printer } from '@lucide/vue'
 import { toast } from 'vue-sonner'
@@ -373,7 +374,7 @@ function submit() {
                 :key="grade"
                 :value="grade"
               >
-                {{ grade }}
+                {{ gradeText(grade) }}
               </SelectItem>
             </SelectContent>
           </Select>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { toast } from 'vue-sonner'
@@ -100,7 +101,7 @@ const columns: ColumnDef<Row>[] = [
     id: 'grade',
     header: 'Tingkat',
     meta: { align: 'center', mobileLabel: 'Tingkat' },
-    cell: ({ row }) => row.original.gradeName ?? '-',
+    cell: ({ row }) => gradeText(row.original.gradeName),
   },
   {
     id: 'class',

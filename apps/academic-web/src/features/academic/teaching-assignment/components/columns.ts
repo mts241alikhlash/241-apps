@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -21,6 +22,11 @@ export const createTeachingAssignmentColumns = (
     id: 'subject',
     header: 'Mata Pelajaran',
     cell: ({ row }) => row.original.subject?.name ?? '-',
+  },
+  {
+    id: 'grade',
+    header: 'Tingkat',
+    cell: ({ row }) => gradeText(row.original.classroom?.grade?.name),
   },
   {
     id: 'classroom',

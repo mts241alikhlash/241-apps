@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
@@ -86,7 +87,7 @@ async function load(): Promise<void> {
     if (room.grade !== undefined && room.grade !== null) {
       seen.set(room.gradeId, {
         id: room.gradeId,
-        label: room.grade.name,
+        label: gradeText(room.grade.name),
       })
     }
   }

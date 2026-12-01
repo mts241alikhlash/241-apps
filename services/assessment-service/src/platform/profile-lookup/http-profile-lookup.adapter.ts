@@ -19,6 +19,32 @@ export class HttpProfileLookupAdapter extends IProfileLookupPort {
     super()
   }
 
+  async findUserIdsByRole(roleCode: string): Promise<string[]> {
+    const base = this.config.get<string>('IDENTITY_SERVICE_URL')
+    const token = this.config.get<string>('PROVISIONING_SERVICE_TOKEN')
+    if (!base || !token) {
+      throw new ServiceUnavailableException(
+        'identity-service is not configured, so no role holder can be resolved.',
+      )
+    }
+    const response = await fetch(
+      `${base.replace(/\/+$/, '')}/profiles/by-role/${encodeURIComponent(roleCode)}`,
+      {
+        headers: { 'x-provisioning-token': token },
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      },
+    )
+    const body = (await response.json().catch(() => null)) as {
+      data?: unknown
+    } | null
+    if (!response.ok || !Array.isArray(body?.data)) {
+      throw new ServiceUnavailableException(
+        'The identity service could not list the role holders.',
+      )
+    }
+    return body.data.filter((id): id is string => typeof id === 'string')
+  }
+
   async findByUserIds(userIds: string[]): Promise<ProfileSummary[]> {
     if (userIds.length === 0) return []
 

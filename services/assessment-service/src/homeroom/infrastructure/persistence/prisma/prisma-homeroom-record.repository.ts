@@ -28,6 +28,7 @@ function parseExtracurriculars(value: unknown): Extracurricular[] {
     name: typeof item.name === 'string' ? item.name : '',
     score: typeof item.score === 'number' ? item.score : null,
     grade: asPredicate(typeof item.grade === 'string' ? item.grade : null),
+    description: typeof item.description === 'string' ? item.description : null,
   }))
 }
 
@@ -45,6 +46,8 @@ function toEntity(row: HomeroomRecord): HomeroomRecordEntity {
     excusedDays: row.excusedDays,
     absentDays: row.absentDays,
     homeroomNote: row.homeroomNote,
+    cocurricularNote: row.cocurricularNote,
+    parentNote: row.parentNote,
     promotionStatus: asPromotion(row.promotionStatus),
     promotionTarget: row.promotionTarget,
   }
@@ -81,6 +84,8 @@ export class PrismaHomeroomRecordRepository extends IHomeroomRecordRepository {
           excusedDays: record.excusedDays,
           absentDays: record.absentDays,
           homeroomNote: record.homeroomNote,
+          cocurricularNote: record.cocurricularNote ?? null,
+          parentNote: record.parentNote ?? null,
           promotionStatus: record.promotionStatus,
           promotionTarget: record.promotionTarget,
         }

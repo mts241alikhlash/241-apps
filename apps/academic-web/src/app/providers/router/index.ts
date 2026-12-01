@@ -18,6 +18,9 @@ import { semesterRoutes } from '@/features/academic/semester'
 import { subjectRoutes } from '@/features/academic/subject'
 import { teachingAssignmentRoutes } from '@/features/academic/teaching-assignment'
 import { timeSlotRoutes } from '@/features/academic/time-slot'
+import { extracurricularRoutes } from '@/features/academic/extracurricular'
+import { achievementRoutes } from '@/features/academic/achievement'
+import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
 import { academicInfoRoutes } from '@/features/academic/academic-info'
 import { academicCalendarTypeRoutes } from '@/features/academic/academic-calendar-type'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
@@ -43,6 +46,9 @@ const router = createRouter({
         ...subjectRoutes,
         ...teachingAssignmentRoutes,
         ...timeSlotRoutes,
+        ...extracurricularRoutes,
+        ...achievementRoutes,
+        ...subjectLayoutRoutes,
         ...lessonRoutes,
         ...scheduleRoutes,
         ...academicCalendarRoutes,

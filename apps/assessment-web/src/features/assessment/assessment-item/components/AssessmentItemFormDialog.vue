@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, toRefs } from 'vue'
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment/types'
@@ -94,7 +95,9 @@ const gradeOptions = computed(() => {
     if (!assignedClassroomIds.value.has(classroom.id)) continue
     const id = gradeIdOf(classroom)
     if (!id || grades.has(id)) continue
-    const label = classroom.grade?.name ?? classroom.classroomLevel?.name ?? '-'
+    const label = gradeText(
+      classroom.grade?.name ?? classroom.classroomLevel?.name,
+    )
     const level = classroom.grade?.level ?? classroom.classroomLevel?.level ?? 0
     grades.set(id, { value: id, label, level })
   }

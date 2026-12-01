@@ -66,6 +66,7 @@ export interface TimetableLessonRow {
   order: number
   subjectName: string
   classroomCode: string
+  classroomGradeName: string
 
   employeeUserId: string | null
   room: string | null

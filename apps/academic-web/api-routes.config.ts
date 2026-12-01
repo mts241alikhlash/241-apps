@@ -19,6 +19,9 @@ export const SERVICE_PREFIXES = {
   ],
 
   academic: [
+    '/extracurriculars',
+    '/achievements',
+    '/subject-layouts',
     '/academic-settings',
     '/academic-years',
     '/academic-calendars',

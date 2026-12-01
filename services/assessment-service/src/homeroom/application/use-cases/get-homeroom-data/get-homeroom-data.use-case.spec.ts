@@ -47,6 +47,15 @@ function build(options: {
       academicYearName: '2026/2027',
     }),
     supervisesClassroom,
+    listAchievements: vi.fn().mockResolvedValue([
+      {
+        enrollmentId: 'enr-1',
+        name: 'Juara MTQ',
+        fieldName: 'Keagamaan',
+        levelName: 'Kabupaten',
+        rank: 'Juara 1',
+      },
+    ]),
   } as unknown as IAcademicLookupPort
   const employees = {
     findEmployeeIdByUserId: vi.fn().mockResolvedValue('emp-1'),
@@ -147,5 +156,16 @@ describe('GetHomeroomDataUseCase', () => {
       useCase.execute(caller, 'class-8b', 'sem-1'),
     ).rejects.toBeInstanceOf(ForbiddenException)
     expect(records.findByEnrollmentIds).not.toHaveBeenCalled()
+  })
+
+  it('attaches the achievements of the term to their student', async () => {
+    const { useCase } = build({})
+
+    const result = await useCase.execute(caller, 'class-7a', 'sem-1')
+
+    expect(result.students[0]?.achievements).toEqual([
+      { name: 'Juara MTQ', note: 'Juara 1 · Kabupaten · Keagamaan' },
+    ])
+    expect(result.students[1]?.achievements).toEqual([])
   })
 })

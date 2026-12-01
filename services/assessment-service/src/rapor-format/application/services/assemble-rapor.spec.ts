@@ -1,7 +1,4 @@
-import {
-  DEFAULT_CONDUCT_SCALE,
-  DEFAULT_SUBJECT_SCALE,
-} from '../../constants/rapor-format.constants.js'
+import { DEFAULT_CONDUCT_SCALE } from '../../constants/rapor-format.constants.js'
 import type {
   RaporFormatSettings,
   RaporStudentInput,
@@ -10,12 +7,8 @@ import { assembleRapor, type AssembleContext } from './assemble-rapor.js'
 import { emptyHomeroomRecordValues } from '../../../homeroom/domain/homeroom-record.types.js'
 
 const settings: RaporFormatSettings = {
-  schoolAddress: 'Jl. Contoh No. 1',
-  principalName: 'Mudir Contoh',
-  principalNiat: '001',
-  homeroomName: null,
-  homeroomNiat: null,
-  subjectScale: DEFAULT_SUBJECT_SCALE,
+  printPlace: 'Bandung',
+  printDate: '2026-12-19',
   conductScale: DEFAULT_CONDUCT_SCALE,
 }
 
@@ -24,9 +17,7 @@ const context: AssembleContext = {
   semesterLabel: '1 (Ganjil)',
   academicYearName: '2026/2027',
   isEvenSemester: false,
-  layouts: new Map([
-    ['mtk', { groupCode: 'NATURAL_SCIENCES', parentLabel: null, sortOrder: 1 }],
-  ]),
+  layouts: new Map([['mtk', { parentLabel: null, sortOrder: 1 }]]),
   settings,
 }
 
@@ -44,6 +35,8 @@ function student(
       name: subjectId,
       code: null,
       scoreValue,
+      predicate: scoreValue >= 90 ? 'A' : 'B',
+      description: scoreValue >= 90 ? 'Sangat Baik' : 'Baik',
     })),
     absence: { sickDays: 1, excusedDays: 0, absentDays: 2 },
     record: { ...emptyHomeroomRecordValues(), ...extra },
@@ -74,9 +67,10 @@ describe('assembleRapor', () => {
     expect(printed[1].rank).toBe(1)
     expect(printed[2].rank).toBe(3)
     expect(ali.classSize).toBe(3)
-    const mtk = ali.groups[0].entries[0].subject
+    const mtk = ali.subjects[0].subject
     expect(mtk.classAverage).toBe(80)
     expect(mtk.letter).toBe('B')
+    expect(mtk.predicateLabel).toBe('Baik')
     expect(mtk.words).toBe('delapan puluh')
   })
 
@@ -110,7 +104,7 @@ describe('assembleRapor', () => {
         student('ali', [['mtk', 80]], {
           extracurriculars: [
             { name: 'Pramuka', score: 88, grade: null },
-            { name: 'Silat', score: null, grade: 'C' },
+            { name: 'Silat', score: null, grade: 'C', description: 'Rajin' },
           ],
         }),
       ],
@@ -118,8 +112,42 @@ describe('assembleRapor', () => {
     )
 
     expect(printed.extracurriculars).toEqual([
-      { name: 'Pramuka', predicate: 'Baik Sekali' },
-      { name: 'Silat', predicate: 'C' },
+      { name: 'Pramuka', predicate: 'Baik', description: null },
+      { name: 'Silat', predicate: 'C', description: 'Rajin' },
+    ])
+  })
+
+  it('rates the personality on Ibadah, Akhlak and Kerajinan only', () => {
+    const [printed] = assembleRapor(
+      [
+        student('ali', [['mtk', 80]], {
+          worshipConduct: 'A',
+          moralConduct: 'B',
+          diligence: 'C',
+          discipline: 'D',
+        }),
+      ],
+      context,
+    )
+
+    expect(printed.personality).toEqual([
+      {
+        aspect: 'Ibadah',
+        description:
+          'Pelaksanaan ibadah: shalat, infaq, pengajian, dan lainnya',
+        letter: 'A',
+      },
+      {
+        aspect: 'Akhlak',
+        description:
+          'Menjaga lisan, sikap, dan perbuatan, termasuk kedisiplinan',
+        letter: 'B',
+      },
+      {
+        aspect: 'Kerajinan',
+        description: 'Pelaksanaan PR, keaktifan belajar, prestasi, dan lainnya',
+        letter: 'C',
+      },
     ])
   })
 })

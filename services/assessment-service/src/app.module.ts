@@ -24,6 +24,7 @@ import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { PermissionGuard } from '@mts241alikhlash/nest-core/access-control'
 import { PresenceLookupModule } from './platform/presence-lookup/presence-lookup.module.js'
 import { ExamScoreModule } from './exam-score/exam-score.module.js'
+import { ExtracurricularModule } from './extracurricular/extracurricular.module.js'
 import { AssessmentModule } from './assessment/assessment.module.js'
 import { AttendanceModule } from './attendance/attendance.module.js'
 import { ReportCardModule } from './report-card/report-card.module.js'
@@ -64,6 +65,7 @@ import { RaporFormatModule } from './rapor-format/rapor-format.module.js'
     StudentIdentityModule,
     AssessmentModule,
     ExamScoreModule,
+    ExtracurricularModule,
     AttendanceModule,
     ReportCardModule,
     MyDashboardModule,

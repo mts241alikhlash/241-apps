@@ -187,6 +187,33 @@ export class StudentResponseDto {
   @ApiPropertyOptional({ type: String, nullable: true })
   gradeId?: string | null
 
+  @ApiPropertyOptional({ type: Number, nullable: true })
+  childOrder?: number | null
+
+  @ApiPropertyOptional({ type: Number, nullable: true })
+  siblingCount?: number | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  previousSchoolName?: string | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  previousSchoolNpsn?: string | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  previousSchoolAddress?: string | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  admittedGradeId?: string | null
+
+  @ApiPropertyOptional({
+    enum: ['BIOLOGICAL', 'STEP', 'ADOPTED'],
+    nullable: true,
+  })
+  familyStatus?: 'BIOLOGICAL' | 'STEP' | 'ADOPTED' | null
+
+  @ApiPropertyOptional({ type: String, format: 'date-time', nullable: true })
+  admittedAt?: Date | null
+
   static fromDomain(domain: StudentWithDetails): StudentResponseDto {
     const dto = new StudentResponseDto()
     dto.user = StudentResponseUserDto.fromDomain(domain.user)
@@ -213,6 +240,14 @@ export class StudentResponseDto {
     dto.nisn = domain.nisn
     dto.status = domain.status
     dto.gradeId = domain.gradeId
+    dto.childOrder = domain.childOrder
+    dto.siblingCount = domain.siblingCount
+    dto.familyStatus = domain.familyStatus
+    dto.previousSchoolName = domain.previousSchoolName
+    dto.previousSchoolNpsn = domain.previousSchoolNpsn
+    dto.previousSchoolAddress = domain.previousSchoolAddress
+    dto.admittedAt = domain.admittedAt
+    dto.admittedGradeId = domain.admittedGradeId
     return dto
   }
 }

@@ -17,6 +17,5 @@ export type {
   StudentExportParams,
   StudentAccountUpdatePayload,
   StudentAccountEditData,
-  StudentIdentityData,
   StudentColumnActions,
 } from './types'

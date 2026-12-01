@@ -651,7 +651,7 @@ describe('ImportRdmWorkbookUseCase', () => {
       }),
     ).rejects.toThrow(
       new ForbiddenException(
-        'Hanya guru pengampu kelas dan mapel ini yang dapat memakai fitur RDM',
+        'Hanya guru pengampu mapel ini di kelas ini yang dapat mengisi template nilainya',
       ),
     )
   })

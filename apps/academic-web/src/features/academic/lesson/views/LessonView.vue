@@ -4,9 +4,10 @@ import { useRouter } from 'vue-router'
 import { DataTable } from '@mts241alikhlash/ui'
 import {
   Card,
+  CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from '@mts241alikhlash/ui/card'
 import { createLessonColumns } from '../components/columns'
 import { useLessonClassrooms } from '../composables/useLessonClassrooms'
@@ -34,15 +35,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
       gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardHeader plain>
+      <CardHeader standard>
         <CardTitle size="lg"> Jadwal Pelajaran </CardTitle>
       </CardHeader>
-      <CardContent class="p-0 sm:px-0">
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      >
         <DataTable
           :columns="tableColumns"
           :data="classrooms"
@@ -52,6 +55,7 @@ onMounted(() => {
           filter-placeholder="Cari kelas..."
         />
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 </template>

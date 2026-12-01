@@ -2,7 +2,10 @@
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
-import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
+import {
+  compareGrade,
+  gradeOfClassroom,
+} from '@/features/exam-shared/classroomName'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import { formatPrintDate, formatPrintTime } from '../format'
 import type { PrintPack, PrintSchedule } from '../types'
@@ -55,7 +58,7 @@ const rows = computed(() =>
 const grades = computed(() =>
   [...new Set(rows.value.map((item) => gradeOfClassroom(item.classroomName)))]
     .filter((grade) => grade !== '-')
-    .sort((a, b) => a.localeCompare(b, 'id', { numeric: true })),
+    .sort(compareGrade),
 )
 
 const classesOfGrade = computed(() => {

@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { FilterOption } from '@mts241alikhlash/web-shared/types/filter.types'
 
 export interface GradeRef {
@@ -12,7 +13,7 @@ export function gradeIdOf(classroom: GradeRef | undefined): string {
 }
 
 export function gradeLabelOf(classroom: GradeRef | undefined): string {
-  return classroom?.grade?.name ?? classroom?.classroomLevel?.name ?? '-'
+  return gradeText(classroom?.grade?.name ?? classroom?.classroomLevel?.name)
 }
 
 export function gradeLevelOf(classroom: GradeRef | undefined): number {

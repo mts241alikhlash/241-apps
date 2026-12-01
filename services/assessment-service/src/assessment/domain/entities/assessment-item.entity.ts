@@ -10,6 +10,7 @@ export interface AssessmentItemEntity {
   maxScore: number
   material: string | null
   kktp: number | null
+  isFinalOverride?: boolean
   deletedAt: Date | null
 }
 

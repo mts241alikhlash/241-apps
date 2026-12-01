@@ -5,8 +5,8 @@ export const ASSESSMENT_TYPE_LABELS: Record<AssessmentType, string> = {
   DAILY: 'Harian',
   ASSIGNMENT: 'Tugas',
   PRACTICAL: 'Praktikum',
-  MIDTERM: 'UTS',
-  FINAL: 'UAS',
+  MIDTERM: 'ASTS',
+  FINAL: 'ASAS',
 }
 
 export const ASSESSMENT_TYPE_ORDER: Record<AssessmentType, number> = {

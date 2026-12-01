@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -492,9 +493,9 @@ const gradeColumns = computed<ColumnDef<QuestionKeyTarget>[]>(() => [
     meta: {
       strong: true,
       mobile: 'title',
-      mobileValue: (row: QuestionKeyTarget) => row.gradeName,
+      mobileValue: (row: QuestionKeyTarget) => gradeText(row.gradeName),
     },
-    cell: ({ row }) => row.original.gradeName,
+    cell: ({ row }) => gradeText(row.original.gradeName),
   },
   {
     id: 'date',
@@ -693,7 +694,7 @@ void loadEvents()
           >
             <QuestionKeySheet
               :subject="preview.target.subjectName"
-              :grade="preview.target.gradeName"
+              :grade="gradeText(preview.target.gradeName)"
               :package-title="preview.pkg.title"
               :date="formatPrintDate(preview.target.startsAt)"
               :time-range="
@@ -725,7 +726,7 @@ void loadEvents()
           v-for="sheet in printList"
           :key="sheet.target.activityId"
           :subject="sheet.target.subjectName"
-          :grade="sheet.target.gradeName"
+          :grade="gradeText(sheet.target.gradeName)"
           :package-title="sheet.pkg.title"
           :date="formatPrintDate(sheet.target.startsAt)"
           :time-range="

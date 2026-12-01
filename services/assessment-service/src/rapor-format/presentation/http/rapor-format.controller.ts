@@ -24,33 +24,27 @@ import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
 import type { HomeroomCaller } from '../../../homeroom/application/services/homeroom-access.service.js'
 import {
   GetRaporFormatSettingsUseCase,
-  GetSubjectLayoutUseCase,
   SaveRaporFormatSettingsUseCase,
-  SaveSubjectLayoutUseCase,
 } from '../../application/use-cases/rapor-settings.use-case.js'
 import { BuildRaporDataUseCase } from '../../application/use-cases/build-rapor-data.use-case.js'
 import { ExportRaporPdfUseCase } from '../../application/use-cases/export-rapor-pdf.use-case.js'
 import {
   RaporFormatQueryDto,
   SaveRaporFormatSettingsDto,
-  SaveSubjectLayoutDto,
 } from './dto/request/rapor-format-request.dto.js'
 import {
   RaporFormatDataResponseDto,
   RaporFormatSettingsResponseDto,
-  SubjectLayoutResponseDto,
 } from './dto/response/rapor-format-response.dto.js'
 
 @ApiTags('RaporFormat')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('rapor-format')
+@Controller('report-card-formats')
 export class RaporFormatController {
   constructor(
     private readonly getSettings: GetRaporFormatSettingsUseCase,
     private readonly saveSettings: SaveRaporFormatSettingsUseCase,
-    private readonly getLayout: GetSubjectLayoutUseCase,
-    private readonly saveLayout: SaveSubjectLayoutUseCase,
     private readonly buildData: BuildRaporDataUseCase,
     private readonly exportPdf: ExportRaporPdfUseCase,
   ) {}
@@ -74,53 +68,10 @@ export class RaporFormatController {
   ): Promise<RaporFormatSettingsResponseDto> {
     return RaporFormatSettingsResponseDto.fromDomain(
       await this.saveSettings.execute({
-        schoolAddress: dto.schoolAddress ?? null,
-        principalName: dto.principalName ?? null,
-        principalNiat: dto.principalNiat ?? null,
-        homeroomName: dto.homeroomName ?? null,
-        homeroomNiat: dto.homeroomNiat ?? null,
-        subjectScale: dto.subjectScale,
+        printPlace: dto.printPlace?.trim() || null,
+        printDate: dto.printDate ?? null,
         conductScale: dto.conductScale,
       }),
-    )
-  }
-
-  @Get('grades/:gradeId/subject-layout')
-  @RequirePermissions('report-cards.read')
-  @ApiOperation({
-    summary: 'Bidang Kajian placement of the subjects of a grade',
-  })
-  @ApiParam({ name: 'gradeId', format: 'uuid' })
-  @ApiResponse({ status: 200, type: SubjectLayoutResponseDto })
-  async findLayout(
-    @Param('gradeId', ParseUUIDPipe) gradeId: string,
-  ): Promise<SubjectLayoutResponseDto> {
-    return SubjectLayoutResponseDto.fromDomain(
-      await this.getLayout.execute(gradeId),
-    )
-  }
-
-  @Put('grades/:gradeId/subject-layout')
-  @RequirePermissions('report-cards.update')
-  @ApiOperation({
-    summary: 'Replace the Bidang Kajian placement of the subjects of a grade',
-  })
-  @ApiParam({ name: 'gradeId', format: 'uuid' })
-  @ApiResponse({ status: 200, type: SubjectLayoutResponseDto })
-  async updateLayout(
-    @Param('gradeId', ParseUUIDPipe) gradeId: string,
-    @Body() dto: SaveSubjectLayoutDto,
-  ): Promise<SubjectLayoutResponseDto> {
-    return SubjectLayoutResponseDto.fromDomain(
-      await this.saveLayout.execute(
-        gradeId,
-        dto.entries.map((entry) => ({
-          subjectId: entry.subjectId,
-          groupCode: entry.groupCode,
-          parentLabel: entry.parentLabel ?? null,
-          sortOrder: entry.sortOrder,
-        })),
-      ),
     )
   }
 

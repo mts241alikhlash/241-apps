@@ -31,6 +31,7 @@ import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import {
   Table,
   TableBody,
+  TableFooter,
   TableCell,
   TableHead,
   TableHeader,
@@ -70,6 +71,7 @@ const props = withDefaults(
     pinnedColumns?: { left?: string[]; right?: string[] }
     mobile?: 'table' | 'cards'
     rowClickable?: (row: TData) => boolean
+    rowExpanded?: (row: TData) => boolean
   }>(),
   {
     page: 1,
@@ -530,67 +532,84 @@ defineExpose({ table })
             </TableRow>
           </template>
           <template v-else-if="table.getRowModel().rows?.length">
-            <TableRow
+            <template
               v-for="(row, index) in table.getRowModel().rows"
               :key="row.id"
-              :class="[
-                index % 2 === 0
-                  ? 'bg-card hover:bg-table-stripe-hover'
-                  : 'bg-table-stripe hover:bg-table-stripe-hover',
-                isRowClickable(row.original) && 'cursor-pointer',
-              ]"
-              @click="handleRowClick(row.original, $event)"
             >
-              <TableCell
-                v-for="cell in row.getVisibleCells()"
-                :key="cell.id"
-                class="px-4 py-1"
-                :style="pinStyle(cell.column)"
+              <TableRow
                 :class="[
-                  pinClass(cell.column, 'cell'),
-                  {
-                    'w-[1%] whitespace-nowrap text-center':
-                      cell.column.id === 'actions',
-                    'w-full max-w-0 overflow-hidden': (
-                      cell.column.columnDef.meta as ColumnMetaAlign
-                    )?.truncate,
-                    'w-[50px] px-4 text-center': ['no', 'select'].includes(
-                      cell.column.id,
-                    ),
-                    'text-center':
-                      (cell.column.columnDef.meta as ColumnMetaAlign)?.align ===
-                      'center',
-                    'text-right':
-                      (cell.column.columnDef.meta as ColumnMetaAlign)?.align ===
-                      'right',
-                    'text-left':
-                      (cell.column.columnDef.meta as ColumnMetaAlign)?.align ===
-                      'left',
-                    'font-medium': (
-                      cell.column.columnDef.meta as { strong?: boolean }
-                    )?.strong,
-                  },
+                  index % 2 === 0
+                    ? 'bg-card hover:bg-table-stripe-hover'
+                    : 'bg-table-stripe hover:bg-table-stripe-hover',
+                  isRowClickable(row.original) && 'cursor-pointer',
                 ]"
-                @click="
-                  ['actions', 'select'].includes(cell.column.id) &&
-                  $event.stopPropagation()
-                "
+                @click="handleRowClick(row.original, $event)"
               >
-                <div
+                <TableCell
+                  v-for="cell in row.getVisibleCells()"
+                  :key="cell.id"
+                  class="px-4 py-1"
+                  :style="pinStyle(cell.column)"
                   :class="[
-                    'w-full min-w-0',
-                    (cell.column.columnDef.meta as ColumnMetaAlign)?.truncate &&
-                      'truncate',
+                    pinClass(cell.column, 'cell'),
+                    {
+                      'w-[1%] whitespace-nowrap text-center':
+                        cell.column.id === 'actions',
+                      'w-full max-w-0 overflow-hidden': (
+                        cell.column.columnDef.meta as ColumnMetaAlign
+                      )?.truncate,
+                      'w-[50px] px-4 text-center': ['no', 'select'].includes(
+                        cell.column.id,
+                      ),
+                      'text-center':
+                        (cell.column.columnDef.meta as ColumnMetaAlign)
+                          ?.align === 'center',
+                      'text-right':
+                        (cell.column.columnDef.meta as ColumnMetaAlign)
+                          ?.align === 'right',
+                      'text-left':
+                        (cell.column.columnDef.meta as ColumnMetaAlign)
+                          ?.align === 'left',
+                      'font-medium': (
+                        cell.column.columnDef.meta as { strong?: boolean }
+                      )?.strong,
+                    },
                   ]"
-                  :title="truncateTitle(cell)"
+                  @click="
+                    ['actions', 'select'].includes(cell.column.id) &&
+                    $event.stopPropagation()
+                  "
                 >
-                  <FlexRender
-                    :render="cell.column.columnDef.cell"
-                    :props="cell.getContext()"
+                  <div
+                    :class="[
+                      'w-full min-w-0',
+                      (cell.column.columnDef.meta as ColumnMetaAlign)
+                        ?.truncate && 'truncate',
+                    ]"
+                    :title="truncateTitle(cell)"
+                  >
+                    <FlexRender
+                      :render="cell.column.columnDef.cell"
+                      :props="cell.getContext()"
+                    />
+                  </div>
+                </TableCell>
+              </TableRow>
+              <TableRow
+                v-if="rowExpanded?.(row.original)"
+                :class="index % 2 === 0 ? 'bg-card' : 'bg-table-stripe'"
+              >
+                <TableCell
+                  :colspan="row.getVisibleCells().length"
+                  class="p-2"
+                >
+                  <slot
+                    name="expanded"
+                    :row="row.original"
                   />
-                </div>
-              </TableCell>
-            </TableRow>
+                </TableCell>
+              </TableRow>
+            </template>
           </template>
           <template v-else>
             <TableRow>
@@ -603,6 +622,9 @@ defineExpose({ table })
             </TableRow>
           </template>
         </TableBody>
+        <TableFooter v-if="$slots.footer">
+          <slot name="footer" />
+        </TableFooter>
       </Table>
     </div>
 

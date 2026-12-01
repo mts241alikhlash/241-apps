@@ -15,7 +15,7 @@ describe('examPackageStore', () => {
 
     expect(store.subjectName('math')).toBe('Matematika')
     expect(store.subjectName('other')).toBe('-')
-    expect(store.gradeName('g7')).toBe('Kelas 7')
+    expect(store.gradeName('g7')).toBe('VII')
     expect(store.gradeName('g8')).toBe('VIII')
     expect(store.gradeName('other')).toBe('-')
   })
@@ -26,6 +26,6 @@ describe('examPackageStore', () => {
     store.grades = [{ id: 'g7', level: 7, name: '' }]
 
     expect(store.subjectOptions).toEqual([{ id: 'math', name: 'Matematika' }])
-    expect(store.gradeOptions).toEqual([{ id: 'g7', name: 'Kelas 7' }])
+    expect(store.gradeOptions).toEqual([{ id: 'g7', name: 'VII' }])
   })
 })

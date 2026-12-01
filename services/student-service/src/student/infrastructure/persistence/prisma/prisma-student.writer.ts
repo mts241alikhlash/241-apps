@@ -94,6 +94,13 @@ export async function enrollExistingAccountInTx(
       nisn: input.nisn,
       status: StudentStatus.ACTIVE,
       ...(input.gradeId && { gradeId: input.gradeId }),
+      childOrder: input.childOrder,
+      siblingCount: input.siblingCount,
+      previousSchoolName: input.previousSchoolName,
+      previousSchoolNpsn: input.previousSchoolNpsn,
+      previousSchoolAddress: input.previousSchoolAddress,
+      admittedAt: input.admittedAt,
+      admittedGradeId: input.admittedGradeId,
     },
   })
 

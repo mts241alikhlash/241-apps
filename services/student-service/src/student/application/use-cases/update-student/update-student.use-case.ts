@@ -37,6 +37,17 @@ export class UpdateStudentUseCase {
       nisn: input.nisn,
       gradeId: input.gradeId,
       status: input.status,
+      childOrder: input.childOrder,
+      siblingCount: input.siblingCount,
+      familyStatus: input.familyStatus,
+      previousSchoolName: input.previousSchoolName,
+      previousSchoolNpsn: input.previousSchoolNpsn,
+      previousSchoolAddress: input.previousSchoolAddress,
+      admittedAt:
+        typeof input.admittedAt === 'string'
+          ? new Date(input.admittedAt)
+          : input.admittedAt,
+      admittedGradeId: input.admittedGradeId,
     })
     this.logger.log(`Student updated: ${id}`)
     return updated

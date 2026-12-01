@@ -90,9 +90,9 @@ const queryValue = (name: string): string | null => {
   return typeof value === 'string' && value !== '' ? value : null
 }
 
-const activeSubjectId = computed(() => queryValue('mapel'))
+const activeSubjectId = computed(() => queryValue('subject'))
 const activeGradeId = computed(() =>
-  activeSubjectId.value ? queryValue('tingkat') : null,
+  activeSubjectId.value ? queryValue('grade') : null,
 )
 
 const level = computed<'subject' | 'grade' | 'classroom'>(() => {
@@ -136,7 +136,7 @@ const gradeName = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  if (level.value === 'classroom') return gradeName.value
+  if (level.value === 'classroom') return `Tingkat ${gradeName.value}`
   if (level.value === 'grade') return subjectName.value
   return 'Bobot Penilaian'
 })
@@ -249,9 +249,9 @@ const pagedRows = computed(() => {
 })
 
 const currentItemLabel = computed(() => {
-  if (level.value === 'classroom') return 'kelas'
-  if (level.value === 'grade') return 'tingkat'
-  return 'mapel'
+  if (level.value === 'classroom') return 'classroom'
+  if (level.value === 'grade') return 'grade'
+  return 'subject'
 })
 
 const searchLabel = computed(() => {
@@ -368,17 +368,19 @@ const columns = computed<ColumnDef<DrillRow>[]>(() => {
 })
 
 useBreadcrumbs(() => [
-  { title: 'Penilaian', href: '#' },
+  { title: 'Rapor', href: '#' },
   { title: 'Bobot Penilaian', href: '/assessment/weights' },
   ...(activeSubjectId.value
     ? [
         {
           title: subjectName.value,
-          href: `/assessment/weights?mapel=${activeSubjectId.value}`,
+          href: `/assessment/weights?subject=${activeSubjectId.value}`,
         },
       ]
     : []),
-  ...(activeGradeId.value ? [{ title: gradeName.value, href: '#' }] : []),
+  ...(activeGradeId.value
+    ? [{ title: `Tingkat ${gradeName.value}`, href: '#' }]
+    : []),
 ])
 
 function pushDrill(query: Record<string, string>) {
@@ -386,12 +388,12 @@ function pushDrill(query: Record<string, string>) {
 }
 
 function drillToSubject(id: string) {
-  pushDrill({ mapel: id })
+  pushDrill({ subject: id })
 }
 
 function drillToGrade(id: string) {
   if (!activeSubjectId.value) return
-  pushDrill({ mapel: activeSubjectId.value, tingkat: id })
+  pushDrill({ subject: activeSubjectId.value, grade: id })
 }
 
 function goBack() {

@@ -9,6 +9,9 @@ export interface ExamScorePayload {
   classroomId: string
   semesterId: string
   examTitle: string
+  eventId: string | null
+  eventName: string | null
+  examType: string
   rawScore: number
   maxScore: number
   score: number

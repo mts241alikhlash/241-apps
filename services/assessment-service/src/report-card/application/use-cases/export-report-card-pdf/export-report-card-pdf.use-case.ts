@@ -6,7 +6,8 @@ import {
 import { ISchoolUnitIdentityReadPort } from '../../../../platform/school-unit-identity/school-unit-identity.port.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
-import { resolveHomeroomSigner } from '../../../../homeroom/application/services/resolve-homeroom-signer.js'
+import { resolveSigners } from '../../../../homeroom/application/services/resolve-signers.js'
+import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { GetRaporFormatSettingsUseCase } from '../../../../rapor-format/application/use-cases/rapor-settings.use-case.js'
@@ -26,6 +27,7 @@ export class ExportReportCardPdfUseCase {
     private readonly schoolUnitIdentityReadPort: ISchoolUnitIdentityReadPort,
     private readonly getRaporFormatSettings: GetRaporFormatSettingsUseCase,
     private readonly academic: IAcademicLookupPort,
+    private readonly employees: IEmployeeIdentityReadPort,
     private readonly profiles: IProfileLookupPort,
   ) {}
 
@@ -49,19 +51,16 @@ export class ExportReportCardPdfUseCase {
       await this.schoolUnitIdentityReadPort.findSchoolUnitProfile()
     const schoolName = schoolUnit?.name ?? 'SIAKAD Sekolah'
     const settings = await this.getRaporFormatSettings.execute()
-    const schoolAddress = settings.schoolAddress ?? ''
+    const schoolAddress = schoolUnit?.address ?? ''
     const classroomId = reportCard.enrollment?.classroomId
     const semesterId = reportCard.enrollment?.semesterId
-    const signer =
-      classroomId && semesterId
-        ? await resolveHomeroomSigner(
-            this.academic,
-            this.profiles,
-            classroomId,
-            semesterId,
-            { name: settings.homeroomName, niat: settings.homeroomNiat },
-          )
-        : { name: settings.homeroomName, niat: settings.homeroomNiat }
+    const signers = await resolveSigners(
+      this.academic,
+      this.profiles,
+      this.employees,
+      classroomId ?? null,
+      semesterId ?? null,
+    )
 
     const subjectsData: SubjectGradeRow[] = (reportCard.subjects ?? []).map(
       (subject, index) => ({
@@ -103,10 +102,8 @@ export class ExportReportCardPdfUseCase {
       employeeNote: reportCard.employeeNote ?? reportCard.employeeNotes ?? null,
       totalAverage: reportCard.totalAverage ?? null,
       rank: reportCard.rank ?? null,
-      principalName: settings.principalName,
-      principalNiat: settings.principalNiat,
-      homeroomName: signer.name,
-      homeroomNiat: signer.niat,
+      signers,
+      printPlace: settings.printPlace,
       subjectsData,
     }
 

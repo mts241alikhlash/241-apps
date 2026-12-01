@@ -1,0 +1,1 @@
+export { subjectLayoutRoutes } from './routes'

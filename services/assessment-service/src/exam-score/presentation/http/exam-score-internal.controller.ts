@@ -41,6 +41,9 @@ export class ExamScoreInternalController {
       ...dto,
       studentName: dto.studentName ?? null,
       studentNis: dto.studentNis ?? null,
+      eventId: dto.eventId ?? null,
+      eventName: dto.eventName ?? null,
+      examType: dto.examType ?? null,
       gradedAt: new Date(dto.gradedAt),
     })
     return ExamScoreReceiptDto.of(stored.id, stored.examSessionId)

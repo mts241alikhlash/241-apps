@@ -10,7 +10,7 @@ export const assessmentWeightRoutes: RouteRecordRaw[] = [
       requiresAuth: true,
       requiredPermission: 'assessment-items.read',
       breadcrumbs: [
-        { title: 'Penilaian', href: '#' },
+        { title: 'Rapor', href: '#' },
         { title: 'Bobot Penilaian', href: '/assessment/weights' },
       ],
     },

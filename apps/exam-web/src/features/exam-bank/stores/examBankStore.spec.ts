@@ -30,8 +30,8 @@ describe('exam bank store', () => {
       'Matematika',
     ])
     expect(store.gradeOptionsFor('math').map((g) => g.name)).toEqual([
-      'Kelas 7',
-      'Kelas 8',
+      'VII',
+      'VIII',
     ])
     expect(store.gradeOptionsFor('ipa').map((g) => g.id)).toEqual(['g7'])
     expect(store.gradeOptions.map((g) => g.id)).toEqual(['g7', 'g8'])
@@ -56,7 +56,7 @@ describe('exam bank store', () => {
     ])
     expect(store.gradeOptionsFor('a').map((g) => g.name)).toEqual([
       'VII',
-      'Kelas 8',
+      'VIII',
     ])
   })
 
@@ -69,7 +69,7 @@ describe('exam bank store', () => {
     }
 
     expect(store.subjectName('math')).toBe('Matematika')
-    expect(store.gradeName('g7')).toBe('Kelas 7')
+    expect(store.gradeName('g7')).toBe('VII')
     expect(store.subjectName('ghost')).toBe('-')
     expect(store.gradeName('ghost')).toBe('-')
   })

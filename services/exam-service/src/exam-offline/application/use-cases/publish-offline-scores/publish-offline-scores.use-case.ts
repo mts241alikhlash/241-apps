@@ -152,6 +152,9 @@ export class PublishOfflineScoresUseCase {
       classroomId: schedule.classroomId,
       semesterId: schedule.semesterId,
       examTitle: `${subject.name} (${OFFLINE_KIND_LABELS[activity.offlineKind]})`,
+      eventId: schedule.eventId,
+      eventName: schedule.eventName ?? null,
+      examType: schedule.type,
       rawScore: result.rawScore,
       maxScore,
       score:

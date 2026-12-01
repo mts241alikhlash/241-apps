@@ -18,6 +18,7 @@ export interface LessonRow {
   endTime: string
   subjectName: string
   classroomCode: string | null
+  classroomGradeName: string | null
   employeeName: string | null
   room: string | null
 }

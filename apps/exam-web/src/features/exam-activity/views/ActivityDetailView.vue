@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
@@ -108,9 +109,10 @@ const scheduleColumns: ColumnDef<ScheduleRow>[] = [
     meta: {
       align: 'center',
       mobileLabel: 'Tingkat',
-      mobileValue: (row: ScheduleRow) => gradeOfClassroom(row.classroomName),
+      mobileValue: (row: ScheduleRow) =>
+        gradeText(gradeOfClassroom(row.classroomName)),
     },
-    cell: ({ row }) => gradeOfClassroom(row.original.classroomName),
+    cell: ({ row }) => gradeText(gradeOfClassroom(row.original.classroomName)),
   },
   {
     id: 'classroom',
@@ -296,7 +298,7 @@ onMounted(load)
             </div>
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Tingkat</dt>
-              <dd class="font-medium">{{ detail.gradeName ?? '-' }}</dd>
+              <dd class="font-medium">{{ gradeText(detail.gradeName) }}</dd>
             </div>
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Status</dt>

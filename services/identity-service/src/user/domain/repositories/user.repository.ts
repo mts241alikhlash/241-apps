@@ -132,6 +132,7 @@ export abstract class IUserRepository {
     input: ProvisionAccountRepositoryInput,
   ): Promise<ProvisionedAccount>
 
+  abstract findUserIdsByRole(roleCode: string): Promise<string[]>
   abstract findProfilesByUserIds(
     userIds: string[],
   ): Promise<ProfileSummaryEntity[]>

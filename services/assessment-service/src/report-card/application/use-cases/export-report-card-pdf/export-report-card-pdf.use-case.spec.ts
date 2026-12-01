@@ -7,6 +7,7 @@ import { PdfService } from '../../services/pdf.service.js'
 import { ExportReportCardPdfUseCase } from './export-report-card-pdf.use-case.js'
 import { GetRaporFormatSettingsUseCase } from '../../../../rapor-format/application/use-cases/rapor-settings.use-case.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 
 vi.mock('../../services/pdf.service.js', () => ({
@@ -22,7 +23,8 @@ describe('ExportReportCardPdfUseCase', () => {
   const mockSchoolUnitIdentityReadPort = { findSchoolUnitProfile: vi.fn() }
   const mockGetSettings = { execute: vi.fn() }
   const mockAcademic = { findHomeroomSupervisor: vi.fn() }
-  const mockProfiles = { findByUserIds: vi.fn() }
+  const mockProfiles = { findByUserIds: vi.fn(), findUserIdsByRole: vi.fn() }
+  const mockEmployees = { findNumbers: vi.fn() }
 
   const baseReportCard = {
     id: 'rap-1',
@@ -67,6 +69,7 @@ describe('ExportReportCardPdfUseCase', () => {
         { provide: GetRaporFormatSettingsUseCase, useValue: mockGetSettings },
         { provide: IAcademicLookupPort, useValue: mockAcademic },
         { provide: IProfileLookupPort, useValue: mockProfiles },
+        { provide: IEmployeeIdentityReadPort, useValue: mockEmployees },
       ],
     }).compile()
 
@@ -82,14 +85,11 @@ describe('ExportReportCardPdfUseCase', () => {
       name: 'MTs Persis 241',
       email: 'info@mts241alikhlash.sch.id',
       phone: null,
+      address: 'Jl. Contoh No. 1',
     })
     mockGetSettings.execute.mockResolvedValue({
-      schoolAddress: 'Jl. Contoh No. 1',
-      principalName: 'Mudir Contoh',
-      principalNiat: '001',
-      homeroomName: 'Wali Contoh',
-      homeroomNiat: '002',
-      subjectScale: [],
+      printPlace: 'Bandung',
+      printDate: '2026-12-19',
       conductScale: [],
     })
     mockPdfService.generatePdf.mockResolvedValue(Buffer.from('pdf'))
@@ -97,9 +97,16 @@ describe('ExportReportCardPdfUseCase', () => {
       employeeId: 'emp-siti',
       userId: 'user-siti',
     })
-    mockProfiles.findByUserIds.mockResolvedValue([
-      { userId: 'user-siti', name: 'Siti Aminah, S.Pd.' },
-    ])
+    mockProfiles.findUserIdsByRole.mockResolvedValue(['user-kepala'])
+    mockProfiles.findByUserIds.mockImplementation((ids: string[]) =>
+      Promise.resolve([
+        {
+          userId: ids[0],
+          name: ids[0] === 'user-kepala' ? 'Pak Kepala' : 'Siti Aminah, S.Pd.',
+        },
+      ]),
+    )
+    mockEmployees.findNumbers.mockResolvedValue({ nip: '1980', nuptk: null })
   })
 
   it('signs with the homeroom teacher of the class', async () => {
@@ -113,18 +120,17 @@ describe('ExportReportCardPdfUseCase', () => {
     )
     const html = mockPdfService.generatePdf.mock.calls[0][0] as string
     expect(html).toContain('Siti Aminah, S.Pd.')
-    expect(html).not.toContain('Wali Contoh')
+    expect(html).toContain('NIP: 1980')
   })
 
-  it('falls back to the settings homeroom name when the class has no supervisor', async () => {
+  it('leaves the homeroom signature blank when the class has no supervisor', async () => {
     mockRepo.findById.mockResolvedValue(baseReportCard)
     mockAcademic.findHomeroomSupervisor.mockResolvedValue(null)
 
     await useCase.execute('rap-1')
 
     const html = mockPdfService.generatePdf.mock.calls[0][0] as string
-    expect(html).toContain('Wali Contoh')
-    expect(html).toContain('002')
+    expect(html).not.toContain('Siti Aminah')
   })
 
   it('should throw NotFoundException when the report card does not exist', async () => {
@@ -199,7 +205,7 @@ describe('ExportReportCardPdfUseCase', () => {
     expect(html).toContain('Jl. Contoh No. 1')
     expect(html).not.toContain('info@mts241alikhlash.sch.id')
     expect(html).toContain('90.00')
-    expect(html).toContain('Mudir Contoh')
+    expect(html).toContain('Pak Kepala')
     expect(html).toContain('Siti Aminah, S.Pd.')
   })
 })

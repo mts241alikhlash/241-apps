@@ -1,0 +1,18 @@
+model StudentAchievement {
+  id           String            @id @default(uuid()) @db.Uuid
+  enrollmentId String            @map("enrollment_id") @db.Uuid
+  semesterId   String            @map("semester_id") @db.Uuid
+  name         String            @db.VarChar(150)
+  fieldId      String?           @map("field_id") @db.Uuid
+  levelId      String?           @map("level_id") @db.Uuid
+  rank         String?           @db.VarChar(50)
+  achievedOn   DateTime?         @map("achieved_on") @db.Date
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+  deletedAt    DateTime?         @map("deleted_at")
+  field        CompetitionField? @relation(fields: [fieldId], references: [id])
+  level        CompetitionLevel? @relation(fields: [levelId], references: [id])
+
+  @@index([semesterId, enrollmentId])
+  @@map("student_achievements")
+}

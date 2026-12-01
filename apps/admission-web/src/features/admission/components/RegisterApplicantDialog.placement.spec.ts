@@ -73,7 +73,7 @@ describe('RegisterApplicantDialog placement', () => {
     expect(wrapper.text()).toContain('Tingkat Kelas yang Dituju')
     const options = wrapper.findAll('option').map((option) => option.text())
     expect(options).toEqual(
-      expect.arrayContaining(['Siswa baru', 'Pindahan', 'Kelas 7', 'Kelas 8']),
+      expect.arrayContaining(['Siswa baru', 'Pindahan', 'VII', 'VIII']),
     )
   })
 

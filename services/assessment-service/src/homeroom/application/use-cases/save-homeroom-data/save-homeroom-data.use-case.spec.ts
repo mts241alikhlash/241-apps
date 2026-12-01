@@ -60,6 +60,8 @@ const payload: SaveHomeroomDataInput = {
       worshipConduct: 'A',
       sickDays: 1,
       homeroomNote: 'Rajin',
+      cocurricularNote: 'Aktif projek',
+      parentNote: 'Siap membimbing',
       promotionStatus: 'PROMOTED',
       promotionTarget: 'VIII',
     }),

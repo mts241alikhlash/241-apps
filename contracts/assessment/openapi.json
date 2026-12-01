@@ -1514,6 +1514,189 @@
         ]
       }
     },
+    "/extracurricular-scores": {
+      "get": {
+        "operationId": "ExtracurricularScoreController_list",
+        "parameters": [
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExtracurricularScoreSummaryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Extracurriculars of a term with member and scored counts, and whether the caller may fill them",
+        "tags": [
+          "Extracurricular Scores"
+        ]
+      }
+    },
+    "/extracurricular-scores/{id}": {
+      "get": {
+        "operationId": "ExtracurricularScoreController_scores",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExtracurricularScoreDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Members of an extracurricular with their scores",
+        "tags": [
+          "Extracurricular Scores"
+        ]
+      },
+      "put": {
+        "operationId": "ExtracurricularScoreController_save",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExtracurricularScoresDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExtracurricularScoreDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save member scores; only the supervisor or extracurricular-scores.manage-all; the rapor data of each student follows",
+        "tags": [
+          "Extracurricular Scores"
+        ]
+      }
+    },
     "/attendances/suggestions": {
       "get": {
         "operationId": "AttendanceController_suggestions",
@@ -2288,7 +2471,7 @@
         ]
       }
     },
-    "/rapors": {
+    "/student-report-cards": {
       "get": {
         "operationId": "ReportCardController_findAll",
         "parameters": [
@@ -2416,7 +2599,7 @@
         ]
       }
     },
-    "/rapors/me": {
+    "/student-report-cards/me": {
       "get": {
         "operationId": "ReportCardController_findMine",
         "parameters": [
@@ -2544,7 +2727,7 @@
         ]
       }
     },
-    "/rapors/me/{id}/detail": {
+    "/student-report-cards/me/{id}/detail": {
       "get": {
         "operationId": "ReportCardController_findMyDetail",
         "parameters": [
@@ -2594,7 +2777,7 @@
         ]
       }
     },
-    "/rapors/{id}/detail": {
+    "/student-report-cards/{id}/detail": {
       "get": {
         "operationId": "ReportCardController_findDetail",
         "parameters": [
@@ -2644,7 +2827,7 @@
         ]
       }
     },
-    "/rapors/{id}": {
+    "/student-report-cards/{id}": {
       "get": {
         "operationId": "ReportCardController_findOne",
         "parameters": [
@@ -2780,7 +2963,7 @@
         ]
       }
     },
-    "/rapors/generate": {
+    "/student-report-cards/generate": {
       "post": {
         "operationId": "ReportCardController_generate",
         "parameters": [],
@@ -2830,7 +3013,7 @@
         ]
       }
     },
-    "/rapors/generate/bulk": {
+    "/student-report-cards/generate/bulk": {
       "post": {
         "description": "Published cards are left untouched and reported as skipped, so one issued report does not block the rest of the class.",
         "operationId": "ReportCardController_bulkGenerate",
@@ -2881,7 +3064,7 @@
         ]
       }
     },
-    "/rapors/{id}/publish": {
+    "/student-report-cards/{id}/publish": {
       "patch": {
         "operationId": "ReportCardController_publish",
         "parameters": [
@@ -2931,7 +3114,7 @@
         ]
       }
     },
-    "/rapors/{id}/export": {
+    "/student-report-cards/{id}/export": {
       "get": {
         "operationId": "ReportCardController_exportPdf",
         "parameters": [
@@ -2961,7 +3144,7 @@
         ]
       }
     },
-    "/rapor-format/settings": {
+    "/report-card-formats/settings": {
       "get": {
         "operationId": "RaporFormatController_findSettings",
         "parameters": [],
@@ -3049,115 +3232,7 @@
         ]
       }
     },
-    "/rapor-format/grades/{gradeId}/subject-layout": {
-      "get": {
-        "operationId": "RaporFormatController_findLayout",
-        "parameters": [
-          {
-            "name": "gradeId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Success"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/SubjectLayoutResponseDto"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Bidang Kajian placement of the subjects of a grade",
-        "tags": [
-          "RaporFormat"
-        ]
-      },
-      "put": {
-        "operationId": "RaporFormatController_updateLayout",
-        "parameters": [
-          {
-            "name": "gradeId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveSubjectLayoutDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Success"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/SubjectLayoutResponseDto"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Replace the Bidang Kajian placement of the subjects of a grade",
-        "tags": [
-          "RaporFormat"
-        ]
-      }
-    },
-    "/rapor-format/classrooms/{classroomId}/data": {
+    "/report-card-formats/classrooms/{classroomId}/data": {
       "get": {
         "operationId": "RaporFormatController_findClassData",
         "parameters": [
@@ -3217,7 +3292,7 @@
         ]
       }
     },
-    "/rapor-format/classrooms/{classroomId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/pdf": {
       "get": {
         "operationId": "RaporFormatController_classPdf",
         "parameters": [
@@ -3277,7 +3352,7 @@
         ]
       }
     },
-    "/rapor-format/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
       "get": {
         "operationId": "RaporFormatController_studentPdf",
         "parameters": [
@@ -4067,6 +4142,179 @@
         "summary": "Save homeroom rapor data of a class (replaces each listed student record)",
         "tags": [
           "Homeroom"
+        ]
+      }
+    },
+    "/final-scores/classrooms": {
+      "get": {
+        "operationId": "FinalScoreController_classrooms",
+        "parameters": [
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HomeroomClassroomResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Classrooms whose final scores the caller may see: all of them for admins, else the homeroom class and the taught classes",
+        "tags": [
+          "Final Scores"
+        ]
+      }
+    },
+    "/final-scores/classrooms/{classroomId}": {
+      "get": {
+        "operationId": "FinalScoreController_forClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ClassFinalScoresDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Final score of every subject of a class, with its daily, assignment, ASTS and ASAS averages; a subject teacher sees only their subjects",
+        "tags": [
+          "Final Scores"
+        ]
+      }
+    },
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/manual": {
+      "put": {
+        "operationId": "FinalScoreController_saveManual",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveManualScoresDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or clear (null) the manual final score of a subject, which replaces the calculated one",
+        "tags": [
+          "Final Scores"
         ]
       }
     }
@@ -5203,6 +5451,18 @@
           "examTitle": {
             "type": "string"
           },
+          "eventId": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventName": {
+            "type": "string",
+            "nullable": true
+          },
+          "examType": {
+            "type": "string",
+            "nullable": true
+          },
           "rawScore": {
             "type": "number"
           },
@@ -5231,6 +5491,9 @@
           "classroomName",
           "semesterId",
           "examTitle",
+          "eventId",
+          "eventName",
+          "examType",
           "rawScore",
           "maxScore",
           "score",
@@ -5308,6 +5571,22 @@
             "type": "string",
             "maxLength": 200
           },
+          "eventId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "eventName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "examType": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20,
+            "description": "DAILY, ASSIGNMENT, MIDTERM or FINAL"
+          },
           "rawScore": {
             "type": "number",
             "minimum": 0
@@ -5357,6 +5636,162 @@
         "required": [
           "id",
           "examSessionId"
+        ]
+      },
+      "ExtracurricularScoreSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "memberCount": {
+            "type": "number"
+          },
+          "scoredCount": {
+            "type": "number"
+          },
+          "canManage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "memberCount",
+          "scoredCount",
+          "canManage"
+        ]
+      },
+      "ExtracurricularScoreSummaryListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularScoreSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ExtracurricularScoreDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNisn": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentGender": {
+            "type": "string",
+            "nullable": true
+          },
+          "classroomCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "grade": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentName",
+          "studentNis",
+          "studentNisn",
+          "studentGender",
+          "classroomCode",
+          "gradeName",
+          "grade",
+          "description"
+        ]
+      },
+      "ExtracurricularScoreListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularScoreDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ExtracurricularScoreInputDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "grade": {
+            "nullable": true,
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "enrollmentId"
+        ]
+      },
+      "SaveExtracurricularScoresDto": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularScoreInputDto"
+            }
+          }
+        },
+        "required": [
+          "scores"
         ]
       },
       "AttendanceSuggestionsResponseSuggestionsDto": {
@@ -5998,6 +6433,10 @@
           "code": {
             "type": "string",
             "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6342,6 +6781,10 @@
           "code": {
             "type": "string",
             "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
           }
         }
       },
@@ -6637,31 +7080,13 @@
       "RaporFormatSettingsResponseDto": {
         "type": "object",
         "properties": {
-          "schoolAddress": {
+          "printPlace": {
             "type": "string",
             "nullable": true
           },
-          "principalName": {
+          "printDate": {
             "type": "string",
             "nullable": true
-          },
-          "principalNiat": {
-            "type": "string",
-            "nullable": true
-          },
-          "homeroomName": {
-            "type": "string",
-            "nullable": true
-          },
-          "homeroomNiat": {
-            "type": "string",
-            "nullable": true
-          },
-          "subjectScale": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScaleBandResponseDto"
-            }
           },
           "conductScale": {
             "type": "array",
@@ -6671,7 +7096,6 @@
           }
         },
         "required": [
-          "subjectScale",
           "conductScale"
         ]
       },
@@ -6706,37 +7130,15 @@
       "SaveRaporFormatSettingsDto": {
         "type": "object",
         "properties": {
-          "schoolAddress": {
+          "printPlace": {
             "type": "string",
             "nullable": true,
-            "maxLength": 300
+            "maxLength": 100
           },
-          "principalName": {
+          "printDate": {
             "type": "string",
             "nullable": true,
-            "maxLength": 120
-          },
-          "principalNiat": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 40
-          },
-          "homeroomName": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 120
-          },
-          "homeroomNiat": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 40
-          },
-          "subjectScale": {
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScaleBandDto"
-            }
+            "format": "date"
           },
           "conductScale": {
             "maxItems": 12,
@@ -6747,99 +7149,7 @@
           }
         },
         "required": [
-          "subjectScale",
           "conductScale"
-        ]
-      },
-      "SubjectLayoutEntryResponseDto": {
-        "type": "object",
-        "properties": {
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "groupCode": {
-            "enum": [
-              "SHARIAH",
-              "HUMANITIES",
-              "NATURAL_SCIENCES",
-              "FLAGSHIP_PROGRAM"
-            ],
-            "type": "string"
-          },
-          "parentLabel": {
-            "type": "string",
-            "nullable": true
-          },
-          "sortOrder": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "subjectId",
-          "groupCode",
-          "sortOrder"
-        ]
-      },
-      "SubjectLayoutResponseDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SubjectLayoutEntryResponseDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
-        ]
-      },
-      "SubjectLayoutEntryDto": {
-        "type": "object",
-        "properties": {
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "groupCode": {
-            "enum": [
-              "SHARIAH",
-              "HUMANITIES",
-              "NATURAL_SCIENCES",
-              "FLAGSHIP_PROGRAM"
-            ],
-            "type": "string"
-          },
-          "parentLabel": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 120
-          },
-          "sortOrder": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 9999
-          }
-        },
-        "required": [
-          "subjectId",
-          "groupCode",
-          "sortOrder"
-        ]
-      },
-      "SaveSubjectLayoutDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SubjectLayoutEntryDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
         ]
       },
       "RaporFormatDataResponseDto": {
@@ -6965,6 +7275,11 @@
             "example": "VIII-A",
             "description": "The class being taught. Present on an employee’s row."
           },
+          "classroomGradeName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Kelas 8"
+          },
           "employeeName": {
             "type": "string",
             "nullable": true,
@@ -6983,6 +7298,7 @@
           "endTime",
           "subjectName",
           "classroomCode",
+          "classroomGradeName",
           "employeeName",
           "room"
         ]
@@ -7882,6 +8198,21 @@
           "students"
         ]
       },
+      "HomeroomAchievementResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "note"
+        ]
+      },
       "HomeroomExtracurricularResponseDto": {
         "type": "object",
         "properties": {
@@ -7895,6 +8226,10 @@
           "grade": {
             "type": "string",
             "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
@@ -7906,6 +8241,12 @@
       "HomeroomStudentResponseDto": {
         "type": "object",
         "properties": {
+          "achievements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomAchievementResponseDto"
+            }
+          },
           "enrollmentId": {
             "type": "string"
           },
@@ -7960,6 +8301,14 @@
             "type": "string",
             "nullable": true
           },
+          "cocurricularNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "parentNote": {
+            "type": "string",
+            "nullable": true
+          },
           "promotionStatus": {
             "type": "string",
             "nullable": true
@@ -7970,6 +8319,7 @@
           }
         },
         "required": [
+          "achievements",
           "enrollmentId",
           "extracurriculars",
           "worshipConduct",
@@ -8034,6 +8384,11 @@
               "D"
             ],
             "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
           }
         },
         "required": [
@@ -8134,6 +8489,16 @@
             "nullable": true,
             "maxLength": 500
           },
+          "cocurricularNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "parentNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
           "promotionStatus": {
             "nullable": true,
             "enum": [
@@ -8176,6 +8541,224 @@
         },
         "required": [
           "saved"
+        ]
+      },
+      "FinalScoreItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number"
+          },
+          "maxScore": {
+            "type": "number"
+          },
+          "weight": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "name",
+          "type",
+          "score",
+          "maxScore",
+          "weight"
+        ]
+      },
+      "FinalScoreStudentDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentNisn": {
+            "type": "string",
+            "nullable": true
+          },
+          "daily": {
+            "type": "number",
+            "nullable": true
+          },
+          "assignment": {
+            "type": "number",
+            "nullable": true
+          },
+          "midterm": {
+            "type": "number",
+            "nullable": true
+          },
+          "final": {
+            "type": "number",
+            "nullable": true
+          },
+          "score": {
+            "type": "number",
+            "nullable": true
+          },
+          "predicate": {
+            "type": "string",
+            "nullable": true
+          },
+          "isComplete": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "manualScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "calculatedScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "typeWeights": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "description": "Weight per assessment type; empty means equal weights"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinalScoreItemDto"
+            }
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentName",
+          "studentNis",
+          "studentNisn",
+          "daily",
+          "assignment",
+          "midterm",
+          "final",
+          "score",
+          "predicate",
+          "isComplete",
+          "manualScore",
+          "calculatedScore",
+          "typeWeights",
+          "items"
+        ]
+      },
+      "FinalScoreSubjectDto": {
+        "type": "object",
+        "properties": {
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "passingScore": {
+            "type": "number"
+          },
+          "canEditManual": {
+            "type": "boolean"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinalScoreStudentDto"
+            }
+          }
+        },
+        "required": [
+          "subjectId",
+          "name",
+          "code",
+          "passingScore",
+          "canEditManual",
+          "students"
+        ]
+      },
+      "ClassFinalScoresDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FinalScoreSubjectDto"
+            }
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "subjects"
+        ]
+      },
+      "ClassFinalScoresResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ClassFinalScoresDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ManualScoreInputDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "score": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "enrollmentId"
+        ]
+      },
+      "SaveManualScoresDto": {
+        "type": "object",
+        "properties": {
+          "scores": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManualScoreInputDto"
+            }
+          }
+        },
+        "required": [
+          "scores"
         ]
       }
     }

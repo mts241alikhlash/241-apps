@@ -13,7 +13,10 @@ import {
   SupervisedClassroom,
   TeachingAssignmentDetail,
   TeachingLoad,
+  StudentAchievement,
+  SubjectPlacementRef,
   TimetableLesson,
+  ExtracurricularRoster,
 } from './academic-lookup.port.js'
 
 const URL_KEY = 'ACADEMIC_SERVICE_URL'
@@ -92,6 +95,45 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
       { ids },
     )
     return this.parseList(data, toTeachingAssignment)
+  }
+
+  async listExtracurricularRosters(
+    semesterId: string,
+  ): Promise<ExtracurricularRoster[]> {
+    const data = await this.client.getData(
+      URL_KEY,
+      `/extracurriculars/rosters?semesterId=${encodeURIComponent(semesterId)}`,
+    )
+    return this.parseList(data, (row) =>
+      isRecord(row) &&
+      typeof row.id === 'string' &&
+      typeof row.name === 'string' &&
+      Array.isArray(row.enrollmentIds)
+        ? {
+            id: row.id,
+            name: row.name,
+            supervisorEmployeeId: asNullableString(row.supervisorEmployeeId),
+            enrollmentIds: row.enrollmentIds.filter(
+              (id): id is string => typeof id === 'string',
+            ),
+          }
+        : null,
+    )
+  }
+
+  async findTeachingAssignmentId(
+    classroomId: string,
+    subjectId: string,
+    semesterId: string,
+  ): Promise<string | null> {
+    const params = new URLSearchParams({ classroomId, subjectId, semesterId })
+    const data = await this.client.getData(
+      URL_KEY,
+      `/teaching-assignments/find?${params.toString()}`,
+    )
+    if (data === null) return null
+    if (isRecord(data) && typeof data.id === 'string') return data.id
+    return this.client.malformed(URL_KEY)
   }
 
   async listTeachingAssignmentsByEmployee(
@@ -254,6 +296,28 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     return this.client.malformed(URL_KEY)
   }
 
+  async listAchievements(
+    semesterId: string,
+    enrollmentIds: string[],
+  ): Promise<StudentAchievement[]> {
+    if (enrollmentIds.length === 0) return []
+
+    const data = await this.client.postData(
+      URL_KEY,
+      '/achievements/by-enrollments',
+      { semesterId, enrollmentIds },
+    )
+    return this.parseList(data, toAchievement)
+  }
+
+  async listSubjectLayout(gradeId: string): Promise<SubjectPlacementRef[]> {
+    const data = await this.client.getData(
+      URL_KEY,
+      `/subject-layouts/by-grade/${encodeURIComponent(gradeId)}`,
+    )
+    return this.parseList(data, toPlacement)
+  }
+
   async listClassrooms(ids: string[]): Promise<ClassroomSummary[]> {
     if (ids.length === 0) return []
 
@@ -403,6 +467,38 @@ function toSemester(row: unknown): SemesterSummary | null {
   }
 }
 
+function toAchievement(row: unknown): StudentAchievement | null {
+  if (
+    !isRecord(row) ||
+    typeof row.enrollmentId !== 'string' ||
+    typeof row.name !== 'string'
+  ) {
+    return null
+  }
+  return {
+    enrollmentId: row.enrollmentId,
+    name: row.name,
+    fieldName: asNullableString(row.fieldName),
+    levelName: asNullableString(row.levelName),
+    rank: asNullableString(row.rank),
+  }
+}
+
+function toPlacement(row: unknown): SubjectPlacementRef | null {
+  if (
+    !isRecord(row) ||
+    typeof row.subjectId !== 'string' ||
+    typeof row.sortOrder !== 'number'
+  ) {
+    return null
+  }
+  return {
+    subjectId: row.subjectId,
+    parentLabel: asNullableString(row.parentLabel),
+    sortOrder: row.sortOrder,
+  }
+}
+
 function toLesson(row: unknown): TimetableLesson | null {
   if (
     !isRecord(row) ||
@@ -422,6 +518,7 @@ function toLesson(row: unknown): TimetableLesson | null {
     order: row.order,
     subjectName: row.subjectName,
     classroomCode: row.classroomCode,
+    classroomGradeName: asNullableString(row.classroomGradeName),
     employeeUserId: asNullableString(row.employeeUserId),
     room: asNullableString(row.room),
   }

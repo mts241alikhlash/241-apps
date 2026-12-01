@@ -4,6 +4,7 @@ import type { ColumnDef } from '@tanstack/vue-table'
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -69,71 +70,73 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="p-4 md:p-5 lg:p-6">
-    <div
-      v-if="loading"
-      class="space-y-4"
-    >
-      <Skeleton class="h-[72px] w-full rounded-2xl" />
-      <div class="space-y-2 p-6">
-        <Skeleton
-          v-for="i in 8"
-          :key="i"
-          class="h-[var(--control-h-lg,2.25rem)] w-full rounded-lg"
-        />
-      </div>
-    </div>
-
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
-      v-else
       gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardHeader plain>
+      <CardHeader standard>
         <CardTitle size="lg"> Mata Pelajaran Saya </CardTitle>
       </CardHeader>
-
-      <CardContent class="p-0 sm:px-0">
-        <Card
-          v-if="!classroomCode"
-          class="shadow-none"
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <div
+          v-if="loading"
+          class="space-y-4"
         >
-          <CardContent class="py-10 text-center text-muted-foreground">
-            Anda belum terdaftar di kelas pada semester ini. Mata pelajaran akan
-            muncul setelah Anda terdaftar di sebuah kelas.
-          </CardContent>
-        </Card>
-
-        <Card
-          v-else-if="sortedItems.length === 0"
-          class="shadow-none"
-        >
-          <CardContent
-            class="flex flex-col items-center justify-center py-14 text-center"
+          <Skeleton class="h-[72px] w-full rounded-2xl" />
+          <div class="space-y-2">
+            <Skeleton
+              v-for="i in 8"
+              :key="i"
+              class="h-[var(--control-h-lg,2.25rem)] w-full rounded-lg"
+            />
+          </div>
+        </div>
+        <template v-else>
+          <Card
+            v-if="!classroomCode"
+            class="shadow-none"
           >
-            <BookOpen class="h-10 w-10 text-muted-foreground/40 mb-3" />
-            <p class="text-sm font-medium">
-              Belum ada mata pelajaran untuk kelas
-              {{ classroomCode }}.
-            </p>
-            <p class="mt-1 text-xs text-muted-foreground">
-              Penugasan mengajar belum diatur oleh sekolah untuk semester ini.
-            </p>
-          </CardContent>
-        </Card>
+            <CardContent class="py-10 text-center text-muted-foreground">
+              Anda belum terdaftar di kelas pada semester ini. Mata pelajaran
+              akan muncul setelah Anda terdaftar di sebuah kelas.
+            </CardContent>
+          </Card>
 
-        <DataTable
-          v-else
-          :columns="columns"
-          :data="sortedItems"
-          :total-items="sortedItems.length"
-          filter-column="subject"
-          filter-placeholder="Cari mata pelajaran..."
-          item-label="mata pelajaran"
-          hide-per-page
-          hide-pagination
-        />
+          <Card
+            v-else-if="sortedItems.length === 0"
+            class="shadow-none"
+          >
+            <CardContent
+              class="flex flex-col items-center justify-center py-14 text-center"
+            >
+              <BookOpen class="h-10 w-10 text-muted-foreground/40 mb-3" />
+              <p class="text-sm font-medium">
+                Belum ada mata pelajaran untuk kelas
+                {{ classroomCode }}.
+              </p>
+              <p class="mt-1 text-xs text-muted-foreground">
+                Penugasan mengajar belum diatur oleh sekolah untuk semester ini.
+              </p>
+            </CardContent>
+          </Card>
+
+          <DataTable
+            v-else
+            :columns="columns"
+            :data="sortedItems"
+            :total-items="sortedItems.length"
+            filter-column="subject"
+            filter-placeholder="Cari mata pelajaran..."
+            item-label="mata pelajaran"
+            hide-per-page
+            hide-pagination
+          />
+        </template>
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 </template>

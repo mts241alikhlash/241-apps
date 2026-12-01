@@ -20,9 +20,11 @@ export const SERVICE_PREFIXES = {
     '/dashboards',
     '/exam-item-imports',
     '/exam-scores',
+    '/extracurricular-scores',
+    '/final-scores',
     '/homeroom',
-    '/rapor-format',
-    '/rapors',
+    '/report-card-formats',
+    '/student-report-cards',
     '/student-scores',
   ],
 

@@ -67,7 +67,7 @@ onMounted(() => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Pengaturan RDM</CardTitle>
+        <CardTitle size="lg">Pengaturan Ekspor Nilai</CardTitle>
       </CardHeader>
 
       <CardContent
@@ -99,7 +99,7 @@ onMounted(() => {
           class="flex items-center gap-2 text-control text-muted-foreground"
         >
           <Loader2 class="size-4 animate-spin" />
-          Memuat pengaturan RDM...
+          Memuat pengaturan ekspor nilai...
         </div>
 
         <form

@@ -21,12 +21,43 @@ describe('default roles', () => {
     const codes = DEFAULT_ROLES.map((role) => role.code)
     expect(codes).toContain('EXAM_ADMIN')
     expect(codes).not.toContain('ASSESSMENT_ADMIN')
-    expect(DEFAULT_ROLES.filter((role) => !role.structural)).toHaveLength(23)
+    expect(DEFAULT_ROLES.filter((role) => !role.structural)).toHaveLength(25)
     expect(
       DEFAULT_ROLES.filter((role) => role.structural)
         .map((role) => role.code)
         .sort(),
     ).toEqual(['APPLICANT', 'EMPLOYEE', 'STUDENT', 'TEACHER'])
+  })
+
+  it('gives extracurricular scoring to the coach role only, not to every teacher', () => {
+    expect([...codesOf('EXTRACURRICULAR_COACH')].sort()).toEqual([
+      'extracurricular-scores.manage',
+      'extracurricular-scores.read',
+      'semesters.read',
+    ])
+    expect(codesOf('TEACHER').has('extracurricular-scores.read')).toBe(false)
+    expect(codesOf('TEACHER').has('extracurricular-scores.manage')).toBe(false)
+  })
+
+  it('lets the extracurricular coordinator run every extracurricular and its coaches', () => {
+    expect(
+      contains('EXTRACURRICULAR_COORDINATOR', 'EXTRACURRICULAR_COACH'),
+    ).toBe(true)
+    const coordinator = codesOf('EXTRACURRICULAR_COORDINATOR')
+    for (const code of [
+      'extracurricular-scores.manage-all',
+      'extracurriculars.read',
+      'extracurriculars.manage',
+      'achievements.read',
+      'achievements.create',
+      'achievements.update',
+      'achievements.delete',
+    ]) {
+      expect(coordinator.has(code)).toBe(true)
+    }
+    expect(
+      codesOf('EXTRACURRICULAR_COACH').has('extracurricular-scores.manage-all'),
+    ).toBe(false)
   })
 
   it('uses unique English codes', () => {

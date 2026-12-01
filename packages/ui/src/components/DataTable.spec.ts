@@ -315,3 +315,54 @@ describe('DataTable row click', () => {
     expect(onRowClick).toHaveBeenCalledWith(rows[1])
   })
 })
+
+describe('DataTable footer and expanded rows', () => {
+  const twoRows: Row[] = [
+    { id: '1', name: 'Ahmad' },
+    { id: '2', name: 'Budi' },
+  ]
+  const nameColumns: ColumnDef<object, unknown>[] = [
+    { accessorKey: 'name', header: 'Nama' },
+    { id: 'score', header: 'Nilai', cell: () => '80' },
+  ]
+
+  it('renders a footer slot only when one is given', () => {
+    const without = mount(DataTable, {
+      props: { columns: nameColumns, data: twoRows, hidePagination: true },
+    })
+    expect(without.find('tfoot').exists()).toBe(false)
+
+    const withFooter = mount(DataTable, {
+      props: { columns: nameColumns, data: twoRows, hidePagination: true },
+      slots: { footer: () => h('tr', [h('td', 'Total')]) },
+    })
+    expect(withFooter.find('tfoot').text()).toContain('Total')
+  })
+
+  it('shows the expanded slot under the rows it opens, spanning every column', () => {
+    const w = mount(DataTable, {
+      props: {
+        columns: nameColumns,
+        data: twoRows,
+        hidePagination: true,
+        rowExpanded: (row: object) => (row as Row).id === '2',
+      },
+      slots: {
+        expanded: ({ row }: { row: object }) =>
+          h('p', `rincian ${(row as Row).name}`),
+      },
+    })
+    const bodyRows = w.findAll('tbody tr')
+    const texts = bodyRows.map((tr) => tr.text())
+
+    expect(texts).toContain('rincian Budi')
+    expect(texts).not.toContain('rincian Ahmad')
+    expect(texts.indexOf('rincian Budi')).toBe(
+      texts.findIndex((t) => t.includes('Budi') && !t.includes('rincian')) + 1,
+    )
+    const expandedCell = bodyRows
+      .find((tr) => tr.text() === 'rincian Budi')!
+      .find('td')
+    expect(expandedCell.attributes('colspan')).toBe('2')
+  })
+})

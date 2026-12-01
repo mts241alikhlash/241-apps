@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const examScoreRoutes: RouteRecordRaw[] = [
   {
-    path: '/nilai-ujian',
+    path: '/exam-score',
     name: 'ExamScores',
     component: () => import('./views/ScoreListView.vue'),
     meta: {
@@ -12,7 +12,7 @@ export const examScoreRoutes: RouteRecordRaw[] = [
       breadcrumbs: [
         { title: 'Penilaian', href: '#' },
         { title: 'Ujian', href: '#' },
-        { title: 'Nilai Ujian', href: '/nilai-ujian' },
+        { title: 'Nilai Ujian', href: '/exam-score' },
       ],
     },
   },

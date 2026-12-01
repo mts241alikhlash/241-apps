@@ -1,0 +1,10 @@
+model GradeSubjectLayout {
+  id          String  @id @default(uuid()) @db.Uuid
+  gradeId     String  @map("grade_id") @db.Uuid
+  subjectId   String  @map("subject_id") @db.Uuid
+  parentLabel String? @map("parent_label") @db.VarChar(120)
+  sortOrder   Int     @map("sort_order")
+
+  @@unique([gradeId, subjectId])
+  @@map("grade_subject_layouts")
+}

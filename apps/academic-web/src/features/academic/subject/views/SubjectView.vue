@@ -9,9 +9,10 @@ import { DataTable, SearchInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
+  CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from '@mts241alikhlash/ui/card'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Plus } from '@lucide/vue'
@@ -77,12 +78,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
       gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardHeader plain>
+      <CardHeader standard>
         <CardTitle size="lg"> Mata Pelajaran </CardTitle>
         <Button
           v-if="can('subjects.create')"
@@ -93,7 +94,9 @@ onMounted(() => {
         </Button>
       </CardHeader>
 
-      <CardContent class="space-y-4 p-0 sm:px-0">
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      >
         <DataTable
           :columns="tableColumns"
           :data="subjects"
@@ -121,6 +124,7 @@ onMounted(() => {
           @save="handleSaveSubject"
         />
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 </template>

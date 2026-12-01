@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onMounted, ref, useId, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { refDebounced } from '@vueuse/core'
@@ -145,7 +146,7 @@ const typedNisn = computed(() =>
 
 function gradeLabel(row: AdmissionEnrollmentRow) {
   const grade = grades.value.find((item) => item.level === row.targetGradeLevel)
-  return grade?.name ?? `Kelas ${row.targetGradeLevel}`
+  return gradeText(grade?.name ?? String(row.targetGradeLevel))
 }
 
 async function load(resetPage = true) {
@@ -443,7 +444,7 @@ const columns = computed<ColumnDef<AdmissionEnrollmentRow>[]>(() => {
     },
     {
       id: 'targetGradeLevel',
-      header: 'Kelas',
+      header: 'Tingkat',
       meta: { align: 'center' },
       cell: ({ row }) => {
         const text = row.original.targetGradeLevel
@@ -814,7 +815,7 @@ onMounted(async () => {
                   :key="grade.id"
                   :value="grade.id"
                 >
-                  {{ grade.name ?? `Kelas ${grade.level}` }}
+                  {{ gradeText(grade.name ?? String(grade.level)) }}
                 </SelectItem>
               </SelectContent>
             </Select>

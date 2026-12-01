@@ -4,86 +4,76 @@ import {
 } from './arrange-rapor-subjects.js'
 
 const subject = (subjectId: string, name: string) => ({ subjectId, name })
+const place = (parentLabel: string | null, sortOrder: number) => ({
+  parentLabel,
+  sortOrder,
+})
+const rows = (entries: ReturnType<typeof arrangeSubjects>) =>
+  entries.map((entry) => [
+    entry.number,
+    entry.parentLabel,
+    entry.letter,
+    entry.subject.name,
+  ])
 
 describe('arrangeSubjects', () => {
-  it('orders groups A to D and keeps the sort order inside a group', () => {
-    const subjects = [
-      subject('pkn', 'PKn'),
-      subject('tajwid', 'Tajwid'),
-      subject('mtk', 'Matematika'),
-    ]
+  it('lists the subjects in their sort order, numbered one by one', () => {
     const placements = new Map<string, SubjectPlacement>([
-      ['pkn', { groupCode: 'HUMANITIES', parentLabel: null, sortOrder: 2 }],
-      ['tajwid', { groupCode: 'SHARIAH', parentLabel: null, sortOrder: 1 }],
-      [
-        'mtk',
-        { groupCode: 'NATURAL_SCIENCES', parentLabel: null, sortOrder: 1 },
-      ],
+      ['mtk', place(null, 2)],
+      ['pkn', place(null, 1)],
     ])
-
-    const groups = arrangeSubjects(subjects, placements)
-
-    expect(groups.map((group) => group.code)).toEqual([
-      'SHARIAH',
-      'HUMANITIES',
-      'NATURAL_SCIENCES',
-    ])
-    expect(groups[0].heading).toBe("A. Al-Ulum Asy-Syar'iyyah")
-  })
-
-  it('letters the children of a parent heading and keeps them together', () => {
-    const subjects = [
-      subject('tafsir', 'Tafsir'),
-      subject('fiqih', 'Fiqih'),
-      subject('tajwid', 'Tajwid'),
-    ]
-    const placements = new Map<string, SubjectPlacement>([
-      [
-        'tafsir',
-        { groupCode: 'SHARIAH', parentLabel: 'Al-Quran', sortOrder: 1 },
-      ],
-      [
-        'fiqih',
-        { groupCode: 'SHARIAH', parentLabel: "Asy-Syari'ah", sortOrder: 2 },
-      ],
-      [
-        'tajwid',
-        { groupCode: 'SHARIAH', parentLabel: 'Al-Quran', sortOrder: 3 },
-      ],
-    ])
-
-    const [shariah] = arrangeSubjects(subjects, placements)
 
     expect(
-      shariah.entries.map((entry) => [
-        entry.parentLabel,
-        entry.letter,
-        entry.subject.name,
-      ]),
+      rows(
+        arrangeSubjects(
+          [subject('mtk', 'Matematika'), subject('pkn', 'PKn')],
+          placements,
+        ),
+      ),
     ).toEqual([
-      ['Al-Quran', 'a', 'Tafsir'],
-      ['Al-Quran', 'b', 'Tajwid'],
-      ["Asy-Syari'ah", 'a', 'Fiqih'],
+      [1, null, null, 'PKn'],
+      [2, null, null, 'Matematika'],
     ])
   })
 
-  it('prints unplaced subjects last in the flagship group', () => {
-    const subjects = [
-      subject('x', 'Zeta'),
-      subject('y', 'Alfa'),
-      subject('z', 'Beta'),
-    ]
+  it('keeps a sub-group together under one number with lettered subjects', () => {
     const placements = new Map<string, SubjectPlacement>([
-      ['z', { groupCode: 'FLAGSHIP_PROGRAM', parentLabel: null, sortOrder: 1 }],
+      ['tafsir', place('Al-Quran', 1)],
+      ['fiqih', place("Asy-Syari'ah", 2)],
+      ['tajwid', place('Al-Quran', 3)],
+      ['mtk', place(null, 4)],
     ])
 
-    const [flagship] = arrangeSubjects(subjects, placements)
-
-    expect(flagship.code).toBe('FLAGSHIP_PROGRAM')
-    expect(flagship.entries.map((entry) => entry.subject.name)).toEqual([
-      'Beta',
-      'Alfa',
-      'Zeta',
+    expect(
+      rows(
+        arrangeSubjects(
+          [
+            subject('tafsir', 'Tafsir'),
+            subject('fiqih', 'Fiqih'),
+            subject('tajwid', 'Tajwid'),
+            subject('mtk', 'Matematika'),
+          ],
+          placements,
+        ),
+      ),
+    ).toEqual([
+      [1, 'Al-Quran', 'a', 'Tafsir'],
+      [1, 'Al-Quran', 'b', 'Tajwid'],
+      [2, "Asy-Syari'ah", 'a', 'Fiqih'],
+      [3, null, null, 'Matematika'],
     ])
+  })
+
+  it('prints unplaced subjects last, by name', () => {
+    const placements = new Map<string, SubjectPlacement>([
+      ['z', place(null, 1)],
+    ])
+
+    expect(
+      arrangeSubjects(
+        [subject('x', 'Zeta'), subject('y', 'Alfa'), subject('z', 'Beta')],
+        placements,
+      ).map((entry) => entry.subject.name),
+    ).toEqual(['Beta', 'Alfa', 'Zeta'])
   })
 })

@@ -34,6 +34,7 @@ export class TimetableLessonDto {
   @ApiProperty() order!: number
   @ApiProperty() subjectName!: string
   @ApiProperty() classroomCode!: string
+  @ApiProperty() classroomGradeName!: string
   @ApiProperty({
     nullable: true,
     description:
@@ -137,6 +138,7 @@ export class ScheduleInternalController {
         order: row.order,
         subjectName: row.subjectName,
         classroomCode: row.classroomCode,
+        classroomGradeName: row.classroomGradeName,
         employeeUserId: row.employeeUserId,
         room: row.room,
       })),

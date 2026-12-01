@@ -69,12 +69,14 @@ const columns = computed<ColumnDef<LeggerRow>[]>(() => [
   {
     id: 'no',
     header: 'No',
+    size: 48,
     meta: { align: 'center', mobile: 'hide' },
     cell: ({ row }) => row.original.no,
   },
   {
     id: 'name',
     header: 'Nama',
+    size: 220,
     meta: { align: 'left', strong: true, mobile: 'title' },
     cell: ({ row }) => row.original.studentName ?? '-',
   },

@@ -618,7 +618,7 @@ describe('ApplicationDetailView', () => {
     const wrapper = await mountView()
 
     expect(wrapper.text()).toContain('Pindahan')
-    expect(wrapper.text()).toContain('Kelas 8')
+    expect(wrapper.text()).toContain('VIII')
     expect(wrapper.text()).toContain('262708002')
   })
 

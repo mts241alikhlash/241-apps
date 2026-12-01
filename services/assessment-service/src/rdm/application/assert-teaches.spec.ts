@@ -8,7 +8,7 @@ describe('assertTeaches', () => {
   const EMPLOYEE = 'employee-1'
   const TEACHING_ASSIGNMENT = 'ta-1'
   const MESSAGE =
-    'Hanya guru pengampu kelas dan mapel ini yang dapat memakai fitur RDM'
+    'Hanya guru pengampu mapel ini di kelas ini yang dapat mengisi template nilainya'
 
   function makeDeps(options: {
     employeeId?: string | null
@@ -25,6 +25,7 @@ describe('assertTeaches', () => {
 
     const employeeIdentity: IEmployeeIdentityReadPort = {
       findEmployeeIdByUserId,
+      findNumbers: () => Promise.resolve({ nip: null, nuptk: null }),
       employeeExists: vi.fn().mockResolvedValue(true),
     }
 

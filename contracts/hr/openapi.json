@@ -1229,6 +1229,53 @@
         ]
       }
     },
+    "/employees/by-user/{userId}/numbers": {
+      "get": {
+        "operationId": "EmployeeInternalController_numbers",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeeNumbersDataDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "NIP and NUPTK of an account, for signatures",
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
     "/employees/by-user/{userId}": {
       "get": {
         "operationId": "EmployeeInternalController_byUser",
@@ -3555,6 +3602,34 @@
             "items": {
               "$ref": "#/components/schemas/EmployeeRefDto"
             }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "EmployeeNumbersDataDto": {
+        "type": "object",
+        "properties": {
+          "nip": {
+            "type": "string",
+            "nullable": true
+          },
+          "nuptk": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "nip",
+          "nuptk"
+        ]
+      },
+      "EmployeeNumbersResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EmployeeNumbersDataDto"
           }
         },
         "required": [

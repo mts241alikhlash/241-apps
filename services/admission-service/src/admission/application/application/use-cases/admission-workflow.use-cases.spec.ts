@@ -322,6 +322,36 @@ describe('Admission workflow use-cases', () => {
       expect(repo.markEnrolled).not.toHaveBeenCalled()
     })
 
+    it('hands the school history and family order to the student record', async () => {
+      repo.findActiveWithParentsAndUser.mockResolvedValue({
+        ...acceptedApplication,
+        childOrder: 2,
+        siblingCount: 3,
+        previousSchoolName: 'SD Contoh',
+        previousSchoolNpsn: '20200001',
+        previousSchoolAddress: null,
+      })
+      enrollment.enroll.mockResolvedValue({ studentId: 's1' })
+      repo.markEnrolled.mockResolvedValue({ id: 'app1', status: 'ENROLLED' })
+
+      await enroll.execute(
+        'app1',
+        { nis: '1', nisn: '2', gradeId: 'grade-1' },
+        'operator-token',
+      )
+
+      expect(enrollment.enroll).toHaveBeenCalledWith(
+        expect.objectContaining({
+          childOrder: 2,
+          siblingCount: 3,
+          previousSchoolName: 'SD Contoh',
+          previousSchoolNpsn: '20200001',
+          previousSchoolAddress: null,
+        }),
+        'operator-token',
+      )
+    })
+
     it('enrolls through academic, then marks the application', async () => {
       repo.findActiveWithParentsAndUser.mockResolvedValue(acceptedApplication)
       enrollment.enroll.mockResolvedValue({

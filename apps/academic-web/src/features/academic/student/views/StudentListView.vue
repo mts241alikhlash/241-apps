@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { createColumns } from '../components/columns'
+import EditStudentIdentityDialog from '../components/EditStudentIdentityDialog.vue'
 import { ImportPreviewDialog } from '@/features/academic/shared/import-preview'
 import { studentImportColumns } from '../importPreviewColumns'
 import { ImportExportDialog } from '@/features/academic/shared/import-export'
@@ -14,9 +15,10 @@ import { useStudentImportExport } from '../composables/useStudentImportExport'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
+  CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from '@mts241alikhlash/ui/card'
 import {
   Select,
@@ -89,11 +91,18 @@ const {
   setPageSize,
 } = useStudent()
 
+const isBiodataOpen = ref(false)
+const editingStudentId = ref('')
+
 const tableColumns = computed(() =>
   createColumns(
     {
       onViewDetail: (student) => {
         void router.push(`/profile/STUDENT/${student.user.id}`)
+      },
+      onEdit: (student) => {
+        editingStudentId.value = student.id
+        isBiodataOpen.value = true
       },
       onDelete: async (student, { closeAlert, setLoading }) => {
         setLoading(true)
@@ -168,12 +177,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
       gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardHeader plain>
+      <CardHeader standard>
         <div>
           <CardTitle size="lg"> Daftar Siswa </CardTitle>
         </div>
@@ -234,8 +243,7 @@ onMounted(async () => {
         </div>
       </CardHeader>
       <CardContent
-        variant="standard"
-        class="pt-1"
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
       >
         <div class="mb-6">
           <div class="hidden lg:flex lg:flex-row lg:items-center gap-3">
@@ -319,6 +327,7 @@ onMounted(async () => {
           </template>
         </DataTable>
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 
@@ -418,5 +427,12 @@ onMounted(async () => {
     :loading="isResolvingConflicts"
     :progress="resolveProgress"
     @resolve="handleResolveConflicts"
+  />
+
+  <EditStudentIdentityDialog
+    v-model:open="isBiodataOpen"
+    :student-id="editingStudentId"
+    :grades="grades"
+    @reload="fetchStudents()"
   />
 </template>

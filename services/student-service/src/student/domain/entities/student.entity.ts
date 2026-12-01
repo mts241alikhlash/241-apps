@@ -1,12 +1,15 @@
+import type { AdmissionBiodata } from './student-biodata.js'
 import { StudentStatusEnum } from '@mts241alikhlash/nest-core/domain'
 
-export interface StudentEntity {
+export interface StudentEntity extends AdmissionBiodata {
   id: string
   userId: string
   nis: string
   nisn: string
   status: `${StudentStatusEnum}`
   gradeId?: string | null
+  admittedAt?: Date | null
+  admittedGradeId?: string | null
   deletedAt?: Date | null
 }
 

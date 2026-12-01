@@ -1614,6 +1614,37 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
     description: 'Update report cards',
   },
   {
+    module: 'extracurriculars',
+    action: 'read',
+    code: 'extracurriculars.read',
+    description: 'Read extracurriculars, their schedules and members',
+  },
+  {
+    module: 'extracurriculars',
+    action: 'manage',
+    code: 'extracurriculars.manage',
+    description:
+      'Manage extracurriculars, their supervisors, schedules and members',
+  },
+  {
+    module: 'extracurricular-scores',
+    action: 'read',
+    code: 'extracurricular-scores.read',
+    description: 'Read the extracurricular scores of the rapor',
+  },
+  {
+    module: 'extracurricular-scores',
+    action: 'manage',
+    code: 'extracurricular-scores.manage',
+    description: 'Fill the rapor scores of the extracurriculars one supervises',
+  },
+  {
+    module: 'extracurricular-scores',
+    action: 'manage-all',
+    code: 'extracurricular-scores.manage-all',
+    description: 'Fill the rapor scores of every extracurricular',
+  },
+  {
     module: 'homeroom-records',
     action: 'read',
     code: 'homeroom-records.read',

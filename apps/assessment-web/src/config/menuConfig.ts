@@ -5,7 +5,9 @@ import {
   LayoutDashboard,
   ListChecks,
   Medal,
-  Scale,
+  Settings,
+  Trophy,
+  UserRound,
 } from '@lucide/vue'
 
 export type {
@@ -48,37 +50,61 @@ export const menuSections: MenuSection[] = [
             url: '/assessment/items',
             requiredPermission: 'student-scores.read',
           },
+          {
+            title: 'menu.scoreExchange',
+            url: '/assessment/score-exchange',
+            requiredPermission: 'assessment-items.rdm',
+          },
         ],
       },
       {
-        key: 'assessment-exam',
-        title: 'menu.assessmentExam',
+        key: 'exam',
+        title: 'menu.exam',
         url: '#',
         icon: Medal,
         items: [
           {
-            title: 'menu.examAssessmentTasks',
-            url: '/assessment/exam-tasks',
-            requiredPermission: 'assessment-items.read',
-          },
-          {
-            title: 'menu.examAssessmentItems',
-            url: '/assessment/exam-items',
-            requiredPermission: 'student-scores.read',
-          },
-          {
             title: 'menu.examScores',
-            url: '/nilai-ujian',
+            url: '/exam-score',
             requiredPermission: 'exam-scores.read',
+          },
+          {
+            title: 'menu.scoreExport',
+            url: '/exam-score/export',
+            requiredPermission: 'assessment-items.rdm',
           },
         ],
       },
       {
-        key: 'assessment-weights',
-        title: 'menu.assessmentWeights',
-        url: '/assessment/weights',
-        icon: Scale,
-        requiredPermission: 'assessment-items.read',
+        key: 'extracurricular',
+        title: 'menu.extracurricular',
+        url: '#',
+        icon: Trophy,
+        items: [
+          {
+            title: 'menu.extracurricularScores',
+            url: '/extracurricular/scores',
+            requiredPermission: 'extracurricular-scores.read',
+          },
+        ],
+      },
+      {
+        key: 'homeroom',
+        title: 'menu.homeroom',
+        url: '#',
+        icon: UserRound,
+        items: [
+          {
+            title: 'menu.homeroomRapor',
+            url: '/class-teacher/report-data',
+            requiredPermission: 'homeroom-records.read',
+          },
+          {
+            title: 'menu.homeroomLegger',
+            url: '/class-teacher/ledger',
+            requiredPermission: 'homeroom-records.read',
+          },
+        ],
       },
       {
         key: 'rapor',
@@ -87,29 +113,37 @@ export const menuSections: MenuSection[] = [
         icon: FileText,
         items: [
           {
+            title: 'menu.assessmentWeights',
+            url: '/assessment/weights',
+            requiredPermission: 'assessment-items.read',
+          },
+          {
+            title: 'menu.finalScores',
+            url: '/report-card/final-scores',
+            requiredPermission: 'student-scores.read',
+          },
+          {
+            title: 'menu.reportCardStudents',
+            url: '/report-card',
+            requiredPermission: 'report-cards.read',
+          },
+        ],
+      },
+      {
+        key: 'settings',
+        title: 'menu.settings',
+        url: '#',
+        icon: Settings,
+        items: [
+          {
             title: 'menu.raporFormatSettings',
-            url: '/pengaturan/rapor',
+            url: '/settings/report-card',
             requiredPermission: 'report-cards.update',
           },
           {
             title: 'menu.rdmSettings',
             url: '/settings/rdm',
             requiredPermission: 'assessment-settings.read',
-          },
-          {
-            title: 'menu.homeroomRapor',
-            url: '/wali-kelas/rapor',
-            requiredPermission: 'homeroom-records.read',
-          },
-          {
-            title: 'menu.homeroomLegger',
-            url: '/wali-kelas/legger',
-            requiredPermission: 'homeroom-records.read',
-          },
-          {
-            title: 'menu.reportCardStudents',
-            url: '/report-card',
-            requiredPermission: 'report-cards.read',
           },
         ],
       },

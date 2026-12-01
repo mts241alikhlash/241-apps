@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const raporFormatRoutes: RouteRecordRaw[] = [
   {
-    path: '/pengaturan/rapor',
+    path: '/settings/report-card',
     name: 'rapor-format-settings',
     component: () => import('./views/RaporFormatSettingsView.vue'),
     meta: {
@@ -10,7 +10,7 @@ export const raporFormatRoutes: RouteRecordRaw[] = [
       requiredPermission: 'report-cards.update',
       title: 'Pengaturan Rapor',
       breadcrumbs: [
-        { title: 'Rapor', href: '#' },
+        { title: 'Pengaturan', href: '#' },
         { title: 'Pengaturan Rapor' },
       ],
     },

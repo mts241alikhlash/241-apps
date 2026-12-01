@@ -109,7 +109,7 @@ const onSubmit = handleSubmit(async (values) => {
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Kelas</dt>
             <dd class="font-medium">
-              {{ rapor.enrollment?.classroom?.displayName || '-' }}
+              {{ rapor.enrollment?.classroom?.code ?? '-' }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">

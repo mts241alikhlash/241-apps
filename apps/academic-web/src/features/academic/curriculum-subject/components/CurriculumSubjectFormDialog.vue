@@ -51,7 +51,7 @@ const open = computed({
 const { editData } = toRefs(props)
 const isEditing = computed(() => !!editData?.value)
 
-const DEFAULT_PASSING_SCORE = 75
+const DEFAULT_PASSING_SCORE = 70
 
 const formSchema = toTypedSchema(
   z.object({

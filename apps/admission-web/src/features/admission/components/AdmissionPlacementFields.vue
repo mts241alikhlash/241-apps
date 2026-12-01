@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import {
   Select,
   SelectContent,
@@ -64,7 +65,7 @@ defineProps<{ grades: AdmissionGrade[]; disabled?: boolean }>()
           :key="grade.id"
           :value="grade.id"
         >
-          {{ grade.name ?? `Kelas ${grade.level}` }}
+          {{ gradeText(grade.name ?? String(grade.level)) }}
         </SelectItem>
       </SelectContent>
     </Select>

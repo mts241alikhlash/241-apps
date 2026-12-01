@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { Student, GradeOption, StudentColumnActions } from '../types'
 import { ActionCell } from '@mts241alikhlash/ui'
 
@@ -52,7 +53,7 @@ export const createColumns = (
       const levelId =
         row.original.gradeId ??
         row.original.enrollments?.[0]?.classroom?.gradeId
-      return grades.find((l) => l.id === levelId)?.name ?? '-'
+      return gradeText(grades.find((l) => l.id === levelId)?.name)
     },
     accessorFn: (row) =>
       row.gradeId ?? row.enrollments?.[0]?.classroom?.gradeId ?? '',
@@ -88,8 +89,9 @@ export const createColumns = (
             const student = row.original
             return h(ActionCell, {
               viewLabel: 'Lihat Detail',
-              hideEdit: true,
+              hideEdit: actions.canUpdate !== true,
               hideDelete: actions.canDelete === false,
+              onEdit: () => actions.onEdit?.(student),
               deleteTitle: 'Hapus Siswa?',
               deleteDescription: `Yakin ingin menghapus data siswa "${student.user?.profile?.name || ''}"? Tindakan ini tidak dapat dibatalkan.`,
               onView: () => {
@@ -134,7 +136,7 @@ export const createAccountColumns = (
       const levelId =
         row.original.gradeId ??
         row.original.enrollments?.[0]?.classroom?.gradeId
-      return grades.find((l) => l.id === levelId)?.name ?? '-'
+      return gradeText(grades.find((l) => l.id === levelId)?.name)
     },
     accessorFn: (row) =>
       row.gradeId ?? row.enrollments?.[0]?.classroom?.gradeId ?? '',

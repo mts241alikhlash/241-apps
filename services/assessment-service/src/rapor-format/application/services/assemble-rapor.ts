@@ -43,17 +43,13 @@ export function assembleRapor(
 
   return students.map((student, index) => {
     const subjects: PrintedSubject[] = student.subjects.map((subject) => {
-      const band = bandForScore(
-        subject.scoreValue,
-        context.settings.subjectScale,
-      )
       return {
         subjectId: subject.subjectId,
         name: subject.name,
         code: subject.code,
         score: subject.scoreValue,
-        letter: band.letter,
-        predicateLabel: band.label,
+        letter: subject.predicate,
+        predicateLabel: subject.description,
         words: numberToIndonesianWords(subject.scoreValue),
         classAverage: classAverages.get(subject.subjectId) ?? null,
       }
@@ -67,7 +63,7 @@ export function assembleRapor(
       className: context.className,
       semesterLabel: context.semesterLabel,
       academicYearName: context.academicYearName,
-      groups: arrangeSubjects(subjects, context.layouts),
+      subjects: arrangeSubjects(subjects, context.layouts),
       total: round2(subjects.reduce((sum, s) => sum + s.score, 0)),
       average: averages[index],
       rank: ranks[index] ?? null,
@@ -78,15 +74,22 @@ export function assembleRapor(
           item.score !== null
             ? bandForScore(item.score, context.settings.conductScale).label
             : item.grade,
+        description: item.description ?? null,
       })),
-      personality: PERSONALITY_ASPECTS.map(({ field, aspect }) => ({
-        aspect,
-        letter: record[
-          field
-        ] as PrintedStudent['personality'][number]['letter'],
-      })),
+      personality: PERSONALITY_ASPECTS.map(
+        ({ field, aspect, description }) => ({
+          aspect,
+          description,
+          letter: record[
+            field
+          ] as PrintedStudent['personality'][number]['letter'],
+        }),
+      ),
       absence,
       homeroomNote: record.homeroomNote,
+      cocurricularNote: record.cocurricularNote ?? null,
+      parentNote: record.parentNote ?? null,
+      achievements: student.achievements ?? [],
       promotion: promotionLine(record, context.isEvenSemester),
     }
   })

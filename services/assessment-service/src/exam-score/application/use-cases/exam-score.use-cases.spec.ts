@@ -1,6 +1,7 @@
 import { FakeExamScoreRepository } from '../exam-score.repository.fake.js'
 import { ListExamScoresUseCase } from './list-exam-scores/list-exam-scores.use-case.js'
 import { UpsertExamScoreUseCase } from './upsert-exam-score/upsert-exam-score.use-case.js'
+import type { SyncExamScoreUseCase } from '../../../assessment/application/use-cases/sync-exam-score/sync-exam-score.use-case.js'
 
 const input = {
   examSessionId: 'ses-1',
@@ -13,6 +14,9 @@ const input = {
   classroomId: '7a',
   semesterId: 'sem-1',
   examTitle: 'UTS Matematika',
+  eventId: null,
+  eventName: null,
+  examType: null,
   rawScore: 8,
   maxScore: 10,
   score: 80,
@@ -30,6 +34,7 @@ const teacherAssignments = (
 ) => ({
   employees: {
     findEmployeeIdByUserId: () => Promise.resolve('emp-1'),
+    findNumbers: () => Promise.resolve({ nip: null, nuptk: null }),
     employeeExists: () => Promise.resolve(true),
   },
   academic: {
@@ -45,11 +50,15 @@ const teacherAssignments = (
   },
 })
 
+const noSync = {
+  execute: vi.fn().mockResolvedValue(true),
+} as unknown as SyncExamScoreUseCase
+
 describe('exam scores', () => {
   describe('upsert', () => {
     it('stores a score once per session and updates it on resend', async () => {
       const repo = new FakeExamScoreRepository()
-      const useCase = new UpsertExamScoreUseCase(repo)
+      const useCase = new UpsertExamScoreUseCase(repo, noSync)
 
       const first = await useCase.execute(input)
       const second = await useCase.execute({ ...input, rawScore: 9, score: 90 })
@@ -58,6 +67,18 @@ describe('exam scores', () => {
       expect(second.id).toBe(first.id)
       expect(second.score).toBe(90)
     })
+
+    it('files every received score into the rapor column', async () => {
+      const sync = { execute: vi.fn().mockResolvedValue(true) }
+      const useCase = new UpsertExamScoreUseCase(
+        new FakeExamScoreRepository(),
+        sync as unknown as SyncExamScoreUseCase,
+      )
+
+      const stored = await useCase.execute(input)
+
+      expect(sync.execute).toHaveBeenCalledWith(stored)
+    })
   })
 
   describe('list', () => {
@@ -65,13 +86,13 @@ describe('exam scores', () => {
       pairs: { subjectId: string; classroomId: string }[],
     ) => {
       const repo = new FakeExamScoreRepository()
-      await new UpsertExamScoreUseCase(repo).execute(input)
-      await new UpsertExamScoreUseCase(repo).execute({
+      await new UpsertExamScoreUseCase(repo, noSync).execute(input)
+      await new UpsertExamScoreUseCase(repo, noSync).execute({
         ...input,
         examSessionId: 'ses-2',
         classroomId: '7b',
       })
-      await new UpsertExamScoreUseCase(repo).execute({
+      await new UpsertExamScoreUseCase(repo, noSync).execute({
         ...input,
         examSessionId: 'ses-3',
         semesterId: 'sem-0',

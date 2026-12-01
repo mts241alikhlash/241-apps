@@ -9,9 +9,7 @@ import { IRaporFormatRepository } from './domain/repositories/rapor-format.repos
 import { PrismaRaporFormatRepository } from './infrastructure/persistence/prisma/prisma-rapor-format.repository.js'
 import {
   GetRaporFormatSettingsUseCase,
-  GetSubjectLayoutUseCase,
   SaveRaporFormatSettingsUseCase,
-  SaveSubjectLayoutUseCase,
 } from './application/use-cases/rapor-settings.use-case.js'
 import { BuildRaporDataUseCase } from './application/use-cases/build-rapor-data.use-case.js'
 import { ExportRaporPdfUseCase } from './application/use-cases/export-rapor-pdf.use-case.js'
@@ -29,8 +27,6 @@ import { RaporFormatController } from './presentation/http/rapor-format.controll
     HomeroomAccessService,
     GetRaporFormatSettingsUseCase,
     SaveRaporFormatSettingsUseCase,
-    GetSubjectLayoutUseCase,
-    SaveSubjectLayoutUseCase,
     BuildRaporDataUseCase,
     PdfService,
     ExportRaporPdfUseCase,
