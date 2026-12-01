@@ -1,8 +1,10 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { onMounted, ref } from 'vue'
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -46,82 +48,78 @@ function supervisorName(supervisor: MyClassroom['supervisor']) {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <div
-      v-if="loading"
-      class="space-y-4"
-    >
-      <Skeleton class="h-[72px] w-full rounded-2xl" />
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="rounded-2xl border p-5 space-y-3">
-          <Skeleton class="h-4 w-32" />
-          <Skeleton class="h-px w-full" />
-          <div class="space-y-3">
-            <div
-              v-for="i in 4"
-              :key="i"
-              class="flex justify-between"
-            >
-              <Skeleton class="h-3.5 w-20" />
-              <Skeleton class="h-3.5 w-28" />
-            </div>
-          </div>
-        </div>
-        <div class="rounded-2xl border p-5 space-y-3">
-          <Skeleton class="h-4 w-32" />
-          <Skeleton class="h-px w-full" />
-          <div class="space-y-3">
-            <div
-              v-for="i in 4"
-              :key="i"
-              class="flex justify-between"
-            >
-              <Skeleton class="h-3.5 w-24" />
-              <Skeleton class="h-3.5 w-32" />
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="rounded-2xl border p-5 space-y-3">
-        <Skeleton class="h-4 w-28" />
-        <Skeleton class="h-px w-full" />
-        <div class="space-y-2">
-          <Skeleton
-            v-for="i in 6"
-            :key="i"
-            class="h-[var(--control-h-lg,2.25rem)] w-full rounded-lg"
-          />
-        </div>
-      </div>
-    </div>
-
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
-      v-else-if="!data"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardContent class="py-16 text-center">
-        <School class="mx-auto size-10 text-muted-foreground opacity-40" />
-        <p class="mt-3 text-sm font-medium">Anda belum terdaftar di kelas</p>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Ini terjadi bila pendaftaran Anda pada semester berjalan belum
-          diproses. Hubungi wali kelas atau tata usaha.
-        </p>
-      </CardContent>
-    </Card>
-
-    <template v-else>
-      <Card
-        gap="none"
-        class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      <CardHeader standard>
+        <CardTitle size="lg">
+          {{ data ? `Kelas ${data.classroom.code}` : 'Kelas Saya' }}
+        </CardTitle>
+      </CardHeader>
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
       >
-        <CardHeader plain>
-          <CardTitle size="lg"> Kelas {{ data.classroom.code }} </CardTitle>
-        </CardHeader>
-
-        <CardContent
-          variant="standard"
+        <div
+          v-if="loading"
           class="space-y-4"
         >
+          <Skeleton class="h-[72px] w-full rounded-2xl" />
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="rounded-2xl border p-5 space-y-3">
+              <Skeleton class="h-4 w-32" />
+              <Skeleton class="h-px w-full" />
+              <div class="space-y-3">
+                <div
+                  v-for="i in 4"
+                  :key="i"
+                  class="flex justify-between"
+                >
+                  <Skeleton class="h-3.5 w-20" />
+                  <Skeleton class="h-3.5 w-28" />
+                </div>
+              </div>
+            </div>
+            <div class="rounded-2xl border p-5 space-y-3">
+              <Skeleton class="h-4 w-32" />
+              <Skeleton class="h-px w-full" />
+              <div class="space-y-3">
+                <div
+                  v-for="i in 4"
+                  :key="i"
+                  class="flex justify-between"
+                >
+                  <Skeleton class="h-3.5 w-24" />
+                  <Skeleton class="h-3.5 w-32" />
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="rounded-2xl border p-5 space-y-3">
+            <Skeleton class="h-4 w-28" />
+            <Skeleton class="h-px w-full" />
+            <div class="space-y-2">
+              <Skeleton
+                v-for="i in 6"
+                :key="i"
+                class="h-[var(--control-h-lg,2.25rem)] w-full rounded-lg"
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          v-else-if="!data"
+          class="py-16 text-center"
+        >
+          <School class="mx-auto size-10 text-muted-foreground opacity-40" />
+          <p class="mt-3 text-sm font-medium">Anda belum terdaftar di kelas</p>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Ini terjadi bila pendaftaran Anda pada semester berjalan belum
+            diproses. Hubungi wali kelas atau tata usaha.
+          </p>
+        </div>
+        <template v-else>
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card
               gap="none"
@@ -147,9 +145,10 @@ function supervisorName(supervisor: MyClassroom['supervisor']) {
                   <span class="text-muted-foreground shrink-0">Tingkat</span>
                   <span class="font-medium text-right">
                     {{
-                      data.classroom.grade?.name ??
-                      data.classroom.classroomLevel?.name ??
-                      '-'
+                      gradeText(
+                        data.classroom.grade?.name ??
+                          data.classroom.classroomLevel?.name,
+                      )
                     }}
                   </span>
                 </div>
@@ -259,8 +258,9 @@ function supervisorName(supervisor: MyClassroom['supervisor']) {
               />
             </CardContent>
           </Card>
-        </CardContent>
-      </Card>
-    </template>
+        </template>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
   </div>
 </template>

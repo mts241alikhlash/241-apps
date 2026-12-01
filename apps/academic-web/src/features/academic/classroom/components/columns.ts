@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { h } from 'vue'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -19,11 +20,10 @@ export const createClassroomColumns = (
     header: 'Tingkat',
     meta: { align: 'center' },
     cell: ({ row }) =>
-      h(
-        Badge,
-        { variant: 'outline' },
-        () =>
-          row.original.grade?.name ?? row.original.classroomLevel?.name ?? '-',
+      h(Badge, { variant: 'outline' }, () =>
+        gradeText(
+          row.original.grade?.name ?? row.original.classroomLevel?.name,
+        ),
       ),
   },
   {

@@ -5,6 +5,7 @@ import {
   ClipboardList,
   GraduationCap,
   ListChecks,
+  Trophy,
   Users,
 } from '@lucide/vue'
 
@@ -151,6 +152,13 @@ export const menuSections: MenuSection[] = [
             requiredPermission: 'students.update',
           },
         ],
+      },
+      {
+        key: 'students-extracurricular',
+        title: 'menu.extracurricular',
+        url: '/student/extracurricular',
+        icon: Trophy,
+        requiredPermission: 'extracurriculars.read',
       },
       {
         key: 'students-graduation',

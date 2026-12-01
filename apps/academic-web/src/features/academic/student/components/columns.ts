@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { Student, GradeOption, StudentColumnActions } from '../types'
 import { ActionCell } from '@mts241alikhlash/ui'
 
@@ -52,7 +53,7 @@ export const createColumns = (
       const levelId =
         row.original.gradeId ??
         row.original.enrollments?.[0]?.classroom?.gradeId
-      return grades.find((l) => l.id === levelId)?.name ?? '-'
+      return gradeText(grades.find((l) => l.id === levelId)?.name)
     },
     accessorFn: (row) =>
       row.gradeId ?? row.enrollments?.[0]?.classroom?.gradeId ?? '',
@@ -134,7 +135,7 @@ export const createAccountColumns = (
       const levelId =
         row.original.gradeId ??
         row.original.enrollments?.[0]?.classroom?.gradeId
-      return grades.find((l) => l.id === levelId)?.name ?? '-'
+      return gradeText(grades.find((l) => l.id === levelId)?.name)
     },
     accessorFn: (row) =>
       row.gradeId ?? row.enrollments?.[0]?.classroom?.gradeId ?? '',

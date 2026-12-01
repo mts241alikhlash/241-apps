@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, ref, watch } from 'vue'
 import {
   Dialog,
@@ -178,7 +179,7 @@ async function handleSubmit() {
               <td class="p-3 font-medium">{{ c.studentName }}</td>
               <td class="p-3 text-muted-foreground">{{ c.nis }}</td>
               <td class="p-3 text-muted-foreground">
-                {{ c.classroomName }} · {{ c.gradeName }}
+                {{ c.classroomName }} · Tingkat {{ gradeText(c.gradeName) }}
               </td>
             </tr>
           </tbody>

@@ -3448,6 +3448,76 @@
         ]
       }
     },
+    "/teaching-assignments/find": {
+      "get": {
+        "description": "Lets assessment-service file a published exam score under the right teacher.",
+        "operationId": "TeachingAssignmentInternalController_find",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "nullable": true,
+                      "type": "object",
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/TeachingAssignmentRefDto"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "The teaching assignment of one subject in one class and term",
+        "tags": [
+          "Teaching Assignments"
+        ]
+      }
+    },
     "/teaching-assignments/by-employee": {
       "get": {
         "description": "Answers \"which classes and subjects am I responsible for\", which assessment-service asks before listing the marking still outstanding.",
@@ -5467,6 +5537,334 @@
         "summary": "Remove grade-curriculum assignment",
         "tags": [
           "Grade Academic Years"
+        ]
+      }
+    },
+    "/extracurriculars/rosters": {
+      "get": {
+        "operationId": "ExtracurricularInternalController_rosters",
+        "parameters": [
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExtracurricularRosterDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Every extracurricular with its supervisor and members in a term, for assessment-service scores",
+        "tags": [
+          "Extracurriculars"
+        ]
+      }
+    },
+    "/extracurriculars": {
+      "get": {
+        "operationId": "ExtracurricularController_list",
+        "parameters": [
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExtracurricularDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Extracurriculars with schedules and member count in a term",
+        "tags": [
+          "Extracurriculars"
+        ]
+      },
+      "post": {
+        "operationId": "ExtracurricularController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExtracurricularDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an extracurricular",
+        "tags": [
+          "Extracurriculars"
+        ]
+      }
+    },
+    "/extracurriculars/{id}": {
+      "patch": {
+        "operationId": "ExtracurricularController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExtracurricularDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update an extracurricular and its schedules",
+        "tags": [
+          "Extracurriculars"
+        ]
+      },
+      "delete": {
+        "operationId": "ExtracurricularController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an extracurricular",
+        "tags": [
+          "Extracurriculars"
+        ]
+      }
+    },
+    "/extracurriculars/{id}/members": {
+      "get": {
+        "operationId": "ExtracurricularController_members",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Enrollment ids of the members in a term",
+        "tags": [
+          "Extracurriculars"
+        ]
+      },
+      "put": {
+        "operationId": "ExtracurricularController_saveMembers",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExtracurricularMembersDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the members of an extracurricular in a term",
+        "tags": [
+          "Extracurriculars"
         ]
       }
     },
@@ -18383,6 +18781,35 @@
           "data"
         ]
       },
+      "TeachingAssignmentRefDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "TeachingAssignmentRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TeachingAssignmentRefDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "EmployeeIdListResponseDto": {
         "type": "object",
         "properties": {
@@ -20400,6 +20827,220 @@
           "id",
           "gradeId",
           "academicYearId"
+        ]
+      },
+      "ExtracurricularRosterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "supervisorEmployeeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "enrollmentIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "supervisorEmployeeId",
+          "enrollmentIds"
+        ]
+      },
+      "ExtracurricularRosterListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularRosterDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ExtracurricularScheduleViewDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dayOfWeek": {
+            "type": "number"
+          },
+          "startTime": {
+            "type": "string"
+          },
+          "endTime": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "dayOfWeek",
+          "startTime",
+          "endTime",
+          "place"
+        ]
+      },
+      "ExtracurricularDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "supervisorEmployeeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularScheduleViewDto"
+            }
+          },
+          "memberCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "supervisorEmployeeId",
+          "schedules",
+          "memberCount"
+        ]
+      },
+      "ExtracurricularListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "ExtracurricularScheduleDto": {
+        "type": "object",
+        "properties": {
+          "dayOfWeek": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 7,
+            "description": "1 = Senin … 7 = Ahad"
+          },
+          "startTime": {
+            "type": "string",
+            "example": "14:00"
+          },
+          "endTime": {
+            "type": "string",
+            "example": "15:30"
+          },
+          "place": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "dayOfWeek",
+          "startTime",
+          "endTime"
+        ]
+      },
+      "SaveExtracurricularDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          },
+          "supervisorEmployeeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "schedules": {
+            "maxItems": 14,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExtracurricularScheduleDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "schedules"
+        ]
+      },
+      "ExtracurricularMembersResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "SaveExtracurricularMembersDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentIds": {
+            "maxItems": 2000,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        },
+        "required": [
+          "enrollmentIds"
         ]
       },
       "AcademicCalendarTypePageItemResponseDto": {
@@ -23627,6 +24268,9 @@
           "classroomCode": {
             "type": "string"
           },
+          "classroomGradeName": {
+            "type": "string"
+          },
           "employeeUserId": {
             "type": "object",
             "nullable": true,
@@ -23644,6 +24288,7 @@
           "order",
           "subjectName",
           "classroomCode",
+          "classroomGradeName",
           "employeeUserId",
           "room"
         ]

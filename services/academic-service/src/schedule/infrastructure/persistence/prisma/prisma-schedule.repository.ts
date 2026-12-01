@@ -112,7 +112,9 @@ export class PrismaScheduleRepository extends IScheduleRepository {
           select: {
             employeeId: true,
             subject: { select: { name: true } },
-            classroom: { select: { code: true } },
+            classroom: {
+              select: { code: true, grade: { select: { name: true } } },
+            },
           },
         },
       },
@@ -134,6 +136,7 @@ export class PrismaScheduleRepository extends IScheduleRepository {
       order: row.timeSlot.order,
       subjectName: row.teachingAssignment.subject.name,
       classroomCode: row.teachingAssignment.classroom.code,
+      classroomGradeName: row.teachingAssignment.classroom.grade.name,
       employeeUserId:
         userIdByEmployee.get(row.teachingAssignment.employeeId) ?? null,
       room: row.room,

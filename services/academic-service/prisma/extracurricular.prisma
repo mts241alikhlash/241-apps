@@ -1,0 +1,39 @@
+model Extracurricular {
+  id                   String                    @id @default(uuid()) @db.Uuid
+  name                 String                    @db.VarChar(100)
+  description          String?                   @db.VarChar(500)
+  supervisorEmployeeId String?                   @map("supervisor_employee_id") @db.Uuid
+  createdAt            DateTime                  @default(now()) @map("created_at")
+  updatedAt            DateTime                  @updatedAt @map("updated_at")
+  deletedAt            DateTime?                 @map("deleted_at")
+  schedules            ExtracurricularSchedule[]
+  members              ExtracurricularMember[]
+
+  @@map("extracurriculars")
+}
+
+model ExtracurricularSchedule {
+  id                String          @id @default(uuid()) @db.Uuid
+  extracurricularId String          @map("extracurricular_id") @db.Uuid
+  dayOfWeek         Int             @map("day_of_week")
+  startTime         String          @map("start_time") @db.VarChar(5)
+  endTime           String          @map("end_time") @db.VarChar(5)
+  place             String?         @db.VarChar(100)
+  extracurricular   Extracurricular @relation(fields: [extracurricularId], references: [id], onDelete: Cascade)
+
+  @@index([extracurricularId])
+  @@map("extracurricular_schedules")
+}
+
+model ExtracurricularMember {
+  id                String          @id @default(uuid()) @db.Uuid
+  extracurricularId String          @map("extracurricular_id") @db.Uuid
+  enrollmentId      String          @map("enrollment_id") @db.Uuid
+  semesterId        String          @map("semester_id") @db.Uuid
+  createdAt         DateTime        @default(now()) @map("created_at")
+  extracurricular   Extracurricular @relation(fields: [extracurricularId], references: [id], onDelete: Cascade)
+
+  @@unique([extracurricularId, enrollmentId])
+  @@index([semesterId, extracurricularId])
+  @@map("extracurricular_members")
+}

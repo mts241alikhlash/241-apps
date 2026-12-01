@@ -52,6 +52,7 @@ export default {
     semesterType: 'Tipe Semester',
     studentAccounts: 'Akun Siswa',
     studentList: 'Daftar Siswa',
+    extracurricular: 'Ekstrakurikuler',
     studentRegister: 'Kesiswaan',
     subject: 'Mata Pelajaran',
     teaching: 'Pengajaran',

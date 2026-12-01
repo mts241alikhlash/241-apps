@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { ref, computed } from 'vue'
 import type { ClassroomEnrollment, Classroom } from '../types'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -175,9 +176,10 @@ function handleOpenChange(val: boolean) {
                       <div class="flex items-center gap-2">
                         <Badge variant="outline">
                           {{
-                            classroom.grade?.name ??
-                            classroom.classroomLevel?.name ??
-                            '-'
+                            gradeText(
+                              classroom.grade?.name ??
+                                classroom.classroomLevel?.name,
+                            )
                           }}
                         </Badge>
                         <span>{{ classroom.displayName }}</span>

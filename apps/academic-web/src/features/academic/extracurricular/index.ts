@@ -1,0 +1,1 @@
+export { extracurricularRoutes } from './routes'

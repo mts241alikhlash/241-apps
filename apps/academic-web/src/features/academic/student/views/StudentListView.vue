@@ -14,9 +14,10 @@ import { useStudentImportExport } from '../composables/useStudentImportExport'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
+  CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from '@mts241alikhlash/ui/card'
 import {
   Select,
@@ -168,12 +169,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
       gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardHeader plain>
+      <CardHeader standard>
         <div>
           <CardTitle size="lg"> Daftar Siswa </CardTitle>
         </div>
@@ -234,8 +235,7 @@ onMounted(async () => {
         </div>
       </CardHeader>
       <CardContent
-        variant="standard"
-        class="pt-1"
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
       >
         <div class="mb-6">
           <div class="hidden lg:flex lg:flex-row lg:items-center gap-3">
@@ -319,6 +319,7 @@ onMounted(async () => {
           </template>
         </DataTable>
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 

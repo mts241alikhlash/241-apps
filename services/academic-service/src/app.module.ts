@@ -32,6 +32,7 @@ import { CurriculumModule } from './curriculum/curriculum.module.js'
 import { EnrollmentLookupModule } from './platform/enrollment-lookup/enrollment-lookup.module.js'
 import { ServiceClientModule } from '@mts241alikhlash/nest-core/service-client'
 import { GradeModule } from './grade/grade.module.js'
+import { ExtracurricularModule } from './extracurricular/extracurricular.module.js'
 import { AcademicCalendarTypeModule } from './reference-data/academic-calendar-type/academic-calendar-type.module.js'
 import { ReferenceListsModule } from './reference-data/reference-lists.module.js'
 import { SemesterTypeModule } from './reference-data/semester-type/semester-type.module.js'
@@ -77,6 +78,7 @@ import { SemesterRolloverModule } from './semester-rollover/semester-rollover.mo
     EnrollmentLookupModule,
     SemesterRolloverModule,
     GradeModule,
+    ExtracurricularModule,
     AcademicCalendarTypeModule,
     ReferenceListsModule,
     SemesterTypeModule,

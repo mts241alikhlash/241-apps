@@ -93,6 +93,15 @@ export class TeachingLoadResponseDto {
   data!: TeachingLoadDto
 }
 
+class TeachingAssignmentRefDto {
+  @ApiProperty({ type: String, format: 'uuid' }) id!: string
+}
+
+class TeachingAssignmentRefResponseDto {
+  @ApiProperty({ type: TeachingAssignmentRefDto, nullable: true })
+  data!: TeachingAssignmentRefDto | null
+}
+
 @ApiTags('Teaching Assignments')
 @Public()
 @SkipThrottle()
@@ -124,6 +133,33 @@ export class TeachingAssignmentInternalController {
     return {
       data: await this.teachingAssignmentRepository.findDetailsByIds(dto.ids),
     }
+  }
+
+  @Get('find')
+  @ApiOperation({
+    summary: 'The teaching assignment of one subject in one class and term',
+    description:
+      'Lets assessment-service file a published exam score under the right teacher.',
+  })
+  @ApiResponse({ status: 200, type: TeachingAssignmentRefResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async find(
+    @Query('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query('subjectId', ParseUUIDPipe) subjectId: string,
+    @Query('semesterId', ParseUUIDPipe) semesterId: string,
+  ): Promise<TeachingAssignmentRefResponseDto> {
+    const { data } = await this.teachingAssignmentRepository.findAll({
+      page: 1,
+      limit: 1,
+      classroomId,
+      subjectId,
+      semesterId,
+    })
+    const found = data[0]
+    return { data: found ? { id: found.id } : null }
   }
 
   @Get('by-employee')

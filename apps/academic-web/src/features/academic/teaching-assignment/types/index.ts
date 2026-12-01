@@ -27,6 +27,7 @@ export interface TeachingAssignmentSubjectOption {
 export interface TeachingAssignmentClassroom {
   id: string
   name: string
+  grade?: { name: string } | null
 }
 
 export interface TeachingAssignmentAcademicYear {

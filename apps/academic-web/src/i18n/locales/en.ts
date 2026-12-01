@@ -52,6 +52,7 @@ export default {
     semesterType: 'Semester Types',
     studentAccounts: 'Student Accounts',
     studentList: 'Student List',
+    extracurricular: 'Extracurriculars',
     studentRegister: 'Student Register',
     subject: 'Subjects',
     teaching: 'Teaching',

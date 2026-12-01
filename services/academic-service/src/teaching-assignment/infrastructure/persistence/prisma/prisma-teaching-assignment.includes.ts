@@ -2,7 +2,7 @@ import { Prisma } from '../../../../generated/prisma/client.js'
 
 export const TEACHING_ASSIGNMENT_WITH_DETAILS_INCLUDE = {
   subject: true,
-  classroom: true,
+  classroom: { include: { grade: true } },
   semester: { include: { academicYear: true, type: true } },
   schedules: {
     where: { deletedAt: null },

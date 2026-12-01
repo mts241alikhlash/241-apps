@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { Classroom, Semester } from '../types'
 import {
   Card,
@@ -58,9 +59,10 @@ const emit = defineEmits<{
             variant="outline"
             class="text-right"
             >{{
-              currentClassroom?.grade?.name ??
-              currentClassroom?.classroomLevel?.name ??
-              '-'
+              gradeText(
+                currentClassroom?.grade?.name ??
+                  currentClassroom?.classroomLevel?.name,
+              )
             }}</Badge
           >
         </div>

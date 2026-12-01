@@ -5,9 +5,10 @@ import { useRouter } from 'vue-router'
 import type { Classroom } from '../types'
 import {
   Card,
+  CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
-  CardContent,
 } from '@mts241alikhlash/ui/card'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Plus } from '@lucide/vue'
@@ -92,12 +93,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+  <div class="flex min-h-0 flex-1 flex-col">
     <Card
       gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <CardHeader plain>
+      <CardHeader standard>
         <CardTitle size="lg"> Kelas </CardTitle>
         <Button
           v-if="can('classrooms.create')"
@@ -108,7 +109,9 @@ onMounted(async () => {
         </Button>
       </CardHeader>
 
-      <CardContent class="space-y-4 p-0 sm:px-0">
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto px-4 pt-2 pb-4"
+      >
         <ServiceUnavailable
           v-if="outage"
           :message="outage"
@@ -161,6 +164,7 @@ onMounted(async () => {
           @save-success="fetchClassrooms"
         />
       </CardContent>
+      <CardFooter plain />
     </Card>
   </div>
 </template>
