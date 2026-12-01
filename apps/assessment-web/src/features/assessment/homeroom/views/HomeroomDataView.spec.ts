@@ -110,9 +110,11 @@ import HomeroomDataView from './HomeroomDataView.vue'
 async function mountAt(query: Record<string, string> = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/wali-kelas/rapor', component: HomeroomDataView }],
+    routes: [
+      { path: '/class-teacher/report-data', component: HomeroomDataView },
+    ],
   })
-  await router.push({ path: '/wali-kelas/rapor', query })
+  await router.push({ path: '/class-teacher/report-data', query })
   await router.isReady()
   const w = mount(HomeroomDataView, {
     global: { plugins: [router, createPinia()], stubs: { ActionCell: true } },
@@ -147,14 +149,14 @@ describe('HomeroomDataView', () => {
 
     await w.find('tbody tr').trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ tingkat: 'g7' })
+    expect(router.currentRoute.value.query).toEqual({ grade: 'g7' })
     expect(rows(w)).toEqual([['7A', '2 siswa']])
 
     await w.find('tbody tr').trigger('click')
     await flushPromises()
     expect(router.currentRoute.value.query).toEqual({
-      tingkat: 'g7',
-      kelas: 'c7a',
+      grade: 'g7',
+      classroom: 'c7a',
     })
     expect(w.find('tbody').text()).toContain('Siswa a')
     expect(w.find('tbody').text()).not.toContain('Siswa c')
@@ -162,12 +164,12 @@ describe('HomeroomDataView', () => {
   })
 
   it('opens a student on its own page with scores, average and rank', async () => {
-    const { w, router } = await mountAt({ tingkat: 'g7', kelas: 'c7a' })
+    const { w, router } = await mountAt({ grade: 'g7', classroom: 'c7a' })
 
     await w.find('tbody tr').trigger('click')
     await flushPromises()
 
-    expect(router.currentRoute.value.query.siswa).toBe('a')
+    expect(router.currentRoute.value.query.student).toBe('a')
     expect(w.text()).toContain('Matematika')
     expect(w.text()).toContain('1 dari 2')
     expect(w.text()).toContain('Kokurikuler')
@@ -175,9 +177,9 @@ describe('HomeroomDataView', () => {
 
   it('saves the kokurikuler note and moves to the next student', async () => {
     const { w, router } = await mountAt({
-      tingkat: 'g7',
-      kelas: 'c7a',
-      siswa: 'a',
+      grade: 'g7',
+      classroom: 'c7a',
+      student: 'a',
     })
 
     await w.find('textarea').setValue('Aktif projek')
@@ -198,11 +200,11 @@ describe('HomeroomDataView', () => {
       ],
       'sem-1',
     )
-    expect(router.currentRoute.value.query.siswa).toBe('b')
+    expect(router.currentRoute.value.query.student).toBe('b')
   })
 
   it('shows who the student is and groups the sections in cards', async () => {
-    const { w } = await mountAt({ tingkat: 'g7', kelas: 'c7a', siswa: 'a' })
+    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
 
     const info = w.find('dl').text()
     for (const value of ['Siswa a', '0099', '7A', '88', '1 dari 2']) {
@@ -226,7 +228,7 @@ describe('HomeroomDataView', () => {
   })
 
   it('shows the extracurriculars as a table, even when empty', async () => {
-    const { w } = await mountAt({ tingkat: 'g7', kelas: 'c7a', siswa: 'a' })
+    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
 
     const heads = w.findAll('th').map((th) => th.text())
     expect(heads).toEqual(
@@ -236,7 +238,7 @@ describe('HomeroomDataView', () => {
   })
 
   it('shows the achievements read-only and leaves them out of the saved record', async () => {
-    const { w } = await mountAt({ tingkat: 'g7', kelas: 'c7a', siswa: 'a' })
+    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
     expect(w.text()).toContain('Juara MTQ')
 
     await w
@@ -251,7 +253,7 @@ describe('HomeroomDataView', () => {
   })
 
   it('rates three personality aspects and saves the parent response', async () => {
-    const { w } = await mountAt({ tingkat: 'g7', kelas: 'c7a', siswa: 'a' })
+    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
     const labels = w.findAll('label').map((l) => l.text())
 
     expect(labels).toEqual(

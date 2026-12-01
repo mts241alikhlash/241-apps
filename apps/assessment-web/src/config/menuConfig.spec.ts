@@ -10,7 +10,7 @@ describe('menuConfig', () => {
     expect(group?.items).toEqual([
       expect.objectContaining({
         title: 'menu.extracurricularScores',
-        url: '/ekstrakurikuler/nilai',
+        url: '/extracurricular/scores',
         requiredPermission: 'extracurricular-scores.read',
       }),
     ])
@@ -26,7 +26,7 @@ describe('menuConfig', () => {
 
     expect(rapor?.items?.map((entry) => entry.url)).toEqual([
       '/assessment/weights',
-      '/rapor/nilai-akhir',
+      '/report-card/final-scores',
       '/report-card',
     ])
     const settings = menuSections
@@ -35,7 +35,7 @@ describe('menuConfig', () => {
     expect(settings?.items).toContainEqual(
       expect.objectContaining({
         title: 'menu.raporFormatSettings',
-        url: '/pengaturan/rapor',
+        url: '/settings/report-card',
         requiredPermission: 'report-cards.update',
       }),
     )

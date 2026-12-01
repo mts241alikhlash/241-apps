@@ -53,7 +53,7 @@ const PERSONALITY_FIELDS = [
   'diligence',
 ] as const
 
-const BASE = '/wali-kelas/rapor'
+const BASE = '/class-teacher/report-data'
 
 interface GroupRow {
   id: string
@@ -79,11 +79,13 @@ const queryValue = (name: string) => {
   const value = Array.isArray(raw) ? raw[0] : raw
   return typeof value === 'string' && value !== '' ? value : null
 }
-const gradeId = computed(() => queryValue('tingkat'))
-const classroomId = computed(() => (gradeId.value ? queryValue('kelas') : null))
+const gradeId = computed(() => queryValue('grade'))
+const classroomId = computed(() =>
+  gradeId.value ? queryValue('classroom') : null,
+)
 
 const studentId = computed(() =>
-  classroomId.value ? queryValue('siswa') : null,
+  classroomId.value ? queryValue('student') : null,
 )
 
 const level = computed<'grade' | 'classroom' | 'student' | 'detail'>(() => {
@@ -201,9 +203,9 @@ function openStudent(enrollmentId: string) {
   void router.push({
     path: BASE,
     query: {
-      tingkat: gradeId.value ?? '',
-      kelas: classroomId.value ?? '',
-      siswa: enrollmentId,
+      grade: gradeId.value ?? '',
+      classroom: classroomId.value ?? '',
+      student: enrollmentId,
     },
   })
 }
@@ -248,8 +250,8 @@ function openGroup(row: GroupRow) {
     path: BASE,
     query:
       level.value === 'grade'
-        ? { tingkat: row.id }
-        : { tingkat: gradeId.value ?? '', kelas: row.id },
+        ? { grade: row.id }
+        : { grade: gradeId.value ?? '', classroom: row.id },
   })
 }
 
@@ -257,9 +259,9 @@ function goBack() {
   const grade = gradeId.value ?? ''
   const query: Record<string, string> =
     level.value === 'detail'
-      ? { tingkat: grade, kelas: classroomId.value ?? '' }
+      ? { grade: grade, classroom: classroomId.value ?? '' }
       : level.value === 'student'
-        ? { tingkat: grade }
+        ? { grade: grade }
         : {}
   void router.push({ path: BASE, query })
 }
@@ -271,7 +273,7 @@ useBreadcrumbs(() => [
     ? [
         {
           title: `Tingkat ${gradeName.value}`,
-          href: `${BASE}?tingkat=${gradeId.value}`,
+          href: `${BASE}?grade=${gradeId.value}`,
         },
       ]
     : []),
@@ -279,7 +281,7 @@ useBreadcrumbs(() => [
     ? [
         {
           title: `Kelas ${classroomCode.value}`,
-          href: `${BASE}?tingkat=${gradeId.value}&kelas=${classroomId.value}`,
+          href: `${BASE}?grade=${gradeId.value}&classroom=${classroomId.value}`,
         },
       ]
     : []),

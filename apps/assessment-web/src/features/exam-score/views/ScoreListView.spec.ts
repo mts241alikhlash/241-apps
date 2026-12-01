@@ -107,9 +107,9 @@ import ScoreListView from './ScoreListView.vue'
 async function mountAt(query: Record<string, string> = {}) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/nilai-ujian', component: ScoreListView }],
+    routes: [{ path: '/exam-score', component: ScoreListView }],
   })
-  await router.push({ path: '/nilai-ujian', query })
+  await router.push({ path: '/exam-score', query })
   await router.isReady()
   const w = mount(ScoreListView, {
     global: { plugins: [router, createPinia()], stubs: { ActionCell: true } },
@@ -137,10 +137,10 @@ describe('ScoreListView', () => {
 
   it('keeps a makeup score inside its period, down to the class students', async () => {
     const w = await mountAt({
-      periode: 'ev-asts',
-      mapel: 'mtk',
-      tingkat: 'g7',
-      kelas: 'c7a',
+      period: 'ev-asts',
+      subject: 'mtk',
+      grade: 'g7',
+      classroom: 'c7a',
     })
     const text = w.find('tbody').text()
     expect(text).toContain('Siswa 2')

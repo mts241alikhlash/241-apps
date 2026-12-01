@@ -121,7 +121,7 @@ describe('ScoreExportView', () => {
   })
 
   it('opens the system import/export for a daily-score class', async () => {
-    const w = await mountAt('sumatif', { mapel: 'mtk', tingkat: 'g7' })
+    const w = await mountAt('sumatif', { subject: 'mtk', grade: 'g7' })
     await w.find('tbody tr').trigger('click')
     await flushPromises()
     expect(w.find('[data-dialog="ScoreExchangeDialog"]').text()).toBe('ta-7a')
@@ -129,7 +129,7 @@ describe('ScoreExportView', () => {
   })
 
   it('opens the template fill for an exam class', async () => {
-    const w = await mountAt('sas', { mapel: 'mtk', tingkat: 'g8' })
+    const w = await mountAt('sas', { subject: 'mtk', grade: 'g8' })
     await w.find('tbody tr').trigger('click')
     await flushPromises()
     expect(w.find('[data-dialog="RdmFillDialog"]').text()).toBe('ta-8a sas')

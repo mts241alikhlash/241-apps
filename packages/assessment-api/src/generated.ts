@@ -551,7 +551,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/classrooms/{classroomId}/data": {
+    "/report-card-formats/classrooms/{classroomId}/data": {
         parameters: {
             query?: never;
             header?: never;
@@ -568,7 +568,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
         parameters: {
             query?: never;
             header?: never;
@@ -585,7 +585,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/classrooms/{classroomId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/pdf": {
         parameters: {
             query?: never;
             header?: never;
@@ -602,7 +602,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/settings": {
+    "/report-card-formats/settings": {
         parameters: {
             query?: never;
             header?: never;
@@ -613,164 +613,6 @@ export interface paths {
         get: operations["RaporFormatController_findSettings"];
         /** Replace the rapor format settings */
         put: operations["RaporFormatController_updateSettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List reportCards (paginated, filterable) */
-        get: operations["ReportCardController_findAll"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get reportCard by ID */
-        get: operations["ReportCardController_findOne"];
-        put?: never;
-        post?: never;
-        /** Soft-delete a reportCard */
-        delete: operations["ReportCardController_remove"];
-        options?: never;
-        head?: never;
-        /** Update reportCard details */
-        patch: operations["ReportCardController_update"];
-        trace?: never;
-    };
-    "/rapors/{id}/detail": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Any student's report card, with its attendance */
-        get: operations["ReportCardController_findDetail"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/{id}/export": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Export reportCard as PDF */
-        get: operations["ReportCardController_exportPdf"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/{id}/publish": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** Publish a reportCard */
-        patch: operations["ReportCardController_publish"];
-        trace?: never;
-    };
-    "/rapors/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Generate reportCard for a student */
-        post: operations["ReportCardController_generate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/generate/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate report cards for every active enrollment in a classroom
-         * @description Published cards are left untouched and reported as skipped, so one issued report does not block the rest of the class.
-         */
-        post: operations["ReportCardController_bulkGenerate"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Your own published report cards — no user parameter exists */
-        get: operations["ReportCardController_findMine"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/rapors/me/{id}/detail": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Your own published report card, with its attendance */
-        get: operations["ReportCardController_findMyDetail"];
-        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -792,6 +634,164 @@ export interface paths {
          * @description Read by student-service on the promotion screen, which colors each row by whether the average clears the passing score. Enrollments with no report card are simply absent from the response.
          */
         post: operations["ReportCardInternalController_averages"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List reportCards (paginated, filterable) */
+        get: operations["ReportCardController_findAll"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get reportCard by ID */
+        get: operations["ReportCardController_findOne"];
+        put?: never;
+        post?: never;
+        /** Soft-delete a reportCard */
+        delete: operations["ReportCardController_remove"];
+        options?: never;
+        head?: never;
+        /** Update reportCard details */
+        patch: operations["ReportCardController_update"];
+        trace?: never;
+    };
+    "/student-report-cards/{id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Any student's report card, with its attendance */
+        get: operations["ReportCardController_findDetail"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/{id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export reportCard as PDF */
+        get: operations["ReportCardController_exportPdf"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/{id}/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Publish a reportCard */
+        patch: operations["ReportCardController_publish"];
+        trace?: never;
+    };
+    "/student-report-cards/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate reportCard for a student */
+        post: operations["ReportCardController_generate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/generate/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate report cards for every active enrollment in a classroom
+         * @description Published cards are left untouched and reported as skipped, so one issued report does not block the rest of the class.
+         */
+        post: operations["ReportCardController_bulkGenerate"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your own published report cards — no user parameter exists */
+        get: operations["ReportCardController_findMine"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/student-report-cards/me/{id}/detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your own published report card, with its attendance */
+        get: operations["ReportCardController_findMyDetail"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1630,7 +1630,6 @@ export interface components {
             conductScale: components["schemas"]["ScaleBandResponseDto"][];
             printDate?: string | null;
             printPlace?: string | null;
-            subjectScale: components["schemas"]["ScaleBandResponseDto"][];
         };
         RdmCandidateItemDto: {
             id: string;
@@ -1928,7 +1927,6 @@ export interface components {
             /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
-            subjectScale: components["schemas"]["ScaleBandDto"][];
         };
         ScaleBandDto: {
             label: string;
@@ -3629,6 +3627,42 @@ export interface operations {
             };
         };
     };
+    ReportCardInternalController_averages: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollmentIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ReportCardAverageDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ReportCardController_findAll: {
         parameters: {
             query?: {
@@ -3939,42 +3973,6 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
-            };
-        };
-    };
-    ReportCardInternalController_averages: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["EnrollmentIdsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["ReportCardAverageDto"][];
-                        /** @example Success */
-                        message?: string;
-                        /** @example 200 */
-                        statusCode?: number;
-                    };
-                };
-            };
-            /** @description Missing or invalid provisioning token */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

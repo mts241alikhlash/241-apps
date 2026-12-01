@@ -1252,6 +1252,7 @@ export interface components {
              * @description Admission operation identifier
              */
             applicationId?: string;
+            childOrder?: number | null;
             /**
              * Format: uuid
              * @description Enrolls into the active semester
@@ -1264,7 +1265,11 @@ export interface components {
             /** @example 0101234567 */
             nisn: string;
             parents?: components["schemas"]["EnrollParentDto"][];
+            previousSchoolAddress?: string | null;
+            previousSchoolName?: string | null;
+            previousSchoolNpsn?: string | null;
             profile: components["schemas"]["EnrollProfileDto"];
+            siblingCount?: number | null;
             /**
              * Format: uuid
              * @description Existing user account to enroll
@@ -2450,13 +2455,23 @@ export interface components {
             data: components["schemas"]["StudentRefDto"][];
         };
         StudentResponseDto: {
+            /** Format: date-time */
+            admittedAt?: string | null;
+            admittedGradeId?: string | null;
+            childOrder?: number | null;
             enrollments?: components["schemas"]["StudentResponseEnrollmentsDto"][];
+            /** @enum {string|null} */
+            familyStatus?: "BIOLOGICAL" | "STEP" | "ADOPTED" | null;
             grade?: components["schemas"]["StudentResponseGradeDto"] | null;
             gradeId?: string | null;
             id: string;
             nis: string;
             nisn: string;
             parents?: components["schemas"]["StudentResponseParentsDto"][];
+            previousSchoolAddress?: string | null;
+            previousSchoolName?: string | null;
+            previousSchoolNpsn?: string | null;
+            siblingCount?: number | null;
             /** @enum {string} */
             status: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
             user: components["schemas"]["StudentResponseUserDto"];
@@ -2532,6 +2547,13 @@ export interface components {
             phone?: string;
         };
         UpdateStudentDto: {
+            /** @example 2026-07-13 */
+            admittedAt?: string | null;
+            /** Format: uuid */
+            admittedGradeId?: string | null;
+            childOrder?: number | null;
+            /** @enum {string|null} */
+            familyStatus?: "BIOLOGICAL" | "STEP" | "ADOPTED" | null;
             /**
              * Format: uuid
              * @description Grade ID (UUID)
@@ -2547,6 +2569,10 @@ export interface components {
              * @example 0012345678
              */
             nisn?: string;
+            previousSchoolAddress?: string | null;
+            previousSchoolName?: string | null;
+            previousSchoolNpsn?: string | null;
+            siblingCount?: number | null;
             /**
              * @description Student status (ACTIVE, TRANSFERRED, DROPPED, GRADUATED)
              * @enum {string}

@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const finalScoreRoutes: RouteRecordRaw[] = [
   {
-    path: '/rapor/nilai-akhir',
+    path: '/report-card/final-scores',
     name: 'final-scores',
     component: () => import('./views/FinalScoreView.vue'),
     meta: {

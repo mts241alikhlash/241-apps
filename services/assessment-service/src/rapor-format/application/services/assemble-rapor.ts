@@ -43,17 +43,13 @@ export function assembleRapor(
 
   return students.map((student, index) => {
     const subjects: PrintedSubject[] = student.subjects.map((subject) => {
-      const band = bandForScore(
-        subject.scoreValue,
-        context.settings.subjectScale,
-      )
       return {
         subjectId: subject.subjectId,
         name: subject.name,
         code: subject.code,
         score: subject.scoreValue,
-        letter: band.letter,
-        predicateLabel: band.label,
+        letter: subject.predicate,
+        predicateLabel: subject.description,
         words: numberToIndonesianWords(subject.scoreValue),
         classAverage: classAverages.get(subject.subjectId) ?? null,
       }

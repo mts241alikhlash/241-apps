@@ -22,7 +22,6 @@ export class PrismaRaporFormatRepository extends IRaporFormatRepository {
     return {
       printPlace: row.printPlace,
       printDate: row.printDate,
-      subjectScale: row.subjectScale as unknown as ScaleBand[],
       conductScale: row.conductScale as unknown as ScaleBand[],
     }
   }
@@ -31,7 +30,6 @@ export class PrismaRaporFormatRepository extends IRaporFormatRepository {
     const values = {
       printPlace: settings.printPlace,
       printDate: settings.printDate,
-      subjectScale: settings.subjectScale as unknown as Prisma.InputJsonValue,
       conductScale: settings.conductScale as unknown as Prisma.InputJsonValue,
     }
     await this.prisma.raporFormatSetting.upsert({

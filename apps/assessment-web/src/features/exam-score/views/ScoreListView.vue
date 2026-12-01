@@ -102,15 +102,15 @@ const queryValue = (name: string): string | null => {
   return typeof value === 'string' && value !== '' ? value : null
 }
 
-const activePeriodKey = computed(() => queryValue('periode'))
+const activePeriodKey = computed(() => queryValue('period'))
 const activeSubjectId = computed(() =>
-  activePeriodKey.value ? queryValue('mapel') : null,
+  activePeriodKey.value ? queryValue('subject') : null,
 )
 const activeGradeId = computed(() =>
-  activeSubjectId.value ? queryValue('tingkat') : null,
+  activeSubjectId.value ? queryValue('grade') : null,
 )
 const activeClassroomId = computed(() =>
-  activeGradeId.value ? queryValue('kelas') : null,
+  activeGradeId.value ? queryValue('classroom') : null,
 )
 
 const level = computed<
@@ -355,10 +355,10 @@ const pagedRows = computed(() => {
 
 const currentItemLabel = computed(() => {
   if (level.value === 'student') return 'nilai'
-  if (level.value === 'classroom') return 'kelas'
-  if (level.value === 'grade') return 'tingkat'
-  if (level.value === 'subject') return 'mapel'
-  return 'periode'
+  if (level.value === 'classroom') return 'classroom'
+  if (level.value === 'grade') return 'grade'
+  if (level.value === 'subject') return 'subject'
+  return 'period'
 })
 
 const searchLabel = computed(() => {
@@ -426,24 +426,24 @@ const offlineScoresUrl = computed(() => {
 })
 
 function pushDrill(query: Record<string, string>) {
-  void router.push({ path: '/nilai-ujian', query })
+  void router.push({ path: '/exam-score', query })
 }
 
 function drillToPeriod(key: string) {
-  pushDrill({ periode: key })
+  pushDrill({ period: key })
 }
 
 function drillToSubject(id: string) {
   if (!activePeriodKey.value) return
-  pushDrill({ periode: activePeriodKey.value, mapel: id })
+  pushDrill({ period: activePeriodKey.value, subject: id })
 }
 
 function drillToGrade(id: string) {
   if (!activePeriodKey.value || !activeSubjectId.value) return
   pushDrill({
-    periode: activePeriodKey.value,
-    mapel: activeSubjectId.value,
-    tingkat: id,
+    period: activePeriodKey.value,
+    subject: activeSubjectId.value,
+    grade: id,
   })
 }
 
@@ -451,10 +451,10 @@ function drillToClassroom(id: string) {
   if (!activePeriodKey.value || !activeSubjectId.value || !activeGradeId.value)
     return
   pushDrill({
-    periode: activePeriodKey.value,
-    mapel: activeSubjectId.value,
-    tingkat: activeGradeId.value,
-    kelas: id,
+    period: activePeriodKey.value,
+    subject: activeSubjectId.value,
+    grade: activeGradeId.value,
+    classroom: id,
   })
 }
 
@@ -731,12 +731,12 @@ const columns = computed<ColumnDef<DrillRow>[]>(() => {
 
 useBreadcrumbs(() => [
   { title: 'Penilaian', href: '#' },
-  { title: 'Nilai Ujian', href: '/nilai-ujian' },
+  { title: 'Nilai Ujian', href: '/exam-score' },
   ...(activePeriodKey.value
     ? [
         {
           title: periodName.value,
-          href: `/nilai-ujian?periode=${activePeriodKey.value}`,
+          href: `/exam-score?period=${activePeriodKey.value}`,
         },
       ]
     : []),
@@ -744,7 +744,7 @@ useBreadcrumbs(() => [
     ? [
         {
           title: subjectName.value,
-          href: `/nilai-ujian?periode=${activePeriodKey.value}&mapel=${activeSubjectId.value}`,
+          href: `/exam-score?period=${activePeriodKey.value}&subject=${activeSubjectId.value}`,
         },
       ]
     : []),

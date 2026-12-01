@@ -1,3 +1,4 @@
+import type { AdmissionBiodata } from '../entities/student-biodata.js'
 import {
   PaginatedResult,
   PaginationQueryInput,
@@ -49,7 +50,9 @@ export interface CreateStudentRepositoryInput {
   nisn?: string
 }
 
-export interface UpdateStudentRepositoryInput {
+export interface UpdateStudentRepositoryInput extends AdmissionBiodata {
+  admittedAt?: Date | null
+  admittedGradeId?: string | null
   nis?: string
   nisn?: string
   gradeId?: string
@@ -74,7 +77,9 @@ export interface CreateStudentWithRelationsRepositoryInput extends CreateStudent
   parents?: StudentParentSeedInput[]
 }
 
-export interface EnrollExistingAccountRepositoryInput {
+export interface EnrollExistingAccountRepositoryInput extends AdmissionBiodata {
+  admittedAt?: Date
+  admittedGradeId?: string
   applicationId?: string
   userId: string
   nis: string

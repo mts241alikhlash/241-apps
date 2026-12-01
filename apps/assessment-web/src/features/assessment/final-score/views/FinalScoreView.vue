@@ -68,7 +68,7 @@ interface DrillRow {
 type StudentRow = FinalScoreStudent & { no: number }
 type Level = 'subject' | 'grade' | 'classroom' | 'student'
 
-const BASE = '/rapor/nilai-akhir'
+const BASE = '/report-card/final-scores'
 const route = useRoute()
 const router = useRouter()
 
@@ -92,9 +92,11 @@ const queryValue = (name: string) => {
   const value = Array.isArray(raw) ? raw[0] : raw
   return typeof value === 'string' && value !== '' ? value : null
 }
-const subjectId = computed(() => queryValue('mapel'))
-const gradeId = computed(() => (subjectId.value ? queryValue('tingkat') : null))
-const classroomId = computed(() => (gradeId.value ? queryValue('kelas') : null))
+const subjectId = computed(() => queryValue('subject'))
+const gradeId = computed(() => (subjectId.value ? queryValue('grade') : null))
+const classroomId = computed(() =>
+  gradeId.value ? queryValue('classroom') : null,
+)
 
 const level = computed<Level>(() => {
   if (classroomId.value) return 'student'
@@ -260,10 +262,10 @@ const backLabel = computed(() => {
 const itemLabel = computed(
   () =>
     ({
-      subject: 'mapel',
-      grade: 'tingkat',
-      classroom: 'kelas',
-      student: 'siswa',
+      subject: 'subject',
+      grade: 'grade',
+      classroom: 'classroom',
+      student: 'student',
     })[level.value],
 )
 
@@ -272,21 +274,22 @@ function drill(query: Record<string, string>) {
 }
 
 function open(row: DrillRow) {
-  if (level.value === 'subject') drill({ mapel: row.key })
+  if (level.value === 'subject') drill({ subject: row.key })
   else if (level.value === 'grade')
-    drill({ mapel: subjectId.value ?? '', tingkat: row.key })
+    drill({ subject: subjectId.value ?? '', grade: row.key })
   else
     drill({
-      mapel: subjectId.value ?? '',
-      tingkat: gradeId.value ?? '',
-      kelas: row.key,
+      subject: subjectId.value ?? '',
+      grade: gradeId.value ?? '',
+      classroom: row.key,
     })
 }
 
 function goBack() {
   if (level.value === 'student')
-    drill({ mapel: subjectId.value ?? '', tingkat: gradeId.value ?? '' })
-  else if (level.value === 'classroom') drill({ mapel: subjectId.value ?? '' })
+    drill({ subject: subjectId.value ?? '', grade: gradeId.value ?? '' })
+  else if (level.value === 'classroom')
+    drill({ subject: subjectId.value ?? '' })
   else drill({})
 }
 
@@ -481,13 +484,13 @@ useBreadcrumbs(() => [
   { title: 'Rapor', href: '#' },
   { title: 'Nilai Akhir', href: BASE },
   ...(subjectId.value
-    ? [{ title: subjectName.value, href: `${BASE}?mapel=${subjectId.value}` }]
+    ? [{ title: subjectName.value, href: `${BASE}?subject=${subjectId.value}` }]
     : []),
   ...(gradeId.value
     ? [
         {
           title: `Tingkat ${gradeName.value}`,
-          href: `${BASE}?mapel=${subjectId.value}&tingkat=${gradeId.value}`,
+          href: `${BASE}?subject=${subjectId.value}&grade=${gradeId.value}`,
         },
       ]
     : []),

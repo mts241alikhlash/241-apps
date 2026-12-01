@@ -1,9 +1,6 @@
 import { buildRaporHtml } from './rapor-template.js'
 import type { RaporPrintData } from '../../domain/rapor-format.types.js'
-import {
-  DEFAULT_CONDUCT_SCALE,
-  DEFAULT_SUBJECT_SCALE,
-} from '../../constants/rapor-format.constants.js'
+import { DEFAULT_CONDUCT_SCALE } from '../../constants/rapor-format.constants.js'
 
 const data: RaporPrintData = {
   classroomId: 'cls-7a',
@@ -12,7 +9,6 @@ const data: RaporPrintData = {
   settings: {
     printPlace: 'Bandung',
     printDate: '2026-12-19',
-    subjectScale: DEFAULT_SUBJECT_SCALE,
     conductScale: DEFAULT_CONDUCT_SCALE,
   },
   signers: {

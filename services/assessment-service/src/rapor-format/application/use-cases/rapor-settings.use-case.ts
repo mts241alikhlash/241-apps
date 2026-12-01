@@ -1,7 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import {
   DEFAULT_CONDUCT_SCALE,
-  DEFAULT_SUBJECT_SCALE,
   RAPOR_FORMAT_SCALE_INVALID_MESSAGE,
 } from '../../constants/rapor-format.constants.js'
 import {
@@ -23,7 +22,6 @@ export function defaultRaporFormatSettings(): RaporFormatSettings {
   return {
     printPlace: null,
     printDate: null,
-    subjectScale: DEFAULT_SUBJECT_SCALE,
     conductScale: DEFAULT_CONDUCT_SCALE,
   }
 }
@@ -44,10 +42,7 @@ export class SaveRaporFormatSettingsUseCase {
   constructor(private readonly repository: IRaporFormatRepository) {}
 
   async execute(settings: RaporFormatSettings): Promise<RaporFormatSettings> {
-    if (
-      !isValidScale(settings.subjectScale) ||
-      !isValidScale(settings.conductScale)
-    ) {
+    if (!isValidScale(settings.conductScale)) {
       throw new BadRequestException(RAPOR_FORMAT_SCALE_INVALID_MESSAGE)
     }
     await this.repository.saveSettings(settings)

@@ -18,14 +18,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { DataTable } from '@mts241alikhlash/ui'
+import { DataTable, DatePicker } from '@mts241alikhlash/ui'
 import {
   raporFormatApi,
   type RaporFormatSettings,
   type ScaleBand,
 } from '../api/raporFormatApi'
 
-type Section = 'identity' | 'subjectScale' | 'conductScale'
+type Section = 'identity' | 'conductScale'
 type SettingsTextField = 'printPlace' | 'printDate'
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const
@@ -53,8 +53,7 @@ const printedValue = (key: SettingsTextField) => {
     : value
 }
 
-const SCALES: { key: 'subjectScale' | 'conductScale'; title: string }[] = [
-  { key: 'subjectScale', title: 'Predikat mata pelajaran' },
+const SCALES: { key: 'conductScale'; title: string }[] = [
   { key: 'conductScale', title: 'Predikat sikap dan ekstrakurikuler' },
 ]
 
@@ -232,9 +231,16 @@ onMounted(() => void load())
               :label="field.label"
               floating
             >
-              <Input
+              <DatePicker
+                v-if="field.type === 'date'"
                 :model-value="settings[field.key] ?? ''"
-                :type="field.type"
+                placeholder="Pilih tanggal"
+                allow-future-dates
+                @update:model-value="(value) => updateField(field.key, value)"
+              />
+              <Input
+                v-else
+                :model-value="settings[field.key] ?? ''"
                 :maxlength="field.maxlength"
                 @update:model-value="(value) => updateField(field.key, value)"
               />

@@ -52,7 +52,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             title: 'menu.scoreExchange',
-            url: '/penilaian-harian/ekspor-nilai',
+            url: '/assessment/score-exchange',
             requiredPermission: 'assessment-items.rdm',
           },
         ],
@@ -65,12 +65,12 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             title: 'menu.examScores',
-            url: '/nilai-ujian',
+            url: '/exam-score',
             requiredPermission: 'exam-scores.read',
           },
           {
             title: 'menu.scoreExport',
-            url: '/ujian/ekspor-nilai',
+            url: '/exam-score/export',
             requiredPermission: 'assessment-items.rdm',
           },
         ],
@@ -83,7 +83,7 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             title: 'menu.extracurricularScores',
-            url: '/ekstrakurikuler/nilai',
+            url: '/extracurricular/scores',
             requiredPermission: 'extracurricular-scores.read',
           },
         ],
@@ -96,12 +96,12 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             title: 'menu.homeroomRapor',
-            url: '/wali-kelas/rapor',
+            url: '/class-teacher/report-data',
             requiredPermission: 'homeroom-records.read',
           },
           {
             title: 'menu.homeroomLegger',
-            url: '/wali-kelas/legger',
+            url: '/class-teacher/ledger',
             requiredPermission: 'homeroom-records.read',
           },
         ],
@@ -119,7 +119,7 @@ export const menuSections: MenuSection[] = [
           },
           {
             title: 'menu.finalScores',
-            url: '/rapor/nilai-akhir',
+            url: '/report-card/final-scores',
             requiredPermission: 'student-scores.read',
           },
           {
@@ -137,7 +137,7 @@ export const menuSections: MenuSection[] = [
         items: [
           {
             title: 'menu.raporFormatSettings',
-            url: '/pengaturan/rapor',
+            url: '/settings/report-card',
             requiredPermission: 'report-cards.update',
           },
           {

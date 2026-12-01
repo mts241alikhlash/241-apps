@@ -90,7 +90,6 @@ describe('ExportReportCardPdfUseCase', () => {
     mockGetSettings.execute.mockResolvedValue({
       printPlace: 'Bandung',
       printDate: '2026-12-19',
-      subjectScale: [],
       conductScale: [],
     })
     mockPdfService.generatePdf.mockResolvedValue(Buffer.from('pdf'))

@@ -52,7 +52,7 @@ import { ExportReportCardPdfUseCase } from '../../application/use-cases/export-r
 @ApiTags('ReportCards')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('rapors')
+@Controller('student-report-cards')
 export class ReportCardController {
   constructor(
     private readonly getReportCardsService: GetReportCardsUseCase,

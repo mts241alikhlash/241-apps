@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const homeroomRoutes: RouteRecordRaw[] = [
   {
-    path: '/wali-kelas/legger',
+    path: '/class-teacher/ledger',
     name: 'homeroom-legger',
     component: () => import('./views/LeggerView.vue'),
     meta: {
@@ -13,7 +13,7 @@ export const homeroomRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/wali-kelas/rapor',
+    path: '/class-teacher/report-data',
     name: 'homeroom-rapor-data',
     component: () => import('./views/HomeroomDataView.vue'),
     meta: {

@@ -1,7 +1,4 @@
-import {
-  DEFAULT_CONDUCT_SCALE,
-  DEFAULT_SUBJECT_SCALE,
-} from '../../constants/rapor-format.constants.js'
+import { DEFAULT_CONDUCT_SCALE } from '../../constants/rapor-format.constants.js'
 import type {
   RaporFormatSettings,
   RaporStudentInput,
@@ -12,7 +9,6 @@ import { emptyHomeroomRecordValues } from '../../../homeroom/domain/homeroom-rec
 const settings: RaporFormatSettings = {
   printPlace: 'Bandung',
   printDate: '2026-12-19',
-  subjectScale: DEFAULT_SUBJECT_SCALE,
   conductScale: DEFAULT_CONDUCT_SCALE,
 }
 
@@ -21,9 +17,7 @@ const context: AssembleContext = {
   semesterLabel: '1 (Ganjil)',
   academicYearName: '2026/2027',
   isEvenSemester: false,
-  layouts: new Map([
-    ['mtk', { groupCode: 'NATURAL_SCIENCES', parentLabel: null, sortOrder: 1 }],
-  ]),
+  layouts: new Map([['mtk', { parentLabel: null, sortOrder: 1 }]]),
   settings,
 }
 
@@ -41,6 +35,8 @@ function student(
       name: subjectId,
       code: null,
       scoreValue,
+      predicate: scoreValue >= 90 ? 'A' : 'B',
+      description: scoreValue >= 90 ? 'Sangat Baik' : 'Baik',
     })),
     absence: { sickDays: 1, excusedDays: 0, absentDays: 2 },
     record: { ...emptyHomeroomRecordValues(), ...extra },
@@ -74,6 +70,7 @@ describe('assembleRapor', () => {
     const mtk = ali.subjects[0].subject
     expect(mtk.classAverage).toBe(80)
     expect(mtk.letter).toBe('B')
+    expect(mtk.predicateLabel).toBe('Baik')
     expect(mtk.words).toBe('delapan puluh')
   })
 
@@ -115,7 +112,7 @@ describe('assembleRapor', () => {
     )
 
     expect(printed.extracurriculars).toEqual([
-      { name: 'Pramuka', predicate: 'Baik Sekali', description: null },
+      { name: 'Pramuka', predicate: 'Baik', description: null },
       { name: 'Silat', predicate: 'C', description: 'Rajin' },
     ])
   })

@@ -102,9 +102,9 @@ const queryValue = (name: string): string | null => {
   return typeof value === 'string' && value !== '' ? value : null
 }
 
-const activeGradeId = computed(() => queryValue('tingkat'))
+const activeGradeId = computed(() => queryValue('grade'))
 const activeClassroomId = computed(() =>
-  activeGradeId.value ? queryValue('kelas') : null,
+  activeGradeId.value ? queryValue('classroom') : null,
 )
 
 const level = computed<'grade' | 'classroom' | 'student'>(() => {
@@ -282,12 +282,12 @@ function pushDrill(query: Record<string, string>) {
 }
 
 function drillToGrade(id: string) {
-  pushDrill({ tingkat: id })
+  pushDrill({ grade: id })
 }
 
 function drillToClassroom(id: string) {
   if (!activeGradeId.value) return
-  pushDrill({ tingkat: activeGradeId.value, kelas: id })
+  pushDrill({ grade: activeGradeId.value, classroom: id })
 }
 
 function goBack() {

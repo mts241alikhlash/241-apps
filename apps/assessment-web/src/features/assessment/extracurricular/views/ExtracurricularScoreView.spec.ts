@@ -53,10 +53,10 @@ async function mountAt(query: Record<string, string>, canManage: boolean) {
   const router = createRouter({
     history: createMemoryHistory(),
     routes: [
-      { path: '/ekstrakurikuler/nilai', component: ExtracurricularScoreView },
+      { path: '/extracurricular/scores', component: ExtracurricularScoreView },
     ],
   })
-  await router.push({ path: '/ekstrakurikuler/nilai', query })
+  await router.push({ path: '/extracurricular/scores', query })
   await router.isReady()
   const w = mount(ExtracurricularScoreView, {
     global: { plugins: [router, createPinia()] },
@@ -80,13 +80,13 @@ describe('ExtracurricularScoreView', () => {
   })
 
   it('shows a non-supervisor the grades read-only, with no save button', async () => {
-    const w = await mountAt({ ekskul: 'ex-1' }, false)
+    const w = await mountAt({ extracurricular: 'ex-1' }, false)
     expect(w.find('input').attributes('disabled')).toBeDefined()
     expect(w.findAll('button').some((b) => b.text() === 'Simpan')).toBe(false)
   })
 
   it('lists members with predicate and description, no numeric score', async () => {
-    const w = await mountAt({ ekskul: 'ex-1' }, true)
+    const w = await mountAt({ extracurricular: 'ex-1' }, true)
     const heads = w.findAll('th').map((th) => th.text())
     expect(heads).toEqual([
       'No',
@@ -104,7 +104,7 @@ describe('ExtracurricularScoreView', () => {
   })
 
   it('confirms before saving predicate and description for the term', async () => {
-    const w = await mountAt({ ekskul: 'ex-1' }, true)
+    const w = await mountAt({ extracurricular: 'ex-1' }, true)
     await w.find('input').setValue('Aktif berlatih')
     await flushPromises()
     await w

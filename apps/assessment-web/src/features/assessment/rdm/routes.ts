@@ -16,7 +16,7 @@ export const rdmRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/penilaian-harian/ekspor-nilai',
+    path: '/assessment/score-exchange',
     name: 'classwork-export',
     component: () => import('./views/ScoreExportView.vue'),
     meta: {
@@ -31,7 +31,7 @@ export const rdmRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/ujian/ekspor-nilai',
+    path: '/exam-score/export',
     name: 'exam-export',
     component: () => import('./views/ScoreExportView.vue'),
     meta: {

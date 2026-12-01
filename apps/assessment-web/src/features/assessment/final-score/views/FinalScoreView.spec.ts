@@ -91,7 +91,7 @@ import FinalScoreView from './FinalScoreView.vue'
 async function mountAt(path: string) {
   const router = createRouter({
     history: createMemoryHistory(),
-    routes: [{ path: '/rapor/nilai-akhir', component: FinalScoreView }],
+    routes: [{ path: '/report-card/final-scores', component: FinalScoreView }],
   })
   await router.push(path)
   await router.isReady()
@@ -111,7 +111,7 @@ afterEach(() => {
 
 describe('FinalScoreView', () => {
   it('opens on subjects with the counts and averages of every class', async () => {
-    const { w } = await mountAt('/rapor/nilai-akhir')
+    const { w } = await mountAt('/report-card/final-scores')
 
     expect(rows(w)[0]).toEqual(
       expect.arrayContaining([
@@ -127,14 +127,16 @@ describe('FinalScoreView', () => {
   })
 
   it('drills from a subject to its grades, classes and students', async () => {
-    const { w, router } = await mountAt('/rapor/nilai-akhir')
+    const { w, router } = await mountAt('/report-card/final-scores')
 
     await w.find('tbody tr').trigger('click')
     await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ mapel: 'mtk' })
+    expect(router.currentRoute.value.query).toEqual({ subject: 'mtk' })
     expect(rows(w).map((r) => r[0])).toEqual(['VII', 'VIII'])
 
-    await router.push({ query: { mapel: 'mtk', tingkat: 'g7', kelas: 'c7a' } })
+    await router.push({
+      query: { subject: 'mtk', grade: 'g7', classroom: 'c7a' },
+    })
     await flushPromises()
     expect(rows(w).map((r) => r[1])).toEqual(['Siswa a', 'Siswa b'])
     expect(w.text()).toContain('Belum')
@@ -142,7 +144,7 @@ describe('FinalScoreView', () => {
 
   it('saves a manual final score for the whole class', async () => {
     const { w } = await mountAt(
-      '/rapor/nilai-akhir?mapel=mtk&tingkat=g7&kelas=c7a',
+      '/report-card/final-scores?subject=mtk&grade=g7&classroom=c7a',
     )
     await w
       .findAll('button')

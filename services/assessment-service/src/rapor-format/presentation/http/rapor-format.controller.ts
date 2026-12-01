@@ -40,7 +40,7 @@ import {
 @ApiTags('RaporFormat')
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
-@Controller('rapor-format')
+@Controller('report-card-formats')
 export class RaporFormatController {
   constructor(
     private readonly getSettings: GetRaporFormatSettingsUseCase,
@@ -70,7 +70,6 @@ export class RaporFormatController {
       await this.saveSettings.execute({
         printPlace: dto.printPlace?.trim() || null,
         printDate: dto.printDate ?? null,
-        subjectScale: dto.subjectScale,
         conductScale: dto.conductScale,
       }),
     )

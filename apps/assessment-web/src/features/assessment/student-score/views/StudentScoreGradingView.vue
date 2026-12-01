@@ -58,11 +58,11 @@ const backPath = computed(() =>
 )
 const backQuery = computed(() => {
   const query: Record<string, string> = {}
-  if (typeof route.query.tipe === 'string' && route.query.tipe) {
-    query.tipe = route.query.tipe
+  if (typeof route.query.type === 'string' && route.query.type) {
+    query.type = route.query.type
   }
-  if (typeof route.query.mapel === 'string' && route.query.mapel) {
-    query.mapel = route.query.mapel
+  if (typeof route.query.subject === 'string' && route.query.subject) {
+    query.subject = route.query.subject
   }
   return query
 })

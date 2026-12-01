@@ -43,7 +43,7 @@ import {
   type ExtracurricularScore,
 } from '../api/extracurricularApi'
 
-const BASE = '/ekstrakurikuler/nilai'
+const BASE = '/extracurricular/scores'
 const NONE = 'none'
 const GRADES: ExtracurricularGrade[] = ['A', 'B', 'C', 'D']
 
@@ -60,7 +60,7 @@ const dirty = ref(false)
 const confirmOpen = ref(false)
 
 const selectedId = computed(() => {
-  const raw = route.query.ekskul
+  const raw = route.query.extracurricular
   const value = Array.isArray(raw) ? raw[0] : raw
   return typeof value === 'string' && value !== '' ? value : null
 })
@@ -286,7 +286,7 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
 ])
 
 function openItem(item: ExtracurricularScoreSummary) {
-  void router.push({ path: BASE, query: { ekskul: item.id } })
+  void router.push({ path: BASE, query: { extracurricular: item.id } })
 }
 
 function goBack() {

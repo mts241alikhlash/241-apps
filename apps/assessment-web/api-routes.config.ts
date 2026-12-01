@@ -23,8 +23,8 @@ export const SERVICE_PREFIXES = {
     '/extracurricular-scores',
     '/final-scores',
     '/homeroom',
-    '/rapor-format',
-    '/rapors',
+    '/report-card-formats',
+    '/student-report-cards',
     '/student-scores',
   ],
 

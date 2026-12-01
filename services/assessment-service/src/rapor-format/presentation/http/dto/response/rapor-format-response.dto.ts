@@ -18,8 +18,6 @@ export class RaporFormatSettingsResponseDto {
   @ApiPropertyOptional({ type: String, nullable: true }) printDate!:
     string | null
   @ApiProperty({ type: () => [ScaleBandResponseDto] })
-  subjectScale!: ScaleBandResponseDto[]
-  @ApiProperty({ type: () => [ScaleBandResponseDto] })
   conductScale!: ScaleBandResponseDto[]
 
   static fromDomain(

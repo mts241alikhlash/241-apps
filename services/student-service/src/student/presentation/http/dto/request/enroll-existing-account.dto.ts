@@ -4,6 +4,9 @@ import {
   IsArray,
   IsDateString,
   IsEnum,
+  IsInt,
+  Max,
+  Min,
   IsNotEmpty,
   IsOptional,
   IsString,
@@ -166,4 +169,36 @@ export class EnrollExistingAccountDto {
   @ValidateNested()
   @Type(() => EnrollAddressDto)
   address?: EnrollAddressDto
+
+  @ApiPropertyOptional({ type: Number, nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(30)
+  childOrder?: number | null
+
+  @ApiPropertyOptional({ type: Number, nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(30)
+  siblingCount?: number | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  previousSchoolName?: string | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(20)
+  previousSchoolNpsn?: string | null
+
+  @ApiPropertyOptional({ type: String, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(255)
+  previousSchoolAddress?: string | null
 }

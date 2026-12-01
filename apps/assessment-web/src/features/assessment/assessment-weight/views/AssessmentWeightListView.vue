@@ -90,9 +90,9 @@ const queryValue = (name: string): string | null => {
   return typeof value === 'string' && value !== '' ? value : null
 }
 
-const activeSubjectId = computed(() => queryValue('mapel'))
+const activeSubjectId = computed(() => queryValue('subject'))
 const activeGradeId = computed(() =>
-  activeSubjectId.value ? queryValue('tingkat') : null,
+  activeSubjectId.value ? queryValue('grade') : null,
 )
 
 const level = computed<'subject' | 'grade' | 'classroom'>(() => {
@@ -249,9 +249,9 @@ const pagedRows = computed(() => {
 })
 
 const currentItemLabel = computed(() => {
-  if (level.value === 'classroom') return 'kelas'
-  if (level.value === 'grade') return 'tingkat'
-  return 'mapel'
+  if (level.value === 'classroom') return 'classroom'
+  if (level.value === 'grade') return 'grade'
+  return 'subject'
 })
 
 const searchLabel = computed(() => {
@@ -374,7 +374,7 @@ useBreadcrumbs(() => [
     ? [
         {
           title: subjectName.value,
-          href: `/assessment/weights?mapel=${activeSubjectId.value}`,
+          href: `/assessment/weights?subject=${activeSubjectId.value}`,
         },
       ]
     : []),
@@ -388,12 +388,12 @@ function pushDrill(query: Record<string, string>) {
 }
 
 function drillToSubject(id: string) {
-  pushDrill({ mapel: id })
+  pushDrill({ subject: id })
 }
 
 function drillToGrade(id: string) {
   if (!activeSubjectId.value) return
-  pushDrill({ mapel: activeSubjectId.value, tingkat: id })
+  pushDrill({ subject: activeSubjectId.value, grade: id })
 }
 
 function goBack() {

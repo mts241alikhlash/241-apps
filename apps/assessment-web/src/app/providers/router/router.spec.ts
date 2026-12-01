@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { routes } from '@/app/providers/router/routes'
+import { SERVICE_PREFIXES } from '../../../../api-routes.config'
 import { menuSections } from '@/config/menuConfig'
 import en from '@/i18n/locales/en'
 import id from '@/i18n/locales/id'
@@ -39,6 +40,14 @@ describe('assessment route tree', () => {
       route.path.startsWith('/academic'),
     )
     expect(stale.map((route) => route.path)).toEqual([])
+  })
+
+  it('keeps every page outside the proxied API prefixes', () => {
+    const prefixes: string[] = Object.values(SERVICE_PREFIXES).flat()
+    const shadowed = layoutChildren()
+      .map((route) => route.path)
+      .filter((path) => prefixes.some((prefix) => path.startsWith(prefix)))
+    expect(shadowed).toEqual([])
   })
 
   it('states a trail on every route inside the layout', () => {
@@ -111,8 +120,8 @@ describe('exam routes', () => {
     expect(buildRouter().resolve(path).name).toBe('not-found')
   })
 
-  it('keeps /nilai-ujian on exam-scores.read', () => {
-    const resolved = buildRouter().resolve('/nilai-ujian')
+  it('keeps /exam-score on exam-scores.read', () => {
+    const resolved = buildRouter().resolve('/exam-score')
     const meta = resolved.matched.at(-1)?.meta
 
     expect(resolved.name).not.toBe('not-found')
@@ -139,8 +148,8 @@ describe('exam routes', () => {
     expect(
       exam?.items?.map((item) => [item.url, item.requiredPermission]),
     ).toEqual([
-      ['/nilai-ujian', 'exam-scores.read'],
-      ['/ujian/ekspor-nilai', 'assessment-items.rdm'],
+      ['/exam-score', 'exam-scores.read'],
+      ['/exam-score/export', 'assessment-items.rdm'],
     ])
   })
 })

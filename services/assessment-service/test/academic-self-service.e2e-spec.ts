@@ -131,7 +131,7 @@ describe('academic self-service (e2e)', () => {
   describe('GET /rapors/me', () => {
     it('reads the caller and nobody else', async () => {
       await request(server)
-        .get('/rapors/me')
+        .get('/student-report-cards/me')
         .set('Authorization', bearer)
         .expect(200)
 
@@ -140,7 +140,7 @@ describe('academic self-service (e2e)', () => {
 
     it('ignores a studentId supplied by the caller', async () => {
       await request(server)
-        .get('/rapors/me')
+        .get('/student-report-cards/me')
         .set('Authorization', bearer)
         .query({ studentId: SOMEBODY_ELSE })
         .expect(200)
@@ -151,7 +151,7 @@ describe('academic self-service (e2e)', () => {
 
     it('keeps the student scope alongside the semester fallback', async () => {
       await request(server)
-        .get('/rapors/me')
+        .get('/student-report-cards/me')
         .set('Authorization', bearer)
         .expect(200)
 
@@ -161,7 +161,7 @@ describe('academic self-service (e2e)', () => {
 
     it('forces the published filter regardless of what was asked for', async () => {
       await request(server)
-        .get('/rapors/me')
+        .get('/student-report-cards/me')
         .set('Authorization', bearer)
         .query({ isPublished: 'false' })
         .expect(200)
@@ -173,7 +173,7 @@ describe('academic self-service (e2e)', () => {
       studentIdentity.findStudentIdByUserId.mockResolvedValue(null)
 
       await request(server)
-        .get('/rapors/me')
+        .get('/student-report-cards/me')
         .set('Authorization', bearer)
         .expect(200)
 
@@ -186,7 +186,7 @@ describe('academic self-service (e2e)', () => {
       grantedPermissions = ['report-cards.read-own']
 
       await request(server)
-        .get('/rapors')
+        .get('/student-report-cards')
         .set('Authorization', bearer)
         .expect(403)
     })
@@ -195,7 +195,7 @@ describe('academic self-service (e2e)', () => {
       grantedPermissions = []
 
       await request(server)
-        .get('/rapors/me')
+        .get('/student-report-cards/me')
         .set('Authorization', bearer)
         .expect(403)
     })

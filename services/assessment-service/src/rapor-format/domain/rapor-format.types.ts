@@ -14,7 +14,6 @@ export interface ScaleBand {
 export interface RaporFormatSettings {
   printPlace: string | null
   printDate: string | null
-  subjectScale: ScaleBand[]
   conductScale: ScaleBand[]
 }
 
@@ -83,6 +82,8 @@ export interface RaporStudentInput {
     name: string
     code: string | null
     scoreValue: number
+    predicate: ScalePredicate
+    description: string
   }[]
   absence: { sickDays: number; excusedDays: number; absentDays: number }
   achievements?: { name: string; note: string }[]

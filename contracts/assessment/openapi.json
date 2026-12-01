@@ -2471,7 +2471,7 @@
         ]
       }
     },
-    "/rapors": {
+    "/student-report-cards": {
       "get": {
         "operationId": "ReportCardController_findAll",
         "parameters": [
@@ -2599,7 +2599,7 @@
         ]
       }
     },
-    "/rapors/me": {
+    "/student-report-cards/me": {
       "get": {
         "operationId": "ReportCardController_findMine",
         "parameters": [
@@ -2727,7 +2727,7 @@
         ]
       }
     },
-    "/rapors/me/{id}/detail": {
+    "/student-report-cards/me/{id}/detail": {
       "get": {
         "operationId": "ReportCardController_findMyDetail",
         "parameters": [
@@ -2777,7 +2777,7 @@
         ]
       }
     },
-    "/rapors/{id}/detail": {
+    "/student-report-cards/{id}/detail": {
       "get": {
         "operationId": "ReportCardController_findDetail",
         "parameters": [
@@ -2827,7 +2827,7 @@
         ]
       }
     },
-    "/rapors/{id}": {
+    "/student-report-cards/{id}": {
       "get": {
         "operationId": "ReportCardController_findOne",
         "parameters": [
@@ -2963,7 +2963,7 @@
         ]
       }
     },
-    "/rapors/generate": {
+    "/student-report-cards/generate": {
       "post": {
         "operationId": "ReportCardController_generate",
         "parameters": [],
@@ -3013,7 +3013,7 @@
         ]
       }
     },
-    "/rapors/generate/bulk": {
+    "/student-report-cards/generate/bulk": {
       "post": {
         "description": "Published cards are left untouched and reported as skipped, so one issued report does not block the rest of the class.",
         "operationId": "ReportCardController_bulkGenerate",
@@ -3064,7 +3064,7 @@
         ]
       }
     },
-    "/rapors/{id}/publish": {
+    "/student-report-cards/{id}/publish": {
       "patch": {
         "operationId": "ReportCardController_publish",
         "parameters": [
@@ -3114,7 +3114,7 @@
         ]
       }
     },
-    "/rapors/{id}/export": {
+    "/student-report-cards/{id}/export": {
       "get": {
         "operationId": "ReportCardController_exportPdf",
         "parameters": [
@@ -3144,7 +3144,7 @@
         ]
       }
     },
-    "/rapor-format/settings": {
+    "/report-card-formats/settings": {
       "get": {
         "operationId": "RaporFormatController_findSettings",
         "parameters": [],
@@ -3232,7 +3232,7 @@
         ]
       }
     },
-    "/rapor-format/classrooms/{classroomId}/data": {
+    "/report-card-formats/classrooms/{classroomId}/data": {
       "get": {
         "operationId": "RaporFormatController_findClassData",
         "parameters": [
@@ -3292,7 +3292,7 @@
         ]
       }
     },
-    "/rapor-format/classrooms/{classroomId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/pdf": {
       "get": {
         "operationId": "RaporFormatController_classPdf",
         "parameters": [
@@ -3352,7 +3352,7 @@
         ]
       }
     },
-    "/rapor-format/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
+    "/report-card-formats/classrooms/{classroomId}/enrollments/{enrollmentId}/pdf": {
       "get": {
         "operationId": "RaporFormatController_studentPdf",
         "parameters": [
@@ -7088,12 +7088,6 @@
             "type": "string",
             "nullable": true
           },
-          "subjectScale": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScaleBandResponseDto"
-            }
-          },
           "conductScale": {
             "type": "array",
             "items": {
@@ -7102,7 +7096,6 @@
           }
         },
         "required": [
-          "subjectScale",
           "conductScale"
         ]
       },
@@ -7147,13 +7140,6 @@
             "nullable": true,
             "format": "date"
           },
-          "subjectScale": {
-            "maxItems": 12,
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScaleBandDto"
-            }
-          },
           "conductScale": {
             "maxItems": 12,
             "type": "array",
@@ -7163,7 +7149,6 @@
           }
         },
         "required": [
-          "subjectScale",
           "conductScale"
         ]
       },

@@ -224,7 +224,7 @@ model RaporFormatSetting {
   homeroomNiat  String?  @map("homeroom_niat") @db.VarChar(40)
   printPlace    String?  @map("print_place") @db.VarChar(100)
   printDate     String?  @map("print_date") @db.VarChar(10)
-  subjectScale  Json     @map("subject_scale")
+  subjectScale  Json?    @map("subject_scale")
   conductScale  Json     @map("conduct_scale")
   updatedAt     DateTime @updatedAt @map("updated_at")
 

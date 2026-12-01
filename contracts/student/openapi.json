@@ -5433,6 +5433,33 @@
           },
           "address": {
             "$ref": "#/components/schemas/EnrollAddressDto"
+          },
+          "childOrder": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "siblingCount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 30
+          },
+          "previousSchoolName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "previousSchoolNpsn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "previousSchoolAddress": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
           }
         },
         "required": [
@@ -5863,6 +5890,44 @@
           "gradeId": {
             "type": "string",
             "nullable": true
+          },
+          "childOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "siblingCount": {
+            "type": "number",
+            "nullable": true
+          },
+          "previousSchoolName": {
+            "type": "string",
+            "nullable": true
+          },
+          "previousSchoolNpsn": {
+            "type": "string",
+            "nullable": true
+          },
+          "previousSchoolAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "admittedGradeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "familyStatus": {
+            "nullable": true,
+            "enum": [
+              "BIOLOGICAL",
+              "STEP",
+              "ADOPTED"
+            ],
+            "type": "string"
+          },
+          "admittedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
           }
         },
         "required": [
@@ -7592,6 +7657,52 @@
             ],
             "type": "string",
             "description": "Student status (ACTIVE, TRANSFERRED, DROPPED, GRADUATED)"
+          },
+          "childOrder": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 30
+          },
+          "siblingCount": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 30
+          },
+          "previousSchoolName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 200
+          },
+          "previousSchoolNpsn": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "previousSchoolAddress": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "familyStatus": {
+            "nullable": true,
+            "enum": [
+              "BIOLOGICAL",
+              "STEP",
+              "ADOPTED"
+            ],
+            "type": "string"
+          },
+          "admittedAt": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-13"
+          },
+          "admittedGradeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
           }
         }
       },

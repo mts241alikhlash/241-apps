@@ -2,7 +2,7 @@ import type { RouteRecordRaw } from 'vue-router'
 
 export const extracurricularRoutes: RouteRecordRaw[] = [
   {
-    path: '/ekstrakurikuler/nilai',
+    path: '/extracurricular/scores',
     name: 'extracurricular-scores',
     component: () => import('./views/ExtracurricularScoreView.vue'),
     meta: {

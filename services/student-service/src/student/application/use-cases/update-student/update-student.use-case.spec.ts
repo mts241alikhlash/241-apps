@@ -46,6 +46,40 @@ describe('UpdateStudentUseCase', () => {
       expect(result).toBeDefined()
     })
 
+    it('saves the admission biodata printed on the rapor identity page', async () => {
+      const input: UpdateStudentInput = {
+        childOrder: 2,
+        siblingCount: 3,
+        familyStatus: 'BIOLOGICAL',
+        previousSchoolName: 'SD Contoh',
+        previousSchoolNpsn: '20200001',
+        previousSchoolAddress: 'Jl. Contoh',
+        admittedAt: '2026-07-13',
+        admittedGradeId: 'grade-7',
+      }
+      mockRepo.findById.mockResolvedValue(existing)
+      mockRepo.update.mockResolvedValue(existing)
+
+      await useCase.execute(id, input)
+
+      expect(mockRepo.update).toHaveBeenCalledWith(id, {
+        ...input,
+        admittedAt: new Date('2026-07-13'),
+      })
+    })
+
+    it('clears biodata sent as null', async () => {
+      mockRepo.findById.mockResolvedValue(existing)
+      mockRepo.update.mockResolvedValue(existing)
+
+      await useCase.execute(id, { childOrder: null, admittedAt: null })
+
+      expect(mockRepo.update).toHaveBeenCalledWith(
+        id,
+        expect.objectContaining({ childOrder: null, admittedAt: null }),
+      )
+    })
+
     it('should throw NotFoundException when student is not found', async () => {
       mockRepo.findById.mockResolvedValue(null)
 

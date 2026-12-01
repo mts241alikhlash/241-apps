@@ -89,8 +89,9 @@ export const createColumns = (
             const student = row.original
             return h(ActionCell, {
               viewLabel: 'Lihat Detail',
-              hideEdit: true,
+              hideEdit: actions.canUpdate !== true,
               hideDelete: actions.canDelete === false,
+              onEdit: () => actions.onEdit?.(student),
               deleteTitle: 'Hapus Siswa?',
               deleteDescription: `Yakin ingin menghapus data siswa "${student.user?.profile?.name || ''}"? Tindakan ini tidak dapat dibatalkan.`,
               onView: () => {

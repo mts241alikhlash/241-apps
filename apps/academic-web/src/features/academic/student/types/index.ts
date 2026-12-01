@@ -39,7 +39,20 @@ export interface StudentClassroom {
   isActive: boolean
 }
 
-export interface Student {
+export type FamilyStatus = 'BIOLOGICAL' | 'STEP' | 'ADOPTED'
+
+export interface StudentBiodata {
+  childOrder?: number | null
+  siblingCount?: number | null
+  familyStatus?: FamilyStatus | null
+  previousSchoolName?: string | null
+  previousSchoolNpsn?: string | null
+  previousSchoolAddress?: string | null
+  admittedAt?: string | null
+  admittedGradeId?: string | null
+}
+
+export interface Student extends StudentBiodata {
   id: string
   nis: string
   nisn: string
@@ -86,7 +99,7 @@ export interface StudentSavePayload {
   nisn?: string
 }
 
-export interface StudentUpdatePayload {
+export interface StudentUpdatePayload extends StudentBiodata {
   gradeId?: string
   classroomId?: string
   nis?: string
@@ -135,11 +148,6 @@ export interface StudentAccountEditData {
     isActive?: boolean
     profile?: { name?: string }
   }
-}
-
-export interface StudentIdentityData {
-  nis?: string
-  nisn?: string
 }
 
 export interface BulkImportStudentRow {

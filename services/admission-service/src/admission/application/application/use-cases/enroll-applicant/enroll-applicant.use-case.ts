@@ -91,6 +91,11 @@ export class EnrollApplicantUseCase {
         nisn,
         gradeId,
         classroomId: dto.classroomId,
+        childOrder: application.childOrder,
+        siblingCount: application.siblingCount,
+        previousSchoolName: application.previousSchoolName,
+        previousSchoolNpsn: application.previousSchoolNpsn,
+        previousSchoolAddress: application.previousSchoolAddress,
         profile: {
           name: application.fullName ?? '',
           nik: application.nik,

@@ -5,6 +5,11 @@ export interface EnrollStudentInput {
   nisn: string
   gradeId?: string
   classroomId?: string
+  childOrder?: number | null
+  siblingCount?: number | null
+  previousSchoolName?: string | null
+  previousSchoolNpsn?: string | null
+  previousSchoolAddress?: string | null
   profile: {
     name: string
     nik: string

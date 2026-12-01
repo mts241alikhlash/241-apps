@@ -57,13 +57,6 @@ export class SaveRaporFormatSettingsDto {
   @ArrayMaxSize(SCALE_MAX_BANDS)
   @ValidateNested({ each: true })
   @Type(() => ScaleBandDto)
-  subjectScale!: ScaleBandDto[]
-
-  @ApiProperty({ type: () => [ScaleBandDto] })
-  @IsArray()
-  @ArrayMaxSize(SCALE_MAX_BANDS)
-  @ValidateNested({ each: true })
-  @Type(() => ScaleBandDto)
   conductScale!: ScaleBandDto[]
 }
 

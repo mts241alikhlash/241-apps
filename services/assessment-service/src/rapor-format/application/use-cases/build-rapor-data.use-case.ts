@@ -27,6 +27,7 @@ import { IProfileLookupPort } from '../../../platform/profile-lookup/profile-loo
 import type {
   RaporPrintData,
   RaporStudentInput,
+  ScalePredicate,
 } from '../../domain/rapor-format.types.js'
 import type { SubjectPlacement } from '../services/arrange-rapor-subjects.js'
 import { assembleRapor } from '../services/assemble-rapor.js'
@@ -124,6 +125,8 @@ export class BuildRaporDataUseCase {
           name: s.name,
           code: s.code || null,
           scoreValue: s.scoreValue,
+          predicate: s.predicate as ScalePredicate,
+          description: s.description,
         })),
         absence: {
           sickDays: record.sickDays ?? counts?.sick ?? 0,

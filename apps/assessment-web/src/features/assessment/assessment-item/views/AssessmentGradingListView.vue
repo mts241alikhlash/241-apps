@@ -141,13 +141,13 @@ const queryValue = (name: string): string | null => {
 }
 
 const activeType = computed<AssessmentType | null>(() => {
-  const raw = queryValue('tipe')
+  const raw = queryValue('type')
   if (!raw || !isAssessmentType(raw)) return null
   return isTypeInCategory(raw, category.value) ? raw : null
 })
 
 const activeSubjectId = computed(() =>
-  activeType.value ? queryValue('mapel') : null,
+  activeType.value ? queryValue('subject') : null,
 )
 
 const level = computed<'type' | 'subject' | 'item'>(() => {
@@ -281,7 +281,7 @@ useBreadcrumbs(() => [
         {
           title: ASSESSMENT_TYPE_LABELS[activeType.value],
           href: activeSubjectId.value
-            ? `${baseHref.value}?tipe=${activeType.value}`
+            ? `${baseHref.value}?type=${activeType.value}`
             : '#',
         },
       ]
@@ -434,8 +434,8 @@ const pagedRows = computed(() => {
 })
 
 const currentItemLabel = computed(() => {
-  if (level.value === 'type') return 'tipe'
-  if (level.value === 'subject') return 'mapel'
+  if (level.value === 'type') return 'type'
+  if (level.value === 'subject') return 'subject'
   return itemNoun.value
 })
 
@@ -483,8 +483,8 @@ const canGrade = computed(() =>
 
 function goTo(tipe: AssessmentType | null, mapel: string | null = null) {
   const query: Record<string, string> = {}
-  if (tipe) query.tipe = tipe
-  if (tipe && mapel) query.mapel = mapel
+  if (tipe) query.type = tipe
+  if (tipe && mapel) query.subject = mapel
   void router.push({ path: baseHref.value, query })
 }
 
@@ -502,8 +502,8 @@ function openGrading(item: AssessmentItem) {
     params: { assessmentItemId: item.id },
     query: {
       ...(isExam.value ? { category: 'exam' } : {}),
-      ...(activeType.value ? { tipe: activeType.value } : {}),
-      ...(activeSubjectId.value ? { mapel: activeSubjectId.value } : {}),
+      ...(activeType.value ? { type: activeType.value } : {}),
+      ...(activeSubjectId.value ? { subject: activeSubjectId.value } : {}),
     },
   })
 }

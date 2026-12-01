@@ -68,8 +68,8 @@ const queryValue = (name: string) => {
   const value = Array.isArray(raw) ? raw[0] : raw
   return typeof value === 'string' && value !== '' ? value : null
 }
-const subjectId = computed(() => queryValue('mapel'))
-const gradeId = computed(() => (subjectId.value ? queryValue('tingkat') : null))
+const subjectId = computed(() => queryValue('subject'))
+const gradeId = computed(() => (subjectId.value ? queryValue('grade') : null))
 
 const level = computed<Level>(() => {
   if (gradeId.value) return 'classroom'
@@ -199,13 +199,13 @@ function open(row: Row) {
   if (level.value === 'classroom') {
     if (kind.value === 'sumatif') openExchange(row)
     else openFill(row)
-  } else if (level.value === 'subject') drill({ mapel: row.key })
+  } else if (level.value === 'subject') drill({ subject: row.key })
   else if (level.value === 'grade')
-    drill({ mapel: subjectId.value ?? '', tingkat: row.key })
+    drill({ subject: subjectId.value ?? '', grade: row.key })
 }
 
 function goBack() {
-  if (level.value === 'classroom') drill({ mapel: subjectId.value ?? '' })
+  if (level.value === 'classroom') drill({ subject: subjectId.value ?? '' })
   else drill({})
 }
 
@@ -336,7 +336,7 @@ useBreadcrumbs(() => [
     ? [
         {
           title: subjectName.value,
-          href: `${base.value}?mapel=${subjectId.value}`,
+          href: `${base.value}?subject=${subjectId.value}`,
         },
       ]
     : []),
@@ -407,7 +407,9 @@ onMounted(async () => {
           :data="rows"
           :is-loading="loading"
           :item-label="
-            { subject: 'mapel', grade: 'tingkat', classroom: 'kelas' }[level]
+            { subject: 'subject', grade: 'grade', classroom: 'classroom' }[
+              level
+            ]
           "
           :row-clickable="() => true"
           hide-pagination

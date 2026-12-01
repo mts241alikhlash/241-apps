@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { AcceptableValue } from '@mts241alikhlash/ui/select'
 import { createColumns } from '../components/columns'
+import EditStudentIdentityDialog from '../components/EditStudentIdentityDialog.vue'
 import { ImportPreviewDialog } from '@/features/academic/shared/import-preview'
 import { studentImportColumns } from '../importPreviewColumns'
 import { ImportExportDialog } from '@/features/academic/shared/import-export'
@@ -90,11 +91,18 @@ const {
   setPageSize,
 } = useStudent()
 
+const isBiodataOpen = ref(false)
+const editingStudentId = ref('')
+
 const tableColumns = computed(() =>
   createColumns(
     {
       onViewDetail: (student) => {
         void router.push(`/profile/STUDENT/${student.user.id}`)
+      },
+      onEdit: (student) => {
+        editingStudentId.value = student.id
+        isBiodataOpen.value = true
       },
       onDelete: async (student, { closeAlert, setLoading }) => {
         setLoading(true)
@@ -419,5 +427,12 @@ onMounted(async () => {
     :loading="isResolvingConflicts"
     :progress="resolveProgress"
     @resolve="handleResolveConflicts"
+  />
+
+  <EditStudentIdentityDialog
+    v-model:open="isBiodataOpen"
+    :student-id="editingStudentId"
+    :grades="grades"
+    @reload="fetchStudents()"
   />
 </template>

@@ -16,47 +16,62 @@ import type {
 
 export const raporApi = {
   getRapors: (params?: RaporQueryParams) => {
-    return api.get<ApiPaginatedResponse<RaporData, RaporListMeta>>('/rapors', {
-      params,
-    })
+    return api.get<ApiPaginatedResponse<RaporData, RaporListMeta>>(
+      '/student-report-cards',
+      {
+        params,
+      },
+    )
   },
   getMine: (params?: RaporQueryParams) => {
     return api.get<ApiPaginatedResponse<RaporData, RaporListMeta>>(
-      '/rapors/me',
+      '/student-report-cards/me',
       { params },
     )
   },
 
   getRaporById: (id: string) => {
-    return api.get<ApiSingleResponse<RaporData>>(`/rapors/${id}`)
+    return api.get<ApiSingleResponse<RaporData>>(`/student-report-cards/${id}`)
   },
   getRaporDetail: (id: string) => {
-    return api.get<ApiSingleResponse<RaporDetailData>>(`/rapors/${id}/detail`)
+    return api.get<ApiSingleResponse<RaporDetailData>>(
+      `/student-report-cards/${id}/detail`,
+    )
   },
   getMyRaporDetail: (id: string) => {
     return api.get<ApiSingleResponse<RaporDetailData>>(
-      `/rapors/me/${id}/detail`,
+      `/student-report-cards/me/${id}/detail`,
     )
   },
   generateRapor: (payload: GenerateRaporPayload) => {
-    return api.post<ApiSingleResponse<RaporData>>('/rapors/generate', payload)
+    return api.post<ApiSingleResponse<RaporData>>(
+      '/student-report-cards/generate',
+      payload,
+    )
   },
   bulkGenerateRapor: (payload: BulkGeneratePayload) => {
     return api.post<ApiSingleResponse<BulkGenerateResult>>(
-      '/rapors/generate/bulk',
+      '/student-report-cards/generate/bulk',
       payload,
     )
   },
   updateRapor: (id: string, payload: UpdateRaporPayload) => {
-    return api.patch<ApiSingleResponse<RaporData>>(`/rapors/${id}`, payload)
+    return api.patch<ApiSingleResponse<RaporData>>(
+      `/student-report-cards/${id}`,
+      payload,
+    )
   },
   publishRapor: (id: string) => {
-    return api.patch<ApiSingleResponse<RaporData>>(`/rapors/${id}/publish`)
+    return api.patch<ApiSingleResponse<RaporData>>(
+      `/student-report-cards/${id}/publish`,
+    )
   },
   deleteRapor: (id: string) => {
-    return api.delete(`/rapors/${id}`)
+    return api.delete(`/student-report-cards/${id}`)
   },
   exportReportCard: (id: string) => {
-    return api.get(`/rapors/${id}/export`, { responseType: 'blob' })
+    return api.get(`/student-report-cards/${id}/export`, {
+      responseType: 'blob',
+    })
   },
 }
