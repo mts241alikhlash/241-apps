@@ -1,5 +1,17 @@
 # assessment-service
 
+## 0.3.0
+
+### Minor Changes
+
+- 8a626b5: Use English page addresses and query names in the assessment app, and rename the report card endpoints to `/student-report-cards` and `/report-card-formats`. Subject predicates on the printed rapor follow the passing score, the conduct scale has four steps, and the print date uses the date picker.
+- 8a626b5: Carry the exam period with every published score: exam-service sends eventId, eventName and examType, assessment-service stores them on exam_scores, and an ASTS import fills a UTS (MIDTERM) rapor column instead of UAS. Nilai Ujian drills Periode, Mapel, Tingkat, Kelas, then the class detail with Import ke Rapor, and replaces the Daftar Ujian and Butir Ujian pages.
+- 8a626b5: Add extracurriculars: the academic app manages them with their coach, practice schedule and members, and the assessment app lets the coach grade each member with a predicate and a description that go into the rapor. Two new roles, Pembina Ekskul and Koordinator Ekskul, hold the permissions; the Guru role no longer grades extracurriculars.
+- 8a626b5: Add Rapor › Nilai Akhir: GET /final-scores/classrooms lists the classes the caller may see, and GET /final-scores/classrooms/:id gives each subject's Harian, Tugas, UTS and UAS averages with the weighted final score, predicate and ketuntasan, computed like the Legger and rapor. Subject teachers see only their subjects, homeroom teachers their whole class, admins every class. Nilai Ujian links to the exam app's Nilai Offline page.
+- 8a626b5: Data Rapor drills from grade to class to a page per student with the subject scores, a new kokurikuler description, extracurriculars, personality, absence and the homeroom note. A subject teacher can set a manual final score that replaces the calculated one. The passing score comes from the academic setting and defaults to 70. Exam scores flow into the rapor, score import and export move to their own menu pages, and the academic list pages use the standard card layout.
+- 8a626b5: Rate personality on Ibadah, Akhlak and Kerajinan with their descriptions, add the parent response, and drop the Bidang Kajian column while keeping sub-groups. The subject order per grade moves to the academic app. The rapor is signed by the kepala madrasah and the homeroom teacher taken from identity, academic and HR data with their NIP or NUPTK; Pengaturan Rapor keeps only the print place, print date and predicate scales.
+- 8a626b5: Record student achievements in the academic app with the competition field and level, and print the term's achievements on the rapor and Data Rapor. The extracurricular coordinator may manage them.
+
 ## 0.2.0
 
 ### Minor Changes

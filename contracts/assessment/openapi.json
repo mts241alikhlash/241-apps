@@ -4322,7 +4322,7 @@
   "info": {
     "title": "Assessment Service API",
     "description": "Assessment Service",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "contact": {}
   },
   "tags": [],

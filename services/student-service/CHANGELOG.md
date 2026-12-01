@@ -1,5 +1,11 @@
 # student-service
 
+## 0.4.0
+
+### Minor Changes
+
+- 8a626b5: Record each student's birth order, number of siblings, family status, previous school and admission date and grade. Admission enrollment copies the school history, and the academic app edits these under the student's biodata.
+
 ## 0.3.3
 
 ### Patch Changes

@@ -1,5 +1,15 @@
 # @mts241alikhlash/web-shared
 
+## 0.3.0
+
+### Minor Changes
+
+- 8a626b5: Show grades in roman numerals with a Tingkat column beside Kelas in tables, titles, breadcrumbs and exam documents.
+
+### Patch Changes
+
+- 8a626b5: Use English page addresses and query names in the assessment app, and rename the report card endpoints to `/student-report-cards` and `/report-card-formats`. Subject predicates on the printed rapor follow the passing score, the conduct scale has four steps, and the print date uses the date picker.
+
 ## 0.2.3
 
 ### Patch Changes
