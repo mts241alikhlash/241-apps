@@ -531,6 +531,38 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       },
     ],
   ),
+  role(
+    'EXTRACURRICULAR_COACH',
+    'Pembina Ekskul',
+    'Mengisi nilai ekstrakurikuler yang dibina',
+    [
+      {
+        codes: [
+          'semesters.read',
+          'extracurricular-scores.read',
+          'extracurricular-scores.manage',
+        ],
+      },
+    ],
+  ),
+  role(
+    'EXTRACURRICULAR_COORDINATOR',
+    'Koordinator Ekskul',
+    'Mengelola ekstrakurikuler, pembina, anggota, dan seluruh nilainya',
+    [
+      { includes: 'EXTRACURRICULAR_COACH' },
+      {
+        codes: [
+          'extracurricular-scores.manage-all',
+          'extracurriculars.read',
+          'extracurriculars.manage',
+          'classrooms.read',
+          'enrollments.read',
+          'employees.read',
+        ],
+      },
+    ],
+  ),
   role('PARENT', 'Orang Tua', 'Orang tua atau wali siswa', []),
   role(
     'EMPLOYEE',
