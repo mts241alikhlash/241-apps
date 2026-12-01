@@ -192,6 +192,19 @@ export class PrismaUserRepository extends IUserRepository {
     })
   }
 
+  async findUserIdsByRole(roleCode: string): Promise<string[]> {
+    const rows = await this.prisma.user.findMany({
+      where: {
+        deletedAt: null,
+        isActive: true,
+        userRoles: { some: { role: { code: roleCode } } },
+      },
+      select: { id: true },
+      orderBy: { identifier: 'asc' },
+    })
+    return rows.map((row) => row.id)
+  }
+
   async findProfilesByUserIds(
     userIds: string[],
   ): Promise<ProfileSummaryEntity[]> {

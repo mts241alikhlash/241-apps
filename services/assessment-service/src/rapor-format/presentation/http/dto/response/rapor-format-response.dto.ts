@@ -1,11 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import {
   PREDICATE_LETTERS,
-  RAPOR_GROUP_CODES,
   type RaporPrintData,
   type RaporFormatSettings,
   type ScalePredicate,
-  type SubjectLayoutEntry,
 } from '../../../../domain/rapor-format.types.js'
 
 export class ScaleBandResponseDto {
@@ -15,15 +13,9 @@ export class ScaleBandResponseDto {
 }
 
 export class RaporFormatSettingsResponseDto {
-  @ApiPropertyOptional({ type: String, nullable: true }) schoolAddress!:
+  @ApiPropertyOptional({ type: String, nullable: true }) printPlace!:
     string | null
-  @ApiPropertyOptional({ type: String, nullable: true }) principalName!:
-    string | null
-  @ApiPropertyOptional({ type: String, nullable: true }) principalNiat!:
-    string | null
-  @ApiPropertyOptional({ type: String, nullable: true }) homeroomName!:
-    string | null
-  @ApiPropertyOptional({ type: String, nullable: true }) homeroomNiat!:
+  @ApiPropertyOptional({ type: String, nullable: true }) printDate!:
     string | null
   @ApiProperty({ type: () => [ScaleBandResponseDto] })
   subjectScale!: ScaleBandResponseDto[]
@@ -34,24 +26,6 @@ export class RaporFormatSettingsResponseDto {
     domain: RaporFormatSettings,
   ): RaporFormatSettingsResponseDto {
     return { ...domain }
-  }
-}
-
-export class SubjectLayoutEntryResponseDto {
-  @ApiProperty({ type: String, format: 'uuid' }) subjectId!: string
-  @ApiProperty({ enum: RAPOR_GROUP_CODES })
-  groupCode!: (typeof RAPOR_GROUP_CODES)[number]
-  @ApiPropertyOptional({ type: String, nullable: true }) parentLabel!:
-    string | null
-  @ApiProperty({ type: Number }) sortOrder!: number
-}
-
-export class SubjectLayoutResponseDto {
-  @ApiProperty({ type: () => [SubjectLayoutEntryResponseDto] })
-  entries!: SubjectLayoutEntryResponseDto[]
-
-  static fromDomain(entries: SubjectLayoutEntry[]): SubjectLayoutResponseDto {
-    return { entries }
   }
 }
 

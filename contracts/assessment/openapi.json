@@ -3232,114 +3232,6 @@
         ]
       }
     },
-    "/rapor-format/grades/{gradeId}/subject-layout": {
-      "get": {
-        "operationId": "RaporFormatController_findLayout",
-        "parameters": [
-          {
-            "name": "gradeId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Success"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/SubjectLayoutResponseDto"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Bidang Kajian placement of the subjects of a grade",
-        "tags": [
-          "RaporFormat"
-        ]
-      },
-      "put": {
-        "operationId": "RaporFormatController_updateLayout",
-        "parameters": [
-          {
-            "name": "gradeId",
-            "required": true,
-            "in": "path",
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SaveSubjectLayoutDto"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "statusCode": {
-                      "type": "integer",
-                      "example": 200
-                    },
-                    "message": {
-                      "type": "string",
-                      "example": "Success"
-                    },
-                    "data": {
-                      "$ref": "#/components/schemas/SubjectLayoutResponseDto"
-                    }
-                  }
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Replace the Bidang Kajian placement of the subjects of a grade",
-        "tags": [
-          "RaporFormat"
-        ]
-      }
-    },
     "/rapor-format/classrooms/{classroomId}/data": {
       "get": {
         "operationId": "RaporFormatController_findClassData",
@@ -7188,23 +7080,11 @@
       "RaporFormatSettingsResponseDto": {
         "type": "object",
         "properties": {
-          "schoolAddress": {
+          "printPlace": {
             "type": "string",
             "nullable": true
           },
-          "principalName": {
-            "type": "string",
-            "nullable": true
-          },
-          "principalNiat": {
-            "type": "string",
-            "nullable": true
-          },
-          "homeroomName": {
-            "type": "string",
-            "nullable": true
-          },
-          "homeroomNiat": {
+          "printDate": {
             "type": "string",
             "nullable": true
           },
@@ -7257,30 +7137,15 @@
       "SaveRaporFormatSettingsDto": {
         "type": "object",
         "properties": {
-          "schoolAddress": {
+          "printPlace": {
             "type": "string",
             "nullable": true,
-            "maxLength": 300
+            "maxLength": 100
           },
-          "principalName": {
+          "printDate": {
             "type": "string",
             "nullable": true,
-            "maxLength": 120
-          },
-          "principalNiat": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 40
-          },
-          "homeroomName": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 120
-          },
-          "homeroomNiat": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 40
+            "format": "date"
           },
           "subjectScale": {
             "maxItems": 12,
@@ -7300,97 +7165,6 @@
         "required": [
           "subjectScale",
           "conductScale"
-        ]
-      },
-      "SubjectLayoutEntryResponseDto": {
-        "type": "object",
-        "properties": {
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "groupCode": {
-            "enum": [
-              "SHARIAH",
-              "HUMANITIES",
-              "NATURAL_SCIENCES",
-              "FLAGSHIP_PROGRAM"
-            ],
-            "type": "string"
-          },
-          "parentLabel": {
-            "type": "string",
-            "nullable": true
-          },
-          "sortOrder": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "subjectId",
-          "groupCode",
-          "sortOrder"
-        ]
-      },
-      "SubjectLayoutResponseDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SubjectLayoutEntryResponseDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
-        ]
-      },
-      "SubjectLayoutEntryDto": {
-        "type": "object",
-        "properties": {
-          "subjectId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "groupCode": {
-            "enum": [
-              "SHARIAH",
-              "HUMANITIES",
-              "NATURAL_SCIENCES",
-              "FLAGSHIP_PROGRAM"
-            ],
-            "type": "string"
-          },
-          "parentLabel": {
-            "type": "string",
-            "nullable": true,
-            "maxLength": 120
-          },
-          "sortOrder": {
-            "type": "number",
-            "minimum": 0,
-            "maximum": 9999
-          }
-        },
-        "required": [
-          "subjectId",
-          "groupCode",
-          "sortOrder"
-        ]
-      },
-      "SaveSubjectLayoutDto": {
-        "type": "object",
-        "properties": {
-          "entries": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/SubjectLayoutEntryDto"
-            }
-          }
-        },
-        "required": [
-          "entries"
         ]
       },
       "RaporFormatDataResponseDto": {
@@ -8439,6 +8213,21 @@
           "students"
         ]
       },
+      "HomeroomAchievementResponseDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "note"
+        ]
+      },
       "HomeroomExtracurricularResponseDto": {
         "type": "object",
         "properties": {
@@ -8467,6 +8256,12 @@
       "HomeroomStudentResponseDto": {
         "type": "object",
         "properties": {
+          "achievements": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomeroomAchievementResponseDto"
+            }
+          },
           "enrollmentId": {
             "type": "string"
           },
@@ -8525,6 +8320,10 @@
             "type": "string",
             "nullable": true
           },
+          "parentNote": {
+            "type": "string",
+            "nullable": true
+          },
           "promotionStatus": {
             "type": "string",
             "nullable": true
@@ -8535,6 +8334,7 @@
           }
         },
         "required": [
+          "achievements",
           "enrollmentId",
           "extracurriculars",
           "worshipConduct",
@@ -8708,6 +8508,11 @@
             "type": "string",
             "nullable": true,
             "maxLength": 1000
+          },
+          "parentNote": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
           },
           "promotionStatus": {
             "nullable": true,

@@ -53,6 +53,8 @@ export default {
     studentAccounts: 'Student Accounts',
     studentList: 'Student List',
     extracurricular: 'Extracurriculars',
+    subjectOrder: 'Subject Order',
+    achievement: 'Achievements',
     studentRegister: 'Student Register',
     subject: 'Subjects',
     teaching: 'Teaching',

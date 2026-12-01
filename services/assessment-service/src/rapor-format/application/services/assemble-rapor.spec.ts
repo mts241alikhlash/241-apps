@@ -10,11 +10,8 @@ import { assembleRapor, type AssembleContext } from './assemble-rapor.js'
 import { emptyHomeroomRecordValues } from '../../../homeroom/domain/homeroom-record.types.js'
 
 const settings: RaporFormatSettings = {
-  schoolAddress: 'Jl. Contoh No. 1',
-  principalName: 'Mudir Contoh',
-  principalNiat: '001',
-  homeroomName: null,
-  homeroomNiat: null,
+  printPlace: 'Bandung',
+  printDate: '2026-12-19',
   subjectScale: DEFAULT_SUBJECT_SCALE,
   conductScale: DEFAULT_CONDUCT_SCALE,
 }
@@ -74,7 +71,7 @@ describe('assembleRapor', () => {
     expect(printed[1].rank).toBe(1)
     expect(printed[2].rank).toBe(3)
     expect(ali.classSize).toBe(3)
-    const mtk = ali.groups[0].entries[0].subject
+    const mtk = ali.subjects[0].subject
     expect(mtk.classAverage).toBe(80)
     expect(mtk.letter).toBe('B')
     expect(mtk.words).toBe('delapan puluh')
@@ -120,6 +117,40 @@ describe('assembleRapor', () => {
     expect(printed.extracurriculars).toEqual([
       { name: 'Pramuka', predicate: 'Baik Sekali', description: null },
       { name: 'Silat', predicate: 'C', description: 'Rajin' },
+    ])
+  })
+
+  it('rates the personality on Ibadah, Akhlak and Kerajinan only', () => {
+    const [printed] = assembleRapor(
+      [
+        student('ali', [['mtk', 80]], {
+          worshipConduct: 'A',
+          moralConduct: 'B',
+          diligence: 'C',
+          discipline: 'D',
+        }),
+      ],
+      context,
+    )
+
+    expect(printed.personality).toEqual([
+      {
+        aspect: 'Ibadah',
+        description:
+          'Pelaksanaan ibadah: shalat, infaq, pengajian, dan lainnya',
+        letter: 'A',
+      },
+      {
+        aspect: 'Akhlak',
+        description:
+          'Menjaga lisan, sikap, dan perbuatan, termasuk kedisiplinan',
+        letter: 'B',
+      },
+      {
+        aspect: 'Kerajinan',
+        description: 'Pelaksanaan PR, keaktifan belajar, prestasi, dan lainnya',
+        letter: 'C',
+      },
     ])
   })
 })

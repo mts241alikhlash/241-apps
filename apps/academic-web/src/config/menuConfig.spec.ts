@@ -19,6 +19,8 @@ import { scheduleRoutes } from '@/features/academic/schedule'
 import { semesterRoutes } from '@/features/academic/semester'
 import { semesterTypeRoutes } from '@/features/academic/semester-type'
 import { extracurricularRoutes } from '@/features/academic/extracurricular'
+import { achievementRoutes } from '@/features/academic/achievement'
+import { subjectLayoutRoutes } from '@/features/academic/subject-layout'
 import { studentRoutes } from '@/features/academic/student'
 import { studentGraduationRoutes } from '@/features/academic/student-graduation'
 import { studentParentRoutes } from '@/features/academic/student-parent'
@@ -83,6 +85,8 @@ describe('menu urls', () => {
             ...semesterRoutes,
             ...semesterTypeRoutes,
             ...extracurricularRoutes,
+            ...achievementRoutes,
+            ...subjectLayoutRoutes,
             ...studentRoutes,
             ...studentGraduationRoutes,
             ...studentParentRoutes,

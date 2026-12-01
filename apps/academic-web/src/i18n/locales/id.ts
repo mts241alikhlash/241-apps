@@ -53,6 +53,8 @@ export default {
     studentAccounts: 'Akun Siswa',
     studentList: 'Daftar Siswa',
     extracurricular: 'Ekstrakurikuler',
+    subjectOrder: 'Urutan Mapel',
+    achievement: 'Prestasi',
     studentRegister: 'Kesiswaan',
     subject: 'Mata Pelajaran',
     teaching: 'Pengajaran',

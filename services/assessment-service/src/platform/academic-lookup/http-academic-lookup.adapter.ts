@@ -13,6 +13,8 @@ import {
   SupervisedClassroom,
   TeachingAssignmentDetail,
   TeachingLoad,
+  StudentAchievement,
+  SubjectPlacementRef,
   TimetableLesson,
   ExtracurricularRoster,
 } from './academic-lookup.port.js'
@@ -294,6 +296,28 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     return this.client.malformed(URL_KEY)
   }
 
+  async listAchievements(
+    semesterId: string,
+    enrollmentIds: string[],
+  ): Promise<StudentAchievement[]> {
+    if (enrollmentIds.length === 0) return []
+
+    const data = await this.client.postData(
+      URL_KEY,
+      '/achievements/by-enrollments',
+      { semesterId, enrollmentIds },
+    )
+    return this.parseList(data, toAchievement)
+  }
+
+  async listSubjectLayout(gradeId: string): Promise<SubjectPlacementRef[]> {
+    const data = await this.client.getData(
+      URL_KEY,
+      `/subject-layouts/by-grade/${encodeURIComponent(gradeId)}`,
+    )
+    return this.parseList(data, toPlacement)
+  }
+
   async listClassrooms(ids: string[]): Promise<ClassroomSummary[]> {
     if (ids.length === 0) return []
 
@@ -440,6 +464,38 @@ function toSemester(row: unknown): SemesterSummary | null {
     id: row.id,
     typeName: asNullableString(row.typeName),
     academicYearName: asNullableString(row.academicYearName),
+  }
+}
+
+function toAchievement(row: unknown): StudentAchievement | null {
+  if (
+    !isRecord(row) ||
+    typeof row.enrollmentId !== 'string' ||
+    typeof row.name !== 'string'
+  ) {
+    return null
+  }
+  return {
+    enrollmentId: row.enrollmentId,
+    name: row.name,
+    fieldName: asNullableString(row.fieldName),
+    levelName: asNullableString(row.levelName),
+    rank: asNullableString(row.rank),
+  }
+}
+
+function toPlacement(row: unknown): SubjectPlacementRef | null {
+  if (
+    !isRecord(row) ||
+    typeof row.subjectId !== 'string' ||
+    typeof row.sortOrder !== 'number'
+  ) {
+    return null
+  }
+  return {
+    subjectId: row.subjectId,
+    parentLabel: asNullableString(row.parentLabel),
+    sortOrder: row.sortOrder,
   }
 }
 

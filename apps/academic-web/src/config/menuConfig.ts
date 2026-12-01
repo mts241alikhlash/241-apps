@@ -5,6 +5,7 @@ import {
   ClipboardList,
   GraduationCap,
   ListChecks,
+  Medal,
   Trophy,
   Users,
 } from '@lucide/vue'
@@ -98,6 +99,11 @@ export const menuSections: MenuSection[] = [
             requiredPermission: 'subjects.read',
           },
           {
+            title: 'menu.subjectOrder',
+            url: '/learning/subject-order',
+            requiredPermission: 'subjects.update',
+          },
+          {
             title: 'menu.teachingAssignment',
             url: '/learning/teaching-assignment',
             requiredAnyPermission: [
@@ -119,7 +125,6 @@ export const menuSections: MenuSection[] = [
       },
     ],
   },
-
   {
     key: 'students',
     label: 'menu.section.students',
@@ -159,6 +164,13 @@ export const menuSections: MenuSection[] = [
         url: '/student/extracurricular',
         icon: Trophy,
         requiredPermission: 'extracurriculars.read',
+      },
+      {
+        key: 'students-achievement',
+        title: 'menu.achievement',
+        url: '/student/achievement',
+        icon: Medal,
+        requiredPermission: 'achievements.read',
       },
       {
         key: 'students-graduation',

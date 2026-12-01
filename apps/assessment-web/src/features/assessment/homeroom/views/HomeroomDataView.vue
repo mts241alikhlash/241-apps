@@ -51,9 +51,6 @@ const PERSONALITY_FIELDS = [
   'worshipConduct',
   'moralConduct',
   'diligence',
-  'discipline',
-  'neatness',
-  'cleanliness',
 ] as const
 
 const BASE = '/wali-kelas/rapor'
@@ -398,6 +395,7 @@ async function save(student: HomeroomStudent, andNext: boolean) {
     no: _no,
     classroomId: _classroomId,
     classroomCode: _classroomCode,
+    achievements: _achievements,
     ...record
   } = student as StudentRow
   saving.value = true
@@ -408,7 +406,9 @@ async function save(student: HomeroomStudent, andNext: boolean) {
       selectedSemesterId.value || undefined,
     )
     target.data.students = target.data.students.map((item) =>
-      item.enrollmentId === record.enrollmentId ? record : item,
+      item.enrollmentId === record.enrollmentId
+        ? { ...record, achievements: item.achievements }
+        : item,
     )
     toast.success('Data rapor disimpan.')
     const index = target.data.students.findIndex(

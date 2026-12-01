@@ -1,3 +1,4 @@
+import type { Signers } from '../../../homeroom/application/services/resolve-signers.js'
 import type { SubjectGradeRow } from './calculate-subject-grades.js'
 
 export interface ReportCardPdfViewModel {
@@ -14,10 +15,8 @@ export interface ReportCardPdfViewModel {
   employeeNote: string | null
   totalAverage: number | null
   rank: number | null
-  principalName: string | null
-  principalNiat: string | null
-  homeroomName: string | null
-  homeroomNiat: string | null
+  signers: Signers
+  printPlace: string | null
   subjectsData: SubjectGradeRow[]
 }
 
@@ -36,10 +35,7 @@ export function buildReportCardHtml(viewModel: ReportCardPdfViewModel): string {
     employeeNote,
     totalAverage,
     rank,
-    principalName,
-    principalNiat,
-    homeroomName,
-    homeroomNiat,
+    signers,
     subjectsData,
   } = viewModel
 
@@ -255,16 +251,16 @@ export function buildReportCardHtml(viewModel: ReportCardPdfViewModel): string {
           <div class="signature-col">
             <p>&nbsp;</p>
             <p>Wali Kelas</p>
-            <p>NIAT: ${homeroomNiat ?? '-'}</p>
+            <p>${signers.homeroom.numberLabel}: ${signers.homeroom.number ?? '-'}</p>
             <div class="signature-space"></div>
-            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${homeroomName ?? '...................................'}</p>
+            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${signers.homeroom.name ?? '...................................'}</p>
           </div>
           <div class="signature-col">
             <p>Mengetahui,</p>
-            <p>Mudir</p>
-            <p>NIAT: ${principalNiat ?? '-'}</p>
+            <p>Kepala Madrasah</p>
+            <p>${signers.principal.numberLabel}: ${signers.principal.number ?? '-'}</p>
             <div class="signature-space"></div>
-            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${principalName ?? '...................................'}</p>
+            <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${signers.principal.name ?? '...................................'}</p>
           </div>
           <div class="clear"></div>
         </div>

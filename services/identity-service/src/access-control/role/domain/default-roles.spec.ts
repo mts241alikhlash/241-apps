@@ -48,6 +48,10 @@ describe('default roles', () => {
       'extracurricular-scores.manage-all',
       'extracurriculars.read',
       'extracurriculars.manage',
+      'achievements.read',
+      'achievements.create',
+      'achievements.update',
+      'achievements.delete',
     ]) {
       expect(coordinator.has(code)).toBe(true)
     }

@@ -1750,6 +1750,56 @@
         ]
       }
     },
+    "/profiles/by-role/{roleCode}": {
+      "get": {
+        "operationId": "ProfilesController_byRole",
+        "parameters": [
+          {
+            "name": "roleCode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "User ids of the active accounts holding a role",
+        "tags": [
+          "Profiles"
+        ]
+      }
+    },
     "/profiles/batch": {
       "post": {
         "operationId": "ProfilesController_batch",
@@ -6299,6 +6349,20 @@
           "roleCode"
         ]
       },
+      "RoleUserIdsResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
       "BatchProfileLookupDto": {
         "type": "object",
         "properties": {
@@ -8182,12 +8246,27 @@
             "type": "string",
             "nullable": true,
             "example": "021-1234567"
+          },
+          "nsm": {
+            "type": "string",
+            "nullable": true
+          },
+          "npsn": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "name",
           "email",
-          "phone"
+          "phone",
+          "nsm",
+          "npsn",
+          "address"
         ]
       },
       "SchoolUnitTypeItemResponseDto": {

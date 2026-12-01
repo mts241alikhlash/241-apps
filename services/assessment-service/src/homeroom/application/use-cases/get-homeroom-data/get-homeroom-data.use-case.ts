@@ -12,6 +12,10 @@ import {
   HomeroomAccessService,
   type HomeroomCaller,
 } from '../../services/homeroom-access.service.js'
+import {
+  achievementsByEnrollment,
+  type RaporAchievement,
+} from '../../services/achievements-by-enrollment.js'
 import { resolveHomeroomSemester } from '../../services/resolve-homeroom-semester.js'
 
 export interface HomeroomStudentData extends Omit<
@@ -21,6 +25,7 @@ export interface HomeroomStudentData extends Omit<
   enrollmentId: string
   studentName: string | null
   studentNis: string | null
+  achievements: RaporAchievement[]
   sickDays: number
   excusedDays: number
   absentDays: number
@@ -62,6 +67,12 @@ export class GetHomeroomDataUseCase {
       ).map((record) => [record.enrollmentId, record]),
     )
 
+    const achievements = await achievementsByEnrollment(
+      this.academic,
+      semester.id,
+      enrollments.map((e) => e.id),
+    )
+
     const students: HomeroomStudentData[] = []
     for (const enrollment of enrollments) {
       const record = saved.get(enrollment.id) ?? {
@@ -85,6 +96,7 @@ export class GetHomeroomDataUseCase {
         enrollmentId: enrollment.id,
         studentName: enrollment.studentName,
         studentNis: enrollment.studentNis,
+        achievements: achievements.get(enrollment.id) ?? [],
         sickDays: absence.sickDays ?? fromAttendance?.sick ?? 0,
         excusedDays: absence.excusedDays ?? fromAttendance?.excused ?? 0,
         absentDays: absence.absentDays ?? fromAttendance?.absent ?? 0,

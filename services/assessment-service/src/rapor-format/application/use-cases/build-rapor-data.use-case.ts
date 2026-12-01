@@ -19,10 +19,11 @@ import {
   HomeroomAccessService,
   type HomeroomCaller,
 } from '../../../homeroom/application/services/homeroom-access.service.js'
+import { achievementsByEnrollment } from '../../../homeroom/application/services/achievements-by-enrollment.js'
 import { resolveHomeroomSemester } from '../../../homeroom/application/services/resolve-homeroom-semester.js'
-import { resolveHomeroomSigner } from '../../../homeroom/application/services/resolve-homeroom-signer.js'
+import { resolveSigners } from '../../../homeroom/application/services/resolve-signers.js'
+import { IEmployeeIdentityReadPort } from '../../../platform/employee-identity/employee-identity.port.js'
 import { IProfileLookupPort } from '../../../platform/profile-lookup/profile-lookup.port.js'
-import { IRaporFormatRepository } from '../../domain/repositories/rapor-format.repository.js'
 import type {
   RaporPrintData,
   RaporStudentInput,
@@ -50,11 +51,11 @@ export class BuildRaporDataUseCase {
   constructor(
     private readonly access: HomeroomAccessService,
     private readonly academic: IAcademicLookupPort,
+    private readonly employeeNumbers: IEmployeeIdentityReadPort,
     private readonly enrollmentLookup: IEnrollmentLookupPort,
     private readonly studentScores: IStudentScoreRepository,
     private readonly records: IHomeroomRecordRepository,
     private readonly attendance: IAttendanceRepository,
-    private readonly raporFormat: IRaporFormatRepository,
     private readonly getSettings: GetRaporFormatSettingsUseCase,
     private readonly profiles: IProfileLookupPort,
   ) {}
@@ -86,6 +87,12 @@ export class BuildRaporDataUseCase {
       (
         await this.records.findByEnrollmentIds(enrollments.map((e) => e.id))
       ).map((record) => [record.enrollmentId, record]),
+    )
+
+    const achievements = await achievementsByEnrollment(
+      this.academic,
+      semester.id,
+      enrollments.map((e) => e.id),
     )
 
     const students: RaporStudentInput[] = []
@@ -124,36 +131,31 @@ export class BuildRaporDataUseCase {
           absentDays: record.absentDays ?? counts?.absent ?? 0,
         },
         record,
+        achievements: achievements.get(enrollment.id) ?? [],
       })
     }
     students.sort((a, b) => a.studentName.localeCompare(b.studentName, 'id'))
 
     const layouts = new Map<string, SubjectPlacement>(
       (classroom.gradeId
-        ? await this.raporFormat.findSubjectLayout(classroom.gradeId)
+        ? await this.academic.listSubjectLayout(classroom.gradeId)
         : []
       ).map((entry) => [
         entry.subjectId,
         {
-          groupCode: entry.groupCode,
           parentLabel: entry.parentLabel,
           sortOrder: entry.sortOrder,
         },
       ]),
     )
-    const storedSettings = await this.getSettings.execute()
-    const signer = await resolveHomeroomSigner(
+    const settings = await this.getSettings.execute()
+    const signers = await resolveSigners(
       this.academic,
       this.profiles,
+      this.employeeNumbers,
       classroomId,
       semester.id,
-      { name: storedSettings.homeroomName, niat: storedSettings.homeroomNiat },
     )
-    const settings = {
-      ...storedSettings,
-      homeroomName: signer.name,
-      homeroomNiat: signer.niat,
-    }
     const isEven = /genap/i.test(semesterSummary?.typeName ?? '')
 
     const printed = assembleRapor(
@@ -182,6 +184,7 @@ export class BuildRaporDataUseCase {
       semesterId: semester.id,
       isEvenSemester: semester.isEven,
       settings,
+      signers,
       students: printed,
     }
   }

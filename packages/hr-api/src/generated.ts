@@ -199,6 +199,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/by-user/{userId}/numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** NIP and NUPTK of an account, for signatures */
+        get: operations["EmployeeInternalController_numbers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/export": {
         parameters: {
             query?: never;
@@ -881,6 +898,13 @@ export interface components {
              *     }
              */
             meta: Record<string, never>;
+        };
+        EmployeeNumbersDataDto: {
+            nip: string | null;
+            nuptk: string | null;
+        };
+        EmployeeNumbersResponseDto: {
+            data: components["schemas"]["EmployeeNumbersDataDto"];
         };
         EmployeePositionResponseDto: {
             /** @example 2020-01-01T00:00:00.000Z */
@@ -2011,6 +2035,40 @@ export interface operations {
                     "application/json": {
                         /** @description null when the account owns no employee record */
                         data?: components["schemas"]["EmployeeIdByUserDataDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeeInternalController_numbers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["EmployeeNumbersDataDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

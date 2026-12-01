@@ -19,7 +19,6 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { DataTable } from '@mts241alikhlash/ui'
-import SubjectLayoutEditor from './SubjectLayoutEditor.vue'
 import {
   raporFormatApi,
   type RaporFormatSettings,
@@ -27,26 +26,32 @@ import {
 } from '../api/raporFormatApi'
 
 type Section = 'identity' | 'subjectScale' | 'conductScale'
-type SettingsTextField =
-  | 'schoolAddress'
-  | 'principalName'
-  | 'principalNiat'
-  | 'homeroomName'
-  | 'homeroomNiat'
+type SettingsTextField = 'printPlace' | 'printDate'
 
 const LETTERS = ['A', 'B', 'C', 'D'] as const
 
 const IDENTITY_FIELDS: {
   key: SettingsTextField
   label: string
+  type: 'text' | 'date'
   maxlength: number
 }[] = [
-  { key: 'schoolAddress', label: 'Alamat madrasah', maxlength: 300 },
-  { key: 'principalName', label: 'Nama Mudir', maxlength: 120 },
-  { key: 'principalNiat', label: 'NIAT Mudir', maxlength: 40 },
-  { key: 'homeroomName', label: 'Nama Wali Kelas', maxlength: 120 },
-  { key: 'homeroomNiat', label: 'NIAT Wali Kelas', maxlength: 40 },
+  { key: 'printPlace', label: 'Tempat cetak', type: 'text', maxlength: 100 },
+  { key: 'printDate', label: 'Tanggal cetak', type: 'date', maxlength: 10 },
 ]
+
+const printedValue = (key: SettingsTextField) => {
+  const value = settings.value?.[key]
+  if (!value) return '-'
+  return key === 'printDate'
+    ? new Intl.DateTimeFormat('id-ID', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(value))
+    : value
+}
 
 const SCALES: { key: 'subjectScale' | 'conductScale'; title: string }[] = [
   { key: 'subjectScale', title: 'Predikat mata pelajaran' },
@@ -169,7 +174,7 @@ onMounted(() => void load())
 
       <Card gap="none">
         <CardHeader standard>
-          <CardTitle size="md">Identitas rapor</CardTitle>
+          <CardTitle size="md">Cetak rapor</CardTitle>
           <div
             v-if="editing === 'identity'"
             class="flex items-center gap-2"
@@ -213,7 +218,7 @@ onMounted(() => void load())
               <p class="text-control text-muted-foreground">
                 {{ field.label }}
               </p>
-              <p class="text-control">{{ settings[field.key] || '-' }}</p>
+              <p class="text-control">{{ printedValue(field.key) }}</p>
             </div>
           </div>
 
@@ -229,6 +234,7 @@ onMounted(() => void load())
             >
               <Input
                 :model-value="settings[field.key] ?? ''"
+                :type="field.type"
                 :maxlength="field.maxlength"
                 @update:model-value="(value) => updateField(field.key, value)"
               />
@@ -349,8 +355,6 @@ onMounted(() => void load())
           </template>
         </CardContent>
       </Card>
-
-      <SubjectLayoutEditor />
     </CardContent>
   </Card>
 </template>

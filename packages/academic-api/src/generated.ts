@@ -252,6 +252,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/achievements": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Student achievements of a term */
+        get: operations["AchievementController_list"];
+        put?: never;
+        /** Record a student achievement */
+        post: operations["AchievementController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/achievements/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete a student achievement */
+        delete: operations["AchievementController_remove"];
+        options?: never;
+        head?: never;
+        /** Change a student achievement */
+        patch: operations["AchievementController_update"];
+        trace?: never;
+    };
+    "/achievements/by-enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Achievements of the given students in a term, for the rapor */
+        post: operations["AchievementInternalController_byEnrollments"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classroom-structures": {
         parameters: {
             query?: never;
@@ -2467,6 +2520,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/subject-layouts/{gradeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subject order and sub-groups of a grade */
+        get: operations["SubjectLayoutController_list"];
+        /** Replace the subject order of a grade */
+        put: operations["SubjectLayoutController_replace"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/subject-layouts/by-grade/{gradeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Subject order of a grade, for the rapor */
+        get: operations["SubjectLayoutInternalController_byGrade"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/subjects": {
         parameters: {
             query?: never;
@@ -3225,6 +3313,29 @@ export interface components {
         };
         AcademicYearSummaryResponseDto: {
             data: components["schemas"]["AcademicYearSummaryDto"] | null;
+        };
+        AchievementDto: {
+            achievedOn: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            fieldId: string | null;
+            fieldName: string | null;
+            /** Format: uuid */
+            id: string;
+            levelId: string | null;
+            levelName: string | null;
+            name: string;
+            rank: string | null;
+            /** Format: uuid */
+            semesterId: string;
+        };
+        AchievementListResponseDto: {
+            data: components["schemas"]["AchievementDto"][];
+        };
+        AchievementLookupDto: {
+            enrollmentIds: string[];
+            /** Format: uuid */
+            semesterId: string;
         };
         AssignCurriculumToGradeDto: {
             /**
@@ -5112,6 +5223,20 @@ export interface components {
             supervisors: components["schemas"]["RolloverCategoryResultDto"];
             teachingAssignments: components["schemas"]["RolloverCategoryResultDto"];
         };
+        SaveAchievementDto: {
+            /** Format: date */
+            achievedOn?: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            /** Format: uuid */
+            fieldId?: string | null;
+            /** Format: uuid */
+            levelId?: string | null;
+            name: string;
+            rank?: string | null;
+            /** Format: uuid */
+            semesterId: string;
+        };
         SaveExtracurricularDto: {
             description?: string | null;
             name: string;
@@ -5121,6 +5246,9 @@ export interface components {
         };
         SaveExtracurricularMembersDto: {
             enrollmentIds: string[];
+        };
+        SaveSubjectLayoutDto: {
+            entries: components["schemas"]["SubjectLayoutEntryDto"][];
         };
         ScheduleBatchResultResponseDto: {
             created: number;
@@ -5538,6 +5666,15 @@ export interface components {
         };
         SubjectItemResponseTeachingAssignmentsEmployeeUserProfileDto: {
             name: string;
+        };
+        SubjectLayoutEntryDto: {
+            parentLabel?: string | null;
+            sortOrder: number;
+            /** Format: uuid */
+            subjectId: string;
+        };
+        SubjectLayoutResponseDto: {
+            data: components["schemas"]["SubjectLayoutEntryDto"][];
         };
         SubjectPageItemResponseCountDto: {
             teachingAssignments?: number;
@@ -7488,6 +7625,132 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["AcademicYearSummaryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementController_list: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AchievementDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    AchievementController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAchievementDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveAchievementDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AchievementInternalController_byEnrollments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AchievementLookupDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AchievementDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -14509,6 +14772,98 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["StudentResidenceSummaryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SubjectLayoutController_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutEntryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SubjectLayoutController_replace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSubjectLayoutDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutEntryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SubjectLayoutInternalController_byGrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                gradeId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SubjectLayoutEntryDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

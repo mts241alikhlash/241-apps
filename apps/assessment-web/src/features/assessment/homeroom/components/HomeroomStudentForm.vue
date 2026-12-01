@@ -75,12 +75,21 @@ const emit = defineEmits<{
 const NONE = 'none'
 const PREDICATES: PredicateLetter[] = ['A', 'B', 'C', 'D']
 const PERSONALITY = [
-  ['worshipConduct', 'Ketaatan beribadah'],
-  ['moralConduct', 'Peningkatan akhlaq'],
-  ['diligence', 'Kerajinan'],
-  ['discipline', 'Kedisiplinan'],
-  ['neatness', 'Kerapihan'],
-  ['cleanliness', 'Kebersihan'],
+  [
+    'worshipConduct',
+    'Ibadah',
+    'Pelaksanaan ibadah: shalat, infaq, pengajian, dan lainnya',
+  ],
+  [
+    'moralConduct',
+    'Akhlak',
+    'Menjaga lisan, sikap, dan perbuatan, termasuk kedisiplinan',
+  ],
+  [
+    'diligence',
+    'Kerajinan',
+    'Pelaksanaan PR, keaktifan belajar, prestasi, dan lainnya',
+  ],
 ] as const
 const ABSENCE = [
   ['sickDays', 'Sakit'],
@@ -138,6 +147,23 @@ const extracurricularColumns: ColumnDef<
   },
 ]
 
+const achievementColumns: ColumnDef<
+  NonNullable<HomeroomStudent['achievements']>[number]
+>[] = [
+  {
+    id: 'name',
+    header: 'Jenis Prestasi',
+    meta: { align: 'left', strong: true },
+    cell: ({ row }) => row.original.name,
+  },
+  {
+    id: 'note',
+    header: 'Keterangan',
+    meta: { align: 'left' },
+    cell: ({ row }) => row.original.note,
+  },
+]
+
 const position = computed(() =>
   props.students.findIndex(
     (s) => s.enrollmentId === props.student.enrollmentId,
@@ -163,7 +189,7 @@ function discard() {
 }
 
 const textField = (
-  field: 'promotionTarget' | 'homeroomNote' | 'cocurricularNote',
+  field: 'promotionTarget' | 'homeroomNote' | 'cocurricularNote' | 'parentNote',
 ) =>
   computed({
     get: () => form.value[field] ?? '',
@@ -174,6 +200,7 @@ const textField = (
 const promotionTarget = textField('promotionTarget')
 const homeroomNote = textField('homeroomNote')
 const cocurricularNote = textField('cocurricularNote')
+const parentNote = textField('parentNote')
 
 const fromSelect = <T extends string>(value: AcceptableValue): T | null =>
   value === NONE ? null : (value as T)
@@ -355,6 +382,26 @@ function submit(andNext: boolean) {
 
       <Card gap="none">
         <CardHeader standard>
+          <CardTitle size="md">Prestasi</CardTitle>
+        </CardHeader>
+        <CardContent variant="standard">
+          <DataTable
+            :columns="achievementColumns"
+            :data="student.achievements ?? []"
+            item-label="prestasi"
+            hide-pagination
+          >
+            <template #empty>
+              <DataTableEmpty
+                message="Belum ada prestasi. Prestasi dicatat di aplikasi Akademik."
+              />
+            </template>
+          </DataTable>
+        </CardContent>
+      </Card>
+
+      <Card gap="none">
+        <CardHeader standard>
           <CardTitle size="md">Kepribadian</CardTitle>
         </CardHeader>
         <CardContent
@@ -362,37 +409,42 @@ function submit(andNext: boolean) {
           class="space-y-2"
         >
           <div class="grid gap-x-4 gap-y-2 sm:grid-cols-3">
-            <FloatingLabelField
-              v-for="[field, label] in PERSONALITY"
+            <div
+              v-for="[field, label, hint] in PERSONALITY"
               :key="field"
-              :label="label"
-              :for="`${id}-${field}`"
-              floating
+              class="space-y-1"
             >
-              <Select
-                :model-value="form[field] ?? NONE"
-                @update:model-value="
-                  (v) => form && (form[field] = fromSelect(v))
-                "
+              <FloatingLabelField
+                :label="label"
+                :for="`${id}-${field}`"
+                floating
               >
-                <SelectTrigger
-                  :id="`${id}-${field}`"
-                  class="w-full"
+                <Select
+                  :model-value="form[field] ?? NONE"
+                  @update:model-value="
+                    (v) => form && (form[field] = fromSelect(v))
+                  "
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="NONE">-</SelectItem>
-                  <SelectItem
-                    v-for="p in PREDICATES"
-                    :key="p"
-                    :value="p"
+                  <SelectTrigger
+                    :id="`${id}-${field}`"
+                    class="w-full"
                   >
-                    {{ p }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem :value="NONE">-</SelectItem>
+                    <SelectItem
+                      v-for="p in PREDICATES"
+                      :key="p"
+                      :value="p"
+                    >
+                      {{ p }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </FloatingLabelField>
+              <p class="text-xs text-muted-foreground">{{ hint }}</p>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -491,6 +543,26 @@ function submit(andNext: boolean) {
             <Textarea
               :id="`${id}-note`"
               v-model="homeroomNote"
+              rows="3"
+              maxlength="500"
+            />
+          </FloatingLabelField>
+        </CardContent>
+      </Card>
+      <Card gap="none">
+        <CardHeader standard>
+          <CardTitle size="md">Tanggapan Orang Tua/Wali</CardTitle>
+        </CardHeader>
+        <CardContent variant="standard">
+          <FloatingLabelField
+            label="Tanggapan orang tua/wali"
+            :for="`${id}-parent`"
+            floating
+          >
+            <Textarea
+              :id="`${id}-parent`"
+              v-model="parentNote"
+              aria-label="Tanggapan orang tua/wali"
               rows="3"
               maxlength="500"
             />

@@ -21,6 +21,21 @@ export class HttpEmployeeIdentityAdapter extends IEmployeeIdentityReadPort {
     return this.client.malformed(URL_KEY)
   }
 
+  async findNumbers(
+    userId: string,
+  ): Promise<{ nip: string | null; nuptk: string | null }> {
+    const data = await this.client.getData(
+      URL_KEY,
+      `/employees/by-user/${encodeURIComponent(userId)}/numbers`,
+    )
+    const nip = field(data, 'nip')
+    const nuptk = field(data, 'nuptk')
+    return {
+      nip: typeof nip === 'string' ? nip : null,
+      nuptk: typeof nuptk === 'string' ? nuptk : null,
+    }
+  }
+
   async employeeExists(id: string): Promise<boolean> {
     const data = await this.client.getData(
       URL_KEY,

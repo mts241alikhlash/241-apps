@@ -30,6 +30,7 @@ describe('GradeAssignedStudentScoresUseCase', () => {
           .mockResolvedValue(
             options.employeeId === undefined ? EMPLOYEE : options.employeeId,
           ),
+        findNumbers: () => Promise.resolve({ nip: null, nuptk: null }),
         employeeExists: vi.fn().mockResolvedValue(true),
       },
       {

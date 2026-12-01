@@ -3,8 +3,8 @@ import { Type } from 'class-transformer'
 import {
   ArrayMaxSize,
   IsArray,
+  IsDateString,
   IsIn,
-  IsInt,
   IsNotEmpty,
   IsNumber,
   IsOptional,
@@ -17,12 +17,10 @@ import {
 } from 'class-validator'
 import {
   PREDICATE_LETTERS,
-  RAPOR_GROUP_CODES,
   type ScalePredicate,
 } from '../../../../domain/rapor-format.types.js'
 
 const SCALE_MAX_BANDS = 12
-const TEXT_MAX = 120
 
 export class ScaleBandDto {
   @ApiProperty({ type: Number, minimum: 0, maximum: 100 })
@@ -43,35 +41,16 @@ export class ScaleBandDto {
 }
 
 export class SaveRaporFormatSettingsDto {
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 300 })
+  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 100 })
   @IsOptional()
   @IsString()
-  @MaxLength(300)
-  schoolAddress?: string | null
+  @MaxLength(100)
+  printPlace?: string | null
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: TEXT_MAX })
+  @ApiPropertyOptional({ type: String, format: 'date', nullable: true })
   @IsOptional()
-  @IsString()
-  @MaxLength(TEXT_MAX)
-  principalName?: string | null
-
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 40 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  principalNiat?: string | null
-
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: TEXT_MAX })
-  @IsOptional()
-  @IsString()
-  @MaxLength(TEXT_MAX)
-  homeroomName?: string | null
-
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 40 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(40)
-  homeroomNiat?: string | null
+  @IsDateString()
+  printDate?: string | null
 
   @ApiProperty({ type: () => [ScaleBandDto] })
   @IsArray()
@@ -86,36 +65,6 @@ export class SaveRaporFormatSettingsDto {
   @ValidateNested({ each: true })
   @Type(() => ScaleBandDto)
   conductScale!: ScaleBandDto[]
-}
-
-export class SubjectLayoutEntryDto {
-  @ApiProperty({ type: String, format: 'uuid' })
-  @IsUUID()
-  subjectId!: string
-
-  @ApiProperty({ enum: RAPOR_GROUP_CODES })
-  @IsIn(RAPOR_GROUP_CODES)
-  groupCode!: (typeof RAPOR_GROUP_CODES)[number]
-
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: TEXT_MAX })
-  @IsOptional()
-  @IsString()
-  @MaxLength(TEXT_MAX)
-  parentLabel?: string | null
-
-  @ApiProperty({ type: Number, minimum: 0, maximum: 9999 })
-  @IsInt()
-  @Min(0)
-  @Max(9999)
-  sortOrder!: number
-}
-
-export class SaveSubjectLayoutDto {
-  @ApiProperty({ type: () => [SubjectLayoutEntryDto] })
-  @IsArray()
-  @ValidateNested({ each: true })
-  @Type(() => SubjectLayoutEntryDto)
-  entries!: SubjectLayoutEntryDto[]
 }
 
 export class RaporFormatQueryDto {

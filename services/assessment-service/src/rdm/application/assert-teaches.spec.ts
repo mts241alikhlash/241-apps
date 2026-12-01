@@ -25,6 +25,7 @@ describe('assertTeaches', () => {
 
     const employeeIdentity: IEmployeeIdentityReadPort = {
       findEmployeeIdByUserId,
+      findNumbers: () => Promise.resolve({ nip: null, nuptk: null }),
       employeeExists: vi.fn().mockResolvedValue(true),
     }
 

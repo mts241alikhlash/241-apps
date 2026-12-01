@@ -18,6 +18,7 @@ const student = (id: string) => ({
   studentName: `Siswa ${id}`,
   studentNis: id,
   extracurriculars: [],
+  achievements: id === 'a' ? [{ name: 'Juara MTQ', note: 'Juara 1' }] : [],
   worshipConduct: null,
   moralConduct: null,
   diligence: null,
@@ -232,5 +233,47 @@ describe('HomeroomDataView', () => {
       expect.arrayContaining(['Ekstrakurikuler', 'Predikat', 'Deskripsi']),
     )
     expect(w.text()).toContain('Belum ada nilai ekstrakurikuler.')
+  })
+
+  it('shows the achievements read-only and leaves them out of the saved record', async () => {
+    const { w } = await mountAt({ tingkat: 'g7', kelas: 'c7a', siswa: 'a' })
+    expect(w.text()).toContain('Juara MTQ')
+
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Simpan')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(saveData.mock.calls.at(-1)?.[1][0]).not.toHaveProperty(
+      'achievements',
+    )
+  })
+
+  it('rates three personality aspects and saves the parent response', async () => {
+    const { w } = await mountAt({ tingkat: 'g7', kelas: 'c7a', siswa: 'a' })
+    const labels = w.findAll('label').map((l) => l.text())
+
+    expect(labels).toEqual(
+      expect.arrayContaining(['Ibadah', 'Akhlak', 'Kerajinan']),
+    )
+    expect(w.text()).toContain('Menjaga lisan, sikap, dan perbuatan')
+    for (const gone of ['Kedisiplinan', 'Kerapihan', 'Kebersihan']) {
+      expect(labels).not.toContain(gone)
+    }
+
+    await w
+      .find('textarea[aria-label="Tanggapan orang tua/wali"]')
+      .setValue('Siap membimbing')
+    await flushPromises()
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Simpan')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(saveData.mock.calls.at(-1)?.[1][0]).toMatchObject({
+      parentNote: 'Siap membimbing',
+    })
   })
 })

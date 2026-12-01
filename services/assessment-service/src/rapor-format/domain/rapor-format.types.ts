@@ -1,13 +1,6 @@
+import type { Signers } from '../../homeroom/application/services/resolve-signers.js'
 import type { HomeroomRecordValues } from '../../homeroom/domain/homeroom-record.types.js'
-import type { ArrangedGroup } from '../application/services/arrange-rapor-subjects.js'
-
-export const RAPOR_GROUP_CODES = [
-  'SHARIAH',
-  'HUMANITIES',
-  'NATURAL_SCIENCES',
-  'FLAGSHIP_PROGRAM',
-] as const
-export type RaporGroupCode = (typeof RAPOR_GROUP_CODES)[number]
+import type { ArrangedEntry } from '../application/services/arrange-rapor-subjects.js'
 
 export const PREDICATE_LETTERS = ['A', 'B', 'C', 'D'] as const
 export type ScalePredicate = (typeof PREDICATE_LETTERS)[number]
@@ -19,20 +12,10 @@ export interface ScaleBand {
 }
 
 export interface RaporFormatSettings {
-  schoolAddress: string | null
-  principalName: string | null
-  principalNiat: string | null
-  homeroomName: string | null
-  homeroomNiat: string | null
+  printPlace: string | null
+  printDate: string | null
   subjectScale: ScaleBand[]
   conductScale: ScaleBand[]
-}
-
-export interface SubjectLayoutEntry {
-  subjectId: string
-  groupCode: RaporGroupCode
-  parentLabel: string | null
-  sortOrder: number
 }
 
 export interface PrintedSubject {
@@ -46,10 +29,11 @@ export interface PrintedSubject {
   classAverage: number | null
 }
 
-export type PrintedGroups = ArrangedGroup<PrintedSubject>[]
+export type PrintedSubjects = ArrangedEntry<PrintedSubject>[]
 
 export interface PrintedPersonality {
   aspect: string
+  description: string
   letter: ScalePredicate | null
 }
 
@@ -66,7 +50,7 @@ export interface PrintedStudent {
   className: string
   semesterLabel: string
   academicYearName: string
-  groups: PrintedGroups
+  subjects: PrintedSubjects
   total: number
   average: number | null
   rank: number | null
@@ -76,6 +60,8 @@ export interface PrintedStudent {
   absence: { sickDays: number; excusedDays: number; absentDays: number }
   homeroomNote: string | null
   cocurricularNote?: string | null
+  parentNote?: string | null
+  achievements?: { name: string; note: string }[]
   promotion: string | null
 }
 
@@ -84,6 +70,7 @@ export interface RaporPrintData {
   semesterId: string
   isEvenSemester: boolean
   settings: RaporFormatSettings
+  signers: Signers
   students: PrintedStudent[]
 }
 
@@ -98,17 +85,28 @@ export interface RaporStudentInput {
     scoreValue: number
   }[]
   absence: { sickDays: number; excusedDays: number; absentDays: number }
+  achievements?: { name: string; note: string }[]
   record: HomeroomRecordValues
 }
 
 export const PERSONALITY_ASPECTS: {
   field: keyof HomeroomRecordValues
   aspect: string
+  description: string
 }[] = [
-  { field: 'worshipConduct', aspect: 'Kelakuan: a. Ketaatan beribadah' },
-  { field: 'moralConduct', aspect: 'Kelakuan: b. Upaya peningkatan akhlaq' },
-  { field: 'diligence', aspect: 'Kerajinan' },
-  { field: 'discipline', aspect: 'Kedisiplinan' },
-  { field: 'neatness', aspect: 'Kerapihan' },
-  { field: 'cleanliness', aspect: 'Kebersihan' },
+  {
+    field: 'worshipConduct',
+    aspect: 'Ibadah',
+    description: 'Pelaksanaan ibadah: shalat, infaq, pengajian, dan lainnya',
+  },
+  {
+    field: 'moralConduct',
+    aspect: 'Akhlak',
+    description: 'Menjaga lisan, sikap, dan perbuatan, termasuk kedisiplinan',
+  },
+  {
+    field: 'diligence',
+    aspect: 'Kerajinan',
+    description: 'Pelaksanaan PR, keaktifan belajar, prestasi, dan lainnya',
+  },
 ]

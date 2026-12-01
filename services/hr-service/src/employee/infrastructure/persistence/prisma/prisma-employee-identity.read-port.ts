@@ -19,6 +19,16 @@ export class PrismaEmployeeIdentityReadPort extends IEmployeeIdentityReadPort {
     return employee?.id ?? null
   }
 
+  async findNumbersByUserId(
+    userId: string,
+  ): Promise<{ nip: string | null; nuptk: string | null }> {
+    const employee = await this.prisma.employee.findFirst({
+      where: { userId, deletedAt: null },
+      select: { nip: true, nuptk: true },
+    })
+    return { nip: employee?.nip ?? null, nuptk: employee?.nuptk ?? null }
+  }
+
   async listRefsByIds(ids: string[]): Promise<EmployeeRefRow[]> {
     if (ids.length === 0) return []
     return this.prisma.employee.findMany({

@@ -10,13 +10,14 @@ const data: RaporPrintData = {
   semesterId: 'sem-2',
   isEvenSemester: true,
   settings: {
-    schoolAddress: 'Jl. Contoh',
-    principalName: 'Mudir Contoh',
-    principalNiat: '001',
-    homeroomName: null,
-    homeroomNiat: null,
+    printPlace: 'Bandung',
+    printDate: '2026-12-19',
     subjectScale: DEFAULT_SUBJECT_SCALE,
     conductScale: DEFAULT_CONDUCT_SCALE,
+  },
+  signers: {
+    principal: { name: 'Pak Kepala', numberLabel: 'NIP', number: '1970' },
+    homeroom: { name: 'Bu Wali', numberLabel: 'NUPTK', number: '55' },
   },
   students: [
     {
@@ -26,26 +27,21 @@ const data: RaporPrintData = {
       className: 'VII (Tujuh)',
       semesterLabel: '2 (Genap)',
       academicYearName: '2026/2027',
-      groups: [
+      subjects: [
         {
-          code: 'SHARIAH',
-          heading: "A. Al-Ulum Asy-Syar'iyyah",
-          entries: [
-            {
-              parentLabel: 'Al-Quran',
-              letter: 'a',
-              subject: {
-                subjectId: 'tafsir',
-                name: 'Tafsir',
-                code: null,
-                score: 78,
-                letter: 'B',
-                predicateLabel: 'Baik',
-                words: 'tujuh puluh delapan',
-                classAverage: 80,
-              },
-            },
-          ],
+          number: 1,
+          parentLabel: 'Al-Quran',
+          letter: 'a',
+          subject: {
+            subjectId: 'tafsir',
+            name: 'Tafsir',
+            code: null,
+            score: 78,
+            letter: 'B',
+            predicateLabel: 'Baik',
+            words: 'tujuh puluh delapan',
+            classAverage: 80,
+          },
         },
       ],
       total: 78,
@@ -53,10 +49,18 @@ const data: RaporPrintData = {
       rank: 1,
       classSize: 2,
       extracurriculars: [],
-      personality: [{ aspect: 'Kerajinan', letter: 'A' }],
+      personality: [
+        {
+          aspect: 'Kerajinan',
+          description: 'Keaktifan <belajar>',
+          letter: 'A',
+        },
+      ],
       absence: { sickDays: 0, excusedDays: 1, absentDays: 0 },
       homeroomNote: null,
       cocurricularNote: null,
+      parentNote: null,
+      achievements: [],
       promotion: 'Naik ke kelas VIII',
     },
   ],
@@ -71,28 +75,25 @@ describe('buildRaporHtml', () => {
     expect(html).toContain('Naik ke kelas VIII')
     expect(html).toContain('Kelas</td><td>:</td><td>VII (Tujuh)')
     expect(html).toContain('a. Tafsir')
+    expect(html).toContain('class="parent">Al-Quran</td>')
+    expect(html).not.toContain('Bidang Kajian')
   })
 
   it('prints the Nilai Angka as a whole number, rounded half up, like its spelled form', () => {
-    const subject = data.students[0].groups[0].entries[0].subject
+    const subject = data.students[0].subjects[0].subject
     const html = buildRaporHtml({
       ...data,
       students: [
         {
           ...data.students[0],
-          groups: [
+          subjects: [
             {
-              ...data.students[0].groups[0],
-              entries: [
-                {
-                  ...data.students[0].groups[0].entries[0],
-                  subject: {
-                    ...subject,
-                    score: 77.5,
-                    words: 'tujuh puluh delapan',
-                  },
-                },
-              ],
+              ...data.students[0].subjects[0],
+              subject: {
+                ...subject,
+                score: 77.5,
+                words: 'tujuh puluh delapan',
+              },
             },
           ],
         },
@@ -135,6 +136,52 @@ describe('buildRaporHtml', () => {
     expect(html.indexOf('<h3>Kokurikuler</h3>')).toBeLessThan(
       html.indexOf('<h3>Kegiatan Ekstrakurikuler</h3>'),
     )
+  })
+
+  it('prints the achievements of the term, escaped', () => {
+    const html = buildRaporHtml({
+      ...data,
+      students: [
+        {
+          ...data.students[0],
+          achievements: [{ name: 'Juara <MTQ>', note: 'Juara 1 · Kabupaten' }],
+        },
+      ],
+    })
+
+    expect(html).toContain('<h3>Prestasi</h3>')
+    expect(html).toContain('<td>Juara &lt;MTQ&gt;</td>')
+    expect(html).toContain('<td>Juara 1 · Kabupaten</td>')
+  })
+
+  it('leaves room for the parent response after the homeroom note', () => {
+    const html = buildRaporHtml({
+      ...data,
+      students: [{ ...data.students[0], parentNote: 'Terima <kasih>' }],
+    })
+
+    expect(html).toContain('<h3>Tanggapan Orang Tua/Wali</h3>')
+    expect(html).toContain('Terima &lt;kasih&gt;')
+    expect(html.indexOf('<h3>Tanggapan Orang Tua/Wali</h3>')).toBeGreaterThan(
+      html.indexOf('<h3>Catatan Wali Kelas</h3>'),
+    )
+  })
+
+  it('explains each personality aspect', () => {
+    const html = buildRaporHtml(data)
+
+    expect(html).toContain('<th>Aspek</th><th>Keterangan</th><th>Predikat</th>')
+    expect(html).toContain('<td>Keaktifan &lt;belajar&gt;</td>')
+  })
+
+  it('signs as kepala madrasah and wali kelas with the print place and date', () => {
+    const html = buildRaporHtml(data)
+
+    expect(html).toContain('Kepala Madrasah<br>NIP: 1970')
+    expect(html).toContain('Wali Kelas<br>NUPTK: 55')
+    expect(html).toContain('<b>Pak Kepala</b>')
+    expect(html).toContain('Bandung, 19 Desember 2026')
+    expect(html).not.toContain('Mudir')
   })
 
   it('escapes student names and leaves the promotion line out when there is none', () => {

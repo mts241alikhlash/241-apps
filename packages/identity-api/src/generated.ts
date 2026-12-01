@@ -633,6 +633,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/profiles/by-role/{roleCode}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** User ids of the active accounts holding a role */
+        get: operations["ProfilesController_byRole"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/profiles/me": {
         parameters: {
             query?: never;
@@ -2031,6 +2048,9 @@ export interface components {
         ResetPasswordsResponseDto: {
             data: components["schemas"]["ResetPasswordEntryDto"][];
         };
+        RoleUserIdsResponseDto: {
+            data: string[];
+        };
         RoleWithPermissionsResponseDto: {
             code: string;
             /** Format: date-time */
@@ -2139,10 +2159,13 @@ export interface components {
             nsm: string | null;
         };
         SchoolUnitProfileResponseDto: {
+            address: string | null;
             /** @example contact@school.sch.id */
             email: string | null;
             /** @example SMA Negeri 1 */
             name: string;
+            npsn: string | null;
+            nsm: string | null;
             /** @example 021-1234567 */
             phone: string | null;
         };
@@ -4153,6 +4176,40 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["ProfileSummaryResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ProfilesController_byRole: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                roleCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: string[];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

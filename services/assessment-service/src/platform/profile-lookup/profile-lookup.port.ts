@@ -14,4 +14,5 @@ export interface ProfileSummary {
 
 export abstract class IProfileLookupPort {
   abstract findByUserIds(userIds: string[]): Promise<ProfileSummary[]>
+  abstract findUserIdsByRole(roleCode: string): Promise<string[]>
 }

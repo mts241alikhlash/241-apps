@@ -32,6 +32,19 @@ export class EmployeeExistsDataDto {
   exists!: boolean
 }
 
+export class EmployeeNumbersDataDto {
+  @ApiProperty({ type: String, nullable: true })
+  nip!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  nuptk!: string | null
+}
+
+export class EmployeeNumbersResponseDto {
+  @ApiProperty({ type: () => EmployeeNumbersDataDto })
+  data!: EmployeeNumbersDataDto
+}
+
 export class EmployeeIdByUserResponseDto {
   @ApiProperty({
     description: 'null when the account owns no employee record',
@@ -120,6 +133,21 @@ export class EmployeeInternalController {
     @Body() dto: EmployeeIdsDto,
   ): Promise<EmployeeRefListResponseDto> {
     return { data: await this.employeeIdentityRead.listRefsByIds(dto.ids) }
+  }
+
+  @Get('by-user/:userId/numbers')
+  @ApiOperation({ summary: 'NIP and NUPTK of an account, for signatures' })
+  @ApiResponse({ status: 200, type: EmployeeNumbersResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async numbers(
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ): Promise<EmployeeNumbersResponseDto> {
+    return {
+      data: await this.employeeIdentityRead.findNumbersByUserId(userId),
+    }
   }
 
   @Get('by-user/:userId')

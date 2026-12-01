@@ -47,6 +47,7 @@ function toEntity(row: HomeroomRecord): HomeroomRecordEntity {
     absentDays: row.absentDays,
     homeroomNote: row.homeroomNote,
     cocurricularNote: row.cocurricularNote,
+    parentNote: row.parentNote,
     promotionStatus: asPromotion(row.promotionStatus),
     promotionTarget: row.promotionTarget,
   }
@@ -84,6 +85,7 @@ export class PrismaHomeroomRecordRepository extends IHomeroomRecordRepository {
           absentDays: record.absentDays,
           homeroomNote: record.homeroomNote,
           cocurricularNote: record.cocurricularNote ?? null,
+          parentNote: record.parentNote ?? null,
           promotionStatus: record.promotionStatus,
           promotionTarget: record.promotionTarget,
         }

@@ -602,24 +602,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/rapor-format/grades/{gradeId}/subject-layout": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Bidang Kajian placement of the subjects of a grade */
-        get: operations["RaporFormatController_findLayout"];
-        /** Replace the Bidang Kajian placement of the subjects of a grade */
-        put: operations["RaporFormatController_updateLayout"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/rapor-format/settings": {
         parameters: {
             query?: never;
@@ -1470,6 +1452,10 @@ export interface components {
             isPublished?: boolean;
             rank?: number;
         };
+        HomeroomAchievementResponseDto: {
+            name: string;
+            note: string;
+        };
         HomeroomClassroomListResponseDto: {
             data: components["schemas"]["HomeroomClassroomResponseDto"][];
         };
@@ -1518,6 +1504,7 @@ export interface components {
             moralConduct?: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
             neatness?: "A" | "B" | "C" | "D" | null;
+            parentNote?: string | null;
             /** @enum {string|null} */
             promotionStatus?: "PROMOTED" | "RETAINED" | null;
             promotionTarget?: string | null;
@@ -1527,6 +1514,7 @@ export interface components {
         };
         HomeroomStudentResponseDto: {
             absentDays: number;
+            achievements: components["schemas"]["HomeroomAchievementResponseDto"][];
             cleanliness: string | null;
             cocurricularNote?: string | null;
             diligence: string | null;
@@ -1537,6 +1525,7 @@ export interface components {
             homeroomNote: string | null;
             moralConduct: string | null;
             neatness: string | null;
+            parentNote?: string | null;
             promotionStatus: string | null;
             promotionTarget: string | null;
             sickDays: number;
@@ -1639,11 +1628,8 @@ export interface components {
         };
         RaporFormatSettingsResponseDto: {
             conductScale: components["schemas"]["ScaleBandResponseDto"][];
-            homeroomName?: string | null;
-            homeroomNiat?: string | null;
-            principalName?: string | null;
-            principalNiat?: string | null;
-            schoolAddress?: string | null;
+            printDate?: string | null;
+            printPlace?: string | null;
             subjectScale: components["schemas"]["ScaleBandResponseDto"][];
         };
         RdmCandidateItemDto: {
@@ -1939,15 +1925,10 @@ export interface components {
         };
         SaveRaporFormatSettingsDto: {
             conductScale: components["schemas"]["ScaleBandDto"][];
-            homeroomName?: string | null;
-            homeroomNiat?: string | null;
-            principalName?: string | null;
-            principalNiat?: string | null;
-            schoolAddress?: string | null;
+            /** Format: date */
+            printDate?: string | null;
+            printPlace?: string | null;
             subjectScale: components["schemas"]["ScaleBandDto"][];
-        };
-        SaveSubjectLayoutDto: {
-            entries: components["schemas"]["SubjectLayoutEntryDto"][];
         };
         ScaleBandDto: {
             label: string;
@@ -2088,25 +2069,6 @@ export interface components {
             score: number | null;
             scoreId: string | null;
             studentName: string;
-        };
-        SubjectLayoutEntryDto: {
-            /** @enum {string} */
-            groupCode: "SHARIAH" | "HUMANITIES" | "NATURAL_SCIENCES" | "FLAGSHIP_PROGRAM";
-            parentLabel?: string | null;
-            sortOrder: number;
-            /** Format: uuid */
-            subjectId: string;
-        };
-        SubjectLayoutEntryResponseDto: {
-            /** @enum {string} */
-            groupCode: "SHARIAH" | "HUMANITIES" | "NATURAL_SCIENCES" | "FLAGSHIP_PROGRAM";
-            parentLabel?: string | null;
-            sortOrder: number;
-            /** Format: uuid */
-            subjectId: string;
-        };
-        SubjectLayoutResponseDto: {
-            entries: components["schemas"]["SubjectLayoutEntryResponseDto"][];
         };
         UpdateAssessmentItemDto: {
             kktp?: number | null;
@@ -3604,64 +3566,6 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["StreamableFile"];
-                        /** @example Success */
-                        message?: string;
-                        /** @example 200 */
-                        statusCode?: number;
-                    };
-                };
-            };
-        };
-    };
-    RaporFormatController_findLayout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gradeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["SubjectLayoutResponseDto"];
-                        /** @example Success */
-                        message?: string;
-                        /** @example 200 */
-                        statusCode?: number;
-                    };
-                };
-            };
-        };
-    };
-    RaporFormatController_updateLayout: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                gradeId: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveSubjectLayoutDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": {
-                        data?: components["schemas"]["SubjectLayoutResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

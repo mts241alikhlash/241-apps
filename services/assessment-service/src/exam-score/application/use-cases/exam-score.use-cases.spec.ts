@@ -34,6 +34,7 @@ const teacherAssignments = (
 ) => ({
   employees: {
     findEmployeeIdByUserId: () => Promise.resolve('emp-1'),
+    findNumbers: () => Promise.resolve({ nip: null, nuptk: null }),
     employeeExists: () => Promise.resolve(true),
   },
   academic: {

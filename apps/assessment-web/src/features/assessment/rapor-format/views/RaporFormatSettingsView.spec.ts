@@ -1,17 +1,12 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import RaporFormatSettingsView from './RaporFormatSettingsView.vue'
 import { raporFormatApi } from '../api/raporFormatApi'
-import { classroomApi } from '@/features/lookup/classroom'
-import { subjectApi } from '@/features/lookup/subject'
 
 const settings = {
-  schoolAddress: 'Jl. Contoh',
-  principalName: 'Mudir',
-  principalNiat: '001',
-  homeroomName: null,
-  homeroomNiat: null,
+  printPlace: 'Bandung',
+  printDate: '2026-12-19',
   subjectScale: [
     { minScore: 86, letter: 'A', label: 'Baik Sekali' },
     { minScore: 0, letter: 'D', label: 'Kurang' },
@@ -20,15 +15,6 @@ const settings = {
 }
 
 describe('RaporFormatSettingsView', () => {
-  beforeEach(() => {
-    vi.spyOn(classroomApi, 'getClassrooms').mockResolvedValue({
-      data: { data: [], meta: {} },
-    } as never)
-    vi.spyOn(subjectApi, 'getSubjects').mockResolvedValue({
-      data: { data: [], meta: {} },
-    } as never)
-  })
-
   it('shows the stored subject predicate bands as detail', async () => {
     vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue({
       data: { data: structuredClone(settings) },
@@ -71,5 +57,21 @@ describe('RaporFormatSettingsView', () => {
         ]),
       }),
     )
+  })
+
+  it('asks only for the print place and date, not the signers', async () => {
+    vi.spyOn(raporFormatApi, 'getSettings').mockResolvedValue({
+      data: { data: structuredClone(settings) },
+    } as never)
+
+    const wrapper = mount(RaporFormatSettingsView)
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Tempat cetak')
+    expect(wrapper.text()).toContain('Bandung')
+    expect(wrapper.text()).toContain('19 Desember 2026')
+    for (const gone of ['Mudir', 'NIAT', 'Wali Kelas']) {
+      expect(wrapper.text()).not.toContain(gone)
+    }
   })
 })
