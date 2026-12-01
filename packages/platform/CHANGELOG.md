@@ -1,5 +1,15 @@
 # @mts241alikhlash/platform
 
+## 0.2.9
+
+### Patch Changes
+
+- Updated dependencies [8a626b5]
+- Updated dependencies [8a626b5]
+- Updated dependencies [8a626b5]
+  - @mts241alikhlash/web-shared@0.3.0
+  - @mts241alikhlash/ui@0.4.0
+
 ## 0.2.8
 
 ### Patch Changes

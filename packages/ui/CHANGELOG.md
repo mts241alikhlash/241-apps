@@ -1,5 +1,17 @@
 # @mts241alikhlash/ui
 
+## 0.4.0
+
+### Minor Changes
+
+- 8a626b5: Data Rapor drills from grade to class to a page per student with the subject scores, a new kokurikuler description, extracurriculars, personality, absence and the homeroom note. A subject teacher can set a manual final score that replaces the calculated one. The passing score comes from the academic setting and defaults to 70. Exam scores flow into the rapor, score import and export move to their own menu pages, and the academic list pages use the standard card layout.
+
+### Patch Changes
+
+- Updated dependencies [8a626b5]
+- Updated dependencies [8a626b5]
+  - @mts241alikhlash/web-shared@0.3.0
+
 ## 0.3.2
 
 ### Patch Changes

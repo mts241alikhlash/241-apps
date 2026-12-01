@@ -1,5 +1,11 @@
 # exam-service
 
+## 0.11.0
+
+### Minor Changes
+
+- 8a626b5: Carry the exam period with every published score: exam-service sends eventId, eventName and examType, assessment-service stores them on exam_scores, and an ASTS import fills a UTS (MIDTERM) rapor column instead of UAS. Nilai Ujian drills Periode, Mapel, Tingkat, Kelas, then the class detail with Import ke Rapor, and replaces the Daftar Ujian and Butir Ujian pages.
+
 ## 0.10.0
 
 ### Minor Changes
