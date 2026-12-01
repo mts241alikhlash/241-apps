@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ColumnDef } from '@tanstack/vue-table'
 import type { MyDashboardLesson } from '../types'
 
@@ -41,6 +42,17 @@ export function createTodayLessonColumns(
       accessorKey: 'subjectName',
       header: 'Mata Pelajaran',
       meta: { align: 'left', strong: true, mobileLabel: 'Mata Pelajaran' },
+    },
+    {
+      id: 'grade',
+      header: 'Tingkat',
+      meta: {
+        align: 'center',
+        mobileLabel: 'Tingkat',
+        mobileValue: (row: MyDashboardLesson) =>
+          gradeText(row.classroomGradeName),
+      },
+      cell: ({ row }) => gradeText(row.original.classroomGradeName),
     },
     {
       id: 'classroomCode',

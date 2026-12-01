@@ -75,7 +75,7 @@ function formatScore(val: number | null): string {
           }}
         </DialogTitle>
         <DialogDescription>
-          Detail rapor {{ rapor?.enrollment?.classroom?.displayName || '' }}.
+          Detail rapor {{ rapor?.enrollment?.classroom?.code ?? '' }}.
         </DialogDescription>
       </DialogHeader>
 

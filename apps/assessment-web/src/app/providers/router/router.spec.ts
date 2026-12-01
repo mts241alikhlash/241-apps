@@ -127,24 +127,21 @@ describe('exam routes', () => {
     expect(buildRouter().resolve('/bank-soal').name).toBe('not-found')
   })
 
-  it('lists Nilai Ujian as the only exam page, behind exam-scores.read', () => {
+  it('groups Nilai Ujian and the SAS export under the Ujian menu', () => {
     const assessment = menuSections.find(
       (candidate) => candidate.key === 'assessment',
     )
-    const examScores = assessment?.items.find(
-      (item) => item.key === 'exam-scores',
-    )
+    const exam = assessment?.items.find((item) => item.key === 'exam')
 
     expect(menuSections.some((candidate) => candidate.key === 'exam')).toBe(
       false,
     )
-    expect(examScores).toMatchObject({
-      url: '/nilai-ujian',
-      requiredPermission: 'exam-scores.read',
-    })
     expect(
-      assessment?.items.some((item) => item.key === 'assessment-exam'),
-    ).toBe(false)
+      exam?.items?.map((item) => [item.url, item.requiredPermission]),
+    ).toEqual([
+      ['/nilai-ujian', 'exam-scores.read'],
+      ['/ujian/ekspor-nilai', 'assessment-items.rdm'],
+    ])
   })
 })
 

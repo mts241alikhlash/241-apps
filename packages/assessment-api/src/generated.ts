@@ -393,6 +393,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/extracurricular-scores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Extracurriculars of a term with member and scored counts, and whether the caller may fill them */
+        get: operations["ExtracurricularScoreController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/extracurricular-scores/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Members of an extracurricular with their scores */
+        get: operations["ExtracurricularScoreController_scores"];
+        /** Save member scores; only the supervisor or extracurricular-scores.manage-all; the rapor data of each student follows */
+        put: operations["ExtracurricularScoreController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/final-scores/classrooms": {
         parameters: {
             query?: never;
@@ -417,9 +452,26 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Final score of every subject of a class, with its daily, assignment, UTS and UAS averages; a subject teacher sees only their subjects */
+        /** Final score of every subject of a class, with its daily, assignment, ASTS and ASAS averages; a subject teacher sees only their subjects */
         get: operations["FinalScoreController_forClassroom"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/manual": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set or clear (null) the manual final score of a subject, which replaces the calculated one */
+        put: operations["FinalScoreController_saveManual"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1161,6 +1213,8 @@ export interface components {
              * @example VIII-A
              */
             classroomCode: string | null;
+            /** @example Kelas 8 */
+            classroomGradeName: string | null;
             /**
              * @description Who takes the lesson. Present on a student’s row.
              * @example Siti Aminah
@@ -1338,20 +1392,70 @@ export interface components {
             /** Format: uuid */
             id: string;
         };
+        ExtracurricularScoreDto: {
+            classroomCode: string | null;
+            description: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            /** @enum {string|null} */
+            grade: "A" | "B" | "C" | "D" | null;
+            gradeName: string | null;
+            studentGender: string | null;
+            studentName: string | null;
+            studentNis: string | null;
+            studentNisn: string | null;
+        };
+        ExtracurricularScoreInputDto: {
+            description?: string | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            /** @enum {string|null} */
+            grade?: "A" | "B" | "C" | "D" | null;
+        };
+        ExtracurricularScoreListResponseDto: {
+            data: components["schemas"]["ExtracurricularScoreDto"][];
+        };
+        ExtracurricularScoreSummaryDto: {
+            canManage: boolean;
+            /** Format: uuid */
+            id: string;
+            memberCount: number;
+            name: string;
+            scoredCount: number;
+        };
+        ExtracurricularScoreSummaryListResponseDto: {
+            data: components["schemas"]["ExtracurricularScoreSummaryDto"][];
+        };
+        FinalScoreItemDto: {
+            maxScore: number;
+            name: string;
+            score: number;
+            type: string;
+            weight: number;
+        };
         FinalScoreStudentDto: {
             assignment: number | null;
+            calculatedScore: number | null;
             daily: number | null;
             /** Format: uuid */
             enrollmentId: string;
             final: number | null;
             isComplete: boolean | null;
+            items: components["schemas"]["FinalScoreItemDto"][];
+            manualScore: number | null;
             midterm: number | null;
             predicate: string | null;
             score: number | null;
             studentName: string | null;
             studentNis: string | null;
+            studentNisn: string | null;
+            /** @description Weight per assessment type; empty means equal weights */
+            typeWeights: {
+                [key: string]: number;
+            };
         };
         FinalScoreSubjectDto: {
+            canEditManual: boolean;
             code: string | null;
             name: string;
             passingScore: number;
@@ -1384,12 +1488,14 @@ export interface components {
             students: components["schemas"]["HomeroomStudentResponseDto"][];
         };
         HomeroomExtracurricularDto: {
+            description?: string | null;
             /** @enum {string|null} */
             grade?: "A" | "B" | "C" | "D" | null;
             name: string;
             score?: number | null;
         };
         HomeroomExtracurricularResponseDto: {
+            description?: string | null;
             grade: string | null;
             name: string;
             score: number | null;
@@ -1398,6 +1504,7 @@ export interface components {
             absentDays?: number | null;
             /** @enum {string|null} */
             cleanliness?: "A" | "B" | "C" | "D" | null;
+            cocurricularNote?: string | null;
             /** @enum {string|null} */
             diligence?: "A" | "B" | "C" | "D" | null;
             /** @enum {string|null} */
@@ -1421,6 +1528,7 @@ export interface components {
         HomeroomStudentResponseDto: {
             absentDays: number;
             cleanliness: string | null;
+            cocurricularNote?: string | null;
             diligence: string | null;
             discipline: string | null;
             enrollmentId: string;
@@ -1481,6 +1589,11 @@ export interface components {
             code?: string | null;
             name: string;
             subjectId: string;
+        };
+        ManualScoreInputDto: {
+            /** Format: uuid */
+            enrollmentId: string;
+            score?: number | null;
         };
         MyDashboardResponseDto: {
             /** @description Null when the caller has no employee record. */
@@ -1685,6 +1798,7 @@ export interface components {
         };
         ReportCardDetailResponseEnrollmentClassroomDto: {
             code?: string | null;
+            gradeName?: string | null;
             name?: string | null;
         };
         ReportCardDetailResponseEnrollmentDto: {
@@ -1765,6 +1879,7 @@ export interface components {
         };
         ReportCardResponseEnrollmentClassroomDto: {
             code?: string | null;
+            gradeName?: string | null;
             name?: string | null;
         };
         ReportCardResponseEnrollmentDto: {
@@ -1810,11 +1925,17 @@ export interface components {
             subjectId: string;
             subjectName: string;
         };
+        SaveExtracurricularScoresDto: {
+            scores: components["schemas"]["ExtracurricularScoreInputDto"][];
+        };
         SaveHomeroomDataDto: {
             students: components["schemas"]["HomeroomStudentInputDto"][];
         };
         SaveHomeroomDataResponseDto: {
             saved: number;
+        };
+        SaveManualScoresDto: {
+            scores: components["schemas"]["ManualScoreInputDto"][];
         };
         SaveRaporFormatSettingsDto: {
             conductScale: components["schemas"]["ScaleBandDto"][];
@@ -2941,6 +3062,95 @@ export interface operations {
             };
         };
     };
+    ExtracurricularScoreController_list: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularScoreSummaryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularScoreController_scores: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularScoreDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExtracurricularScoreController_save: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExtracurricularScoresDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExtracurricularScoreDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     FinalScoreController_classrooms: {
         parameters: {
             query?: {
@@ -2996,6 +3206,33 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
+            };
+        };
+    };
+    FinalScoreController_saveManual: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveManualScoresDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

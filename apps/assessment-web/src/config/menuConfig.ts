@@ -5,7 +5,9 @@ import {
   LayoutDashboard,
   ListChecks,
   Medal,
-  Scale,
+  Settings,
+  Trophy,
+  UserRound,
 } from '@lucide/vue'
 
 export type {
@@ -48,43 +50,50 @@ export const menuSections: MenuSection[] = [
             url: '/assessment/items',
             requiredPermission: 'student-scores.read',
           },
+          {
+            title: 'menu.scoreExchange',
+            url: '/penilaian-harian/ekspor-nilai',
+            requiredPermission: 'assessment-items.rdm',
+          },
         ],
       },
       {
-        key: 'exam-scores',
-        title: 'menu.examScores',
-        url: '/nilai-ujian',
-        icon: Medal,
-        requiredPermission: 'exam-scores.read',
-      },
-      {
-        key: 'assessment-weights',
-        title: 'menu.assessmentWeights',
-        url: '/assessment/weights',
-        icon: Scale,
-        requiredPermission: 'assessment-items.read',
-      },
-      {
-        key: 'rapor',
-        title: 'menu.reportCard',
+        key: 'exam',
+        title: 'menu.exam',
         url: '#',
-        icon: FileText,
+        icon: Medal,
         items: [
           {
-            title: 'menu.raporFormatSettings',
-            url: '/pengaturan/rapor',
-            requiredPermission: 'report-cards.update',
+            title: 'menu.examScores',
+            url: '/nilai-ujian',
+            requiredPermission: 'exam-scores.read',
           },
           {
-            title: 'menu.rdmSettings',
-            url: '/settings/rdm',
-            requiredPermission: 'assessment-settings.read',
+            title: 'menu.scoreExport',
+            url: '/ujian/ekspor-nilai',
+            requiredPermission: 'assessment-items.rdm',
           },
+        ],
+      },
+      {
+        key: 'extracurricular',
+        title: 'menu.extracurricular',
+        url: '#',
+        icon: Trophy,
+        items: [
           {
-            title: 'menu.finalScores',
-            url: '/rapor/nilai-akhir',
-            requiredPermission: 'student-scores.read',
+            title: 'menu.extracurricularScores',
+            url: '/ekstrakurikuler/nilai',
+            requiredPermission: 'extracurricular-scores.read',
           },
+        ],
+      },
+      {
+        key: 'homeroom',
+        title: 'menu.homeroom',
+        url: '#',
+        icon: UserRound,
+        items: [
           {
             title: 'menu.homeroomRapor',
             url: '/wali-kelas/rapor',
@@ -95,10 +104,46 @@ export const menuSections: MenuSection[] = [
             url: '/wali-kelas/legger',
             requiredPermission: 'homeroom-records.read',
           },
+        ],
+      },
+      {
+        key: 'rapor',
+        title: 'menu.reportCard',
+        url: '#',
+        icon: FileText,
+        items: [
+          {
+            title: 'menu.assessmentWeights',
+            url: '/assessment/weights',
+            requiredPermission: 'assessment-items.read',
+          },
+          {
+            title: 'menu.finalScores',
+            url: '/rapor/nilai-akhir',
+            requiredPermission: 'student-scores.read',
+          },
           {
             title: 'menu.reportCardStudents',
             url: '/report-card',
             requiredPermission: 'report-cards.read',
+          },
+        ],
+      },
+      {
+        key: 'settings',
+        title: 'menu.settings',
+        url: '#',
+        icon: Settings,
+        items: [
+          {
+            title: 'menu.raporFormatSettings',
+            url: '/pengaturan/rapor',
+            requiredPermission: 'report-cards.update',
+          },
+          {
+            title: 'menu.rdmSettings',
+            url: '/settings/rdm',
+            requiredPermission: 'assessment-settings.read',
           },
         ],
       },

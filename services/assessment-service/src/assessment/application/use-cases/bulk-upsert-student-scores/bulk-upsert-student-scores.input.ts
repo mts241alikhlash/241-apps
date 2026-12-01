@@ -1,6 +1,6 @@
 export interface BulkStudentScoreRecordInput {
   enrollmentId: string
-  score?: number
+  score?: number | null
   note?: string
 }
 

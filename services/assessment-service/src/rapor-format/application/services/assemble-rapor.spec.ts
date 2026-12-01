@@ -110,7 +110,7 @@ describe('assembleRapor', () => {
         student('ali', [['mtk', 80]], {
           extracurriculars: [
             { name: 'Pramuka', score: 88, grade: null },
-            { name: 'Silat', score: null, grade: 'C' },
+            { name: 'Silat', score: null, grade: 'C', description: 'Rajin' },
           ],
         }),
       ],
@@ -118,8 +118,8 @@ describe('assembleRapor', () => {
     )
 
     expect(printed.extracurriculars).toEqual([
-      { name: 'Pramuka', predicate: 'Baik Sekali' },
-      { name: 'Silat', predicate: 'C' },
+      { name: 'Pramuka', predicate: 'Baik Sekali', description: null },
+      { name: 'Silat', predicate: 'C', description: 'Rajin' },
     ])
   })
 })

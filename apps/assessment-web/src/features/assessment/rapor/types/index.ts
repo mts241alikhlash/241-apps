@@ -13,8 +13,9 @@ export interface RaporEnrollment {
   }
   classroom: {
     id: string
+    gradeName?: string | null
     name: string
-    displayName: string
+    code?: string | null
     gradeId: string
     classroomLevelId?: string
   }

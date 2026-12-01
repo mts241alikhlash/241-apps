@@ -48,6 +48,7 @@ const scoresByEnrollment: Record<string, ReturnType<typeof scoreRow>[]> = {
 
 function build(supervises = true) {
   const academic = {
+    findSetting: vi.fn().mockResolvedValue({ defaultPassingScore: 75 }),
     findSemester: vi.fn().mockResolvedValue({
       id: 'sem-1',
       typeName: 'Ganjil',

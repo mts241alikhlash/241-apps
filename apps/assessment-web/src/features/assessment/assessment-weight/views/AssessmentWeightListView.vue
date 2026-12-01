@@ -136,7 +136,7 @@ const gradeName = computed(() => {
 })
 
 const pageTitle = computed(() => {
-  if (level.value === 'classroom') return gradeName.value
+  if (level.value === 'classroom') return `Tingkat ${gradeName.value}`
   if (level.value === 'grade') return subjectName.value
   return 'Bobot Penilaian'
 })
@@ -368,7 +368,7 @@ const columns = computed<ColumnDef<DrillRow>[]>(() => {
 })
 
 useBreadcrumbs(() => [
-  { title: 'Penilaian', href: '#' },
+  { title: 'Rapor', href: '#' },
   { title: 'Bobot Penilaian', href: '/assessment/weights' },
   ...(activeSubjectId.value
     ? [
@@ -378,7 +378,9 @@ useBreadcrumbs(() => [
         },
       ]
     : []),
-  ...(activeGradeId.value ? [{ title: gradeName.value, href: '#' }] : []),
+  ...(activeGradeId.value
+    ? [{ title: `Tingkat ${gradeName.value}`, href: '#' }]
+    : []),
 ])
 
 function pushDrill(query: Record<string, string>) {

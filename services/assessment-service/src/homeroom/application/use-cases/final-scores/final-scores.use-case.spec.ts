@@ -35,8 +35,17 @@ function build(options: {
   permissions?: string[]
   supervises?: boolean
   teaches?: string[]
+  defaultPassingScore?: number
+  passingScore?: number | null
 }) {
   const academic = {
+    findSetting: vi
+      .fn()
+      .mockResolvedValue(
+        options.defaultPassingScore === undefined
+          ? null
+          : { defaultPassingScore: options.defaultPassingScore },
+      ),
     findActiveSemester: vi
       .fn()
       .mockResolvedValue({ id: 'sem-1', academicYearId: 'ay', typeName: null }),
@@ -47,7 +56,8 @@ function build(options: {
         subjectId,
         subjectName: subjectId.toUpperCase(),
         subjectCode: null,
-        passingScore: 75,
+        passingScore:
+          options.passingScore === undefined ? 75 : options.passingScore,
       })),
     ),
   }
@@ -64,14 +74,26 @@ function build(options: {
         ]),
     } as unknown as IEnrollmentLookupPort,
     {
-      findAllForReportCard: vi.fn().mockResolvedValue([
-        score('mtk', 'DAILY', 80, [
-          { type: 'DAILY', weight: 1 },
-          { type: 'FINAL', weight: 3 },
-        ]),
-        score('mtk', 'FINAL', 60),
-        score('ipa', 'FINAL', 90),
-      ]),
+      findAllForReportCard: vi.fn().mockResolvedValue(
+        [
+          score('mtk', 'DAILY', 80, [
+            { type: 'DAILY', weight: 1 },
+            { type: 'FINAL', weight: 3 },
+          ]),
+          score('mtk', 'FINAL', 60),
+          score('ipa', 'FINAL', 90),
+        ].map((row) => {
+          if (options.passingScore !== null) return row
+          const { teachingAssignment } = row.assessmentItem
+          return {
+            ...row,
+            assessmentItem: {
+              ...row.assessmentItem,
+              teachingAssignment: { ...teachingAssignment, passingScore: null },
+            },
+          }
+        }),
+      ),
     } as unknown as IStudentScoreRepository,
   )
   return useCase
@@ -122,5 +144,27 @@ describe('FinalScoresUseCase', () => {
     await expect(useCase.forClassroom(caller(), 'cls-1')).rejects.toThrow(
       ForbiddenException,
     )
+  })
+
+  it('takes the passing score from the academic setting, else 70', async () => {
+    const set = build({
+      teaches: ['mtk'],
+      passingScore: null,
+      defaultPassingScore: 65,
+      supervises: true,
+    })
+    const unset = build({
+      teaches: ['mtk'],
+      passingScore: null,
+      supervises: true,
+    })
+
+    const passingOf = async (useCase: typeof set) =>
+      (await useCase.forClassroom(caller(), 'cls-1')).subjects.find(
+        (subject) => subject.subjectId === 'mtk',
+      )?.passingScore
+
+    await expect(passingOf(set)).resolves.toBe(65)
+    await expect(passingOf(unset)).resolves.toBe(70)
   })
 })

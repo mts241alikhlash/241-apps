@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment/types'
-import { rdmService } from '@/features/assessment/rdm/services/rdmService'
 import { useAssessmentItemStore } from '../stores/assessmentItemStore'
 import { assessmentItemService } from '../services/assessmentItemService'
 import AssessmentItemListView from './AssessmentItemListView.vue'
@@ -132,41 +131,6 @@ describe('AssessmentItemListView RDM menu', () => {
     await flushPromises()
 
     expect(findButton('RDM')).toBeUndefined()
-    wrapper.unmount()
-  })
-
-  it('shows the RDM menu with the three actions when permission is held and one teaching assignment is selected', async () => {
-    const pinia = setupStore([twoAssignments[0]])
-    vi.mocked(rdmService.getCandidates).mockResolvedValue({
-      sumatif: [],
-      sas: [],
-    })
-    const wrapper = mount(AssessmentItemListView, {
-      global: {
-        plugins: [pinia],
-        stubs: {
-          DropdownMenu: { template: '<div><slot /></div>' },
-          DropdownMenuTrigger: { template: '<div><slot /></div>' },
-          DropdownMenuContent: { template: '<div><slot /></div>' },
-          DropdownMenuItem: {
-            template:
-              '<button type="button" @click="$emit(\'select\'); $emit(\'click\')"><slot /></button>',
-          },
-          DropdownMenuSub: { template: '<div><slot /></div>' },
-          DropdownMenuSubTrigger: { template: '<div><slot /></div>' },
-          DropdownMenuSubContent: { template: '<div><slot /></div>' },
-        },
-      },
-      attachTo: document.body,
-    })
-    await flushPromises()
-
-    expect(findButton('RDM')).toBeDefined()
-    const bodyText = document.body.textContent ?? ''
-    expect(bodyText).toContain('Isi template RDM')
-    expect(bodyText).toContain('Unduh template')
-    expect(bodyText).toContain('Impor nilai')
-
     wrapper.unmount()
   })
 })

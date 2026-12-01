@@ -56,6 +56,7 @@ export interface PrintedPersonality {
 export interface PrintedExtracurricular {
   name: string
   predicate: string | null
+  description: string | null
 }
 
 export interface PrintedStudent {
@@ -74,6 +75,7 @@ export interface PrintedStudent {
   personality: PrintedPersonality[]
   absence: { sickDays: number; excusedDays: number; absentDays: number }
   homeroomNote: string | null
+  cocurricularNote?: string | null
   promotion: string | null
 }
 

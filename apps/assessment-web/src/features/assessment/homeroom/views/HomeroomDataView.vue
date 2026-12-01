@@ -1,9 +1,18 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { Filter, Printer } from '@lucide/vue'
+import { Printer } from '@lucide/vue'
 import { toast } from 'vue-sonner'
-import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  BackButton,
+  DataTable,
+  DataTableEmpty,
+} from '@mts241alikhlash/ui'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
+import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -16,12 +25,15 @@ import {
   homeroomApi,
   type HomeroomData,
   type HomeroomStudent,
+  type Legger,
 } from '../api/homeroomApi'
 import { raporFormatApi } from '../../rapor-format/api/raporFormatApi'
 import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
-import HomeroomFilters from '../components/HomeroomFilters.vue'
-import HomeroomFilterDialog from '../components/HomeroomFilterDialog.vue'
-import HomeroomStudentDialog from '../components/HomeroomStudentDialog.vue'
+import HomeroomStudentForm, {
+  type StudentSubjectScore,
+} from '../components/HomeroomStudentForm.vue'
+import { finalScoreApi } from '../../final-score/api/finalScoreApi'
+import type { FinalScoreSubject } from '../../final-score/api/finalScoreApi'
 
 interface ClassData {
   classroomId: string
@@ -44,36 +56,240 @@ const PERSONALITY_FIELDS = [
   'cleanliness',
 ] as const
 
-const {
-  semesters,
-  gradeOptions,
-  classroomOptions,
-  targetClassrooms,
-  singleClassroomId,
-  selectedSemesterId,
-  selectedGradeId,
-  selectedClassroomId,
-  loadSemesters,
-} = useHomeroomClassroom()
+const BASE = '/wali-kelas/rapor'
+
+interface GroupRow {
+  id: string
+  name: string
+  classroomCount: number
+  studentCount: number
+}
+
+const route = useRoute()
+const router = useRouter()
+
+const { semesters, classroomOptions, selectedSemesterId, loadSemesters } =
+  useHomeroomClassroom()
 
 const classes = ref<ClassData[]>([])
 const loading = ref(false)
 const saving = ref(false)
-const filterOpen = ref(false)
-const editOpen = ref(false)
-const editing = ref<StudentRow | null>(null)
+const subjects = ref<FinalScoreSubject[]>([])
+const legger = ref<Legger['students']>([])
+
+const queryValue = (name: string) => {
+  const raw = route.query[name]
+  const value = Array.isArray(raw) ? raw[0] : raw
+  return typeof value === 'string' && value !== '' ? value : null
+}
+const gradeId = computed(() => queryValue('tingkat'))
+const classroomId = computed(() => (gradeId.value ? queryValue('kelas') : null))
+
+const studentId = computed(() =>
+  classroomId.value ? queryValue('siswa') : null,
+)
+
+const level = computed<'grade' | 'classroom' | 'student' | 'detail'>(() => {
+  if (studentId.value) return 'detail'
+  if (classroomId.value) return 'student'
+  if (gradeId.value) return 'classroom'
+  return 'grade'
+})
+
+const current = computed(() =>
+  classes.value.find((item) => item.classroomId === classroomId.value),
+)
 
 const rows = computed<StudentRow[]>(() =>
-  classes.value
-    .flatMap(({ classroomId, code, data }) =>
-      data.students.map((student) => ({
-        ...student,
-        classroomId,
-        classroomCode: code,
-      })),
-    )
-    .map((student, index) => ({ ...student, no: index + 1 })),
+  (current.value?.data.students ?? []).map((student, index) => ({
+    ...student,
+    no: index + 1,
+    classroomId: current.value?.classroomId ?? '',
+    classroomCode: current.value?.code ?? '',
+  })),
 )
+
+const studentCountOf = (id: string) =>
+  classes.value.find((item) => item.classroomId === id)?.data.students.length ??
+  0
+
+const gradeRows = computed<GroupRow[]>(() => {
+  const groups = new Map<string, GroupRow & { order: number }>()
+  for (const c of classroomOptions.value) {
+    const id = c.gradeId ?? '-'
+    const group = groups.get(id) ?? {
+      id,
+      name: gradeText(c.gradeName),
+      order: c.gradeLevel ?? 0,
+      classroomCount: 0,
+      studentCount: 0,
+    }
+    group.classroomCount += 1
+    group.studentCount += studentCountOf(c.id)
+    groups.set(id, group)
+  }
+  return [...groups.values()].sort((x, y) => x.order - y.order)
+})
+
+const classRows = computed<GroupRow[]>(() =>
+  classroomOptions.value
+    .filter((c) => (c.gradeId ?? '-') === gradeId.value)
+    .map((c) => ({
+      id: c.id,
+      name: c.code,
+      classroomCount: 1,
+      studentCount: studentCountOf(c.id),
+    }))
+    .sort((x, y) => x.name.localeCompare(y.name, 'id', { numeric: true })),
+)
+
+const groupRows = computed(() =>
+  level.value === 'grade' ? gradeRows.value : classRows.value,
+)
+
+const gradeName = computed(
+  () => gradeRows.value.find((g) => g.id === gradeId.value)?.name ?? '-',
+)
+const classroomCode = computed(() => current.value?.code ?? '-')
+
+const editing = computed(
+  () => rows.value.find((row) => row.enrollmentId === studentId.value) ?? null,
+)
+
+const studentScores = computed<StudentSubjectScore[]>(() =>
+  subjects.value.map((subject) => {
+    const found = subject.students.find(
+      (s) => s.enrollmentId === studentId.value,
+    )
+    return {
+      subjectId: subject.subjectId,
+      name: subject.name,
+      score: found?.score ?? null,
+      predicate: found?.predicate ?? null,
+      isComplete: found?.isComplete ?? null,
+    }
+  }),
+)
+
+const studentNisn = computed(
+  () =>
+    subjects.value
+      .flatMap((subject) => subject.students)
+      .find((s) => s.enrollmentId === studentId.value)?.studentNisn ?? null,
+)
+
+const studentSummary = computed(() => {
+  const found = legger.value.find((s) => s.enrollmentId === studentId.value)
+  return {
+    total: found?.total ?? 0,
+    average: found?.average ?? null,
+    rank: found?.rank ?? null,
+  }
+})
+
+async function loadScores() {
+  const id = classroomId.value
+  if (!id || !selectedSemesterId.value) return
+  const [final, ledger] = await Promise.allSettled([
+    finalScoreApi.getClassroom(id, selectedSemesterId.value),
+    homeroomApi.getLegger(id, selectedSemesterId.value),
+  ])
+  subjects.value =
+    final.status === 'fulfilled' ? final.value.data.data.subjects : []
+  legger.value =
+    ledger.status === 'fulfilled' ? ledger.value.data.data.students : []
+}
+
+function openStudent(enrollmentId: string) {
+  void router.push({
+    path: BASE,
+    query: {
+      tingkat: gradeId.value ?? '',
+      kelas: classroomId.value ?? '',
+      siswa: enrollmentId,
+    },
+  })
+}
+
+const pageTitle = computed(() => {
+  if (level.value === 'detail') return editing.value?.studentName ?? 'Siswa'
+  if (level.value === 'student') return `Kelas ${classroomCode.value}`
+  if (level.value === 'classroom') return `Tingkat ${gradeName.value}`
+  return 'Data Rapor'
+})
+
+const countColumn = (
+  id: 'classroomCount' | 'studentCount',
+  header: string,
+  unit: string,
+): ColumnDef<GroupRow> => ({
+  id,
+  header,
+  meta: {
+    align: 'center',
+    mobileLabel: header,
+    mobileValue: (row: GroupRow) => `${row[id]} ${unit}`,
+  },
+  cell: ({ row }) => `${row.original[id]} ${unit}`,
+})
+
+const groupColumns = computed<ColumnDef<GroupRow>[]>(() => [
+  {
+    id: 'name',
+    header: level.value === 'grade' ? 'Tingkat' : 'Kelas',
+    meta: { align: 'left', strong: true, mobile: 'title' },
+    cell: ({ row }) => row.original.name,
+  },
+  ...(level.value === 'grade'
+    ? [countColumn('classroomCount', 'Jumlah Kelas', 'kelas')]
+    : []),
+  countColumn('studentCount', 'Jumlah Siswa', 'siswa'),
+])
+
+function openGroup(row: GroupRow) {
+  void router.push({
+    path: BASE,
+    query:
+      level.value === 'grade'
+        ? { tingkat: row.id }
+        : { tingkat: gradeId.value ?? '', kelas: row.id },
+  })
+}
+
+function goBack() {
+  const grade = gradeId.value ?? ''
+  const query: Record<string, string> =
+    level.value === 'detail'
+      ? { tingkat: grade, kelas: classroomId.value ?? '' }
+      : level.value === 'student'
+        ? { tingkat: grade }
+        : {}
+  void router.push({ path: BASE, query })
+}
+
+useBreadcrumbs(() => [
+  { title: 'Wali Kelas', href: '#' },
+  { title: 'Data Rapor', href: BASE },
+  ...(gradeId.value
+    ? [
+        {
+          title: `Tingkat ${gradeName.value}`,
+          href: `${BASE}?tingkat=${gradeId.value}`,
+        },
+      ]
+    : []),
+  ...(classroomId.value
+    ? [
+        {
+          title: `Kelas ${classroomCode.value}`,
+          href: `${BASE}?tingkat=${gradeId.value}&kelas=${classroomId.value}`,
+        },
+      ]
+    : []),
+  ...(studentId.value
+    ? [{ title: editing.value?.studentName ?? 'Siswa', href: '#' }]
+    : []),
+])
 
 const isEvenSemester = computed(
   () => classes.value[0]?.data.isEvenSemester ?? false,
@@ -105,9 +321,6 @@ const columns = computed<ColumnDef<StudentRow>[]>(() => [
     cell: ({ row }) => row.original.studentName ?? '-',
   },
   text('nis', 'NIS', (row) => row.studentNis ?? '-'),
-  ...(classes.value.length > 1
-    ? [text('classroom', 'Kelas', (row) => row.classroomCode)]
-    : []),
   text(
     'extracurriculars',
     'Ekstrakurikuler',
@@ -133,7 +346,7 @@ const columns = computed<ColumnDef<StudentRow>[]>(() => [
       h(ActionCell, {
         editLabel: 'Ubah',
         hideDelete: true,
-        onEdit: () => openEdit(row.original),
+        onEdit: () => openStudent(row.original.enrollmentId),
         items: [
           {
             label: 'Cetak Rapor',
@@ -146,13 +359,13 @@ const columns = computed<ColumnDef<StudentRow>[]>(() => [
 ])
 
 const emptyMessage = computed(() =>
-  targetClassrooms.value.length === 0
-    ? 'Tidak ada kelas untuk filter ini.'
+  classroomOptions.value.length === 0
+    ? 'Tidak ada kelas yang bisa Anda lihat di semester ini.'
     : 'Belum ada siswa di kelas ini.',
 )
 
 async function load() {
-  const targets = targetClassrooms.value
+  const targets = classroomOptions.value
   if (targets.length === 0) {
     classes.value = []
     return
@@ -178,15 +391,8 @@ async function load() {
   }
 }
 
-function openEdit(row: StudentRow) {
-  editing.value = row
-  editOpen.value = true
-}
-
-async function save(student: HomeroomStudent) {
-  const target = classes.value.find(
-    (item) => item.classroomId === editing.value?.classroomId,
-  )
+async function save(student: HomeroomStudent, andNext: boolean) {
+  const target = current.value
   if (!target) return
   const {
     no: _no,
@@ -204,8 +410,12 @@ async function save(student: HomeroomStudent) {
     target.data.students = target.data.students.map((item) =>
       item.enrollmentId === record.enrollmentId ? record : item,
     )
-    editOpen.value = false
     toast.success('Data rapor disimpan.')
+    const index = target.data.students.findIndex(
+      (item) => item.enrollmentId === record.enrollmentId,
+    )
+    const next = target.data.students[index + 1]
+    if (andNext && next) openStudent(next.enrollmentId)
   } finally {
     saving.value = false
   }
@@ -217,7 +427,7 @@ function openPdf(blob: Blob) {
 
 async function printClass() {
   const res = await raporFormatApi.downloadClassPdf(
-    singleClassroomId.value,
+    classroomId.value ?? '',
     selectedSemesterId.value || undefined,
   )
   openPdf(res.data)
@@ -231,11 +441,10 @@ async function printStudent(row: StudentRow) {
   openPdf(res.data)
 }
 
-watch(editOpen, (isOpen) => {
-  if (!isOpen) editing.value = null
+watch(classroomOptions, () => void load())
+watch([classroomId, selectedSemesterId], () => void loadScores(), {
+  immediate: true,
 })
-
-watch(targetClassrooms, () => void load())
 
 onMounted(() => void loadSemesters())
 </script>
@@ -247,11 +456,25 @@ onMounted(() => void loadSemesters())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Data Rapor</CardTitle>
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            v-if="level !== 'grade'"
+            :label="
+              level === 'detail'
+                ? 'Kembali ke daftar siswa'
+                : level === 'student'
+                  ? 'Kembali ke daftar kelas'
+                  : 'Kembali ke daftar tingkat'
+            "
+            @click="goBack"
+          />
+          <CardTitle size="lg">{{ pageTitle }}</CardTitle>
+        </div>
         <Button
+          v-if="level === 'student'"
           variant="outline"
           class="shrink-0"
-          :disabled="!singleClassroomId || rows.length === 0"
+          :disabled="rows.length === 0"
           @click="printClass"
         >
           <Printer />
@@ -259,10 +482,28 @@ onMounted(() => void loadSemesters())
         </Button>
       </CardHeader>
 
+      <HomeroomStudentForm
+        v-if="level === 'detail' && editing"
+        :student="editing"
+        :students="rows"
+        :scores="studentScores"
+        :summary="studentSummary"
+        :is-even-semester="isEvenSemester"
+        :saving="saving"
+        :grade-name="gradeName"
+        :classroom-code="classroomCode"
+        :student-nisn="studentNisn"
+        @save="save"
+        @select="openStudent"
+        @print="printStudent(editing)"
+      />
+
       <CardContent
+        v-else
         class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
       >
         <DataTable
+          v-if="level === 'student'"
           mobile="cards"
           :columns="columns"
           :data="rows"
@@ -270,52 +511,39 @@ onMounted(() => void loadSemesters())
           item-label="siswa"
           hide-pagination
           :row-clickable="() => true"
-          @row-click="openEdit"
+          @row-click="(row: StudentRow) => openStudent(row.enrollmentId)"
+        >
+          <template #empty>
+            <DataTableEmpty :message="emptyMessage" />
+          </template>
+        </DataTable>
+
+        <DataTable
+          v-else
+          mobile="cards"
+          :columns="groupColumns"
+          :data="groupRows"
+          :is-loading="loading"
+          :item-label="level === 'grade' ? 'tingkat' : 'kelas'"
+          hide-pagination
+          :row-clickable="() => true"
+          @row-click="openGroup"
         >
           <template #filters>
-            <HomeroomFilters
+            <AcademicPeriodFilter
               v-model:semester-id="selectedSemesterId"
-              v-model:grade-id="selectedGradeId"
-              v-model:classroom-id="selectedClassroomId"
               :semesters="semesters"
-              :grade-options="gradeOptions"
-              :classrooms="classroomOptions"
             />
-          </template>
-          <template #mobile-filter>
-            <Button
-              variant="outline"
-              class="shrink-0"
-              @click="filterOpen = true"
-            >
-              <Filter />
-              Filter
-            </Button>
           </template>
           <template #empty>
             <DataTableEmpty :message="emptyMessage" />
           </template>
         </DataTable>
       </CardContent>
-      <CardFooter plain />
+      <CardFooter
+        v-if="level !== 'detail'"
+        plain
+      />
     </Card>
-
-    <HomeroomFilterDialog
-      v-model:open="filterOpen"
-      v-model:semester-id="selectedSemesterId"
-      v-model:grade-id="selectedGradeId"
-      v-model:classroom-id="selectedClassroomId"
-      :semesters="semesters"
-      :grade-options="gradeOptions"
-      :classrooms="classroomOptions"
-    />
-
-    <HomeroomStudentDialog
-      v-model:open="editOpen"
-      :student="editing"
-      :is-even-semester="isEvenSemester"
-      :saving="saving"
-      @save="save"
-    />
   </div>
 </template>

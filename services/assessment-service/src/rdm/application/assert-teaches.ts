@@ -13,7 +13,7 @@ export async function assertTeaches(
   deps: AssertTeachesDeps,
 ): Promise<void> {
   const refused = new ForbiddenException(
-    'Hanya guru pengampu kelas dan mapel ini yang dapat memakai fitur RDM',
+    'Hanya guru pengampu mapel ini di kelas ini yang dapat mengisi template nilainya',
   )
 
   const employeeId = await deps.employeeIdentity.findEmployeeIdByUserId(userId)

@@ -76,7 +76,7 @@ const backLabel = computed(() =>
 
 useBreadcrumbs(() => [
   { title: 'Penilaian', href: '#' },
-  { title: isExam.value ? 'Ujian' : 'Harian & Tugas', href: '#' },
+  { title: isExam.value ? 'Ujian' : 'Penilaian Harian', href: '#' },
   {
     title: isExam.value ? 'Butir Ujian' : 'Butir Penilaian',
     href: backPath.value,

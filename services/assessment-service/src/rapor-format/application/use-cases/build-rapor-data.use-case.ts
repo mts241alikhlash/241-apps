@@ -3,7 +3,7 @@ import { IAcademicLookupPort } from '../../../platform/academic-lookup/academic-
 import { IEnrollmentLookupPort } from '../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IAttendanceRepository } from '../../../attendance/domain/repositories/attendance.repository.js'
 import { IStudentScoreRepository } from '../../../assessment/domain/repositories/student-score.repository.js'
-import { DEFAULT_PASSING_SCORE } from '../../../report-card/constants/report-card.constants.js'
+import { resolveDefaultPassingScore } from '../../../homeroom/application/services/resolve-default-passing-score.js'
 import { calculateSubjectGrades } from '../../../report-card/application/services/calculate-subject-grades.js'
 import { groupScoresBySubject } from '../../../report-card/application/services/group-scores-by-subject.js'
 import {
@@ -65,6 +65,7 @@ export class BuildRaporDataUseCase {
     semesterId?: string,
     enrollmentId?: string,
   ): Promise<RaporPrintData> {
+    const defaultPassingScore = await resolveDefaultPassingScore(this.academic)
     const semester = await resolveHomeroomSemester(this.academic, semesterId)
     await this.access.ensure(caller, classroomId, semester.id, 'read')
 
@@ -93,7 +94,10 @@ export class BuildRaporDataUseCase {
         enrollment.id,
       )
       const subjects = calculateSubjectGrades(
-        groupScoresBySubject(scores, () => DEFAULT_PASSING_SCORE),
+        groupScoresBySubject(
+          scores,
+          (assignment) => assignment.passingScore ?? defaultPassingScore,
+        ),
       )
       const record: HomeroomRecordValues = savedRecords.has(enrollment.id)
         ? (savedRecords.get(enrollment.id) as HomeroomRecordValues)

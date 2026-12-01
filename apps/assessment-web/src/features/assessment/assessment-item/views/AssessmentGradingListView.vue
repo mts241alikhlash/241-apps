@@ -274,7 +274,7 @@ const backLabel = computed(() =>
 
 useBreadcrumbs(() => [
   { title: 'Penilaian', href: '#' },
-  { title: isExam.value ? 'Ujian' : 'Harian & Tugas', href: '#' },
+  { title: isExam.value ? 'Ujian' : 'Penilaian Harian', href: '#' },
   { title: baseTitle.value, href: baseHref.value },
   ...(activeType.value
     ? [

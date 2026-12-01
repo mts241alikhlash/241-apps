@@ -38,9 +38,7 @@ import { subjectApi } from '@/features/lookup/subject'
 import { studentApi } from '@/features/lookup/student'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { useSsoApps } from '@mts241alikhlash/platform/auth'
-import { loadAssignments } from '@/features/lookup/teaching-assignment'
 import { buildScoreColumns } from '../components/scoreColumns'
-import ScoreImportDialog from '../components/ScoreImportDialog.vue'
 import { useScoreList } from '../composables/useScoreList'
 import type { ExamScore } from '../types'
 
@@ -164,7 +162,7 @@ const gradeName = computed(() => {
   const first = gradeScores.value[0]
   return (
     gradeLabelById.value.get(activeGradeId.value) ??
-    (first ? gradeNameOf(first) : 'Tingkat')
+    (first ? gradeNameOf(first) : '-')
   )
 })
 
@@ -175,12 +173,12 @@ const classroomName = computed(() => {
   )
   if (row) return row.name
   const classroom = classroomById.value.get(activeClassroomId.value)
-  return classroom?.code ?? classroom?.name ?? 'Kelas'
+  return classroom?.code ?? classroom?.name ?? '-'
 })
 
 const pageTitle = computed(() => {
-  if (level.value === 'student') return classroomName.value
-  if (level.value === 'classroom') return gradeName.value
+  if (level.value === 'student') return `Kelas ${classroomName.value}`
+  if (level.value === 'classroom') return `Tingkat ${gradeName.value}`
   if (level.value === 'grade') return subjectName.value
   if (level.value === 'subject') return periodName.value
   return 'Nilai Ujian'
@@ -426,28 +424,6 @@ const offlineScoresUrl = computed(() => {
   const exam = ssoApps.value.find((app) => app.key === 'exam')
   return exam ? new URL('/exam/offline-scores', exam.url).toString() : null
 })
-
-const importOpen = ref(false)
-const importAssignmentId = ref<string | null>(null)
-
-const importTitles = computed(() => [
-  ...new Set(classroomScores.value.map((row) => row.examTitle)),
-])
-
-async function openImport() {
-  const first = classroomScores.value[0]
-  importAssignmentId.value = null
-  if (first) {
-    const { rows } = await loadAssignments({
-      classroomId: first.classroomId,
-      subjectId: first.subjectId,
-      semesterId: first.semesterId,
-      limit: 1,
-    })
-    importAssignmentId.value = rows[0]?.id ?? null
-  }
-  importOpen.value = true
-}
 
 function pushDrill(query: Record<string, string>) {
   void router.push({ path: '/nilai-ujian', query })
@@ -772,9 +748,11 @@ useBreadcrumbs(() => [
         },
       ]
     : []),
-  ...(activeGradeId.value ? [{ title: gradeName.value, href: '#' }] : []),
+  ...(activeGradeId.value
+    ? [{ title: `Tingkat ${gradeName.value}`, href: '#' }]
+    : []),
   ...(activeClassroomId.value
-    ? [{ title: classroomName.value, href: '#' }]
+    ? [{ title: `Kelas ${classroomName.value}`, href: '#' }]
     : []),
 ])
 
@@ -839,13 +817,6 @@ onMounted(() => {
           as-child
         >
           <a :href="offlineScoresUrl">Isi Nilai Offline</a>
-        </Button>
-        <Button
-          v-if="level === 'student' && classroomScores.length > 0"
-          class="shrink-0"
-          @click="openImport"
-        >
-          Import ke Rapor
         </Button>
       </CardHeader>
       <CardContent
@@ -922,13 +893,6 @@ onMounted(() => {
       </CardContent>
       <CardFooter plain />
     </Card>
-
-    <ScoreImportDialog
-      v-model:open="importOpen"
-      :teaching-assignment-id="importAssignmentId"
-      :titles="importTitles"
-      :classroom-name="classroomName"
-    />
 
     <Dialog
       v-if="level === 'period'"

@@ -6,6 +6,8 @@ export class HomeroomExtracurricularResponseDto {
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: Number, nullable: true }) score!: number | null
   @ApiProperty({ type: String, nullable: true }) grade!: string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) description?:
+    string | null
 }
 
 export class HomeroomStudentResponseDto {
@@ -26,6 +28,8 @@ export class HomeroomStudentResponseDto {
   @ApiProperty({ type: Number }) excusedDays!: number
   @ApiProperty({ type: Number }) absentDays!: number
   @ApiProperty({ type: String, nullable: true }) homeroomNote!: string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) cocurricularNote?:
+    string | null
   @ApiProperty({ type: String, nullable: true }) promotionStatus!: string | null
   @ApiProperty({ type: String, nullable: true }) promotionTarget!: string | null
 
@@ -47,6 +51,7 @@ export class HomeroomStudentResponseDto {
     dto.excusedDays = domain.excusedDays
     dto.absentDays = domain.absentDays
     dto.homeroomNote = domain.homeroomNote
+    dto.cocurricularNote = domain.cocurricularNote ?? null
     dto.promotionStatus = domain.promotionStatus
     dto.promotionTarget = domain.promotionTarget
     return dto

@@ -78,6 +78,7 @@ export function assembleRapor(
           item.score !== null
             ? bandForScore(item.score, context.settings.conductScale).label
             : item.grade,
+        description: item.description ?? null,
       })),
       personality: PERSONALITY_ASPECTS.map(({ field, aspect }) => ({
         aspect,
@@ -87,6 +88,7 @@ export function assembleRapor(
       })),
       absence,
       homeroomNote: record.homeroomNote,
+      cocurricularNote: record.cocurricularNote ?? null,
       promotion: promotionLine(record, context.isEvenSemester),
     }
   })

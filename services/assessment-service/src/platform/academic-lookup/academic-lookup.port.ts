@@ -83,11 +83,22 @@ export interface TimetableLesson {
   order: number
   subjectName: string
   classroomCode: string
+  classroomGradeName: string | null
   employeeUserId: string | null
   room: string | null
 }
 
+export interface ExtracurricularRoster {
+  id: string
+  name: string
+  supervisorEmployeeId: string | null
+  enrollmentIds: string[]
+}
+
 export abstract class IAcademicLookupPort {
+  abstract listExtracurricularRosters(
+    semesterId: string,
+  ): Promise<ExtracurricularRoster[]>
   abstract findSetting(): Promise<AcademicSettingSummary | null>
   abstract findPassingScores(
     queries: PassingScoreQuery[],
@@ -101,6 +112,11 @@ export abstract class IAcademicLookupPort {
     ids: string[],
   ): Promise<TeachingAssignmentDetail[]>
   abstract listSchedules(ids: string[]): Promise<ScheduleRef[]>
+  abstract findTeachingAssignmentId(
+    classroomId: string,
+    subjectId: string,
+    semesterId: string,
+  ): Promise<string | null>
   abstract listTeachingAssignmentsByEmployee(
     employeeId: string,
     semesterId: string,

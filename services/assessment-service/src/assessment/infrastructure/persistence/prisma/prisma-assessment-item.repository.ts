@@ -194,6 +194,9 @@ export class PrismaAssessmentItemRepository extends IAssessmentItemRepository {
         ...(dto.maxScore !== undefined && { maxScore: dto.maxScore }),
         ...(dto.material !== undefined && { material: dto.material }),
         ...(dto.kktp !== undefined && { kktp: dto.kktp }),
+        ...(dto.isFinalOverride !== undefined && {
+          isFinalOverride: dto.isFinalOverride,
+        }),
       },
       include: ASSESSMENT_ITEM_WITH_DETAILS_INCLUDE,
     })

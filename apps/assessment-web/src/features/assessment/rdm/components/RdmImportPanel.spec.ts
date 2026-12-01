@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { rdmService } from '../services/rdmService'
 import type * as RdmServiceModule from '../services/rdmService'
 import type { RdmImportPreview, RdmImportResponse } from '../types'
-import RdmImportDialog from './RdmImportDialog.vue'
+import RdmImportPanel from './RdmImportPanel.vue'
 
 vi.mock('../services/rdmService', async (importOriginal) => {
   const actual = await importOriginal<typeof RdmServiceModule>()
@@ -31,7 +31,7 @@ function selectFileOnInput(file: File) {
   input!.dispatchEvent(new Event('change', { bubbles: true }))
 }
 
-describe('RdmImportDialog', () => {
+describe('RdmImportPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -40,7 +40,7 @@ describe('RdmImportDialog', () => {
     document.body.innerHTML = ''
   })
 
-  it('previews file without writing, renders table and warnings, then confirms with the same file on Simpan', async () => {
+  it('previews file without writing, renders table and warnings, then confirms with the same file on Mulai Impor', async () => {
     const preview: RdmImportPreview = {
       classSubjectWarning: 'Header kelas tidak cocok dengan 7A/Matematika.',
       sheets: [
@@ -72,7 +72,7 @@ describe('RdmImportDialog', () => {
     vi.mocked(rdmService.previewImport).mockResolvedValueOnce(preview)
     vi.mocked(rdmService.confirmImport).mockResolvedValueOnce(importResult)
 
-    const wrapper = mount(RdmImportDialog, {
+    const wrapper = mount(RdmImportPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -101,7 +101,7 @@ describe('RdmImportDialog', () => {
 
     const simpanBtn = Array.from(
       document.body.querySelectorAll<HTMLButtonElement>('button'),
-    ).find((btn) => btn.textContent?.trim() === 'Simpan')
+    ).find((btn) => btn.textContent?.trim() === 'Mulai Impor')
     expect(simpanBtn).toBeDefined()
     simpanBtn!.click()
     await flushPromises()
@@ -124,7 +124,7 @@ describe('RdmImportDialog', () => {
       },
     })
 
-    const wrapper = mount(RdmImportDialog, {
+    const wrapper = mount(RdmImportPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })

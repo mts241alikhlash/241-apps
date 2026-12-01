@@ -10,6 +10,7 @@ export interface MyDashboardLesson {
   endTime: string
   subjectName: string
   classroomCode: string | null
+  classroomGradeName?: string | null
   employeeName: string | null
   room: string | null
 }

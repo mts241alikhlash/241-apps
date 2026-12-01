@@ -45,6 +45,7 @@ export interface ReportCardWithDetails extends ReportCardEntity {
     classroom?: {
       name?: string | null
       code?: string | null
+      gradeName?: string | null
     } | null
     semester?: {
       type?: {

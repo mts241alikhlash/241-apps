@@ -66,10 +66,10 @@ function studentPage(student: PrintedStudent, data: RaporPrintData): string {
     ? student.extracurriculars
         .map(
           (item, index) =>
-            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td>${dash(item.predicate)}</td></tr>`,
+            `<tr><td class="center">${index + 1}</td><td>${escapeHtml(item.name)}</td><td class="center">${dash(item.predicate)}</td><td>${item.description ? escapeHtml(item.description) : '-'}</td></tr>`,
         )
         .join('')
-    : `<tr><td colspan="3" class="center"><i>Tidak ada data</i></td></tr>`
+    : `<tr><td colspan="4" class="center"><i>Tidak ada data</i></td></tr>`
   const personality = student.personality
     .map(
       (item, index) =>
@@ -103,9 +103,12 @@ function studentPage(student: PrintedStudent, data: RaporPrintData): string {
         </tfoot>
       </table>
 
+      <h3>Kokurikuler</h3>
+      <div class="note">${student.cocurricularNote ? escapeHtml(student.cocurricularNote) : '-'}</div>
+
       <h3>Kegiatan Ekstrakurikuler</h3>
       <table class="grid small">
-        <thead><tr><th>No.</th><th>Jenis Kegiatan</th><th>Keterangan</th></tr></thead>
+        <thead><tr><th>No.</th><th>Jenis Kegiatan</th><th>Predikat</th><th>Keterangan</th></tr></thead>
         <tbody>${extracurriculars}</tbody>
       </table>
 

@@ -14,6 +14,7 @@ export interface SubjectGradeInput {
   passingScore: number
   typeWeights: Partial<Record<AssessmentType, number>>
   assessments: ScoredAssessment[]
+  manualScore?: number
 }
 
 export interface SubjectGradeRow {
@@ -89,6 +90,7 @@ export function scoresByType(
 }
 
 export function calculateSubjectScore(input: SubjectGradeInput): number | null {
+  if (input.manualScore !== undefined) return input.manualScore
   const byType = new Map<AssessmentType, ScoredAssessment[]>()
   for (const assessment of input.assessments) {
     const bucket = byType.get(assessment.type)

@@ -12,7 +12,7 @@ export const assessmentItemRoutes: RouteRecordRaw[] = [
       requiredPermission: 'assessment-items.read',
       breadcrumbs: [
         { title: 'Penilaian', href: '#' },
-        { title: 'Harian & Tugas', href: '#' },
+        { title: 'Penilaian Harian', href: '#' },
         { title: 'Daftar Tugas', href: '/assessment/tasks' },
       ],
     },
@@ -28,7 +28,7 @@ export const assessmentItemRoutes: RouteRecordRaw[] = [
       requiredPermission: 'student-scores.read',
       breadcrumbs: [
         { title: 'Penilaian', href: '#' },
-        { title: 'Harian & Tugas', href: '#' },
+        { title: 'Penilaian Harian', href: '#' },
         { title: 'Butir Penilaian', href: '/assessment/items' },
       ],
     },

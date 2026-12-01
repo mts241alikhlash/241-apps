@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { computed, h, onMounted, ref, toRaw, watch } from 'vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -308,7 +309,7 @@ onMounted(() => void loadOptions())
               :key="grade.id"
               :value="grade.id"
             >
-              {{ grade.name }}
+              {{ gradeText(grade.name) }}
             </SelectItem>
           </SelectContent>
         </Select>

@@ -301,3 +301,23 @@ describe('calculateTotalAverage', () => {
     expect(calculateTotalAverage([])).toBeNull()
   })
 })
+
+describe('manual final score', () => {
+  it('wins over the weighted scores', async () => {
+    const { calculateSubjectScore } =
+      await import('./calculate-subject-grades.js')
+    expect(
+      calculateSubjectScore({
+        subjectId: 's',
+        subjectCode: null,
+        subjectName: 'S',
+        passingScore: 75,
+        typeWeights: {},
+        assessments: [
+          { type: 'DAILY', itemWeight: 1, maxScore: 100, score: 50 },
+        ],
+        manualScore: 90,
+      }),
+    ).toBe(90)
+  })
+})

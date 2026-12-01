@@ -2,10 +2,19 @@ import api from '@mts241alikhlash/web-shared/utils/api'
 import type { ApiSingleResponse } from '@mts241alikhlash/web-shared/types/api'
 import type { HomeroomClassroomOption } from '../../homeroom/api/homeroomApi'
 
+export interface FinalScoreItem {
+  name: string
+  type: string
+  score: number
+  maxScore: number
+  weight: number
+}
+
 export interface FinalScoreStudent {
   enrollmentId: string
   studentName: string | null
   studentNis: string | null
+  studentNisn: string | null
   daily: number | null
   assignment: number | null
   midterm: number | null
@@ -13,6 +22,10 @@ export interface FinalScoreStudent {
   score: number | null
   predicate: string | null
   isComplete: boolean | null
+  manualScore?: number | null
+  calculatedScore?: number | null
+  typeWeights: Record<string, number>
+  items: FinalScoreItem[]
 }
 
 export interface FinalScoreSubject {
@@ -20,6 +33,7 @@ export interface FinalScoreSubject {
   name: string
   code: string | null
   passingScore: number
+  canEditManual?: boolean
   students: FinalScoreStudent[]
 }
 
@@ -33,6 +47,17 @@ export const finalScoreApi = {
   getClassrooms: (semesterId?: string) =>
     api.get<ApiSingleResponse<HomeroomClassroomOption[]>>(
       '/final-scores/classrooms',
+      { params: { semesterId } },
+    ),
+  saveManual: (
+    classroomId: string,
+    subjectId: string,
+    scores: { enrollmentId: string; score: number | null }[],
+    semesterId?: string,
+  ) =>
+    api.put(
+      `/final-scores/classrooms/${classroomId}/subjects/${subjectId}/manual`,
+      { scores },
       { params: { semesterId } },
     ),
   getClassroom: (classroomId: string, semesterId?: string) =>

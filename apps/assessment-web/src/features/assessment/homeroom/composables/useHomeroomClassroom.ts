@@ -55,12 +55,6 @@ export function useHomeroomClassroom(
         ),
   )
 
-  const singleClassroomId = computed(() =>
-    targetClassrooms.value.length === 1
-      ? (targetClassrooms.value[0]?.id ?? '')
-      : '',
-  )
-
   async function loadSemesters() {
     const res = await semesterApi.getSemesters({
       limit: PAGINATION.REFERENCE_LIMIT,
@@ -104,7 +98,6 @@ export function useHomeroomClassroom(
     gradeOptions,
     classroomOptions,
     targetClassrooms,
-    singleClassroomId,
     selectedSemesterId,
     selectedGradeId,
     selectedClassroomId,

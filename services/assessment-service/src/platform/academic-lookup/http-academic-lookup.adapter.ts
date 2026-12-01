@@ -14,6 +14,7 @@ import {
   TeachingAssignmentDetail,
   TeachingLoad,
   TimetableLesson,
+  ExtracurricularRoster,
 } from './academic-lookup.port.js'
 
 const URL_KEY = 'ACADEMIC_SERVICE_URL'
@@ -92,6 +93,45 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
       { ids },
     )
     return this.parseList(data, toTeachingAssignment)
+  }
+
+  async listExtracurricularRosters(
+    semesterId: string,
+  ): Promise<ExtracurricularRoster[]> {
+    const data = await this.client.getData(
+      URL_KEY,
+      `/extracurriculars/rosters?semesterId=${encodeURIComponent(semesterId)}`,
+    )
+    return this.parseList(data, (row) =>
+      isRecord(row) &&
+      typeof row.id === 'string' &&
+      typeof row.name === 'string' &&
+      Array.isArray(row.enrollmentIds)
+        ? {
+            id: row.id,
+            name: row.name,
+            supervisorEmployeeId: asNullableString(row.supervisorEmployeeId),
+            enrollmentIds: row.enrollmentIds.filter(
+              (id): id is string => typeof id === 'string',
+            ),
+          }
+        : null,
+    )
+  }
+
+  async findTeachingAssignmentId(
+    classroomId: string,
+    subjectId: string,
+    semesterId: string,
+  ): Promise<string | null> {
+    const params = new URLSearchParams({ classroomId, subjectId, semesterId })
+    const data = await this.client.getData(
+      URL_KEY,
+      `/teaching-assignments/find?${params.toString()}`,
+    )
+    if (data === null) return null
+    if (isRecord(data) && typeof data.id === 'string') return data.id
+    return this.client.malformed(URL_KEY)
   }
 
   async listTeachingAssignmentsByEmployee(
@@ -422,6 +462,7 @@ function toLesson(row: unknown): TimetableLesson | null {
     order: row.order,
     subjectName: row.subjectName,
     classroomCode: row.classroomCode,
+    classroomGradeName: asNullableString(row.classroomGradeName),
     employeeUserId: asNullableString(row.employeeUserId),
     room: asNullableString(row.room),
   }

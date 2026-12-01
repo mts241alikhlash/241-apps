@@ -18,6 +18,7 @@ export interface Extracurricular {
   name: string
   score: number | null
   grade: PredicateLetter | null
+  description?: string | null
 }
 
 export type Personality = Record<PersonalityField, PredicateLetter | null>
@@ -28,6 +29,7 @@ export interface HomeroomRecordValues extends Personality {
   excusedDays: number | null
   absentDays: number | null
   homeroomNote: string | null
+  cocurricularNote?: string | null
   promotionStatus: PromotionStatus | null
   promotionTarget: string | null
 }
@@ -55,6 +57,7 @@ export function emptyHomeroomRecordValues(): HomeroomRecordValues {
     excusedDays: null,
     absentDays: null,
     homeroomNote: null,
+    cocurricularNote: null,
     promotionStatus: null,
     promotionTarget: null,
   }

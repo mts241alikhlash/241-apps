@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -13,6 +14,17 @@ export const createMyRaporColumns = (
     header: 'Semester',
     meta: { align: 'left', strong: true, mobileLabel: 'Semester' },
     cell: ({ row }) => semesterText(row.original),
+  },
+  {
+    id: 'grade',
+    header: 'Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Tingkat',
+      mobileValue: (row: RaporData) =>
+        gradeText(row.enrollment?.classroom?.gradeName),
+    },
+    cell: ({ row }) => gradeText(row.original.enrollment?.classroom?.gradeName),
   },
   {
     id: 'classroom',

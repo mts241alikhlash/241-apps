@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { rdmService } from '../services/rdmService'
 import type * as RdmServiceModule from '../services/rdmService'
 import type { RdmCandidateItem, RdmFillResponse } from '../types'
-import RdmFillDialog from './RdmFillDialog.vue'
+import RdmFillPanel from './RdmFillPanel.vue'
 
 vi.mock('../services/rdmService', async (importOriginal) => {
   const actual = await importOriginal<typeof RdmServiceModule>()
@@ -55,7 +55,7 @@ async function waitForForm() {
   await flushPromises()
 }
 
-describe('RdmFillDialog', () => {
+describe('RdmFillPanel', () => {
   beforeEach(() => {
     vi.clearAllMocks()
   })
@@ -93,7 +93,7 @@ describe('RdmFillDialog', () => {
     }
     vi.mocked(rdmService.fillTemplate).mockResolvedValueOnce(fillResponse)
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -153,7 +153,7 @@ describe('RdmFillDialog', () => {
       }),
     )
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -184,7 +184,7 @@ describe('RdmFillDialog', () => {
       sas: [],
     })
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -217,7 +217,7 @@ describe('RdmFillDialog', () => {
       sas: [],
     })
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -253,7 +253,7 @@ describe('RdmFillDialog', () => {
       sas: [],
     })
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -312,7 +312,7 @@ describe('RdmFillDialog', () => {
       },
     })
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })
@@ -349,7 +349,7 @@ describe('RdmFillDialog', () => {
       },
     })
 
-    const wrapper = mount(RdmFillDialog, {
+    const wrapper = mount(RdmFillPanel, {
       props: { open: true, teachingAssignmentId: 'ta-1' },
       attachTo: document.body,
     })

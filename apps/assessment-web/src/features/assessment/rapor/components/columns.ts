@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -21,9 +22,7 @@ export const semesterText = (row: RaporData) => {
 }
 
 export const classroomText = (row: RaporData) =>
-  row.enrollment?.classroom?.displayName ??
-  row.enrollment?.classroom?.name ??
-  '-'
+  row.enrollment?.classroom?.code ?? '-'
 
 export const columns: ColumnDef<RaporData>[] = [
   {
@@ -44,15 +43,25 @@ export const columns: ColumnDef<RaporData>[] = [
       row.original.enrollment?.student?.user?.profile?.name ?? '-',
   },
   {
+    id: 'grade',
+    header: 'Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Tingkat',
+      mobileValue: (row: RaporData) =>
+        gradeText(row.enrollment?.classroom?.gradeName),
+    },
+    cell: ({ row }) => gradeText(row.original.enrollment?.classroom?.gradeName),
+  },
+  {
     accessorKey: 'className',
     header: 'Kelas',
     meta: {
       align: 'center',
       mobileLabel: 'Kelas',
-      mobileValue: (row: RaporData) =>
-        row.enrollment?.classroom?.displayName || '-',
+      mobileValue: classroomText,
     },
-    cell: ({ row }) => row.original.enrollment?.classroom?.displayName || '-',
+    cell: ({ row }) => classroomText(row.original),
   },
   {
     accessorKey: 'totalAverage',

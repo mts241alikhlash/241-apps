@@ -9,6 +9,7 @@ import { SaveHomeroomDataUseCase } from './application/use-cases/save-homeroom-d
 import { GetLeggerUseCase } from './application/use-cases/get-legger/get-legger.use-case.js'
 import { ListHomeroomClassroomsUseCase } from './application/use-cases/list-homeroom-classrooms/list-homeroom-classrooms.use-case.js'
 import { FinalScoresUseCase } from './application/use-cases/final-scores/final-scores.use-case.js'
+import { SaveManualScoresUseCase } from './application/use-cases/save-manual-scores/save-manual-scores.use-case.js'
 import { FinalScoreController } from './presentation/http/final-score.controller.js'
 import { HomeroomController } from './presentation/http/homeroom.controller.js'
 
@@ -26,6 +27,7 @@ import { HomeroomController } from './presentation/http/homeroom.controller.js'
     GetLeggerUseCase,
     ListHomeroomClassroomsUseCase,
     FinalScoresUseCase,
+    SaveManualScoresUseCase,
   ],
 })
 export class HomeroomModule {}

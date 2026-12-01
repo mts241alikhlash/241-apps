@@ -56,6 +56,7 @@ const data: RaporPrintData = {
       personality: [{ aspect: 'Kerajinan', letter: 'A' }],
       absence: { sickDays: 0, excusedDays: 1, absentDays: 0 },
       homeroomNote: null,
+      cocurricularNote: null,
       promotion: 'Naik ke kelas VIII',
     },
   ],
@@ -100,6 +101,40 @@ describe('buildRaporHtml', () => {
 
     expect(html).toContain('<td class="center">78</td>')
     expect(html).not.toContain('77.50')
+  })
+
+  it('prints each extracurricular with its predicate and description', () => {
+    const html = buildRaporHtml({
+      ...data,
+      students: [
+        {
+          ...data.students[0],
+          extracurriculars: [
+            { name: 'Silat', predicate: 'A', description: 'Aktif <berlatih>' },
+            { name: 'Karate', predicate: 'B', description: null },
+          ],
+        },
+      ],
+    })
+
+    expect(html).toContain('<th>Predikat</th><th>Keterangan</th>')
+    expect(html).toContain(
+      '<td>Silat</td><td class="center">A</td><td>Aktif &lt;berlatih&gt;</td>',
+    )
+    expect(html).toContain('<td>Karate</td><td class="center">B</td><td>-</td>')
+  })
+
+  it('prints the kokurikuler description between subjects and extracurriculars', () => {
+    const html = buildRaporHtml({
+      ...data,
+      students: [{ ...data.students[0], cocurricularNote: 'Aktif <projek>' }],
+    })
+
+    expect(html).toContain('<h3>Kokurikuler</h3>')
+    expect(html).toContain('Aktif &lt;projek&gt;')
+    expect(html.indexOf('<h3>Kokurikuler</h3>')).toBeLessThan(
+      html.indexOf('<h3>Kegiatan Ekstrakurikuler</h3>'),
+    )
   })
 
   it('escapes student names and leaves the promotion line out when there is none', () => {

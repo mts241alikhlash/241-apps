@@ -52,6 +52,9 @@ export class DashboardLessonResponseDto {
   })
   classroomCode!: string | null
 
+  @ApiProperty({ example: 'Kelas 8', nullable: true })
+  classroomGradeName!: string | null
+
   @ApiProperty({
     example: 'Siti Aminah',
     nullable: true,

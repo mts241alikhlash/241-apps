@@ -4,10 +4,12 @@ import type { SupervisedClassroom } from '../../../../platform/academic-lookup/a
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IStudentScoreRepository } from '../../../../assessment/domain/repositories/student-score.repository.js'
-import { DEFAULT_PASSING_SCORE } from '../../../../report-card/constants/report-card.constants.js'
+import { resolveDefaultPassingScore } from '../../services/resolve-default-passing-score.js'
 import {
   calculateSubjectGrades,
   scoresByType,
+  calculateSubjectScore,
+  type SubjectGradeInput,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
 import { groupScoresBySubject } from '../../../../report-card/application/services/group-scores-by-subject.js'
 import {
@@ -25,10 +27,19 @@ export const FINAL_SCORES_ALL_PERMISSIONS = [
 export const FINAL_SCORES_REFUSED_MESSAGE =
   'Only the homeroom teacher of this class or a teacher of its subjects can see its final scores'
 
+export interface FinalScoreItem {
+  name: string
+  type: string
+  score: number
+  maxScore: number
+  weight: number
+}
+
 export interface FinalScoreStudent {
   enrollmentId: string
   studentName: string | null
   studentNis: string | null
+  studentNisn: string | null
   daily: number | null
   assignment: number | null
   midterm: number | null
@@ -36,6 +47,10 @@ export interface FinalScoreStudent {
   score: number | null
   predicate: string | null
   isComplete: boolean | null
+  manualScore: number | null
+  calculatedScore: number | null
+  typeWeights: Record<string, number>
+  items: FinalScoreItem[]
 }
 
 export interface FinalScoreSubject {
@@ -43,6 +58,7 @@ export interface FinalScoreSubject {
   name: string
   code: string | null
   passingScore: number
+  canEditManual: boolean
   students: FinalScoreStudent[]
 }
 
@@ -56,6 +72,11 @@ interface Scope {
   semesterId: string
   full: boolean
   employeeId: string | null
+}
+
+function calculatedOf(input: SubjectGradeInput): number | null {
+  const score = calculateSubjectScore({ ...input, manualScore: undefined })
+  return score === null ? null : Math.round(score * 100) / 100
 }
 
 @Injectable()
@@ -99,6 +120,7 @@ export class FinalScoresUseCase {
   ): Promise<ClassFinalScores> {
     const scope = await this.scopeOf(caller, semesterId)
     const taught = await this.taughtSubjects(scope, classroomId)
+    const defaultPassingScore = await resolveDefaultPassingScore(this.academic)
 
     const enrollments = await this.enrollments.listByClassroom(
       classroomId,
@@ -113,7 +135,8 @@ export class FinalScoresUseCase {
         subjectId: assignment.subjectId,
         name: assignment.subjectName,
         code: assignment.subjectCode,
-        passingScore: assignment.passingScore ?? DEFAULT_PASSING_SCORE,
+        passingScore: assignment.passingScore ?? defaultPassingScore,
+        canEditManual: false,
         students: [],
       })
     }
@@ -128,7 +151,7 @@ export class FinalScoresUseCase {
       )
       const inputs = groupScoresBySubject(
         scores,
-        (assignment) => assignment.passingScore ?? DEFAULT_PASSING_SCORE,
+        (assignment) => assignment.passingScore ?? defaultPassingScore,
       )
       for (const input of inputs) {
         if (!subjects.has(input.subjectId)) {
@@ -137,6 +160,7 @@ export class FinalScoresUseCase {
             name: input.subjectName,
             code: input.subjectCode,
             passingScore: input.passingScore,
+            canEditManual: false,
             students: [],
           })
         }
@@ -149,6 +173,7 @@ export class FinalScoresUseCase {
           enrollmentId: enrollment.id,
           studentName: enrollment.studentName,
           studentNis: enrollment.studentNis,
+          studentNisn: enrollment.studentNisn,
           daily: types.DAILY ?? null,
           assignment: types.ASSIGNMENT ?? null,
           midterm: types.MIDTERM ?? null,
@@ -156,6 +181,24 @@ export class FinalScoresUseCase {
           score: grade?.scoreValue ?? null,
           predicate: grade?.predicate ?? null,
           isComplete: grade?.isComplete ?? null,
+          manualScore: input.manualScore ?? null,
+          calculatedScore: calculatedOf(input),
+          typeWeights: { ...input.typeWeights },
+          items: scores
+            .filter(
+              (row) =>
+                row.score !== null &&
+                !row.assessmentItem.isFinalOverride &&
+                row.assessmentItem.teachingAssignment.subject.id ===
+                  input.subjectId,
+            )
+            .map((row) => ({
+              name: row.assessmentItem.name,
+              type: String(row.assessmentItem.type),
+              score: row.score ?? 0,
+              maxScore: row.assessmentItem.maxScore ?? 100,
+              weight: row.assessmentItem.weight ?? 1,
+            })),
         })
         rowsBySubject.set(input.subjectId, rows)
       }
@@ -163,6 +206,8 @@ export class FinalScoresUseCase {
 
     const byName = (a: { studentName: string | null }, b: typeof a) =>
       (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id')
+
+    const editable = await this.editableSubjects(caller, scope, classroomId)
 
     return {
       classroomId,
@@ -172,6 +217,7 @@ export class FinalScoresUseCase {
           const rows = rowsBySubject.get(subject.subjectId)
           return {
             ...subject,
+            canEditManual: editable === null || editable.has(subject.subjectId),
             students: enrollments
               .map(
                 (enrollment) =>
@@ -179,6 +225,7 @@ export class FinalScoresUseCase {
                     enrollmentId: enrollment.id,
                     studentName: enrollment.studentName,
                     studentNis: enrollment.studentNis,
+                    studentNisn: enrollment.studentNisn,
                     daily: null,
                     assignment: null,
                     midterm: null,
@@ -186,6 +233,10 @@ export class FinalScoresUseCase {
                     score: null,
                     predicate: null,
                     isComplete: null,
+                    manualScore: null,
+                    calculatedScore: null,
+                    typeWeights: {},
+                    items: [],
                   },
               )
               .sort(byName),
@@ -193,6 +244,26 @@ export class FinalScoresUseCase {
         })
         .sort((a, b) => a.name.localeCompare(b.name, 'id')),
     }
+  }
+
+  private async editableSubjects(
+    caller: HomeroomCaller,
+    scope: Scope,
+    classroomId: string,
+  ): Promise<Set<string> | null> {
+    if (caller.permissions.includes('student-scores.manage')) return null
+    if (!caller.permissions.includes('student-scores.update')) return new Set()
+    const employeeId = await this.employees.findEmployeeIdByUserId(caller.id)
+    if (employeeId === null) return new Set()
+    const taught = await this.academic.listTeachingAssignmentsByEmployee(
+      employeeId,
+      scope.semesterId,
+    )
+    return new Set(
+      taught
+        .filter((a) => a.classroomId === classroomId)
+        .map((a) => a.subjectId),
+    )
   }
 
   private async scopeOf(

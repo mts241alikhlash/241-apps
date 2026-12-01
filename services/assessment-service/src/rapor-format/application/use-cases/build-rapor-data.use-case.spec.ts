@@ -67,6 +67,7 @@ function build(
     'enr-budi': [scoreRow('enr-budi', 'mtk', 'Matematika', 90)],
   }
   const academic = {
+    findSetting: vi.fn().mockResolvedValue({ defaultPassingScore: 75 }),
     findSemester: vi.fn().mockResolvedValue({
       id: 'sem-2',
       typeName: 'Genap',

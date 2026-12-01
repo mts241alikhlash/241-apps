@@ -7,6 +7,7 @@ export interface HomeroomExtracurricular {
   name: string
   score: number | null
   grade: PredicateLetter | null
+  description?: string | null
 }
 
 export interface HomeroomStudent {
@@ -24,6 +25,7 @@ export interface HomeroomStudent {
   excusedDays: number
   absentDays: number
   homeroomNote: string | null
+  cocurricularNote?: string | null
   promotionStatus: 'PROMOTED' | 'RETAINED' | null
   promotionTarget: string | null
 }

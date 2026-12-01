@@ -189,19 +189,19 @@ const classroomRows = computed<ClassroomRow[]>(() =>
 
 const gradeName = computed(() => {
   const row = gradeRows.value.find((item) => item.id === activeGradeId.value)
-  return row?.name ?? 'Tingkat'
+  return row?.name ?? '-'
 })
 
 const classroomName = computed(() => {
   const row = classroomRows.value.find(
     (item) => item.id === activeClassroomId.value,
   )
-  return row?.name ?? 'Kelas'
+  return row?.name ?? '-'
 })
 
 const pageTitle = computed(() => {
-  if (level.value === 'student') return classroomName.value
-  if (level.value === 'classroom') return gradeName.value
+  if (level.value === 'student') return `Kelas ${classroomName.value}`
+  if (level.value === 'classroom') return `Tingkat ${gradeName.value}`
   return 'Input Kehadiran'
 })
 
@@ -394,9 +394,11 @@ useBreadcrumbs(() => [
     ? [{ title: 'Input Kehadiran', href: '/attendance/input' }]
     : [
         { title: 'Input Kehadiran', href: '/attendance/input' },
-        ...(activeGradeId.value ? [{ title: gradeName.value, href: '#' }] : []),
+        ...(activeGradeId.value
+          ? [{ title: `Tingkat ${gradeName.value}`, href: '#' }]
+          : []),
         ...(activeClassroomId.value
-          ? [{ title: classroomName.value, href: '#' }]
+          ? [{ title: `Kelas ${classroomName.value}`, href: '#' }]
           : []),
       ]),
 ])

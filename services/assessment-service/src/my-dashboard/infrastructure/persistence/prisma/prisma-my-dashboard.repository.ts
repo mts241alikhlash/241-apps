@@ -102,6 +102,7 @@ export class PrismaMyDashboardRepository extends IMyDashboardRepository {
       endTime: row.endTime,
       subjectName: row.subjectName,
       classroomCode: scope.classroomId ? null : row.classroomCode,
+      classroomGradeName: scope.classroomId ? null : row.classroomGradeName,
       employeeName: row.employeeUserId
         ? (userRefs?.get(row.employeeUserId)?.profile?.name ?? null)
         : null,
