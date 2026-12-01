@@ -1,99 +1,99 @@
 {
   "schemaVersion": 1,
-  "gatewayImage": "ghcr.io/mts241alikhlash/gateway@sha256:b535982d074364aef01e96989db3bd33e0798e241ebe6b6a4506466bb5b2c553",
+  "gatewayImage": "ghcr.io/mts241alikhlash/gateway@sha256:49511c1835351bc1567a8e803ec6167d085fbc41bbb3e9365dab9818f29150b3",
   "apps": {
     "academic": {
       "host": "_",
       "sslHost": "academic.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/academic",
-      "webVersion": "0.1.13",
-      "webImage": "ghcr.io/mts241alikhlash/academic-web@sha256:06376f654a550c442eaabad636e4cc71fa677c10e66bd4d1b74b37e806cc3b8f",
-      "routesVersion": "0.1.13",
-      "routesSha256": "1826c9d9217d838ffa04986befcb468c9429b4480677b2ebe9084c15eb1e3f4d"
+      "webVersion": "0.2.0",
+      "webImage": "ghcr.io/mts241alikhlash/academic-web@sha256:aa690d35d4b35c31e98130270acb1be7309b6af9c65c925dc0e66739789a090d",
+      "routesVersion": "0.2.0",
+      "routesSha256": "95a586921cbec0fa13ca61fa1ad1cfe7fa70cef14cef818cdc9437dd582125b8"
     },
     "account": {
       "host": "accounts.localhost",
       "sslHost": "accounts.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/account",
-      "webVersion": "0.1.13",
-      "webImage": "ghcr.io/mts241alikhlash/account-web@sha256:76c024ca79c4242d71f7e30224cc4784898a45efbdf7d4bbc9138175c8297000",
-      "routesVersion": "0.1.13",
-      "routesSha256": "f0bb0fc107718dae44bcd382c969f796901d156dcf29a7a9366ad4118d24267c"
+      "webVersion": "0.1.14",
+      "webImage": "ghcr.io/mts241alikhlash/account-web@sha256:bb25372be32b740650dfcf61b43d4952af5f2137b58fca69927a85b49a5a5e18",
+      "routesVersion": "0.1.14",
+      "routesSha256": "b15e4dafa34f74728199bad4aaf4fef659e297997ad46d72cc66f9d03a5f905c"
     },
     "admin": {
       "host": "admin.localhost",
       "sslHost": "admin.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/admin",
-      "webVersion": "0.1.13",
-      "webImage": "ghcr.io/mts241alikhlash/admin-web@sha256:98c8c80bd0564ebeb65c0da91d7ceaa88705c40ec6c9858590f026c0616c92ae",
-      "routesVersion": "0.1.13",
-      "routesSha256": "436bf54760d5699297e91c36eda0d21a41a9da1887c18527bc21bcd09fc394d2"
+      "webVersion": "0.1.14",
+      "webImage": "ghcr.io/mts241alikhlash/admin-web@sha256:baa3f6848fad6245c60883fe04ca32ef1024504e800e35088e0f116a5a242247",
+      "routesVersion": "0.1.14",
+      "routesSha256": "fbf95d7045242e512f7ff803c3bebb6aacdb20b73487bc6e87783f4e111ba1d3"
     },
     "admission": {
       "host": "ppdb.localhost",
       "sslHost": "admission.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/admission",
-      "webVersion": "0.1.12",
-      "webImage": "ghcr.io/mts241alikhlash/admission-web@sha256:5245b3b6d589020f8bb4a60195e652a02f0d03dbc22b753f29956fda67dad26f",
-      "routesVersion": "0.1.12",
-      "routesSha256": "3c0a4aaba6f9ccd10094d2786ec4bac7bfd1e96e5f65d39f4d70626ce2869e94"
+      "webVersion": "0.1.13",
+      "webImage": "ghcr.io/mts241alikhlash/admission-web@sha256:dfcdadccdc70d3464965cce9190ffe1def648a9e8a8b173990c405ca6f65198e",
+      "routesVersion": "0.1.13",
+      "routesSha256": "a1dd242c9c6b8993173a02ffb1362aa207804345ef274eaa8095857efc403e66"
     },
     "assessment": {
       "host": "assessment.localhost",
       "sslHost": "assessment.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/assessment",
-      "webVersion": "0.2.0",
-      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:283e34136ee8630661baa3cdf4c55c793b702b752a6a6b9d20e200ca9dfc1dde",
-      "routesVersion": "0.2.0",
-      "routesSha256": "4b1eb6aaecc1fdbae131acfd9ebb79b82f34e46bfbdac462c5a5b90e8e225d7c"
+      "webVersion": "0.3.0",
+      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:53d8504d3963ed2e074e7059fb3d5c3d84ad13a1afb5e7bf91429a8c8513ebd2",
+      "routesVersion": "0.3.0",
+      "routesSha256": "1f8322921269b56fa7ffa4be59c86eef5c99fd7a928c8d475a846480a82e7ccf"
     },
     "hr": {
       "host": "hr.localhost",
       "sslHost": "hr.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/hr",
-      "webVersion": "0.1.13",
-      "webImage": "ghcr.io/mts241alikhlash/hr-web@sha256:9759c0b115401b446cce6b99e2ab5b9cd0450723123c7470b1a060cc27de84ad",
-      "routesVersion": "0.1.13",
-      "routesSha256": "a3d8515ba4c6f384c20aeeb99218d9982ab4d0c2c5e442d73dbd64615770b96d"
+      "webVersion": "0.1.14",
+      "webImage": "ghcr.io/mts241alikhlash/hr-web@sha256:bb58c3b7bab5a7aea22f4705e40df6cfb73e2458507443e666e9487070d0afb4",
+      "routesVersion": "0.1.14",
+      "routesSha256": "4aaf825a9543f7b04836698bdb70ed2332d6e178ad266ae8f0f590fb5d8ed171"
     },
     "inventory": {
       "host": "simas.localhost",
       "sslHost": "inventory.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/inventory",
-      "webVersion": "0.1.13",
-      "webImage": "ghcr.io/mts241alikhlash/inventory-web@sha256:2d0a0abf84b81bd2347fa9567d97d6e1ca58e30b25ee94e5b3922fd961914e26",
-      "routesVersion": "0.1.13",
-      "routesSha256": "085338f139e757c865eb196121759c98c21c3bc1b26a415033b4b41ac56c6d34"
+      "webVersion": "0.1.14",
+      "webImage": "ghcr.io/mts241alikhlash/inventory-web@sha256:f804ec9a7a4cb4b1a9d5d4fc73945e8210fb7532a39677598d4e9c6b0540ed79",
+      "routesVersion": "0.1.14",
+      "routesSha256": "b7929200000bc5d6bb8c06d0e118f8bccd286cb336bb2ef5618850bd61b93d8d"
     },
     "portal": {
       "host": "portal.localhost",
       "sslHost": "portal.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/portal",
-      "webVersion": "0.1.13",
-      "webImage": "ghcr.io/mts241alikhlash/portal-web@sha256:fbdc5bd1f5a4190e420251d53f6cae5d18758371f470d212c9b95d98ead81b9f",
-      "routesVersion": "0.1.13",
-      "routesSha256": "b5ad822624c03d4a3dbef753fe9f24c053770e5527bbc7b0a3e9df226163f2ad"
+      "webVersion": "0.1.14",
+      "webImage": "ghcr.io/mts241alikhlash/portal-web@sha256:b07e80e47eb5c7d2969b63cae345e614ce38ba5201ea3a324591f93408512e31",
+      "routesVersion": "0.1.14",
+      "routesSha256": "e099e053f8643c106444a61d9ccdef04c3b0ecc63a983ae8624e1a3f70ef0b77"
     },
     "exam": {
       "host": "exam.localhost",
       "sslHost": "exam.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/exam",
-      "webVersion": "0.10.1",
-      "webImage": "ghcr.io/mts241alikhlash/exam-web@sha256:eecf99885c4da7920c633841e2fd6dd4d16d244bb15007e3c70c5134f78d0c9d",
-      "routesVersion": "0.10.1",
-      "routesSha256": "d1e235a4584880931a6a4e5a914fe287965ad18730320c7b3147ec9700d57cec"
+      "webVersion": "0.10.2",
+      "webImage": "ghcr.io/mts241alikhlash/exam-web@sha256:9ff27027b83970fe5fa4d95d5099677769bb8fde1419358140f161b205880e47",
+      "routesVersion": "0.10.2",
+      "routesSha256": "0187bfd0b9c2e493e8b9ea0db0bf9c8479f997de27b250c4c91e613092c2a101"
     }
   },
   "services": {
     "identity": {
-      "version": "0.4.2",
-      "image": "ghcr.io/mts241alikhlash/identity-service@sha256:278f9e34d07a6c05af4ff07882a071fc25ec0bcc4c9879f02ca9898ae21e2605",
+      "version": "0.5.0",
+      "image": "ghcr.io/mts241alikhlash/identity-service@sha256:99bc6feba2ea15b8c741ed0d88fd67768f2b0a38404bad338863c18565ba526c",
       "upstream": "identity-service:3000",
       "healthPath": "/health"
     },
     "academic": {
-      "version": "0.2.0",
-      "image": "ghcr.io/mts241alikhlash/academic-service@sha256:2b3aa38cec44f1c91180c1349049f7311f6bde800c37926d3c4ec4753d0b7dc6",
+      "version": "0.3.0",
+      "image": "ghcr.io/mts241alikhlash/academic-service@sha256:d5ae3f3559e79a68b3ea0d8e0ef01179ef4c358272c91e0fa9de9aecf2612f81",
       "upstream": "academic-service:3200",
       "healthPath": "/health"
     },
@@ -116,32 +116,32 @@
       "healthPath": "/health"
     },
     "admission": {
-      "version": "0.1.4",
-      "image": "ghcr.io/mts241alikhlash/admission-service@sha256:b42aca859857d313b4b6ff4dfae6d64147b8e9d20512027542bd5d5bedc32dec",
+      "version": "0.2.0",
+      "image": "ghcr.io/mts241alikhlash/admission-service@sha256:9ce08ecc6586775964370f31bb78af8eb695f9e592a54a4dbca27050fc3e5133",
       "upstream": "admission-service:3700",
       "healthPath": "/health"
     },
     "hr": {
-      "version": "0.1.5",
-      "image": "ghcr.io/mts241alikhlash/hr-service@sha256:99d2caa80f4e0f14a744f03125f5c78c50965e190e8523b3d2a3fcaf756fa9de",
+      "version": "0.2.0",
+      "image": "ghcr.io/mts241alikhlash/hr-service@sha256:bfb6b25f7d91e53cd8d4d284ffb71e2d19eae34152e7539ab7777770c4583ca1",
       "upstream": "hr-service:3800",
       "healthPath": "/health"
     },
     "student": {
-      "version": "0.3.3",
-      "image": "ghcr.io/mts241alikhlash/student-service@sha256:efd0696943eeaa875174b95bbabc434e0445951b543efd2de57a1b7c271a586e",
+      "version": "0.4.0",
+      "image": "ghcr.io/mts241alikhlash/student-service@sha256:ac86d7931ca8f5ef34000fd51266d15b37013b404650d21bf8a4bc38bde63aa8",
       "upstream": "student-service:3900",
       "healthPath": "/health"
     },
     "assessment": {
-      "version": "0.2.0",
-      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:4519a414983c33f3e000506317a94662966d777260e6466133a7cfde34455936",
+      "version": "0.3.0",
+      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:9d0127a016390a351ee730398cf6bad87bb8ff6d22a19efd595ea98d9e83996f",
       "upstream": "assessment-service:4000",
       "healthPath": "/health"
     },
     "exam": {
-      "version": "0.10.0",
-      "image": "ghcr.io/mts241alikhlash/exam-service@sha256:df1f8ddd98e967f9d03dc801aa7f2715acb9c1adf91fd95b3fd25e6a591453ce",
+      "version": "0.11.0",
+      "image": "ghcr.io/mts241alikhlash/exam-service@sha256:e97151fe43a4b79a324d9957ba524d6fe1831d7ad192029a0d03b728d7ef3d4b",
       "upstream": "exam-service:4100",
       "healthPath": "/health"
     }
