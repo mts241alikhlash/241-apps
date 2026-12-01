@@ -1,3 +1,5 @@
+import { gradeOfClassroom } from '@/features/exam-shared/classroomName'
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -43,6 +45,18 @@ export function buildGradingScheduleColumns(options: {
       meta: { align: 'left', strong: true, mobile: 'title' },
       cell: ({ row }) =>
         options.subjectName?.(row.original) ?? row.original.title,
+    },
+    {
+      id: 'grade',
+      header: 'Tingkat',
+      meta: {
+        align: 'center',
+        mobileLabel: 'Tingkat',
+        mobileValue: (row: GradingSchedule) =>
+          gradeText(gradeOfClassroom(row.classroomName)),
+      },
+      cell: ({ row }) =>
+        gradeText(gradeOfClassroom(row.original.classroomName)),
     },
     {
       id: 'classroom',

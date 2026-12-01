@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, onMounted, ref, watch } from 'vue'
 import { CircleCheck, RefreshCw, TriangleAlert } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -140,7 +141,7 @@ onMounted(load)
           <div class="flex flex-wrap items-center gap-2">
             <span class="font-medium">
               {{ row.subjectName ?? 'Kegiatan' }}
-              {{ row.gradeName ?? '' }}
+              {{ row.gradeName ? `Tingkat ${gradeText(row.gradeName)}` : '' }}
             </span>
             <span class="text-control text-muted-foreground">
               {{ clock(row.startsAt) }}

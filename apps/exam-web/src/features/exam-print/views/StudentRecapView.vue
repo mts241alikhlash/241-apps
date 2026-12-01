@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -240,7 +241,7 @@ const paginatedRows = computed(() => {
 
 const pageTitle = computed(() => {
   if (activeClass.value) {
-    return `${activeSubject.value?.subject ?? ''} · ${activeClass.value.classroomName ?? '-'}`
+    return `${activeSubject.value?.subject ?? ''} · Kelas ${activeClass.value.classroomName ?? '-'}`
   }
   if (activeSubject.value) return activeSubject.value.subject
   if (activeEvent.value) return activeEvent.value.name
@@ -447,7 +448,7 @@ useBreadcrumbs(() => [
       ]
     : []),
   ...(activeClass.value
-    ? [{ title: activeClass.value.classroomName ?? '-', href: '#' }]
+    ? [{ title: `Kelas ${activeClass.value.classroomName ?? '-'}`, href: '#' }]
     : []),
 ])
 
@@ -726,6 +727,17 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
 
 const classColumns = computed<ColumnDef<GradingSchedule>[]>(() => [
   {
+    id: 'grade',
+    header: 'Tingkat',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Tingkat',
+      mobileValue: (row: GradingSchedule) =>
+        gradeText(gradeOfClassroom(row.classroomName)),
+    },
+    cell: ({ row }) => gradeText(gradeOfClassroom(row.original.classroomName)),
+  },
+  {
     id: 'classroom',
     header: 'Kelas',
     meta: {
@@ -1000,7 +1012,7 @@ void init()
                     :key="grade"
                     :value="grade"
                   >
-                    {{ grade }}
+                    {{ gradeText(grade) }}
                   </SelectItem>
                 </SelectContent>
               </Select>

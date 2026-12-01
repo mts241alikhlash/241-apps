@@ -244,8 +244,8 @@ describe('QuestionKeySheetView', () => {
       'Kembali ke daftar mata pelajaran',
     )
     expect(wrapper.findAll('.row')).toHaveLength(2)
-    expect(wrapper.text()).toContain('Kelas 7')
-    expect(wrapper.text()).toContain('Kelas 8')
+    expect(wrapper.text()).toContain('VII')
+    expect(wrapper.text()).toContain('VIII')
 
     await wrapper.findAll('.row-manage')[0].trigger('click')
     await flushPromises()
@@ -253,7 +253,7 @@ describe('QuestionKeySheetView', () => {
     const dialog = wrapper.get('[data-test="preview-dialog"]')
     const sheet = dialog.get('[data-test="sheet"]')
     expect(sheet.attributes('data-subject')).toBe('Matematika')
-    expect(sheet.attributes('data-grade')).toBe('Kelas 7')
+    expect(sheet.attributes('data-grade')).toBe('VII')
     expect(sheet.attributes('data-count')).toBe('1')
 
     await wrapper.get('[data-test="back"]').trigger('click')

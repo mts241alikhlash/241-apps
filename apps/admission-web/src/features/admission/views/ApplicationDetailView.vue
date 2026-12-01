@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { computed, h, onMounted, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -784,7 +785,7 @@ useBreadcrumbs(() => {
                         label="Tingkat Kelas Tujuan"
                         :value="
                           application.targetGradeLevel
-                            ? `Kelas ${application.targetGradeLevel}`
+                            ? gradeText(String(application.targetGradeLevel))
                             : null
                         "
                       />

@@ -65,7 +65,7 @@ describe('SignUpDialog placement', () => {
     expect(service.fetchGrades).toHaveBeenCalledTimes(1)
     expect(wrapper.text()).toContain('Jenis Pendaftaran')
     expect(wrapper.findAll('option').map((option) => option.text())).toContain(
-      'Kelas 7',
+      'VII',
     )
   })
 
@@ -124,7 +124,7 @@ describe('SignUpDialog placement', () => {
       'Daftar tingkat kelas belum bisa dimuat',
     )
     expect(wrapper.findAll('option').map((option) => option.text())).toContain(
-      'Kelas 7',
+      'VII',
     )
   })
 })

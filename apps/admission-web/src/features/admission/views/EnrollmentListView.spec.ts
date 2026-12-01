@@ -198,7 +198,7 @@ it('shows Siap diproses first with the counts and each applicant’s data', asyn
   const first = rowOf(wrapper)
   expect(first.text()).toContain('Ahmad Fauzi')
   expect(first.text()).toContain('Siswa baru')
-  expect(first.text()).toContain('Kelas 7')
+  expect(first.text()).toContain('VII')
   expect(first.text()).toContain('262707001')
 })
 
@@ -225,7 +225,7 @@ it('marks an applicant without placement or NIS', async () => {
   await flushPromises()
 
   expect(rowOf(wrapper).text()).toContain('Jenis-')
-  expect(rowOf(wrapper).text()).toContain('Kelas-')
+  expect(rowOf(wrapper).text()).toContain('Tingkat-')
   expect(rowOf(wrapper).text()).toContain('NIS-')
 })
 
@@ -629,7 +629,7 @@ it('renders DataTable with expected columns and without numbering column', async
     'NISN',
     'Gelombang',
     'Jenis',
-    'Kelas',
+    'Tingkat',
     'Status',
     'Aksi',
   ])

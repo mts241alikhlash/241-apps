@@ -1,3 +1,5 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
+
 const ROMAN_GRADES: Record<string, number> = {
   I: 1,
   II: 2,
@@ -26,7 +28,7 @@ export const gradeNumberOf = (name: string | null): number | null => {
 
 export const gradeOfClassroom = (name: string | null): string => {
   const grade = gradeNumberOf(name)
-  return grade === null ? '-' : `Kelas ${grade}`
+  return grade === null ? '-' : `Tingkat ${gradeText(String(grade))}`
 }
 
 export const classOfClassroom = (name: string | null): string =>

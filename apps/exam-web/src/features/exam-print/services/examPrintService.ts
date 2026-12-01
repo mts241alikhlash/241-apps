@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { examActivityApi } from '@/features/exam-activity/api/examActivityApi'
 import type { ExamActivityRecord } from '@/features/exam-activity/types'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
@@ -20,7 +21,9 @@ export const scheduleOfActivity = (
   activityId: activity.id,
   category: activity.category,
   classroomId: activity.gradeId,
-  classroomName: activity.gradeName,
+  classroomName: activity.gradeName
+    ? `Tingkat ${gradeText(activity.gradeName)}`
+    : activity.gradeName,
   createdAt: activity.startsAt,
   createdById: '',
   deliveryMode: activity.deliveryMode,

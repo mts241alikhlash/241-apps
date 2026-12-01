@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import type { GradeRecord, NamedOption } from '@/features/exam-bank/types'
@@ -16,7 +17,10 @@ export const useExamPackageStore = defineStore('examPackage', () => {
     () => new Map(subjects.value.map((subject) => [subject.id, subject.name])),
   )
   const gradeNames = computed(
-    () => new Map(gradeOptions.value.map((grade) => [grade.id, grade.name])),
+    () =>
+      new Map(
+        gradeOptions.value.map((grade) => [grade.id, gradeText(grade.name)]),
+      ),
   )
 
   const subjectName = (id: string): string => subjectNames.value.get(id) ?? '-'

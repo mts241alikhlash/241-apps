@@ -1,3 +1,4 @@
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { ActionCell } from '@mts241alikhlash/ui'
@@ -144,9 +145,11 @@ export function buildScheduleColumns(
       meta: {
         align: 'center',
         mobileLabel: 'Tingkat',
-        mobileValue: (row: ExamSchedule) => gradeOfClassroom(row.classroomName),
+        mobileValue: (row: ExamSchedule) =>
+          gradeText(gradeOfClassroom(row.classroomName)),
       },
-      cell: ({ row }) => gradeOfClassroom(row.original.classroomName),
+      cell: ({ row }) =>
+        gradeText(gradeOfClassroom(row.original.classroomName)),
     },
     {
       id: 'classroom',

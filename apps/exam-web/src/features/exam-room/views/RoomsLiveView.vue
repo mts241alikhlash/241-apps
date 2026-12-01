@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onMounted, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -569,7 +570,7 @@ const filterFields = computed(() => [
     set: setGrade,
     options: gradeOptions.value.map((grade) => ({
       value: grade,
-      label: grade,
+      label: gradeText(grade),
     })),
   },
   {

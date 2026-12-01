@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { useId } from 'vue'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
@@ -69,7 +70,7 @@ const id = useId()
           :key="grade.id"
           :value="grade.id"
         >
-          {{ grade.name }}
+          {{ gradeText(grade.name) }}
         </SelectItem>
       </SelectContent>
     </Select>

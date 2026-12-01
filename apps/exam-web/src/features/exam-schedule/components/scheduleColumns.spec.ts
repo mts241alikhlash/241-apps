@@ -98,7 +98,7 @@ describe('buildScheduleColumns', () => {
           mobileValue: (row: ExamSchedule) => string
         }
       ).mobileValue(schedule({ classroomName: 'Kelas 7-A' })),
-    ).toBe('Kelas 7')
+    ).toBe('VII')
     expect(mobile('start')).toBe('08.00')
     expect(mobile('end')).toBe('11.00')
     expect(mobile('duration')).toBe('90 menit')

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onScopeDispose, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -269,7 +270,7 @@ const scopes = computed<PrintScopeOption[]>(() => {
     })),
     ...grades.map((grade) => ({
       key: `grade:${grade}`,
-      label: `Tingkat ${grade}`,
+      label: `Tingkat ${gradeText(String(grade))}`,
       group: 'grade' as const,
     })),
   ]

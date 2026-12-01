@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { gradeText as formatGrade } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onMounted, ref, useId, watch } from 'vue'
 import { refDebounced } from '@vueuse/core'
 import { storeToRefs } from 'pinia'
@@ -78,7 +79,9 @@ function stateVariant(row: LateDocumentRow) {
 }
 
 function gradeText(row: LateDocumentRow) {
-  const grade = row.gradeLevel ? ` · Kelas ${row.gradeLevel}` : ''
+  const grade = row.gradeLevel
+    ? ` · Tingkat ${formatGrade(String(row.gradeLevel))}`
+    : ''
   return `${row.registrationNumber} · ${row.waveName}${grade}`
 }
 
