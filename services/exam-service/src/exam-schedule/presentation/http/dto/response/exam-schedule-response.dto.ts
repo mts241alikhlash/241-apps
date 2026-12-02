@@ -22,6 +22,8 @@ export class ExamScheduleDto {
   @ApiProperty({ type: String, format: 'uuid', nullable: true })
   packageId!: string | null
   @ApiProperty({ type: String, nullable: true }) packageTitle!: string | null
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  subjectId!: string | null
   @ApiProperty({ format: 'uuid' }) classroomId!: string
   @ApiProperty({ type: String, nullable: true }) classroomName!: string | null
   @ApiProperty({ format: 'uuid' }) semesterId!: string
@@ -57,6 +59,7 @@ export class ExamScheduleDto {
     dto.deliveryMode = domain.deliveryMode
     dto.packageId = domain.packageId
     dto.packageTitle = domain.packageTitle
+    dto.subjectId = domain.subjectId === '' ? null : domain.subjectId
     dto.classroomId = domain.classroomId
     dto.classroomName = domain.classroomName ?? null
     dto.semesterId = domain.semesterId

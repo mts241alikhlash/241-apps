@@ -367,8 +367,17 @@ export class FakeExamSessionRepository extends IExamSessionRepository {
     limit: number,
     status?: ExamSessionStatus,
   ) {
+    return this.findPageBySchedules([scheduleId], page, limit, status)
+  }
+
+  findPageBySchedules(
+    scheduleIds: string[],
+    page: number,
+    limit: number,
+    status?: ExamSessionStatus,
+  ) {
     const rows = [...this.sessions.values()]
-      .filter((session) => session.scheduleId === scheduleId)
+      .filter((session) => scheduleIds.includes(session.scheduleId))
       .filter((session) => !status || session.status === status)
       .sort((a, b) => a.startedAt.getTime() - b.startedAt.getTime())
     return Promise.resolve({

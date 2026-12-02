@@ -107,6 +107,26 @@ describe('CreateMakeupUseCase', () => {
     expect(await schedules.listParticipants(makeup.id)).toHaveLength(2)
   })
 
+  it('keeps the exam period of the original so the makeup is listed under it', async () => {
+    const { schedule, schedules, useCase } = await setup()
+    await schedules.updateWindow(schedule.id, {
+      startsAt: schedule.startsAt,
+      endsAt: schedule.endsAt,
+      durationMinutes: schedule.durationMinutes,
+      type: schedule.type,
+      eventId: 'event-asas',
+    })
+
+    const makeup = await useCase.execute(
+      STAFF_USER,
+      schedule.id,
+      { ...WINDOW, participants: people(ids.ani) },
+      NOW,
+    )
+
+    expect(makeup.eventId).toBe('event-asas')
+  })
+
   it('inherits MIDTERM type from the original schedule even if input requests DAILY', async () => {
     const { schedule, schedules, useCase } = await setup()
     const midtermOriginal = await schedules.updateWindow(schedule.id, {
