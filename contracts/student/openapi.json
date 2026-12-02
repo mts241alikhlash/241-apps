@@ -1449,6 +1449,58 @@
         ]
       }
     },
+    "/students/biodata/by-ids": {
+      "post": {
+        "description": "The rapor identity page needs the family and admission fields that live on the student and its parents, with the grade and occupation names already resolved. Ids that match nothing are absent.",
+        "operationId": "StudentInternalController_biodataByIds",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StudentIdsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentBiodataDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Biodata for a batch of students",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
     "/students/participant-numbers/issue": {
       "post": {
         "description": "exam-service calls this after creating an activity so its students already have a number. Idempotent: students that have one are kept.",
@@ -1987,6 +2039,38 @@
             "description": "Filter by active status (user.isActive)",
             "schema": {
               "type": "boolean"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Column to sort by; grade sorts by level",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nis",
+                "nisn",
+                "name",
+                "identifier",
+                "gender",
+                "grade",
+                "classroom",
+                "status"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
             }
           }
         ],
@@ -4857,6 +4941,107 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/StudentRefDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "StudentBiodataPartyDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "occupation"
+        ]
+      },
+      "StudentBiodataDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "childOrder": {
+            "type": "number",
+            "nullable": true
+          },
+          "familyStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "previousSchoolName": {
+            "type": "string",
+            "nullable": true
+          },
+          "admittedAt": {
+            "type": "string",
+            "nullable": true,
+            "description": "YYYY-MM-DD"
+          },
+          "admittedGradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "father": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentBiodataPartyDto"
+              }
+            ]
+          },
+          "mother": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentBiodataPartyDto"
+              }
+            ]
+          },
+          "guardian": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StudentBiodataPartyDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "childOrder",
+          "familyStatus",
+          "previousSchoolName",
+          "admittedAt",
+          "admittedGradeName",
+          "father",
+          "mother",
+          "guardian"
+        ]
+      },
+      "StudentBiodataListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentBiodataDto"
             }
           }
         },

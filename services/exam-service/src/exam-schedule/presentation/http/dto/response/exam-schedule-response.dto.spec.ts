@@ -70,6 +70,18 @@ describe('exam schedule response DTOs', () => {
     })
   })
 
+  it('carries the subject, also for an offline schedule that has no package', () => {
+    const offline = ExamScheduleDto.fromDomain({
+      ...view,
+      deliveryMode: 'OFFLINE',
+      packageId: null,
+      packageTitle: null,
+    })
+
+    expect(offline.subjectId).toBe(view.subjectId)
+    expect(ExamScheduleDto.fromDomain(view).subjectId).toBe(view.subjectId)
+  })
+
   it('exposes the access code only through AccessCodeDto', () => {
     const dto = AccessCodeDto.of(
       'K7M2QX',

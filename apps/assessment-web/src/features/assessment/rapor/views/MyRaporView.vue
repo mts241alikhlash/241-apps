@@ -38,7 +38,7 @@ onMounted(() => void raporService.fetchMine())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Rapor Saya</CardTitle>
+        <CardTitle size="lg">Rapor Saya</CardTitle>
       </CardHeader>
 
       <CardContent
@@ -52,13 +52,13 @@ onMounted(() => void raporService.fetchMine())
         >
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Rata-rata</dt>
-            <dd class="font-medium tabular-nums">
+            <dd class="font-medium">
               {{ summary.averageScore.toFixed(2) }}
             </dd>
           </div>
           <div class="flex flex-col gap-0.5">
             <dt class="text-control text-muted-foreground">Rapor Terbit</dt>
-            <dd class="font-medium tabular-nums">{{ summary.published }}</dd>
+            <dd class="font-medium">{{ summary.published }}</dd>
           </div>
         </dl>
 

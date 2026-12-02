@@ -83,6 +83,7 @@ export function createAssessmentWeightColumns(options: {
       accessorKey: 'classroomCode',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: (row: AssessmentWeightRow) => row.classroomCode,

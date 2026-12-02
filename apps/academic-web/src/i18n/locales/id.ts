@@ -20,6 +20,7 @@ export default {
     parent: 'Data Orang Tua',
     parentRelation: 'Relasi Orang Tua',
     passingScore: 'Nilai KKM',
+    schoolIdentity: 'Identitas Madrasah',
     referenceList: {
       occupations: 'Pekerjaan',
       educations: 'Pendidikan',

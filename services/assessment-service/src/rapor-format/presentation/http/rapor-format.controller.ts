@@ -89,7 +89,13 @@ export class RaporFormatController {
     @Query() query: RaporFormatQueryDto,
   ): Promise<RaporFormatDataResponseDto> {
     return RaporFormatDataResponseDto.fromDomain(
-      await this.buildData.execute(user, classroomId, query.semesterId),
+      await this.buildData.execute(
+        user,
+        classroomId,
+        query.semesterId,
+        undefined,
+        query.part,
+      ),
     )
   }
 
@@ -112,8 +118,14 @@ export class RaporFormatController {
   ): Promise<void> {
     this.send(
       res,
-      await this.exportPdf.execute(user, classroomId, query.semesterId),
-      `rapor-kelas-${classroomId}.pdf`,
+      await this.exportPdf.execute(
+        user,
+        classroomId,
+        query.semesterId,
+        undefined,
+        query.part,
+      ),
+      `${query.part ?? 'rapor'}-kelas-${classroomId}.pdf`,
     )
   }
 
@@ -141,8 +153,9 @@ export class RaporFormatController {
         classroomId,
         query.semesterId,
         enrollmentId,
+        query.part,
       ),
-      `rapor-${enrollmentId}.pdf`,
+      `${query.part ?? 'rapor'}-${enrollmentId}.pdf`,
     )
   }
 

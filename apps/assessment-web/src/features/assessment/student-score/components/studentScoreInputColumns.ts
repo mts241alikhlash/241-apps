@@ -43,6 +43,13 @@ export function createStudentScoreInputColumns(
       cell: ({ row }) => String(row.original.rowNumber),
     },
     {
+      accessorKey: 'studentName',
+      header: 'Nama Siswa',
+      meta: { align: 'left', strong: true, mobileLabel: 'Nama Siswa' },
+      cell: ({ row }) =>
+        h('span', { class: 'whitespace-nowrap' }, row.original.studentName),
+    },
+    {
       accessorKey: 'nis',
       header: 'NIS',
       meta: {
@@ -63,13 +70,6 @@ export function createStudentScoreInputColumns(
       },
       cell: ({ row }) =>
         h('span', { class: 'whitespace-nowrap' }, row.original.nisn || '-'),
-    },
-    {
-      accessorKey: 'studentName',
-      header: 'Nama Siswa',
-      meta: { align: 'left', strong: true, mobileLabel: 'Nama Siswa' },
-      cell: ({ row }) =>
-        h('span', { class: 'whitespace-nowrap' }, row.original.studentName),
     },
     {
       id: 'gender',

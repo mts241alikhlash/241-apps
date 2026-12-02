@@ -56,6 +56,7 @@ const MODULE_APP: Record<string, PermissionApp> = {
   'homeroom-records': 'academic',
   extracurriculars: 'academic',
   'extracurricular-scores': 'academic',
+  'cocurricular-scores': 'academic',
   'income-ranges': 'academic',
   'parent-life-statuses': 'academic',
   'parent-residences': 'academic',

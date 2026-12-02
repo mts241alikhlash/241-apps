@@ -23,4 +23,15 @@ export const raporRoutes: RouteRecordRaw[] = [
       breadcrumbs: [{ title: 'Rapor', href: '#' }, { title: 'Rapor Siswa' }],
     },
   },
+  {
+    path: '/report-card/print',
+    name: 'rapor-print',
+    component: () => import('./views/PrintRaporView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'homeroom-records.read',
+      title: 'Cetak Rapor',
+      breadcrumbs: [{ title: 'Rapor', href: '#' }, { title: 'Cetak Rapor' }],
+    },
+  },
 ]

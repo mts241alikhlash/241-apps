@@ -18,7 +18,19 @@ const student = (id: string) => ({
   studentName: `Siswa ${id}`,
   studentNis: id,
   extracurriculars: [],
-  achievements: id === 'a' ? [{ name: 'Juara MTQ', note: 'Juara 1' }] : [],
+  cocurriculars: [],
+  achievements:
+    id === 'a'
+      ? [
+          {
+            name: 'Juara MTQ',
+            note: 'Juara 1',
+            level: 'Kabupaten',
+            rank: 'Juara 1',
+            field: null,
+          },
+        ]
+      : [],
   worshipConduct: null,
   moralConduct: null,
   diligence: null,
@@ -41,6 +53,10 @@ const option = vi.hoisted(
     gradeLevel: level,
   }),
 )
+
+const fixture = vi.hoisted(() => ({
+  classrooms: [] as ReturnType<typeof option>[],
+}))
 
 const saveData = vi.hoisted(() =>
   vi.fn().mockResolvedValue({ data: { data: { saved: 1 } } }),
@@ -73,6 +89,14 @@ vi.mock('../../final-score/api/finalScoreApi', () => ({
   },
 }))
 
+vi.mock('../../rapor-format/api/raporFormatApi', () => ({
+  raporFormatApi: {
+    getIdentity: vi
+      .fn()
+      .mockResolvedValue({ data: { data: { students: [] } } }),
+  },
+}))
+
 vi.mock('../api/homeroomApi', () => ({
   homeroomApi: {
     saveData,
@@ -84,11 +108,9 @@ vi.mock('../api/homeroomApi', () => ({
         },
       },
     }),
-    getClassrooms: vi.fn().mockResolvedValue({
-      data: {
-        data: [option('c7a', '7A', 'g7', 7), option('c8a', '8A', 'g8', 8)],
-      },
-    }),
+    getClassrooms: vi.fn(() =>
+      Promise.resolve({ data: { data: fixture.classrooms } }),
+    ),
     getData: vi.fn((classroomId: string) =>
       Promise.resolve({
         data: {
@@ -123,159 +145,114 @@ async function mountAt(query: Record<string, string> = {}) {
   return { w, router }
 }
 
-const rows = (w: ReturnType<typeof mount>) =>
-  w.findAll('tbody tr').map((tr) => tr.findAll('td').map((td) => td.text()))
+const oneClass = () => {
+  fixture.classrooms = [option('c7a', '7A', 'g7', 7)]
+}
 
-const printButton = (w: ReturnType<typeof mount>) =>
-  w.findAll('button').find((b) => b.text() === 'Cetak Rapor Kelas')
+async function openFirstStudent() {
+  oneClass()
+  const mounted = await mountAt()
+  await mounted.w.find('tbody tr').trigger('click')
+  await flushPromises()
+  return mounted
+}
+
+const saveButton = (w: ReturnType<typeof mount>) =>
+  w.findAll('button').find((b) => b.text() === 'Simpan')!
 
 afterEach(() => {
+  saveData.mockClear()
   document.body.innerHTML = ''
 })
 
 describe('HomeroomDataView', () => {
-  it('opens on grades with their class and student counts', async () => {
+  it('waits for a class when several are open', async () => {
+    fixture.classrooms = [
+      option('c7a', '7A', 'g7', 7),
+      option('c8a', '8A', 'g8', 8),
+    ]
     const { w } = await mountAt()
 
-    expect(rows(w)).toEqual([
-      ['VII', '1 kelas', '2 siswa'],
-      ['VIII', '1 kelas', '1 siswa'],
-    ])
-    expect(printButton(w)).toBeUndefined()
+    expect(w.text()).toContain('Pilih tingkat dan kelas terlebih dahulu.')
   })
 
-  it('drills from a grade to its classes and students', async () => {
+  it('picks the only class and opens a student on its own page', async () => {
+    oneClass()
     const { w, router } = await mountAt()
-
-    await w.find('tbody tr').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ grade: 'g7' })
-    expect(rows(w)).toEqual([['7A', '2 siswa']])
-
-    await w.find('tbody tr').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({
-      grade: 'g7',
-      classroom: 'c7a',
-    })
     expect(w.find('tbody').text()).toContain('Siswa a')
-    expect(w.find('tbody').text()).not.toContain('Siswa c')
-    expect(printButton(w)).toBeDefined()
-  })
-
-  it('opens a student on its own page with scores, average and rank', async () => {
-    const { w, router } = await mountAt({ grade: 'g7', classroom: 'c7a' })
+    expect(w.find('tbody').text()).toContain('Siswa b')
 
     await w.find('tbody tr').trigger('click')
     await flushPromises()
 
     expect(router.currentRoute.value.query.student).toBe('a')
     expect(w.text()).toContain('Matematika')
-    expect(w.text()).toContain('1 dari 2')
-    expect(w.text()).toContain('Kokurikuler')
   })
 
-  it('saves the kokurikuler note and moves to the next student', async () => {
-    const { w, router } = await mountAt({
-      grade: 'g7',
-      classroom: 'c7a',
-      student: 'a',
-    })
+  it('groups the student page in cards, in the rapor order', async () => {
+    const { w } = await openFirstStudent()
 
-    await w.find('textarea').setValue('Aktif projek')
-    await flushPromises()
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'Simpan & berikutnya')!
-      .trigger('click')
-    await flushPromises()
-
-    expect(saveData).toHaveBeenCalledWith(
-      'c7a',
-      [
-        expect.objectContaining({
-          enrollmentId: 'a',
-          cocurricularNote: 'Aktif projek',
-        }),
-      ],
-      'sem-1',
-    )
-    expect(router.currentRoute.value.query.student).toBe('b')
+    const titles = w
+      .findAll('[data-slot="card"] [data-slot="card-title"]')
+      .map((t) => t.text())
+    const order = [
+      'Nilai Mata Pelajaran',
+      'Kepribadian',
+      'Kokurikuler',
+      'Ekstrakurikuler',
+    ].map((title) => titles.indexOf(title))
+    expect(order.every((index) => index >= 0)).toBe(true)
+    expect([...order].sort((a, b) => a - b)).toEqual(order)
+    expect(w.text()).toContain('Juara MTQ')
   })
 
-  it('shows who the student is and groups the sections in cards', async () => {
-    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
-
-    const info = w.find('dl').text()
-    for (const value of ['Siswa a', '0099', '7A', '88', '1 dari 2']) {
-      expect(info).toContain(value)
-    }
-    expect(
-      w
-        .findAll('[data-slot="card"] [data-slot="card-title"]')
-        .map((t) => t.text()),
-    ).toEqual(
-      expect.arrayContaining([
-        'Data Siswa',
-        'Nilai Mata Pelajaran',
-        'Kokurikuler',
-        'Ekstrakurikuler',
-        'Kepribadian',
-        'Ketidakhadiran',
-        'Catatan Wali Kelas',
-      ]),
-    )
-  })
-
-  it('shows the extracurriculars as a table, even when empty', async () => {
-    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
-
+  it('shows the kokurikuler and extracurriculars as tables, even when empty', async () => {
+    const { w } = await openFirstStudent()
     const heads = w.findAll('th').map((th) => th.text())
+
     expect(heads).toEqual(
-      expect.arrayContaining(['Ekstrakurikuler', 'Predikat', 'Deskripsi']),
+      expect.arrayContaining(['DPL/Panca Cinta', 'Ekstrakurikuler', 'Nilai']),
     )
+    expect(w.text()).toContain('Belum ada nilai kokurikuler.')
     expect(w.text()).toContain('Belum ada nilai ekstrakurikuler.')
   })
 
-  it('shows the achievements read-only and leaves them out of the saved record', async () => {
-    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
-    expect(w.text()).toContain('Juara MTQ')
+  it('lists the achievements read-only with level and rank', async () => {
+    const { w } = await openFirstStudent()
+    const heads = w.findAll('th').map((th) => th.text())
 
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'Simpan')!
-      .trigger('click')
-    await flushPromises()
-
-    expect(saveData.mock.calls.at(-1)?.[1][0]).not.toHaveProperty(
-      'achievements',
+    expect(heads).toEqual(
+      expect.arrayContaining(['Jenis Prestasi', 'Tingkat', 'Juara']),
     )
+    expect(w.text()).toContain('Kabupaten')
   })
 
-  it('rates three personality aspects and saves the parent response', async () => {
-    const { w } = await mountAt({ grade: 'g7', classroom: 'c7a', student: 'a' })
+  it('rates three personality aspects only', async () => {
+    const { w } = await openFirstStudent()
     const labels = w.findAll('label').map((l) => l.text())
 
     expect(labels).toEqual(
       expect.arrayContaining(['Ibadah', 'Akhlak', 'Kerajinan']),
     )
-    expect(w.text()).toContain('Menjaga lisan, sikap, dan perbuatan')
     for (const gone of ['Kedisiplinan', 'Kerapihan', 'Kebersihan']) {
       expect(labels).not.toContain(gone)
     }
+  })
 
-    await w
-      .find('textarea[aria-label="Tanggapan orang tua/wali"]')
-      .setValue('Siap membimbing')
-    await flushPromises()
-    await w
-      .findAll('button')
-      .find((b) => b.text() === 'Simpan')!
-      .trigger('click')
+  it('saves the record without the read-only achievements and cocurriculars', async () => {
+    const { w } = await openFirstStudent()
+
+    await saveButton(w).trigger('click')
     await flushPromises()
 
-    expect(saveData.mock.calls.at(-1)?.[1][0]).toMatchObject({
-      parentNote: 'Siap membimbing',
-    })
+    expect(saveData).toHaveBeenCalledWith(
+      'c7a',
+      [expect.objectContaining({ enrollmentId: 'a' })],
+      'sem-1',
+    )
+    const saved = saveData.mock.calls.at(-1)?.[1][0]
+    expect(saved).not.toHaveProperty('achievements')
+    expect(saved).not.toHaveProperty('cocurriculars')
+    expect(saved).not.toHaveProperty('parentNote')
   })
 })

@@ -8624,6 +8624,11 @@
             "type": "string",
             "nullable": true
           },
+          "subjectId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
           "classroomId": {
             "type": "string",
             "format": "uuid"
@@ -8717,6 +8722,7 @@
           "deliveryMode",
           "packageId",
           "packageTitle",
+          "subjectId",
           "classroomId",
           "classroomName",
           "semesterId",
@@ -13847,6 +13853,11 @@
             ],
             "type": "string"
           },
+          "makeupOfId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
           "startsAt": {
             "type": "string",
             "format": "date-time"
@@ -13877,6 +13888,7 @@
           "packageId",
           "durationMinutes",
           "kind",
+          "makeupOfId",
           "startsAt",
           "endsAt",
           "sessions",
@@ -13968,6 +13980,10 @@
               "SENT"
             ],
             "type": "string"
+          },
+          "makeup": {
+            "type": "boolean",
+            "description": "True when the session belongs to a makeup of this exam"
           }
         },
         "required": [
@@ -13982,7 +13998,8 @@
           "maxScore",
           "awaitingGrading",
           "violationCount",
-          "publication"
+          "publication",
+          "makeup"
         ]
       },
       "GradingSessionListResponseDto": {

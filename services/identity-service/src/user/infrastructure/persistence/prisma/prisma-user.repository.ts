@@ -225,6 +225,7 @@ export class PrismaUserRepository extends IUserRepository {
             birthDate: true,
             email: true,
             phone: true,
+            religion: { select: { name: true } },
             avatarFile: { select: { storageKey: true } },
           },
         },
@@ -250,6 +251,7 @@ export class PrismaUserRepository extends IUserRepository {
         birthDate: row.profile.birthDate,
         email: row.profile.email,
         phone: row.profile.phone,
+        religionName: row.profile.religion?.name ?? null,
       }))
   }
 

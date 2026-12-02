@@ -30,7 +30,6 @@ export interface HomeroomRecordValues extends Personality {
   absentDays: number | null
   homeroomNote: string | null
   cocurricularNote?: string | null
-  parentNote?: string | null
   promotionStatus: PromotionStatus | null
   promotionTarget: string | null
 }
@@ -59,7 +58,6 @@ export function emptyHomeroomRecordValues(): HomeroomRecordValues {
     absentDays: null,
     homeroomNote: null,
     cocurricularNote: null,
-    parentNote: null,
     promotionStatus: null,
     promotionTarget: null,
   }

@@ -146,7 +146,7 @@ onMounted(load)
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Buat Kegiatan</CardTitle>
+        <CardTitle size="lg">Buat Kegiatan</CardTitle>
         <Button
           v-if="semesterId !== ''"
           type="submit"

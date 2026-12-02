@@ -13,6 +13,7 @@ import {
 import { toast } from 'vue-sonner'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
+import { warnIfTruncated } from '@mts241alikhlash/web-shared/utils/all-rows'
 
 export const classroomService = {
   copyClassroomsToAcademicYear: async (
@@ -64,6 +65,7 @@ export const classroomService = {
           classroom.classroomSupervisors?.[0]?.employee ?? classroom.supervisor,
       }))
       store.totalClassrooms = res.data.meta?.total ?? classrooms.length
+      warnIfTruncated(store.totalClassrooms, classrooms.length)
     } catch (error: unknown) {
       if (isServiceUnavailable(error)) {
         store.classrooms = []

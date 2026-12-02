@@ -10,9 +10,15 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { DataTable } from '@mts241alikhlash/ui'
+import { TableCell, TableRow } from '@mts241alikhlash/ui/table'
 import { Button } from '@mts241alikhlash/ui/button'
 import { ChevronDown, ChevronUp } from '@lucide/vue'
-import { TableCell, TableRow } from '@mts241alikhlash/ui/table'
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@mts241alikhlash/ui/tooltip'
 import type { FinalScoreItem, FinalScoreStudent } from '../api/finalScoreApi'
 
 const props = defineProps<{
@@ -25,6 +31,7 @@ const open = defineModel<boolean>('open', { required: true })
 const TYPES = [
   ['DAILY', 'Harian', 'daily'],
   ['ASSIGNMENT', 'Tugas', 'assignment'],
+  ['PRACTICAL', 'Praktikum', 'practical'],
   ['MIDTERM', 'ASTS', 'midterm'],
   ['FINAL', 'ASAS', 'final'],
 ] as const
@@ -48,6 +55,7 @@ const sections = computed<Section[]>(() => {
 })
 
 interface Section {
+  no?: number
   total?: 'score' | 'predicate' | 'complete'
   type: string
   label: string
@@ -84,7 +92,35 @@ const working = (section: Section) => {
     : `${fmt(section.average)} × ${fmt(section.typeWeight)} ÷ ${fmt(totalWeight.value)} = ${fmt(value)}`
 }
 
-const summaryRows = computed<Section[]>(() => sections.value)
+const scaledValue = (item: FinalScoreItem) =>
+  item.maxScore > 0 ? (item.score / item.maxScore) * 100 : 0
+
+const itemTotals = (section: Section) => ({
+  weight: section.items.reduce((sum, item) => sum + item.weight, 0),
+  product: section.items.reduce(
+    (sum, item) => sum + scaledValue(item) * item.weight,
+    0,
+  ),
+})
+
+const averageWorking = (section: Section) => {
+  const weight = section.items.reduce((sum, item) => sum + item.weight, 0)
+  if (section.average === null || weight <= 0) return '-'
+  const total = section.items.reduce(
+    (sum, item) => sum + scaledValue(item) * item.weight,
+    0,
+  )
+  return `${fmt(total)} ÷ ${fmt(weight)} = ${fmt(section.average)}`
+}
+
+const summaryRows = computed<Section[]>(() =>
+  sections.value.map((section, index) => ({ ...section, no: index + 1 })),
+)
+
+type ItemRow = FinalScoreItem & { no: number }
+
+const itemRowsOf = (section: Section): ItemRow[] =>
+  section.items.map((item, index) => ({ ...item, no: index + 1 }))
 
 const footerRows = computed(() =>
   (
@@ -106,138 +142,128 @@ const footerRows = computed(() =>
   })),
 )
 
+const center = <T,>(
+  id: string,
+  header: string,
+  read: (row: T) => string | number,
+): ColumnDef<T> => ({
+  id,
+  header,
+  enableSorting: false,
+  meta: { align: 'center', mobileLabel: header, mobileValue: read },
+  cell: ({ row }) => read(row.original),
+})
+
 const summaryColumns: ColumnDef<Section>[] = [
   {
     id: 'expand',
     header: '',
     enableSorting: false,
     size: 40,
-    meta: { align: 'center', mobile: 'hide' },
+    meta: { align: 'center', mobile: 'hide', fixed: true },
     cell: ({ row }) =>
       h(
         Button,
         {
           variant: 'ghost',
           size: 'icon-xs',
+          class: '-ml-1.5 -mr-0.5',
           'aria-label': isExpanded(row.original)
             ? `Tutup rincian ${row.original.label}`
             : `Buka rincian ${row.original.label}`,
           'aria-expanded': isExpanded(row.original),
-          onClick: () => toggleSection(row.original),
+          onClick: (event: Event) => {
+            event.stopPropagation()
+            toggleSection(row.original)
+          },
         },
         () => h(isExpanded(row.original) ? ChevronUp : ChevronDown),
       ),
   },
   {
+    id: 'no',
+    header: 'No',
+    size: 48,
+    enableSorting: false,
+    meta: { align: 'center', mobile: 'hide', fixed: true },
+    cell: ({ row }) => row.original.no ?? '',
+  },
+  {
     id: 'label',
     header: 'Jenis',
+    enableSorting: false,
     meta: { align: 'left', strong: true, mobile: 'title' },
     cell: ({ row }) => row.original.label,
   },
+  center('count', 'Jumlah Penilaian', (row: Section) => row.items.length),
+  center('average', 'Rata-rata', (row: Section) => fmt(row.average)),
+  center('typeWeight', 'Bobot', (row: Section) => fmt(row.typeWeight)),
+  center('working', 'Perhitungan Rata-rata', (row: Section) =>
+    averageWorking(row),
+  ),
   {
-    id: 'count',
-    header: 'Jumlah Penilaian',
+    id: 'contribution',
+    header: 'Nilai Akhir',
+    enableSorting: false,
     meta: {
       align: 'center',
-      mobileLabel: 'Jumlah Penilaian',
-      mobileValue: (row: Section) => (row.total ? '' : row.items.length),
-    },
-    cell: ({ row }) => (row.original.total ? '' : row.original.items.length),
-  },
-  {
-    id: 'average',
-    header: 'Rata-rata',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Rata-rata',
-      mobileValue: (row: Section) => (row.total ? '' : fmt(row.average)),
-    },
-    cell: ({ row }) => (row.original.total ? '' : fmt(row.original.average)),
-  },
-  {
-    id: 'typeWeight',
-    header: 'Bobot Jenis',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Bobot Jenis',
-      mobileValue: (row: Section) =>
-        row.total && row.total !== 'score' ? '' : fmt(row.typeWeight),
+      mobileLabel: 'Nilai Akhir',
+      mobileValue: (row: Section) => fmt(contribution(row)),
     },
     cell: ({ row }) =>
-      row.original.total && row.original.total !== 'score'
-        ? ''
-        : fmt(row.original.typeWeight),
-  },
-  {
-    id: 'working',
-    header: 'Perhitungan',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Perhitungan',
-      mobileValue: (row: Section) => working(row),
-    },
-    cell: ({ row }) => working(row.original),
+      h(TooltipProvider, { delayDuration: 200 }, () =>
+        h(Tooltip, null, () => [
+          h(TooltipTrigger, { asChild: true }, () =>
+            h('span', fmt(contribution(row.original))),
+          ),
+          h(TooltipContent, { side: 'top' }, () => working(row.original)),
+        ]),
+      ),
   },
 ]
 
-const expanded = ref(new Set<string>())
+const itemColumns: ColumnDef<ItemRow>[] = [
+  { id: 'no', header: 'No', cell: ({ row }) => row.original.no },
+  {
+    id: 'name',
+    header: 'Penilaian',
+    meta: {
+      align: 'left',
+      strong: true,
+      mobile: 'title',
+      sortValue: (row: ItemRow) => row.name,
+    },
+    cell: ({ row }) => row.original.name,
+  },
+  center('score', 'Skor', (row: ItemRow) =>
+    row.maxScore === 100
+      ? fmt(row.score)
+      : `${fmt(row.score)} / ${fmt(row.maxScore)}`,
+  ),
+  center('scaled', 'Nilai', (row: ItemRow) => scaled(row)),
+  center('weight', 'Bobot', (row: ItemRow) => fmt(row.weight)),
+  center('product', 'Nilai × Bobot', (row: ItemRow) =>
+    fmt(scaledValue(row) * row.weight),
+  ),
+]
+
+const collapsed = ref(new Set<string>())
 
 watch(
   () => props.student,
   () => {
-    expanded.value = new Set()
+    collapsed.value = new Set()
   },
 )
 
 function toggleSection(section: Section) {
-  const next = new Set(expanded.value)
+  const next = new Set(collapsed.value)
   if (next.has(section.type)) next.delete(section.type)
   else next.add(section.type)
-  expanded.value = next
+  collapsed.value = next
 }
 
-const isExpanded = (section: Section) => expanded.value.has(section.type)
-
-const itemColumns: ColumnDef<FinalScoreItem>[] = [
-  {
-    id: 'name',
-    header: 'Penilaian',
-    meta: { align: 'left', strong: true, mobile: 'title' },
-    cell: ({ row }) => row.original.name,
-  },
-  {
-    id: 'score',
-    header: 'Nilai',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Nilai',
-      mobileValue: (row: FinalScoreItem) =>
-        `${fmt(row.score)} / ${fmt(row.maxScore)}`,
-    },
-    cell: ({ row }) =>
-      `${fmt(row.original.score)} / ${fmt(row.original.maxScore)}`,
-  },
-  {
-    id: 'scaled',
-    header: 'Skala 100',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Skala 100',
-      mobileValue: (row: FinalScoreItem) => scaled(row),
-    },
-    cell: ({ row }) => scaled(row.original),
-  },
-  {
-    id: 'weight',
-    header: 'Bobot',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Bobot',
-      mobileValue: (row: FinalScoreItem) => fmt(row.weight),
-    },
-    cell: ({ row }) => fmt(row.original.weight),
-  },
-]
+const isExpanded = (section: Section) => !collapsed.value.has(section.type)
 
 function scaled(item: FinalScoreItem) {
   return fmt(item.maxScore > 0 ? (item.score / item.maxScore) * 100 : null)
@@ -250,7 +276,11 @@ const counted = computed(() =>
 
 <template>
   <Dialog v-model:open="open">
-    <DialogContent size="xl">
+    <DialogContent
+      size="xl"
+      class="sm:max-w-4xl"
+      @open-auto-focus.prevent
+    >
       <DialogHeader standard>
         <DialogTitle>
           {{ student?.studentName ?? 'Siswa' }}
@@ -276,12 +306,35 @@ const counted = computed(() =>
             @row-click="toggleSection"
           >
             <template #expanded="{ row }">
-              <div class="pl-12">
+              <div class="pl-20">
                 <DataTable
                   :columns="itemColumns"
-                  :data="row.items"
+                  :data="itemRowsOf(row)"
                   hide-pagination
-                />
+                >
+                  <template #footer>
+                    <TableRow
+                      :class="
+                        row.items.length % 2 === 0
+                          ? 'bg-card hover:bg-table-stripe-hover'
+                          : 'bg-table-stripe hover:bg-table-stripe-hover'
+                      "
+                    >
+                      <TableCell
+                        :colspan="4"
+                        class="px-4 py-1 text-right font-medium"
+                      >
+                        Jumlah
+                      </TableCell>
+                      <TableCell class="px-4 py-1 text-center font-medium">
+                        {{ fmt(itemTotals(row).weight) }}
+                      </TableCell>
+                      <TableCell class="px-4 py-1 text-center font-medium">
+                        {{ fmt(itemTotals(row).product) }}
+                      </TableCell>
+                    </TableRow>
+                  </template>
+                </DataTable>
               </div>
             </template>
             <template #footer>
@@ -295,14 +348,12 @@ const counted = computed(() =>
                 "
               >
                 <TableCell
-                  :colspan="5"
+                  :colspan="7"
                   class="px-4 py-1 text-right font-medium"
                 >
                   {{ row.label }}
                 </TableCell>
-                <TableCell
-                  class="px-4 py-1 text-center font-normal tabular-nums"
-                >
+                <TableCell class="px-4 py-1 text-center font-normal">
                   {{ row.value }}
                 </TableCell>
               </TableRow>

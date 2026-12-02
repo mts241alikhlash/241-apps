@@ -16,7 +16,7 @@ const props = defineProps<{
       cn(
         'text-base leading-none font-medium min-w-0',
         props.size === 'md' && 'text-control',
-        props.size === 'lg' && 'text-xl font-semibold',
+        props.size === 'lg' && 'text-base font-semibold',
         props.class,
       )
     "

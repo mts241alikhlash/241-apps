@@ -22,6 +22,10 @@ Applies to every HTTP handler in `services/`, the contracts in `contracts/`, and
 
 **Rule.** Paginated endpoints take `page` and `limit` and return `meta.total`; the web side pages through them (see [frontend](frontend.md)).
 **Why.** Clients page the same way everywhere.
+
+**Rule.** A paginated list that a table sorts takes `sortBy` and `sortOrder` (`asc` or `desc`). `sortBy` is a fixed enum of the columns the endpoint allows, never a column name passed to the query; the sort always ends with a unique key (the id) so a page does not repeat or skip rows.
+**Why.** An open `sortBy` is an injection and a slow-query risk; an unstable order makes paging lose rows.
+**Check.** the DTO enum and the repository spec with equal sort values.
 **Check.** review.
 
 Secret columns never appear in DTOs or responses: see [security](security.md).

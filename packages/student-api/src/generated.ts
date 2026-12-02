@@ -629,6 +629,26 @@ export interface paths {
         patch: operations["StudentController_toggleActive"];
         trace?: never;
     };
+    "/students/biodata/by-ids": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Biodata for a batch of students
+         * @description The rapor identity page needs the family and admission fields that live on the student and its parents, with the grade and occupation names already resolved. Ids that match nothing are absent.
+         */
+        post: operations["StudentInternalController_biodataByIds"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/bulk-import": {
         parameters: {
             query?: never;
@@ -2070,6 +2090,26 @@ export interface components {
             passwordHash?: string;
             /** Format: date-time */
             updatedAt: string;
+        };
+        StudentBiodataDto: {
+            /** @description YYYY-MM-DD */
+            admittedAt: string | null;
+            admittedGradeName: string | null;
+            childOrder: number | null;
+            familyStatus: string | null;
+            father: components["schemas"]["StudentBiodataPartyDto"] | null;
+            guardian: components["schemas"]["StudentBiodataPartyDto"] | null;
+            id: string;
+            mother: components["schemas"]["StudentBiodataPartyDto"] | null;
+            previousSchoolName: string | null;
+            userId: string;
+        };
+        StudentBiodataListResponseDto: {
+            data: components["schemas"]["StudentBiodataDto"][];
+        };
+        StudentBiodataPartyDto: {
+            name: string;
+            occupation: string | null;
         };
         StudentCreatedResponseDto: {
             gradeId?: string;
@@ -4297,6 +4337,9 @@ export interface operations {
                 search?: string;
                 /** @description Filter by semester ID — shows students enrolled in that semester */
                 semesterId?: string;
+                /** @description Column to sort by; grade sorts by level */
+                sortBy?: "nis" | "nisn" | "name" | "identifier" | "gender" | "grade" | "classroom" | "status";
+                sortOrder?: "asc" | "desc";
                 /** @description Filter by student status */
                 status?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
             };
@@ -4539,6 +4582,42 @@ export interface operations {
             };
             /** @description Student not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentInternalController_biodataByIds: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StudentIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBiodataDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

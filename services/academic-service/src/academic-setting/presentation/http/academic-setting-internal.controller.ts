@@ -25,6 +25,12 @@ export class AcademicSettingSummaryDto {
     example: [0, 6],
   })
   weeklyHolidays!: number[]
+
+  @ApiProperty({ type: String, nullable: true })
+  schoolName!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  schoolAddress!: string | null
 }
 
 export class AcademicSettingSummaryResponseDto {
@@ -58,6 +64,8 @@ export class AcademicSettingInternalController {
       data: {
         defaultPassingScore: setting.defaultPassingScore,
         weeklyHolidays: setting.weeklyHolidays,
+        schoolName: setting.schoolName,
+        schoolAddress: setting.schoolAddress,
       },
     }
   }

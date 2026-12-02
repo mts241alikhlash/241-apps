@@ -129,6 +129,7 @@ const existing: ExamSchedule = {
   id: 's1',
   packageId: 'p1',
   packageTitle: 'UTS Matematika',
+  subjectId: null,
   classroomId: 'c1',
   classroomName: 'VII A',
   semesterId: 'sem',

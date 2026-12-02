@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { INestApplication, ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
+import { GetStudentBiodataUseCase } from '../../application/use-cases/get-student-biodata/get-student-biodata.use-case.js'
 import { GetParticipantNumberUseCase } from '../../application/use-cases/get-participant-number/get-participant-number.use-case.js'
 import { IssueParticipantNumbersUseCase } from '../../application/use-cases/issue-participant-numbers/issue-participant-numbers.use-case.js'
 import { ListParticipantNumbersUseCase } from '../../application/use-cases/list-participant-numbers/list-participant-numbers.use-case.js'
@@ -18,6 +19,7 @@ describe('StudentInternalController bulk participant numbers', () => {
       controllers: [StudentInternalController],
       providers: [
         { provide: IStudentIdentityReadPort, useValue: {} },
+        { provide: GetStudentBiodataUseCase, useValue: {} },
         { provide: GetParticipantNumberUseCase, useValue: {} },
         { provide: IssueParticipantNumbersUseCase, useValue: {} },
         {

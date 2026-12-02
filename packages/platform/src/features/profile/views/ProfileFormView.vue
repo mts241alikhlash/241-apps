@@ -46,9 +46,7 @@ useBreadcrumbs(() => {
             @click="handleBack"
           />
           <div>
-            <CardTitle class="text-2xl font-semibold tracking-tight">
-              Ubah Data Diri
-            </CardTitle>
+            <CardTitle size="lg"> Ubah Data Diri </CardTitle>
             <p class="text-sm text-muted-foreground">
               Perbarui data diri dasar dan informasi pendaftaran Anda.
             </p>

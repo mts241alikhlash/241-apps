@@ -150,7 +150,11 @@ onMounted(() => void load())
     class="shrink-0"
   >
     <CardHeader standard>
-      <CardTitle class="truncate font-semibold">Pengaturan Rapor</CardTitle>
+      <CardTitle
+        size="lg"
+        class="truncate"
+        >Pengaturan Rapor</CardTitle
+      >
     </CardHeader>
 
     <CardContent

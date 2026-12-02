@@ -16,9 +16,11 @@ export type HomeroomClassroom = HomeroomClassroomOption & {
   grade: { level: number; name: string } | null
 }
 
-type ClassroomLoader = (
-  semesterId: string,
-) => Promise<{ data?: { data?: HomeroomClassroomOption[] } }>
+type ClassroomLoader = (semesterId: string) => Promise<{
+  data?: {
+    data?: (Omit<HomeroomClassroomOption, 'name'> & { name?: string | null })[]
+  }
+}>
 
 export function useHomeroomClassroom(
   fetchClassrooms: ClassroomLoader = homeroomApi.getClassrooms,
@@ -74,6 +76,7 @@ export function useHomeroomClassroom(
     const res = await fetchClassrooms(semesterId)
     classrooms.value = (res.data?.data ?? []).map((c) => ({
       ...c,
+      name: c.name ?? null,
       grade:
         c.gradeName === null
           ? null

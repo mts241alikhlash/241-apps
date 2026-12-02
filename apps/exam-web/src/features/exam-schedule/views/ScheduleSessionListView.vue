@@ -111,7 +111,7 @@ onMounted(load)
             label="Kembali ke Jadwal Ujian"
             @click="router.push(schedulesHref)"
           />
-          <CardTitle class="font-semibold">{{ title }}</CardTitle>
+          <CardTitle size="lg">{{ title }}</CardTitle>
         </div>
       </CardHeader>
       <CardContent

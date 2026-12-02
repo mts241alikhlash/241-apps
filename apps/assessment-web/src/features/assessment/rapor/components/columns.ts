@@ -1,4 +1,3 @@
-import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { Badge } from '@mts241alikhlash/ui/badge'
@@ -24,79 +23,66 @@ export const semesterText = (row: RaporData) => {
 export const classroomText = (row: RaporData) =>
   row.enrollment?.classroom?.code ?? '-'
 
-export const columns: ColumnDef<RaporData>[] = [
+export type RaporRow = RaporData & { no: number }
+
+const studentOf = (row: RaporData) => row.enrollment?.student
+
+export const columns: ColumnDef<RaporRow>[] = [
+  { id: 'no', header: 'No', cell: ({ row }) => row.original.no },
   {
-    accessorKey: 'nis',
-    header: 'NIS',
-    meta: {
-      align: 'center',
-      mobileLabel: 'NIS',
-      mobileValue: (row: RaporData) => row.enrollment?.student?.nis || '-',
-    },
-    cell: ({ row }) => row.original.enrollment?.student?.nis || '-',
-  },
-  {
-    accessorKey: 'name',
+    id: 'name',
     header: 'Nama Siswa',
-    meta: { align: 'left', strong: true, mobileLabel: 'Nama Siswa' },
-    cell: ({ row }) =>
-      row.original.enrollment?.student?.user?.profile?.name ?? '-',
+    meta: { align: 'left', strong: true, mobile: 'title', sortable: true },
+    accessorFn: (row) => studentOf(row)?.user?.profile?.name ?? '',
+    cell: ({ row }) => studentOf(row.original)?.user?.profile?.name ?? '-',
   },
   {
-    id: 'grade',
-    header: 'Tingkat',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Tingkat',
-      mobileValue: (row: RaporData) =>
-        gradeText(row.enrollment?.classroom?.gradeName),
+    id: 'nis',
+    header: 'NIS',
+    meta: { align: 'center', sortable: true },
+    accessorFn: (row) => studentOf(row)?.nis ?? '',
+    cell: ({ row }) => studentOf(row.original)?.nis || '-',
+  },
+  {
+    id: 'nisn',
+    header: 'NISN',
+    meta: { align: 'center', sortable: true },
+    accessorFn: (row) => studentOf(row)?.nisn ?? '',
+    cell: ({ row }) => studentOf(row.original)?.nisn || '-',
+  },
+  {
+    id: 'gender',
+    header: 'L/P',
+    meta: { align: 'center', sortable: true },
+    accessorFn: (row) => studentOf(row)?.user?.profile?.gender ?? '',
+    cell: ({ row }) => {
+      const gender = studentOf(row.original)?.user?.profile?.gender
+      return gender === 'MALE' ? 'L' : gender === 'FEMALE' ? 'P' : '-'
     },
-    cell: ({ row }) => gradeText(row.original.enrollment?.classroom?.gradeName),
   },
   {
-    accessorKey: 'className',
-    header: 'Kelas',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Kelas',
-      mobileValue: classroomText,
-    },
-    cell: ({ row }) => classroomText(row.original),
-  },
-  {
-    accessorKey: 'totalAverage',
+    id: 'average',
     header: 'Rata-rata',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Rata-rata',
-      mobileValue: formatAverage,
-    },
+    meta: { align: 'center', sortable: true },
+    accessorFn: (row) => row.totalAverage ?? -1,
     cell: ({ row }) => formatAverage(row.original),
   },
   {
-    accessorKey: 'rank',
+    id: 'rank',
     header: 'Peringkat',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Peringkat',
-      mobileValue: (row: RaporData) => row.rank ?? '-',
-    },
+    meta: { align: 'center', sortable: true },
+    accessorFn: (row) => row.rank ?? Number.MAX_SAFE_INTEGER,
     cell: ({ row }) => row.original.rank ?? '-',
   },
   {
-    accessorKey: 'status',
+    id: 'status',
     header: 'Status',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Status',
-      mobileValue: (row: RaporData) =>
-        row.isPublished ? 'Published' : 'Draft',
-    },
+    meta: { align: 'center' },
     cell: ({ row }) =>
       h(
         Badge,
         { variant: row.original.isPublished ? 'success' : 'warning' },
-        () => (row.original.isPublished ? 'Published' : 'Draft'),
+        () => (row.original.isPublished ? 'Diterbitkan' : 'Draf'),
       ),
   },
 ]

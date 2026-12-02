@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { groupReports, NO_SUBJECT } from './useReportHierarchy'
+import {
+  groupReports,
+  newestFirst,
+  NO_SUBJECT,
+  startedDays,
+} from './useReportHierarchy'
 import type { RoomReportSummary } from '../types'
 
 const row = (
@@ -110,5 +115,78 @@ describe('groupReports', () => {
     )
 
     expect(day.subjects).toHaveLength(2)
+  })
+})
+
+describe('newestFirst', () => {
+  it('puts the latest day first and the latest subject of a day first', () => {
+    const days = groupReports(
+      [
+        row({ slotId: 'a', subjectNames: ['Matematika'] }),
+        row({
+          slotId: 'b',
+          startsAt: '2026-11-02T03:00:00.000Z',
+          endsAt: '2026-11-02T04:00:00.000Z',
+          subjectNames: ['IPA'],
+        }),
+        row({
+          slotId: 'c',
+          startsAt: '2026-11-03T01:00:00.000Z',
+          endsAt: '2026-11-03T02:00:00.000Z',
+          subjectNames: ['Fikih'],
+        }),
+      ],
+      WIB,
+    )
+
+    const sorted = newestFirst(days)
+
+    expect(sorted.map((day) => day.id)).toEqual(['2026-11-03', '2026-11-02'])
+    expect(sorted[1].subjects.map((s) => s.subjectName)).toEqual([
+      'IPA',
+      'Matematika',
+    ])
+    expect(days.map((day) => day.id)).toEqual(['2026-11-02', '2026-11-03'])
+  })
+})
+
+describe('startedDays', () => {
+  const days = groupReports(
+    [
+      row({ slotId: 'a' }),
+      row({
+        slotId: 'b',
+        startsAt: '2026-11-03T01:00:00.000Z',
+        endsAt: '2026-11-03T02:00:00.000Z',
+      }),
+      row({
+        slotId: 'c',
+        startsAt: '2026-11-04T01:00:00.000Z',
+        endsAt: '2026-11-04T02:00:00.000Z',
+      }),
+    ],
+    WIB,
+  )
+
+  it('hides days after today', () => {
+    const visible = startedDays(days, new Date('2026-11-03T02:00:00.000Z'), WIB)
+
+    expect(visible.map((day) => day.id)).toEqual(['2026-11-02', '2026-11-03'])
+  })
+
+  it('keeps today even when its slots start later', () => {
+    const visible = startedDays(days, new Date('2026-11-03T00:00:00.000Z'), WIB)
+
+    expect(visible.map((day) => day.id)).toEqual(['2026-11-02', '2026-11-03'])
+  })
+
+  it('judges today by the local date, not the UTC date', () => {
+    const visible = startedDays(days, new Date('2026-11-03T17:30:00.000Z'), WIB)
+
+    expect(visible.map((day) => day.id)).toEqual([
+      '2026-11-02',
+      '2026-11-03',
+      '2026-11-04',
+    ])
   })
 })

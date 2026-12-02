@@ -2,6 +2,7 @@ import type { Employee, PositionListItem } from '../types'
 import type { PositionCategory } from '../../position-category/types'
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 
 export const useEmployeeStore = defineStore('employee', () => {
   const employees = ref<Employee[]>([])
@@ -10,7 +11,7 @@ export const useEmployeeStore = defineStore('employee', () => {
   const totalEmployees = ref(0)
 
   const currentPage = ref(1)
-  const pageSize = ref(10)
+  const pageSize = ref(PAGINATION.REFERENCE_LIMIT)
 
   const filters = ref({
     keyword: '',

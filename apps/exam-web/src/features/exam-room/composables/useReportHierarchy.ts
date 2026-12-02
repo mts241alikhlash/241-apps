@@ -107,3 +107,22 @@ export function groupReports(
       }
     })
 }
+
+export const newestFirst = (days: DayGroup[]): DayGroup[] =>
+  [...days]
+    .reverse()
+    .map((day) => ({ ...day, subjects: [...day.subjects].reverse() }))
+
+export function startedDays(
+  days: DayGroup[],
+  now: Date = new Date(),
+  timeZone: string = localTimeZone(),
+): DayGroup[] {
+  const today = new Intl.DateTimeFormat('en-CA', {
+    timeZone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(now)
+  return days.filter((day) => day.id <= today)
+}

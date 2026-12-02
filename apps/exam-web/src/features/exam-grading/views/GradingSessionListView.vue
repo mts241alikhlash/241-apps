@@ -37,10 +37,15 @@ const backLabel = computed(() =>
 const backHref = computed(() => {
   const periode = route.query.periode
   const mapel = route.query.mapel
+  const tingkat = route.query.tingkat
   if (typeof periode !== 'string' || periode === '')
     return gradingBaseHref.value
   const base = `${gradingBaseHref.value}/period/${periode}`
-  return typeof mapel === 'string' && mapel !== '' ? `${base}/${mapel}` : base
+  if (typeof mapel !== 'string' || mapel === '') return base
+  const subject = `${base}/${mapel}`
+  return typeof tingkat === 'string' && tingkat !== ''
+    ? `${subject}/${tingkat}`
+    : subject
 })
 const examTitle = computed(() =>
   typeof route.query.judul === 'string' && route.query.judul !== ''
@@ -57,8 +62,10 @@ useBreadcrumbs(() => [
   { title: examTitle.value },
 ])
 
-const { sessions, totalItems, loading, listError, refresh } =
-  useSortedGradingSessions(scheduleId, status, page, pageSize)
+const { sessions, loading, listError, refresh } = useSortedGradingSessions(
+  scheduleId,
+  status,
+)
 
 watch(status, () => (page.value = 1), { flush: 'sync' })
 
@@ -92,7 +99,7 @@ function changePageSize(size: number) {
             :label="backLabel"
             @click="router.push(backHref)"
           />
-          <CardTitle class="font-semibold">{{ examTitle }}</CardTitle>
+          <CardTitle size="lg">{{ examTitle }}</CardTitle>
         </div>
       </CardHeader>
       <CardContent
@@ -120,7 +127,6 @@ function changePageSize(size: number) {
           :data="sessions"
           :page="page"
           :page-size="pageSize"
-          :total-items="totalItems"
           :is-loading="loading"
           item-label="siswa"
           @row-click="openSession"

@@ -7,6 +7,7 @@ export interface AssessmentItemUpdatePayload {
   maxScore?: number
   material?: string | null
   kktp?: number | null
+  assessmentDate?: string | null
 }
 
 export interface AssessmentItemCreatePayload extends AssessmentItemUpdatePayload {

@@ -15,7 +15,7 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
-import { CheckCircle2, Loader2, RotateCcw } from '@lucide/vue'
+import { CheckCircle2, Loader2, RotateCcw, Save } from '@lucide/vue'
 import { computed, watch } from 'vue'
 import type { AssessmentType } from '@/features/assessment/assessment-item'
 import { useAssessmentWeights } from '../composables/useAssessmentWeights'
@@ -238,7 +238,7 @@ const onSubmit = handleSubmit(async (values) => {
                       numeric
                       suffix="%"
                       :max-digits="3"
-                      class="text-right tabular-nums"
+                      class="text-right"
                       @update:model-value="
                         (next) => {
                           const numeric =
@@ -272,7 +272,7 @@ const onSubmit = handleSubmit(async (values) => {
                 />
                 <span class="font-medium">Total</span>
               </div>
-              <span class="font-semibold tabular-nums">
+              <span class="font-semibold">
                 {{ total }}%
                 <span
                   v-if="!isBalanced"
@@ -303,7 +303,7 @@ const onSubmit = handleSubmit(async (values) => {
                   class="flex items-center justify-between text-muted-foreground"
                 >
                   <span>{{ ASSESSMENT_TYPE_LABELS[type] }}</span>
-                  <span class="tabular-nums">
+                  <span>
                     {{ SAMPLE_SCORES[type] }} × {{ weights[type] }}% =
                     <span class="text-foreground font-medium">
                       {{
@@ -318,9 +318,7 @@ const onSubmit = handleSubmit(async (values) => {
               </div>
               <div class="border-t pt-2 flex items-center justify-between">
                 <span class="font-medium">Nilai Akhir</span>
-                <span class="font-semibold tabular-nums">{{
-                  sampleResult
-                }}</span>
+                <span class="font-semibold">{{ sampleResult }}</span>
               </div>
             </template>
             <p
@@ -356,6 +354,7 @@ const onSubmit = handleSubmit(async (values) => {
             v-if="isSaving"
             class="size-4 animate-spin"
           />
+          <Save v-else />
           Simpan
         </Button>
       </DialogFooter>

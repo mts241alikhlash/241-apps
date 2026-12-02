@@ -70,7 +70,7 @@ function cellClass(seat: PlannedSeat | null) {
           :class="cellClass(desk.seat)"
           :style="{ gridRow: desk.row, gridColumn: desk.column }"
         >
-          <span class="tabular-nums text-muted-foreground">
+          <span class="text-muted-foreground">
             {{ desk.desk }}
           </span>
           <span class="block truncate">

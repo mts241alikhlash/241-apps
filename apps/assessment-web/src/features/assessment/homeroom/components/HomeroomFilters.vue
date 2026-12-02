@@ -17,11 +17,12 @@ import {
 } from '@/features/lookup/teaching-assignment'
 import type { HomeroomClassroom } from '../composables/useHomeroomClassroom'
 
-defineProps<{
+const props = defineProps<{
   semesters: Semester[]
   gradeOptions: FilterOption[]
   classrooms: HomeroomClassroom[]
   fullWidth?: boolean
+  withoutAll?: boolean
 }>()
 
 const semesterId = defineModel<string>('semesterId', { required: true })
@@ -44,15 +45,23 @@ const id = useId()
     :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
     floating
   >
-    <Select v-model="gradeId">
+    <Select
+      :model-value="props.withoutAll && gradeId === EVERY_GRADE ? '' : gradeId"
+      @update:model-value="(value) => (gradeId = String(value))"
+    >
       <SelectTrigger
         :id="`${id}-grade`"
         class="w-full"
       >
-        <SelectValue />
+        <SelectValue placeholder="Pilih tingkat" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem :value="EVERY_GRADE">Semua</SelectItem>
+        <SelectItem
+          v-if="!withoutAll"
+          :value="EVERY_GRADE"
+        >
+          Semua
+        </SelectItem>
         <SelectItem
           v-for="g in gradeOptions"
           :key="g.value"
@@ -70,15 +79,26 @@ const id = useId()
     :class="fullWidth ? 'w-full' : 'w-fit min-w-28'"
     floating
   >
-    <Select v-model="classroomId">
+    <Select
+      :model-value="
+        props.withoutAll && classroomId === EVERY_CLASSROOM ? '' : classroomId
+      "
+      :disabled="props.withoutAll && gradeId === EVERY_GRADE"
+      @update:model-value="(value) => (classroomId = String(value))"
+    >
       <SelectTrigger
         :id="`${id}-classroom`"
         class="w-full"
       >
-        <SelectValue />
+        <SelectValue placeholder="Pilih kelas" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem :value="EVERY_CLASSROOM">Semua</SelectItem>
+        <SelectItem
+          v-if="!withoutAll"
+          :value="EVERY_CLASSROOM"
+        >
+          Semua
+        </SelectItem>
         <SelectItem
           v-for="c in classrooms"
           :key="c.id"

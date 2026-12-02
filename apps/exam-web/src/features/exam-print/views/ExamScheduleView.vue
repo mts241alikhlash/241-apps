@@ -100,21 +100,11 @@ const days = computed<DayEntry[]>(() => {
     }))
 })
 
-const paginated = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return days.value.slice(start, start + pageSize.value)
-})
-
 const allSchedules = computed(() => days.value.flatMap((day) => day.schedules))
 
 const levelTotal = computed(() =>
   activeEvent.value === null ? events.value.length : days.value.length,
 )
-
-const pagedEvents = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return events.value.slice(start, start + pageSize.value)
-})
 
 const fullDateOf = (iso: string): string =>
   new Intl.DateTimeFormat('id-ID', {
@@ -186,6 +176,7 @@ const columns: ColumnDef<DayEntry>[] = [
     meta: {
       mobile: 'title',
       mobileValue: (row: DayEntry) => fullDateOf(row.startsAt),
+      sortValue: (row: DayEntry) => row.startsAt,
     },
     cell: ({ row }) => fullDateOf(row.original.startsAt),
   },
@@ -195,6 +186,7 @@ const columns: ColumnDef<DayEntry>[] = [
     meta: {
       align: 'center',
       mobileValue: (row: DayEntry) => clock(row.startsAt),
+      sortValue: (row: DayEntry) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -204,6 +196,7 @@ const columns: ColumnDef<DayEntry>[] = [
     meta: {
       align: 'center',
       mobileValue: (row: DayEntry) => clock(row.endsAt),
+      sortValue: (row: DayEntry) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },
@@ -264,6 +257,7 @@ const eventColumns: ColumnDef<ExamEvent>[] = [
       align: 'center',
       mobileLabel: 'Tanggal Mulai',
       mobileValue: (row: ExamEvent) => dateOf(row.startsAt),
+      sortValue: (row: ExamEvent) => row.startsAt,
     },
     cell: ({ row }) => dateOf(row.original.startsAt),
   },
@@ -274,6 +268,7 @@ const eventColumns: ColumnDef<ExamEvent>[] = [
       align: 'center',
       mobileLabel: 'Tanggal Selesai',
       mobileValue: (row: ExamEvent) => dateOf(row.endsAt),
+      sortValue: (row: ExamEvent) => row.endsAt,
     },
     cell: ({ row }) => dateOf(row.original.endsAt),
   },
@@ -374,7 +369,7 @@ watch(levelTotal, () => {
             label="Kembali ke Periode Ujian"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ activeEvent ? activeEvent.name : 'Jadwal Ujian' }}
           </CardTitle>
         </div>
@@ -416,10 +411,9 @@ watch(levelTotal, () => {
           v-else-if="activeEvent === null"
           mobile="cards"
           :columns="eventColumns"
-          :data="pagedEvents"
+          :data="events"
           :page="page"
           :page-size="pageSize"
-          :total-items="events.length"
           :is-loading="loading"
           item-label="periode ujian"
           @row-click="openEvent"
@@ -434,10 +428,9 @@ watch(levelTotal, () => {
           v-else
           mobile="cards"
           :columns="columns"
-          :data="paginated"
+          :data="days"
           :page="page"
           :page-size="pageSize"
-          :total-items="days.length"
           :is-loading="loading"
           item-label="hari"
           @row-click="openPreview"

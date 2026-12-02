@@ -5,6 +5,7 @@ export class LeggerSubjectResponseDto {
   @ApiProperty({ type: String }) subjectId!: string
   @ApiProperty({ type: String }) name!: string
   @ApiPropertyOptional({ type: String, nullable: true }) code!: string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) group!: string | null
 }
 
 export class LeggerStudentResponseDto {

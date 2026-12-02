@@ -12,6 +12,7 @@ import {
   SaveRaporFormatSettingsUseCase,
 } from './application/use-cases/rapor-settings.use-case.js'
 import { BuildRaporDataUseCase } from './application/use-cases/build-rapor-data.use-case.js'
+import { FreezeRaporSnapshotsUseCase } from './application/use-cases/freeze-rapor-snapshots.use-case.js'
 import { ExportRaporPdfUseCase } from './application/use-cases/export-rapor-pdf.use-case.js'
 import { RaporFormatController } from './presentation/http/rapor-format.controller.js'
 
@@ -28,9 +29,14 @@ import { RaporFormatController } from './presentation/http/rapor-format.controll
     GetRaporFormatSettingsUseCase,
     SaveRaporFormatSettingsUseCase,
     BuildRaporDataUseCase,
+    FreezeRaporSnapshotsUseCase,
     PdfService,
     ExportRaporPdfUseCase,
   ],
-  exports: [IRaporFormatRepository, GetRaporFormatSettingsUseCase],
+  exports: [
+    IRaporFormatRepository,
+    GetRaporFormatSettingsUseCase,
+    FreezeRaporSnapshotsUseCase,
+  ],
 })
 export class RaporFormatModule {}

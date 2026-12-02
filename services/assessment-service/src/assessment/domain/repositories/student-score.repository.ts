@@ -21,6 +21,7 @@ export interface ReportCardScoreRow {
     weight?: number | null
     maxScore?: number | null
     isFinalOverride?: boolean
+    material?: string | null
     teachingAssignment: {
       id: string
       passingScore?: number | null

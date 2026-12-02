@@ -1,3 +1,4 @@
+import type { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { PrismaReportCardRepository } from './prisma-report-card.repository.js'
 import type { PrismaService } from '../../../../core/database/prisma.service.js'
 import type { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
@@ -32,6 +33,9 @@ describe('report card list scoping', () => {
         prisma,
         academicLookup,
         enrollmentLookup,
+        {
+          findByUserIds: () => Promise.resolve([]),
+        } as unknown as IProfileLookupPort,
       ),
       findMany,
       search,

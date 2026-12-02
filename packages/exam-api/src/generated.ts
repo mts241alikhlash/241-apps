@@ -2418,6 +2418,8 @@ export interface components {
             startsAt: string;
             /** @enum {string} */
             status: "SCHEDULED" | "CANCELLED";
+            /** Format: uuid */
+            subjectId: string | null;
             /** @enum {string} */
             type: "DAILY" | "ASSIGNMENT" | "MIDTERM" | "FINAL";
             /** Format: date-time */
@@ -2534,6 +2536,8 @@ export interface components {
             /** @enum {string} */
             kind: "REGULAR" | "MAKEUP";
             /** Format: uuid */
+            makeupOfId: string | null;
+            /** Format: uuid */
             packageId: string | null;
             /** Format: uuid */
             semesterId: string;
@@ -2564,6 +2568,8 @@ export interface components {
         };
         GradingSessionRowDto: {
             awaitingGrading: boolean;
+            /** @description True when the session belongs to a makeup of this exam */
+            makeup: boolean;
             maxScore: number | null;
             participantNumber: string | null;
             /** @enum {string|null} */

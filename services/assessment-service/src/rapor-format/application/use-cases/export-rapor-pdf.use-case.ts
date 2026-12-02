@@ -16,13 +16,17 @@ export class ExportRaporPdfUseCase {
     classroomId: string,
     semesterId?: string,
     enrollmentId?: string,
+    part: 'nilai' | 'rapor' | 'rekap' | 'identitas' | 'sampul' = 'rapor',
   ): Promise<Buffer> {
     const data = await this.buildData.execute(
       caller,
       classroomId,
       semesterId,
       enrollmentId,
+      part,
     )
-    return this.pdf.generatePdf(buildRaporHtml(data))
+    return this.pdf.generatePdf(buildRaporHtml(data, part), {
+      cssPageSize: true,
+    })
   }
 }

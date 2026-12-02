@@ -10,6 +10,7 @@ export interface ProfileSummary {
   birthDate: string
   email: string | null
   phone: string | null
+  religionName: string | null
 }
 
 export abstract class IProfileLookupPort {

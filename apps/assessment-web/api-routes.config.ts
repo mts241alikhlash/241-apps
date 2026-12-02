@@ -17,6 +17,7 @@ export const SERVICE_PREFIXES = {
     '/assessment-settings',
     '/assessment-weights',
     '/attendances',
+    '/cocurricular-scores',
     '/dashboards',
     '/exam-item-imports',
     '/exam-scores',

@@ -146,7 +146,7 @@ async function start() {
           class="overflow-hidden"
         >
           <CardHeader standard>
-            <CardTitle class="font-semibold">{{
+            <CardTitle size="lg">{{
               resumeSessionId ? 'Masukkan Token Kembali' : 'Token Ujian'
             }}</CardTitle>
           </CardHeader>

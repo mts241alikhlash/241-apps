@@ -24,7 +24,6 @@ const state = vi.hoisted(() => ({
   refresh: vi.fn(),
   search: null as { value: string } | null,
   total: null as number | null,
-  page: null as { value: number } | null,
 }))
 vi.mock('../composables/useAnnouncementList', async () => {
   const { computed, ref } = await import('vue')
@@ -33,10 +32,8 @@ vi.mock('../composables/useAnnouncementList', async () => {
       search: { value: string },
       _status: unknown,
       _wave: unknown,
-      page: { value: number },
     ) => {
       state.search = search
-      state.page = page
       return {
         announcements: computed(() => state.announcements),
         waves: ref([]),
@@ -55,11 +52,10 @@ vi.mock('../composables/useAnnouncementList', async () => {
   }
 })
 
-it('shows the announcements of the page and exposes filters behind one button', async () => {
+it('shows the first ten of eleven announcements and exposes filters behind one button', async () => {
   state.error = null
   filtersPending.value = false
-  state.total = 11
-  state.announcements = Array.from({ length: 10 }, (_, index) => ({
+  state.announcements = Array.from({ length: 11 }, (_, index) => ({
     id: `a-${index}`,
     title: `Pengumuman ${index}`,
     isPublished: false,
@@ -73,8 +69,7 @@ it('shows the announcements of the page and exposes filters behind one button', 
     wrapper.findAll('button').some((button) => button.text() === 'Filter'),
   ).toBe(true)
   await nextCardPage(wrapper).trigger('click')
-  expect(state.page?.value).toBe(2)
-  state.total = null
+  expect(cardRows(wrapper)).toHaveLength(1)
   wrapper.unmount()
 })
 

@@ -291,9 +291,11 @@ const backLabel = computed(() =>
             :label="backLabel"
             @click="router.push(backTarget)"
           />
-          <CardTitle class="truncate font-semibold">{{
-            room?.name ?? 'Ruang Ujian'
-          }}</CardTitle>
+          <CardTitle
+            size="lg"
+            class="truncate"
+            >{{ room?.name ?? 'Ruang Ujian' }}</CardTitle
+          >
         </div>
       </CardHeader>
       <CardContent

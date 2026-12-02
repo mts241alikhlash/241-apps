@@ -106,7 +106,7 @@ export function createAttendanceInputColumns(
               r.gateCheckInAt
                 ? h(
                     'span',
-                    { class: 'text-muted-foreground tabular-nums' },
+                    { class: 'text-muted-foreground' },
                     gateTime(r.gateCheckInAt),
                   )
                 : null,
@@ -117,7 +117,7 @@ export function createAttendanceInputColumns(
         if (r.gateCheckInAt) {
           return h(
             'span',
-            { class: 'text-muted-foreground tabular-nums' },
+            { class: 'text-muted-foreground' },
             `Tap ${gateTime(r.gateCheckInAt)}`,
           )
         }

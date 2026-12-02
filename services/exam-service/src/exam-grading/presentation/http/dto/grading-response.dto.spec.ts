@@ -1,5 +1,9 @@
 import type { GradingSchedule } from '../../../application/use-cases/list-grading-schedules/list-grading-schedules.use-case.js'
-import { GradingScheduleDto } from './grading-response.dto.js'
+import type { GradingSessionRow } from '../../../application/use-cases/list-grading-sessions/list-grading-sessions.use-case.js'
+import {
+  GradingScheduleDto,
+  GradingSessionRowDto,
+} from './grading-response.dto.js'
 
 describe('GradingScheduleDto', () => {
   it('tells the exam type with the schedule', () => {
@@ -92,5 +96,41 @@ describe('GradingScheduleDto', () => {
 
     expect(dto.packageId).toBeNull()
     expect(dto.title).toBe('')
+  })
+})
+
+describe('makeup links in the grading DTOs', () => {
+  it('tells which exam a makeup schedule replaces', () => {
+    const dto = GradingScheduleDto.fromDomain({
+      id: 'm1',
+      kind: 'MAKEUP',
+      makeupOfId: 'regular-1',
+      packageTitle: 'Bilangan',
+      type: 'MIDTERM',
+      startsAt: new Date('2026-11-05T01:00:00.000Z'),
+      endsAt: new Date('2026-11-05T03:00:00.000Z'),
+    } as GradingSchedule)
+
+    expect(dto.makeupOfId).toBe('regular-1')
+  })
+
+  it('marks a session row that comes from a makeup', () => {
+    const row = {
+      sessionId: 'x',
+      studentId: 'y',
+      studentName: null,
+      studentNis: null,
+      participantNumber: null,
+      status: 'GRADED',
+      submittedAt: null,
+      rawScore: null,
+      maxScore: null,
+      awaitingGrading: false,
+      violationCount: 0,
+      publication: null,
+      makeup: true,
+    } as GradingSessionRow
+
+    expect(GradingSessionRowDto.fromDomain(row).makeup).toBe(true)
   })
 })

@@ -29,11 +29,6 @@ const filteredItems = computed(() => {
   )
 })
 
-const pagedItems = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredItems.value.slice(start, start + pageSize.value)
-})
-
 function changePageSize(size: number) {
   pageSize.value = size
   page.value = 1
@@ -56,10 +51,9 @@ watch(search, () => {
     <DataTable
       mobile="cards"
       :columns="recapColumns"
-      :data="pagedItems"
+      :data="filteredItems"
       :page="page"
       :page-size="pageSize"
-      :total-items="filteredItems.length"
       :is-loading="recapLoading"
       item-label="siswa"
       @update:page="page = $event"

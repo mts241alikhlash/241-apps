@@ -44,9 +44,7 @@ onMounted(async () => {
       class="w-full max-w-md overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold"
-          >Buka dengan Safe Exam Browser</CardTitle
-        >
+        <CardTitle size="lg">Buka dengan Safe Exam Browser</CardTitle>
       </CardHeader>
 
       <CardContent class="space-y-4 p-4 sm: p-4">

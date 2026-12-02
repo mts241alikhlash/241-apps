@@ -212,7 +212,10 @@ onMounted(load)
         standard
         class="flex min-h-[var(--control-h-lg,2.25rem)] flex-wrap items-center justify-between gap-2 px-4 py-2"
       >
-        <CardTitle class="min-w-0 truncate font-semibold">
+        <CardTitle
+          size="lg"
+          class="truncate"
+        >
           Konfigurasi Safe Exam Browser
         </CardTitle>
         <div class="flex flex-wrap gap-2">

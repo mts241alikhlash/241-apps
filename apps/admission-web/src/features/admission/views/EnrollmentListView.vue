@@ -445,7 +445,7 @@ const columns = computed<ColumnDef<AdmissionEnrollmentRow>[]>(() => {
     {
       id: 'targetGradeLevel',
       header: 'Tingkat',
-      meta: { align: 'center' },
+      meta: { sortKind: 'grade', align: 'center' },
       cell: ({ row }) => {
         const text = row.original.targetGradeLevel
           ? gradeLabel(row.original)

@@ -238,7 +238,7 @@ async function save() {
             label="Kembali ke paket"
             @click="router.push(`/exam/packages/${packageId}`)"
           />
-          <CardTitle class="font-semibold">Ubah Soal Massal</CardTitle>
+          <CardTitle size="lg">Ubah Soal Massal</CardTitle>
         </div>
         <Button
           v-if="!loading && canEdit"
@@ -284,7 +284,7 @@ async function save() {
               standard
               class="px-2"
             >
-              <CardTitle>Daftar soal</CardTitle>
+              <CardTitle size="md">Daftar soal</CardTitle>
               <span class="text-control text-muted-foreground">
                 {{ dirtyCount }} diubah
               </span>
@@ -313,7 +313,7 @@ async function save() {
                 standard
                 class="px-2"
               >
-                <CardTitle>Soal {{ activeIndex + 1 }}</CardTitle>
+                <CardTitle size="md">Soal {{ activeIndex + 1 }}</CardTitle>
                 <span
                   v-if="isChanged(activeCard)"
                   class="text-control text-warning"

@@ -5,7 +5,10 @@ import puppeteer from 'puppeteer'
 export class PdfService {
   private readonly logger = new Logger(PdfService.name)
 
-  async generatePdf(html: string): Promise<Buffer> {
+  async generatePdf(
+    html: string,
+    options: { cssPageSize?: boolean } = {},
+  ): Promise<Buffer> {
     this.logger.log('Launching headless browser...')
     const browser = await puppeteer.launch({
       headless: true,
@@ -23,6 +26,7 @@ export class PdfService {
       const pdfBuffer = await page.pdf({
         format: 'A4',
         printBackground: true,
+        preferCSSPageSize: options.cssPageSize === true,
         margin: {
           top: '15mm',
           right: '15mm',

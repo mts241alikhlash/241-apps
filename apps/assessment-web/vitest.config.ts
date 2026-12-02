@@ -6,7 +6,6 @@ const DOM_SPECS = [
   '**/AssessmentItemFormDialog.spec.ts',
   '**/AssessmentItemListView.spec.ts',
   '**/rdmService.spec.ts',
-  '**/RdmFillDialog.spec.ts',
   '**/RdmImportDialog.spec.ts',
 ]
 

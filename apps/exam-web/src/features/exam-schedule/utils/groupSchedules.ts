@@ -66,5 +66,5 @@ export function groupDays(schedules: ExamSchedule[]): DayGroup[] {
       subjectCount: new Set(rows.map((row) => row.packageId)).size,
       scheduleCount: rows.length,
     }))
-    .sort((left, right) => left.id.localeCompare(right.id))
+    .sort((left, right) => right.id.localeCompare(left.id))
 }

@@ -37,7 +37,7 @@ function changePageSize(size: number) {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Nilai Offline</CardTitle>
+        <CardTitle size="lg">Nilai Offline</CardTitle>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col overflow-auto pt-2 px-4 pb-4"

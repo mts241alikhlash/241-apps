@@ -396,13 +396,25 @@ export class PrismaExamSessionRepository extends IExamSessionRepository {
     return new Map(rows.map((row) => [row.sessionId, row.status]))
   }
 
-  async findPageBySchedule(
+  findPageBySchedule(
     scheduleId: string,
     page: number,
     limit: number,
     status?: ExamSessionStatus,
   ): Promise<PaginatedResult<ExamSession>> {
-    const where = { scheduleId, ...(status ? { status } : {}) }
+    return this.findPageBySchedules([scheduleId], page, limit, status)
+  }
+
+  async findPageBySchedules(
+    scheduleIds: string[],
+    page: number,
+    limit: number,
+    status?: ExamSessionStatus,
+  ): Promise<PaginatedResult<ExamSession>> {
+    const where = {
+      scheduleId: { in: scheduleIds },
+      ...(status ? { status } : {}),
+    }
     const [rows, total] = await Promise.all([
       this.prisma.examSession.findMany({
         where,

@@ -259,12 +259,6 @@ const levelRows = computed<Row[]>(() => {
   return days.value.filter((day) => matches(dateOf(day.startsAt)))
 })
 
-const paginatedRows = computed(() => {
-  if (isExam.value && activeEvent.value !== null) return levelRows.value
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const dateOf = (iso: string): string => formatPrintDate(iso)
 const clock = (iso: string): string =>
   formatPrintRange(iso, iso).split(' - ')[0]
@@ -620,6 +614,7 @@ const dayColumns = computed<ColumnDef<DayNode>[]>(() => [
     meta: {
       mobile: 'title',
       mobileValue: (row: DayNode) => dateOf(row.startsAt),
+      sortValue: (row: DayNode) => row.startsAt,
     },
     cell: ({ row }) => dateOf(row.original.startsAt),
   },
@@ -687,6 +682,7 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: SubjectNode) => clock(row.startsAt),
+      sortValue: (row: SubjectNode) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -696,6 +692,7 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: SubjectNode) => clock(row.endsAt),
+      sortValue: (row: SubjectNode) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },
@@ -734,6 +731,7 @@ const classColumns = computed<ColumnDef<GradingSchedule>[]>(() => [
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: GradingSchedule) =>
@@ -745,6 +743,7 @@ const classColumns = computed<ColumnDef<GradingSchedule>[]>(() => [
     id: 'classroom',
     header: 'Kelas',
     meta: {
+      sortKind: 'grade',
       mobile: 'title',
       mobileValue: (row: GradingSchedule) => row.classroomName ?? '-',
     },
@@ -905,7 +904,7 @@ else void loadSchedules()
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle size="lg">{{ pageTitle }}</CardTitle>
         </div>
         <Button
           v-if="!atEventList"
@@ -923,10 +922,9 @@ else void loadSchedules()
         <DataTable
           mobile="cards"
           :columns="columns as ColumnDef<Row>[]"
-          :data="paginatedRows"
+          :data="levelRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="levelRows.length"
           :is-loading="loading || peopleLoading"
           :item-label="itemLabel"
           :hide-pagination="isExam && activeEvent !== null"

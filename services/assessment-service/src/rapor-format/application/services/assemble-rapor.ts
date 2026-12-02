@@ -1,10 +1,12 @@
 import { denseRank } from '../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
 import {
+  EMPTY_BIODATA,
   PERSONALITY_ASPECTS,
   type RaporFormatSettings,
   type RaporStudentInput,
   type PrintedStudent,
   type PrintedSubject,
+  type UnscoredSubject,
 } from '../../domain/rapor-format.types.js'
 import {
   type SubjectPlacement,
@@ -15,10 +17,14 @@ import { bandForScore } from './rapor-scale.js'
 
 export interface AssembleContext {
   className: string
+  classCode: string
+  phase: string | null
   semesterLabel: string
+  semesterName: string
   academicYearName: string
   isEvenSemester: boolean
   layouts: Map<string, SubjectPlacement>
+  gradeSubjects: UnscoredSubject[]
   settings: RaporFormatSettings
 }
 
@@ -57,13 +63,22 @@ export function assembleRapor(
 
     const { absence, record } = student
     return {
+      isDraft: true,
       enrollmentId: student.enrollmentId,
       studentName: student.studentName,
       studentNis: student.studentNis,
+      studentNisn: student.studentNisn,
       className: context.className,
+      classCode: context.classCode,
+      phase: context.phase,
       semesterLabel: context.semesterLabel,
+      semesterName: context.semesterName,
       academicYearName: context.academicYearName,
       subjects: arrangeSubjects(subjects, context.layouts),
+      unscoredSubjects: context.gradeSubjects.filter(
+        (gradeSubject) =>
+          !subjects.some((s) => s.subjectId === gradeSubject.subjectId),
+      ),
       total: round2(subjects.reduce((sum, s) => sum + s.score, 0)),
       average: averages[index],
       rank: ranks[index] ?? null,
@@ -88,8 +103,10 @@ export function assembleRapor(
       absence,
       homeroomNote: record.homeroomNote,
       cocurricularNote: record.cocurricularNote ?? null,
-      parentNote: record.parentNote ?? null,
+      cocurriculars: student.cocurriculars ?? [],
       achievements: student.achievements ?? [],
+      rekap: student.rekap ?? {},
+      biodata: student.biodata ?? EMPTY_BIODATA,
       promotion: promotionLine(record, context.isEvenSemester),
     }
   })

@@ -36,16 +36,15 @@ const score = vi.hoisted(
     }),
 )
 
+const fixture = vi.hoisted(() => ({
+  rows: [] as ReturnType<typeof score>[],
+}))
+
 vi.mock('../composables/useScoreList', async () => {
   const { ref: r } = await import('vue')
   return {
     useScoreList: () => ({
-      scores: r([
-        score('1', 'ev-asas', 'FINAL', 'c7a', 90),
-        score('2', 'ev-asts', 'MIDTERM', 'c7a', 80),
-        score('3', 'ev-asts', 'MIDTERM', 'c7a', 70, 'Ujian (Susulan)'),
-        score('4', 'ev-asts', 'MIDTERM', 'c7b', 60),
-      ]),
+      scores: r(fixture.rows),
       loading: r(false),
       listError: r(null),
       refresh: vi.fn(),
@@ -126,26 +125,33 @@ afterEach(() => {
 })
 
 describe('ScoreListView', () => {
-  it('opens on periods, ASTS before ASAS', async () => {
+  it('orders the periods ASTS before ASAS and waits for a choice', async () => {
+    fixture.rows = [
+      score('1', 'ev-asas', 'FINAL', 'c7a', 90),
+      score('2', 'ev-asts', 'MIDTERM', 'c7a', 80),
+    ]
     const w = await mountAt()
-    const rows = firstCells(w)
-    expect(rows.map((r) => r.find((c) => c.includes('Ganjil')))).toEqual([
+    const vm = w.vm as unknown as {
+      periodOptions: { value: string; label: string }[]
+    }
+    expect(vm.periodOptions.map((option) => option.label)).toEqual([
       'ASTS Ganjil',
       'ASAS Ganjil',
     ])
+    expect(w.text()).toContain(
+      'Pilih periode, tingkat, kelas, dan mata pelajaran terlebih dahulu.',
+    )
   })
 
-  it('keeps a makeup score inside its period, down to the class students', async () => {
-    const w = await mountAt({
-      period: 'ev-asts',
-      subject: 'mtk',
-      grade: 'g7',
-      classroom: 'c7a',
-    })
+  it('picks the only choices and keeps a makeup score inside its period', async () => {
+    fixture.rows = [
+      score('2', 'ev-asts', 'MIDTERM', 'c7a', 80),
+      score('3', 'ev-asts', 'MIDTERM', 'c7a', 70, 'Ujian (Susulan)'),
+    ]
+    const w = await mountAt()
     const text = w.find('tbody').text()
     expect(text).toContain('Siswa 2')
     expect(text).toContain('Siswa 3')
-    expect(text).not.toContain('Siswa 1')
-    expect(text).not.toContain('Siswa 4')
+    expect(firstCells(w)[0]).toHaveLength(7)
   })
 })

@@ -56,6 +56,9 @@ export class ReportCardResponseEnrollmentStudentUserProfileDto {
   @ApiPropertyOptional({ type: String, nullable: true })
   name?: string | null
 
+  @ApiPropertyOptional({ enum: ['MALE', 'FEMALE'], nullable: true })
+  gender?: 'MALE' | 'FEMALE' | null
+
   static fromDomain(
     domain: NonNullable<
       NonNullable<
@@ -67,6 +70,7 @@ export class ReportCardResponseEnrollmentStudentUserProfileDto {
   ): ReportCardResponseEnrollmentStudentUserProfileDto {
     const dto = new ReportCardResponseEnrollmentStudentUserProfileDto()
     dto.name = domain.name
+    dto.gender = domain.gender
     return dto
   }
 }
@@ -101,6 +105,9 @@ export class ReportCardResponseEnrollmentStudentDto {
   @ApiPropertyOptional({ type: String, nullable: true })
   nis?: string | null
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  nisn?: string | null
+
   @ApiPropertyOptional({
     type: () => ReportCardResponseEnrollmentStudentUserDto,
     nullable: true,
@@ -114,6 +121,7 @@ export class ReportCardResponseEnrollmentStudentDto {
   ): ReportCardResponseEnrollmentStudentDto {
     const dto = new ReportCardResponseEnrollmentStudentDto()
     dto.nis = domain.nis
+    dto.nisn = domain.nisn
     if (domain.user !== undefined)
       dto.user =
         domain.user == null

@@ -5,8 +5,14 @@ const rawText = (row: ExamScore) => `${row.rawScore} / ${row.maxScore}`
 const scoreText = (row: ExamScore) =>
   new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(row.score)
 
+const genderText = (row: ExamScore) =>
+  row.studentGender === 'MALE'
+    ? 'L'
+    : row.studentGender === 'FEMALE'
+      ? 'P'
+      : '-'
+
 export interface ScoreColumnOptions {
-  gradeName?: (row: ExamScore) => string
   nisn?: (row: ExamScore) => string
 }
 
@@ -15,14 +21,24 @@ export function buildScoreColumns(
 ): ColumnDef<ExamScore>[] {
   return [
     {
+      id: 'no',
+      header: 'No',
+      size: 56,
+      enableSorting: false,
+      meta: { align: 'center' },
+      cell: ({ row }) => row.index + 1,
+    },
+    {
       id: 'name',
-      header: 'Nama',
-      meta: { align: 'left', strong: true },
+      header: 'Nama Siswa',
+      accessorFn: (row) => row.studentName ?? '',
+      meta: { align: 'left', strong: true, mobile: 'title' },
       cell: ({ row }) => row.original.studentName ?? '-',
     },
     {
       id: 'nis',
       header: 'NIS',
+      accessorFn: (row) => row.studentNis ?? '',
       meta: {
         align: 'center',
         mobileLabel: 'NIS',
@@ -33,6 +49,7 @@ export function buildScoreColumns(
     {
       id: 'nisn',
       header: 'NISN',
+      accessorFn: (row) => options.nisn?.(row) ?? '',
       meta: {
         align: 'center',
         mobileLabel: 'NISN',
@@ -41,34 +58,28 @@ export function buildScoreColumns(
       cell: ({ row }) => options.nisn?.(row.original) ?? '-',
     },
     {
-      id: 'grade',
-      header: 'Tingkat',
+      id: 'gender',
+      header: 'L/P',
+      size: 56,
+      accessorFn: genderText,
       meta: {
         align: 'center',
-        mobileLabel: 'Tingkat',
-        mobileValue: (row: ExamScore) => options.gradeName?.(row) ?? '-',
+        mobileLabel: 'L/P',
+        mobileValue: genderText,
       },
-      cell: ({ row }) => options.gradeName?.(row.original) ?? '-',
-    },
-    {
-      id: 'classroom',
-      header: 'Kelas',
-      meta: {
-        align: 'center',
-        mobileLabel: 'Kelas',
-        mobileValue: (row: ExamScore) => row.classroomName ?? '-',
-      },
-      cell: ({ row }) => row.original.classroomName ?? '-',
+      cell: ({ row }) => genderText(row.original),
     },
     {
       id: 'raw',
       header: 'Poin',
+      accessorFn: (row) => row.rawScore,
       meta: { align: 'center', mobileLabel: 'Poin', mobileValue: rawText },
       cell: ({ row }) => rawText(row.original),
     },
     {
       id: 'score',
       header: 'Nilai',
+      accessorFn: (row) => row.score,
       meta: { align: 'center', mobileLabel: 'Nilai', mobileValue: scoreText },
       cell: ({ row }) => scoreText(row.original),
     },

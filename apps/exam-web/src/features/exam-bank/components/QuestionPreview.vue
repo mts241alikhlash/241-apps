@@ -74,7 +74,7 @@ const trueValue = computed(() =>
       standard
       class="px-2"
     >
-      <CardTitle>Pratinjau</CardTitle>
+      <CardTitle size="md">Pratinjau</CardTitle>
       <span class="shrink-0 text-control text-muted-foreground">
         {{ points }} poin
       </span>

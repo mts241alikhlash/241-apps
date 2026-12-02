@@ -36,6 +36,7 @@ export const scheduleOfActivity = (
   minSubmitMinutes: 0,
   packageId: activity.packageId ?? activity.id,
   packageTitle: activity.subjectName ?? '-',
+  subjectId: activity.subjectId,
   semesterId: activity.semesterId,
   startsAt: activity.startsAt,
   status: 'SCHEDULED',

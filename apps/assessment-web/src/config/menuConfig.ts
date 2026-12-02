@@ -89,6 +89,13 @@ export const menuSections: MenuSection[] = [
         ],
       },
       {
+        key: 'cocurricular',
+        title: 'menu.cocurricular',
+        url: '/cocurricular',
+        icon: Trophy,
+        requiredPermission: 'cocurricular-scores.read',
+      },
+      {
         key: 'homeroom',
         title: 'menu.homeroom',
         url: '#',
@@ -126,6 +133,11 @@ export const menuSections: MenuSection[] = [
             title: 'menu.reportCardStudents',
             url: '/report-card',
             requiredPermission: 'report-cards.read',
+          },
+          {
+            title: 'menu.printReportCard',
+            url: '/report-card/print',
+            requiredPermission: 'homeroom-records.read',
           },
         ],
       },

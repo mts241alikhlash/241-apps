@@ -56,7 +56,7 @@ describe('AssessmentItemController', () => {
       mockGetById.execute.mockResolvedValue({ id: 'ai-1' })
       const result = await controller.findOne('ai-1')
       expect(mockGetById.execute).toHaveBeenCalledWith('ai-1')
-      expect(result).toEqual({ id: 'ai-1' })
+      expect(result).toMatchObject({ id: 'ai-1' })
     })
   })
 

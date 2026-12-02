@@ -64,6 +64,12 @@ const backQuery = computed(() => {
   if (typeof route.query.subject === 'string' && route.query.subject) {
     query.subject = route.query.subject
   }
+  if (typeof route.query.grade === 'string' && route.query.grade) {
+    query.grade = route.query.grade
+  }
+  if (typeof route.query.classroom === 'string' && route.query.classroom) {
+    query.classroom = route.query.classroom
+  }
   return query
 })
 const backLocation = computed(() => ({
@@ -123,7 +129,7 @@ onMounted(() => {
             :label="backLabel"
             @click="router.push(backLocation)"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ assessmentItem?.name ?? 'Nilai Siswa' }}
           </CardTitle>
         </div>

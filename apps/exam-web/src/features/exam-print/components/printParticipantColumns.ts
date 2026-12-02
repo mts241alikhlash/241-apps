@@ -63,6 +63,7 @@ export function buildPrintParticipantColumns(options: {
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: PrintParticipantRow) =>
@@ -75,6 +76,7 @@ export function buildPrintParticipantColumns(options: {
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: (row: PrintParticipantRow) =>

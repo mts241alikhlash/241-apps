@@ -143,6 +143,7 @@ export function buildScheduleColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: ExamSchedule) =>
@@ -155,6 +156,7 @@ export function buildScheduleColumns(
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: classroomText,
@@ -168,6 +170,7 @@ export function buildScheduleColumns(
         align: 'center',
         mobileLabel: 'Tanggal',
         mobileValue: (row: ExamSchedule) => formatDay(row.startsAt),
+        sortValue: (row: ExamSchedule) => row.startsAt,
       },
       cell: ({ row }) => formatDay(row.original.startsAt),
     },
@@ -178,6 +181,7 @@ export function buildScheduleColumns(
         align: 'center',
         mobileLabel: 'Jam Mulai',
         mobileValue: (row: ExamSchedule) => formatTime(row.startsAt),
+        sortValue: (row: ExamSchedule) => row.startsAt,
       },
       cell: ({ row }) => formatTime(row.original.startsAt),
     },
@@ -188,6 +192,7 @@ export function buildScheduleColumns(
         align: 'center',
         mobileLabel: 'Jam Selesai',
         mobileValue: (row: ExamSchedule) => formatTime(row.endsAt),
+        sortValue: (row: ExamSchedule) => row.endsAt,
       },
       cell: ({ row }) => formatTime(row.original.endsAt),
     },

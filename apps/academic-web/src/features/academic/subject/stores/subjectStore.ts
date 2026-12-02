@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Subject, SubjectQueryParams } from '../types'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 
 export const useSubjectStore = defineStore('subject', () => {
   const subjects = ref<Subject[]>([])
@@ -10,7 +11,7 @@ export const useSubjectStore = defineStore('subject', () => {
   const formError = ref<string | null>(null)
   const currentFilters = ref<SubjectQueryParams>({
     page: 1,
-    limit: 10,
+    limit: PAGINATION.REFERENCE_LIMIT,
     search: '',
   })
 

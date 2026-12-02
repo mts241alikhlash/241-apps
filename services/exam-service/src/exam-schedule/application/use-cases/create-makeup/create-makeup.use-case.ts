@@ -71,6 +71,7 @@ export class CreateMakeupUseCase {
       packageId,
       classroomId: original.classroomId,
       semesterId: original.semesterId,
+      eventId: original.eventId,
       startsAt: input.startsAt,
       endsAt: input.endsAt,
       durationMinutes: input.durationMinutes,

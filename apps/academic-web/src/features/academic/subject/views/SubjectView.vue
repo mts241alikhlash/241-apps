@@ -19,8 +19,7 @@ import { Plus } from '@lucide/vue'
 import { onMounted, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 
-const { subjects, totalSubjects, loading, currentFilters, fetchSubjects } =
-  useSubjectList()
+const { subjects, loading, currentFilters, fetchSubjects } = useSubjectList()
 const searchKeyword = ref(currentFilters.value.search ?? '')
 
 watchDebounced(
@@ -100,12 +99,8 @@ onMounted(() => {
         <DataTable
           :columns="tableColumns"
           :data="subjects"
-          :total-items="totalSubjects"
-          :page="currentFilters.page"
           :is-loading="loading"
           item-label="mata pelajaran"
-          @update:page="(page) => fetchSubjects({ page })"
-          @update:page-size="(limit) => fetchSubjects({ limit, page: 1 })"
         >
           <template #header-right>
             <SearchInput

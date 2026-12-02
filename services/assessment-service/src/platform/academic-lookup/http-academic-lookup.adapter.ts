@@ -14,6 +14,7 @@ import {
   TeachingAssignmentDetail,
   TeachingLoad,
   StudentAchievement,
+  SubjectNameRef,
   SubjectPlacementRef,
   TimetableLesson,
   ExtracurricularRoster,
@@ -43,6 +44,10 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
       return {
         defaultPassingScore: data.defaultPassingScore,
         weeklyHolidays: data.weeklyHolidays,
+        schoolName:
+          typeof data.schoolName === 'string' ? data.schoolName : null,
+        schoolAddress:
+          typeof data.schoolAddress === 'string' ? data.schoolAddress : null,
       }
     }
     return this.client.malformed(URL_KEY)
@@ -318,6 +323,15 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     return this.parseList(data, toPlacement)
   }
 
+  async listSubjects(ids: string[]): Promise<SubjectNameRef[]> {
+    if (ids.length === 0) return []
+
+    const data = await this.client.postData(URL_KEY, '/subjects/by-ids', {
+      ids,
+    })
+    return this.parseList(data, toSubjectName)
+  }
+
   async listClassrooms(ids: string[]): Promise<ClassroomSummary[]> {
     if (ids.length === 0) return []
 
@@ -482,6 +496,17 @@ function toAchievement(row: unknown): StudentAchievement | null {
     levelName: asNullableString(row.levelName),
     rank: asNullableString(row.rank),
   }
+}
+
+function toSubjectName(row: unknown): SubjectNameRef | null {
+  if (
+    !isRecord(row) ||
+    typeof row.id !== 'string' ||
+    typeof row.name !== 'string'
+  ) {
+    return null
+  }
+  return { id: row.id, name: row.name }
 }
 
 function toPlacement(row: unknown): SubjectPlacementRef | null {

@@ -191,7 +191,7 @@ const totalAttendance = computed(() =>
                   :class="item.iconColor"
                 />
                 <p
-                  class="text-xl font-semibold tabular-nums"
+                  class="text-xl font-semibold"
                   :class="item.valueColor"
                 >
                   {{ item.value }}

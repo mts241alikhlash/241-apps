@@ -60,11 +60,6 @@ const filteredRows = computed(() => {
   })
 })
 
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredRows.value.slice(start, start + pageSize.value)
-})
-
 const typeText = (row: StudentScoreItem) => {
   const type = row.assessmentItem?.type
   return type ? assessmentTypeLabel(type) : '-'
@@ -133,7 +128,7 @@ const columns: ColumnDef<StudentScoreItem>[] = [
       const score = row.original.score
       return score === null || score === undefined
         ? h('span', { class: 'text-muted-foreground' }, 'Belum dinilai')
-        : h('span', { class: 'tabular-nums' }, String(score))
+        : h('span', {}, String(score))
     },
   },
 ]
@@ -172,7 +167,7 @@ onMounted(() => void load())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Nilai Saya</CardTitle>
+        <CardTitle size="lg">Nilai Saya</CardTitle>
       </CardHeader>
 
       <CardContent
@@ -181,10 +176,9 @@ onMounted(() => void load())
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="pagedRows"
+          :data="filteredRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="filteredRows.length"
           :is-loading="loading"
           item-label="nilai"
           @update:page="page = $event"

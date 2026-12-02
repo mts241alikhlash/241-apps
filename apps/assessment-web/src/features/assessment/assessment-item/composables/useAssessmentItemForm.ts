@@ -18,7 +18,10 @@ interface AssessmentItemFormValues {
   maxScore: number
   material: string
   kktp: number | null
+  assessmentDate: string
 }
+
+const todayIso = () => new Date().toLocaleDateString('sv-SE')
 
 export function useAssessmentItemForm(options: {
   assignments: () => TeachingAssignment[]
@@ -59,6 +62,7 @@ export function useAssessmentItemForm(options: {
         .max(100, 'KKTP maksimal 100.')
         .nullable()
         .optional(),
+      assessmentDate: z.string().optional(),
     }),
   )
 
@@ -74,6 +78,7 @@ export function useAssessmentItemForm(options: {
       maxScore: 100,
       material: '',
       kktp: null,
+      assessmentDate: todayIso(),
     },
   })
 
@@ -103,6 +108,7 @@ export function useAssessmentItemForm(options: {
           maxScore: data.maxScore,
           material: data.material ?? '',
           kktp: data.kktp ?? null,
+          assessmentDate: data.assessmentDate ?? '',
         })
       } else {
         const initialClassroom = options.initialClassroomId()
@@ -117,6 +123,7 @@ export function useAssessmentItemForm(options: {
             maxScore: 100,
             material: '',
             kktp: null,
+            assessmentDate: todayIso(),
           },
         })
       }
@@ -149,6 +156,7 @@ export function useAssessmentItemForm(options: {
         maxScore: values.maxScore,
         material: trimmedMaterial.length > 0 ? trimmedMaterial : null,
         kktp: values.kktp ?? null,
+        assessmentDate: values.assessmentDate || null,
       }
 
       const targetAssignment = editItem

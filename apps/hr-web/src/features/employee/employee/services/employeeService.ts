@@ -1,5 +1,6 @@
 import { employeeApi } from '../api/employeeApi'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
+import { warnIfTruncated } from '@mts241alikhlash/web-shared/utils/all-rows'
 import { addressApi } from '@mts241alikhlash/platform/address'
 import { useEmployeeStore } from '../stores/employeeStore'
 import { positionCategoryApi } from '../../position-category/api/positionCategoryApi'
@@ -42,6 +43,7 @@ export const employeeService = {
       const res = await employeeApi.getEmployees(params)
       store.employees = res.data.data
       store.totalEmployees = res.data.meta?.total ?? res.data.data.length
+      warnIfTruncated(store.totalEmployees, store.employees.length)
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat data guru.')
     } finally {

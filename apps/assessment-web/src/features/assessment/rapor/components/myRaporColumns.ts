@@ -19,6 +19,7 @@ export const createMyRaporColumns = (
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: RaporData) =>
@@ -30,6 +31,7 @@ export const createMyRaporColumns = (
     id: 'classroom',
     header: 'Kelas',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Kelas',
       mobileValue: classroomText,

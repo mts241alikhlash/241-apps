@@ -16,4 +16,5 @@ export interface AssessmentItemColumnActions {
   classroomName?: (item: AssessmentItem) => string
   gradeName?: (item: AssessmentItem) => string
   showStatus?: boolean
+  showDate?: boolean
 }

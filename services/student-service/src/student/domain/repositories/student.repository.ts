@@ -10,6 +10,10 @@ import { IncomeRange } from '@mts241alikhlash/nest-core/domain'
 import { UserEntity } from '../../../shared/domain/entities/user.entity.js'
 import { ProfileUpdateInput } from '../../../platform/profile/domain/entities/profile.entity.js'
 import { StudentEntity } from '../entities/student.entity.js'
+import type {
+  StudentSortKey,
+  StudentSortOrder,
+} from '../entities/student-sort.js'
 import {
   StudentExportWithDetails,
   StudentWithDetails,
@@ -27,6 +31,8 @@ export interface StudentQueryInput extends PaginationQueryInput {
   classroomId?: string
   status?: StudentStatusEnum
   isActive?: boolean
+  sortBy?: StudentSortKey
+  sortOrder?: StudentSortOrder
 }
 
 export interface ExportStudentQueryInput {

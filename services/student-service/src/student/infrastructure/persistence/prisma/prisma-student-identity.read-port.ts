@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { PrismaService } from '../../../../core/database/prisma.service.js'
 import {
   IStudentIdentityReadPort,
+  StudentBiodataRow,
   StudentRefRow,
 } from '../../../domain/repositories/student-identity-read.port.js'
 
@@ -17,6 +18,39 @@ export class PrismaStudentIdentityReadPort extends IStudentIdentityReadPort {
       select: { id: true },
     })
     return student?.id ?? null
+  }
+
+  async listBiodataByIds(ids: string[]): Promise<StudentBiodataRow[]> {
+    if (ids.length === 0) return []
+    const rows = await this.prisma.student.findMany({
+      where: { id: { in: ids }, deletedAt: null },
+      select: {
+        id: true,
+        userId: true,
+        childOrder: true,
+        familyStatus: true,
+        previousSchoolName: true,
+        admittedAt: true,
+        admittedGradeId: true,
+        parents: {
+          where: { deletedAt: null },
+          select: {
+            relation: true,
+            isPrimary: true,
+            parent: { select: { name: true, occupationId: true } },
+          },
+        },
+      },
+    })
+    return rows.map(({ parents, ...student }) => ({
+      ...student,
+      parents: parents.map((link) => ({
+        relation: link.relation,
+        isPrimary: link.isPrimary,
+        name: link.parent.name,
+        occupationId: link.parent.occupationId,
+      })),
+    }))
   }
 
   async listRefsByIds(ids: string[]): Promise<StudentRefRow[]> {

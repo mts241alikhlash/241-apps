@@ -80,7 +80,7 @@ onMounted(refresh)
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Periode Ujian</CardTitle>
+        <CardTitle size="lg">Periode Ujian</CardTitle>
         <Button
           v-if="canManage && semesterId"
           class="shrink-0"

@@ -52,7 +52,7 @@ defineEmits<{
             :label="backLabel"
             @click="$emit('back')"
           />
-          <CardTitle class="font-semibold">{{ title }}</CardTitle>
+          <CardTitle size="lg">{{ title }}</CardTitle>
         </div>
         <slot name="actions" />
       </CardHeader>

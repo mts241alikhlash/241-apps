@@ -12,4 +12,5 @@ export interface ProfileSummaryEntity {
   birthDate: Date
   email: string | null
   phone: string | null
+  religionName: string | null
 }

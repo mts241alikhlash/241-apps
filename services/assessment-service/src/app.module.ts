@@ -24,6 +24,7 @@ import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { PermissionGuard } from '@mts241alikhlash/nest-core/access-control'
 import { PresenceLookupModule } from './platform/presence-lookup/presence-lookup.module.js'
 import { ExamScoreModule } from './exam-score/exam-score.module.js'
+import { CocurricularModule } from './cocurricular/cocurricular.module.js'
 import { ExtracurricularModule } from './extracurricular/extracurricular.module.js'
 import { AssessmentModule } from './assessment/assessment.module.js'
 import { AttendanceModule } from './attendance/attendance.module.js'
@@ -33,6 +34,7 @@ import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup
 import { EnrollmentLookupModule } from './platform/enrollment-lookup/enrollment-lookup.module.js'
 import { RdmModule } from './rdm/rdm.module.js'
 import { HomeroomModule } from './homeroom/homeroom.module.js'
+import { StudentBiodataModule } from './platform/student-biodata/student-biodata.module.js'
 import { RaporFormatModule } from './rapor-format/rapor-format.module.js'
 
 @Module({
@@ -41,6 +43,7 @@ import { RaporFormatModule } from './rapor-format/rapor-format.module.js'
     ServiceClientModule,
     AcademicLookupModule,
     EnrollmentLookupModule,
+    StudentBiodataModule,
     PresenceLookupModule,
     PrismaModule,
     LoggerModule.forRoot(pinoLoggerConfig),
@@ -66,6 +69,7 @@ import { RaporFormatModule } from './rapor-format/rapor-format.module.js'
     AssessmentModule,
     ExamScoreModule,
     ExtracurricularModule,
+    CocurricularModule,
     AttendanceModule,
     ReportCardModule,
     MyDashboardModule,

@@ -3,6 +3,10 @@ import type { RaporPrintData } from '../../domain/rapor-format.types.js'
 import { DEFAULT_CONDUCT_SCALE } from '../../constants/rapor-format.constants.js'
 
 const data: RaporPrintData = {
+  school: {
+    name: 'MTs Persis 241 Al-Ikhlash',
+    addressLines: ['Jl. Contoh No. 1'],
+  },
   classroomId: 'cls-7a',
   semesterId: 'sem-2',
   isEvenSemester: true,
@@ -17,11 +21,17 @@ const data: RaporPrintData = {
   },
   students: [
     {
+      isDraft: false,
+      unscoredSubjects: [],
       enrollmentId: 'enr-ali',
       studentName: 'Ali <b>',
       studentNis: 'NIS-1',
+      studentNisn: '0143909888',
       className: 'VII (Tujuh)',
+      classCode: 'VII.A',
+      phase: 'D',
       semesterLabel: '2 (Genap)',
+      semesterName: 'Genap',
       academicYearName: '2026/2027',
       subjects: [
         {
@@ -55,7 +65,6 @@ const data: RaporPrintData = {
       absence: { sickDays: 0, excusedDays: 1, absentDays: 0 },
       homeroomNote: null,
       cocurricularNote: null,
-      parentNote: null,
       achievements: [],
       promotion: 'Naik ke kelas VIII',
     },
@@ -64,15 +73,16 @@ const data: RaporPrintData = {
 
 describe('buildRaporHtml', () => {
   it('prints the spelled score, the class average and the promotion line', () => {
-    const html = buildRaporHtml(data)
+    const nilai = buildRaporHtml(data, 'nilai')
 
-    expect(html).toContain('tujuh puluh delapan')
-    expect(html).toContain('80.00')
-    expect(html).toContain('Naik ke kelas VIII')
-    expect(html).toContain('Kelas</td><td>:</td><td>VII (Tujuh)')
-    expect(html).toContain('a. Tafsir')
-    expect(html).toContain('class="parent">Al-Quran</td>')
-    expect(html).not.toContain('Bidang Kajian')
+    expect(nilai).toContain('<td>tujuh puluh delapan</td>')
+    expect(nilai).toContain('<b>78.00</b>')
+    expect(nilai).toContain('Kelas</td><td>:</td><td>VII.A')
+    expect(nilai).toContain('<span class="lt">a.</span><span>Tafsir</span>')
+    expect(nilai).not.toContain('Bidang Kajian')
+    expect(buildRaporHtml(data)).toContain(
+      'Keterangan Kenaikan Kelas: Naik ke kelas VIII',
+    )
   })
 
   it('prints the Nilai Angka as a whole number, rounded half up, like its spelled form', () => {
@@ -100,7 +110,7 @@ describe('buildRaporHtml', () => {
     expect(html).not.toContain('77.50')
   })
 
-  it('prints each extracurricular with its predicate and description', () => {
+  it('prints each extracurricular with its score in words and description', () => {
     const html = buildRaporHtml({
       ...data,
       students: [
@@ -114,23 +124,44 @@ describe('buildRaporHtml', () => {
       ],
     })
 
-    expect(html).toContain('<th>Predikat</th><th>Keterangan</th>')
     expect(html).toContain(
-      '<td>Silat</td><td class="center">A</td><td>Aktif &lt;berlatih&gt;</td>',
+      '<th>Kegiatan Ekstrakurikuler</th><th class="score-col">Nilai</th><th>Keterangan</th>',
     )
-    expect(html).toContain('<td>Karate</td><td class="center">B</td><td>-</td>')
+    expect(html).toContain(
+      '<td>Silat</td><td class="center">Sangat baik</td><td>Aktif &lt;berlatih&gt;</td>',
+    )
+    expect(html).toContain(
+      '<td>Karate</td><td class="center">Baik</td><td>-</td>',
+    )
   })
 
-  it('prints the kokurikuler description between subjects and extracurriculars', () => {
+  it('prints the kokurikuler between personality and extracurriculars', () => {
     const html = buildRaporHtml({
       ...data,
-      students: [{ ...data.students[0], cocurricularNote: 'Aktif <projek>' }],
+      students: [
+        {
+          ...data.students[0],
+          cocurriculars: [
+            {
+              dimension: 'Keimanan',
+              level: 'SB',
+              predicate: 'sangat baik',
+              description: 'Aktif <projek>',
+            },
+          ],
+        },
+      ],
     })
 
-    expect(html).toContain('<h3>Kokurikuler</h3>')
+    expect(html).toContain(
+      '<td>Keimanan</td><td class="center">Sangat baik</td>',
+    )
     expect(html).toContain('Aktif &lt;projek&gt;')
+    expect(html.indexOf('<h3>Kepribadian</h3>')).toBeLessThan(
+      html.indexOf('<h3>Kokurikuler</h3>'),
+    )
     expect(html.indexOf('<h3>Kokurikuler</h3>')).toBeLessThan(
-      html.indexOf('<h3>Kegiatan Ekstrakurikuler</h3>'),
+      html.indexOf('<h3>Ekstrakurikuler</h3>'),
     )
   })
 
@@ -140,24 +171,27 @@ describe('buildRaporHtml', () => {
       students: [
         {
           ...data.students[0],
-          achievements: [{ name: 'Juara <MTQ>', note: 'Juara 1 · Kabupaten' }],
+          achievements: [
+            {
+              name: 'Juara <MTQ>',
+              level: 'Kabupaten',
+              rank: 'Juara 1',
+              field: 'Keagamaan',
+            },
+          ],
         },
       ],
     })
 
     expect(html).toContain('<h3>Prestasi</h3>')
     expect(html).toContain('<td>Juara &lt;MTQ&gt;</td>')
-    expect(html).toContain('<td>Juara 1 · Kabupaten</td>')
+    expect(html).toContain('<td class="center">Juara 1</td>')
   })
 
-  it('leaves room for the parent response after the homeroom note', () => {
-    const html = buildRaporHtml({
-      ...data,
-      students: [{ ...data.students[0], parentNote: 'Terima <kasih>' }],
-    })
+  it('leaves a blank box for the parent response after the homeroom note', () => {
+    const html = buildRaporHtml(data)
 
     expect(html).toContain('<h3>Tanggapan Orang Tua/Wali</h3>')
-    expect(html).toContain('Terima &lt;kasih&gt;')
     expect(html.indexOf('<h3>Tanggapan Orang Tua/Wali</h3>')).toBeGreaterThan(
       html.indexOf('<h3>Catatan Wali Kelas</h3>'),
     )
@@ -166,18 +200,24 @@ describe('buildRaporHtml', () => {
   it('explains each personality aspect', () => {
     const html = buildRaporHtml(data)
 
-    expect(html).toContain('<th>Aspek</th><th>Keterangan</th><th>Predikat</th>')
-    expect(html).toContain('<td>Keaktifan &lt;belajar&gt;</td>')
+    expect(html).toContain(
+      '<th>Aspek</th><th class="score-col">Predikat</th><th>Keterangan</th>',
+    )
+    expect(html).toContain('Keaktifan &lt;belajar&gt;')
   })
 
   it('signs as kepala madrasah and wali kelas with the print place and date', () => {
-    const html = buildRaporHtml(data)
+    const nilai = buildRaporHtml(data, 'nilai')
 
-    expect(html).toContain('Kepala Madrasah<br>NIP: 1970')
-    expect(html).toContain('Wali Kelas<br>NUPTK: 55')
-    expect(html).toContain('<b>Pak Kepala</b>')
-    expect(html).toContain('Bandung, 19 Desember 2026')
-    expect(html).not.toContain('Mudir')
+    expect(nilai).toContain(
+      'Kepala Madrasah<br><br><br><br><b>Pak Kepala</b><br>NIP. 1970',
+    )
+    expect(nilai).toContain(
+      'Wali Kelas<br><br><br><br><b>Bu Wali</b><br>NUPTK. 55',
+    )
+    expect(nilai).toContain('Bandung, 19 Desember 2026')
+    expect(nilai).not.toContain('Mudir')
+    expect(buildRaporHtml(data)).toContain('Orang Tua/Wali Santri')
   })
 
   it('escapes student names and leaves the promotion line out when there is none', () => {
@@ -188,5 +228,12 @@ describe('buildRaporHtml', () => {
 
     expect(html).toContain('Ali &lt;b&gt;')
     expect(html).not.toContain('Keterangan Kenaikan Kelas')
+  })
+
+  it('sets an A4 page with narrow margins and keeps rows and small tables whole', () => {
+    const html = buildRaporHtml(data)
+
+    expect(html).toContain('@page { size: A4; margin: 8mm 12mm; }')
+    expect(html).toContain('tr, .note, .grid.small { break-inside: avoid; }')
   })
 })

@@ -8,18 +8,20 @@ import {
   calculateSubjectGrades,
   calculateTotalAverage,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
-import { groupScoresBySubject } from '../../../../report-card/application/services/group-scores-by-subject.js'
+import { createEnrollmentGrader } from '../../../../report-card/application/services/create-enrollment-grader.js'
 import { HOMEROOM_ENROLLMENT_LIMIT } from '../../../constants/homeroom.constants.js'
 import {
   HomeroomAccessService,
   type HomeroomCaller,
 } from '../../services/homeroom-access.service.js'
+import { arrangeNilaiSubjects } from '../../../../rapor-format/application/services/nilai-structure.js'
 import { resolveHomeroomSemester } from '../../services/resolve-homeroom-semester.js'
 
 export interface LeggerSubject {
   subjectId: string
   name: string
   code: string | null
+  group: string | null
 }
 
 export interface LeggerStudent {
@@ -84,19 +86,17 @@ export class GetLeggerUseCase {
       HOMEROOM_ENROLLMENT_LIMIT,
     )
 
-    const defaultPassingScore = await resolveDefaultPassingScore(this.academic)
+    const gradeSubjects = createEnrollmentGrader(
+      this.academic,
+      await resolveDefaultPassingScore(this.academic),
+    )
 
     const rows: LeggerRow[] = []
     for (const enrollment of enrollments) {
       const scores = await this.studentScores.findAllForReportCard(
         enrollment.id,
       )
-      const subjects = calculateSubjectGrades(
-        groupScoresBySubject(
-          scores,
-          (assignment) => assignment.passingScore ?? defaultPassingScore,
-        ),
-      )
+      const subjects = await gradeSubjects(scores)
       const totals = await this.attendance.getStatusCounts(enrollment.id)
       rows.push({
         enrollment,
@@ -120,6 +120,7 @@ export class GetLeggerUseCase {
           subjectId: subject.subjectId,
           name: subject.name,
           code: subject.code || null,
+          group: null,
         })
       }
       return {
@@ -141,12 +142,28 @@ export class GetLeggerUseCase {
       (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id'),
     )
 
+    const [classroom] = await this.academic.listClassrooms([classroomId])
+    const layoutRows = classroom?.gradeId
+      ? await this.academic.listSubjectLayout(classroom.gradeId)
+      : []
+    const layoutSubjects = await this.academic.listSubjects(
+      layoutRows.map((row) => row.subjectId),
+    )
+    const candidates = new Map<string, LeggerSubject>(
+      layoutSubjects.map((subject) => [
+        subject.id,
+        { subjectId: subject.id, name: subject.name, code: null, group: null },
+      ]),
+    )
+    for (const [id, subject] of subjectById) candidates.set(id, subject)
+
     return {
       classroomId,
       semesterId: semester.id,
-      subjects: [...subjectById.values()].sort((a, b) =>
-        a.name.localeCompare(b.name, 'id'),
-      ),
+      subjects: arrangeNilaiSubjects([...candidates.values()]).map((entry) => ({
+        ...entry.subject,
+        group: entry.parentLabel,
+      })),
       students,
     }
   }

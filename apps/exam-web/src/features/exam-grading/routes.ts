@@ -23,7 +23,7 @@ function buildGradingRoutes(
     category === 'EXAM'
       ? [
           {
-            path: `${prefix}/grading/period/:eventId/:subjectId?`,
+            path: `${prefix}/grading/period/:eventId/:subjectId?/:gradeId?`,
             name: `${namePrefix}GradingPeriod`,
             component: () => import('./views/GradingScheduleListView.vue'),
             meta: meta(`Penilaian ${sectionTitle}`, [

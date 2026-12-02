@@ -63,10 +63,19 @@ describe('button', () => {
     }
   })
 
-  it('uses the Mira focus ring', () => {
-    const c = buttonVariants()
-    expect(c).toContain('focus-visible:ring-2')
-    expect(c).toContain('focus-visible:ring-ring/30')
+  it('marks focus with a background tint instead of a ring', () => {
+    for (const variant of [
+      'default',
+      'outline',
+      'secondary',
+      'ghost',
+      'destructive',
+    ] as const) {
+      const c = buttonVariants({ variant })
+      expect(c).toContain('focus-visible:ring-0')
+      expect(c).toMatch(/focus-visible:bg-/)
+      expect(c).not.toContain('focus-visible:ring-2')
+    }
   })
 
   it('a per-page height still wins', () => {

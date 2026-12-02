@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, Logger } from '@nestjs/common'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { BULK_GENERATE_ENROLLMENT_LIMIT } from '../../../constants/report-card.constants.js'
+import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { GenerateReportCardUseCase } from '../generate-report-card/generate-report-card.use-case.js'
 import type {
   BulkGenerateReportCardsInput,
@@ -14,6 +15,7 @@ export class BulkGenerateReportCardsUseCase {
   constructor(
     private readonly enrollmentLookup: IEnrollmentLookupPort,
     private readonly generateReportCardUseCase: GenerateReportCardUseCase,
+    private readonly reportCardRepository: IReportCardRepository,
   ) {}
 
   async execute(
@@ -32,6 +34,7 @@ export class BulkGenerateReportCardsUseCase {
       try {
         await this.generateReportCardUseCase.execute({
           enrollmentId: enrollment.id,
+          skipRanking: true,
         })
         generated += 1
       } catch (error) {
@@ -42,6 +45,11 @@ export class BulkGenerateReportCardsUseCase {
         throw error
       }
     }
+
+    await this.reportCardRepository.calculateAndApplyClassroomRanks(
+      input.classroomId,
+      input.semesterId,
+    )
 
     this.logger.log(
       `Bulk generated report cards for classroom ${input.classroomId} — generated: ${generated}, skipped: ${skippedEnrollmentIds.length}`,

@@ -28,6 +28,7 @@ describe('menuConfig', () => {
       '/assessment/weights',
       '/report-card/final-scores',
       '/report-card',
+      '/report-card/print',
     ])
     const settings = menuSections
       .flatMap((section) => section.items)

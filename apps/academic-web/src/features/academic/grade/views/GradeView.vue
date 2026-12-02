@@ -17,7 +17,7 @@ import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { onMounted, ref, watch } from 'vue'
 import { watchDebounced } from '@vueuse/core'
 
-const { items, totalItems, loading, currentFilters, fetchGrades, deleteGrade } =
+const { items, loading, currentFilters, fetchGrades, deleteGrade } =
   useGradeList()
 const searchKeyword = ref(currentFilters.value.search ?? '')
 
@@ -89,12 +89,8 @@ onMounted(() => {
         <DataTable
           :columns="tableColumns"
           :data="items"
-          :total-items="totalItems"
-          :page="currentFilters.page"
           :is-loading="loading"
           item-label="tingkat kelas"
-          @update:page="(page) => fetchGrades({ page })"
-          @update:page-size="(limit) => fetchGrades({ limit, page: 1 })"
         >
           <template #header-right>
             <SearchInput

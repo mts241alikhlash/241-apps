@@ -50,6 +50,7 @@ import {
 } from '../components/roomReportColumns'
 import {
   groupReports,
+  newestFirst,
   type DayGroup,
   type SubjectGroup,
 } from '../composables/useReportHierarchy'
@@ -319,18 +320,13 @@ type ReportRow = DayGroup | SubjectGroup | RoomReportSummary
 const levelRows = computed<ReportRow[]>(() => {
   if (activeSubject.value) return activeSubject.value.rooms
   if (activeDay.value) return activeDay.value.subjects
-  return days.value
+  return newestFirst(days.value)
 })
 
 const dayLabel = (day: DayGroup): string =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(
     new Date(day.startsAt),
   )
-
-const paginatedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
 
 function goBack() {
   if (activeSubject.value) goTo(activeDay.value?.id ?? null)
@@ -568,7 +564,7 @@ onMounted(load)
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ pageTitle }}
           </CardTitle>
         </div>
@@ -609,10 +605,9 @@ onMounted(load)
           <DataTable
             mobile="cards"
             :columns="columns"
-            :data="paginatedRows"
+            :data="levelRows"
             :page="page"
             :page-size="pageSize"
-            :total-items="levelRows.length"
             :is-loading="loading"
             :item-label="itemLabel"
             @row-click="openReportRow"

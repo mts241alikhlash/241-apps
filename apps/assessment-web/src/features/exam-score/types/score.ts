@@ -4,6 +4,7 @@ export interface ExamScore {
   studentId: string
   studentName: string | null
   studentNis: string | null
+  studentGender: string | null
   subjectId: string
   gradeId: string
   classroomId: string

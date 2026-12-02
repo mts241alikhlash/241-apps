@@ -22,6 +22,12 @@ export class AcademicSettingResponseDto {
   })
   defaultPassingScore!: number
 
+  @ApiProperty({ type: String, nullable: true })
+  schoolName!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  schoolAddress!: string | null
+
   @ApiProperty({ type: String, format: 'date-time' })
   createdAt!: string
 
@@ -33,6 +39,8 @@ export class AcademicSettingResponseDto {
     dto.id = entity.id
     dto.weeklyHolidays = entity.weeklyHolidays
     dto.defaultPassingScore = entity.defaultPassingScore
+    dto.schoolName = entity.schoolName
+    dto.schoolAddress = entity.schoolAddress
     dto.createdAt = entity.createdAt.toISOString()
     dto.updatedAt = entity.updatedAt.toISOString()
     return dto

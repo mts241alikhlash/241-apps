@@ -34,32 +34,24 @@ const student = (
 })
 
 const saveManual = vi.hoisted(() => vi.fn().mockResolvedValue({}))
+const classroom = vi.hoisted(() => (id: string, level: number) => ({
+  id,
+  code: `${level}A`,
+  name: null,
+  gradeId: `g${level}`,
+  gradeName: `Kelas ${level}`,
+  gradeLevel: level,
+}))
+const fixture = vi.hoisted(() => ({
+  classrooms: [] as ReturnType<typeof classroom>[],
+}))
 
 vi.mock('../api/finalScoreApi', () => ({
   finalScoreApi: {
     saveManual,
-    getClassrooms: vi.fn().mockResolvedValue({
-      data: {
-        data: [
-          {
-            id: 'c7a',
-            code: '7A',
-            name: null,
-            gradeId: 'g7',
-            gradeName: 'Kelas 7',
-            gradeLevel: 7,
-          },
-          {
-            id: 'c8a',
-            code: '8A',
-            name: null,
-            gradeId: 'g8',
-            gradeName: 'Kelas 8',
-            gradeLevel: 8,
-          },
-        ],
-      },
-    }),
+    getClassrooms: vi.fn(() =>
+      Promise.resolve({ data: { data: fixture.classrooms } }),
+    ),
     getClassroom: vi.fn((classroomId: string) =>
       Promise.resolve({
         data: {
@@ -110,42 +102,24 @@ afterEach(() => {
 })
 
 describe('FinalScoreView', () => {
-  it('opens on subjects with the counts and averages of every class', async () => {
+  it('waits for a class when several are open', async () => {
+    fixture.classrooms = [classroom('c7a', 7), classroom('c8a', 8)]
     const { w } = await mountAt('/report-card/final-scores')
 
-    expect(rows(w)[0]).toEqual(
-      expect.arrayContaining([
-        'Matematika',
-        '2 tingkat',
-        '2 kelas',
-        '3 siswa',
-        '76,67',
-        '75',
-        '1',
-      ]),
-    )
+    expect(w.text()).toContain('Pilih tingkat dan kelas terlebih dahulu.')
   })
 
-  it('drills from a subject to its grades, classes and students', async () => {
-    const { w, router } = await mountAt('/report-card/final-scores')
+  it('picks the only class and subject and lists its students', async () => {
+    fixture.classrooms = [classroom('c7a', 7)]
+    const { w } = await mountAt('/report-card/final-scores')
 
-    await w.find('tbody tr').trigger('click')
-    await flushPromises()
-    expect(router.currentRoute.value.query).toEqual({ subject: 'mtk' })
-    expect(rows(w).map((r) => r[0])).toEqual(['VII', 'VIII'])
-
-    await router.push({
-      query: { subject: 'mtk', grade: 'g7', classroom: 'c7a' },
-    })
-    await flushPromises()
-    expect(rows(w).map((r) => r[1])).toEqual(['Siswa a', 'Siswa b'])
-    expect(w.text()).toContain('Belum')
+    const names = rows(w).map((r) => r.find((c) => c.startsWith('Siswa')))
+    expect(names).toEqual(['Siswa a', 'Siswa b'])
   })
 
   it('saves a manual final score for the whole class', async () => {
-    const { w } = await mountAt(
-      '/report-card/final-scores?subject=mtk&grade=g7&classroom=c7a',
-    )
+    fixture.classrooms = [classroom('c7a', 7)]
+    const { w } = await mountAt('/report-card/final-scores')
     await w
       .findAll('button')
       .find((b) => b.text() === 'Ubah')!

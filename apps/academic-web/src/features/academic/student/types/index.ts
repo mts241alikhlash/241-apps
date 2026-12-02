@@ -81,7 +81,19 @@ export interface StudentQueryParams {
   classroomId?: string
   status?: string
   isActive?: boolean
+  sortBy?: StudentSortBy
+  sortOrder?: 'asc' | 'desc'
 }
+
+export type StudentSortBy =
+  | 'nis'
+  | 'nisn'
+  | 'name'
+  | 'identifier'
+  | 'gender'
+  | 'grade'
+  | 'classroom'
+  | 'status'
 
 export interface StudentSavePayload {
   identifier?: string

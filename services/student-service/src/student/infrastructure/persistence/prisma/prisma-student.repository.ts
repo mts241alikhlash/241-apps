@@ -15,6 +15,7 @@ import {
   UserRef,
 } from '../../../../shared/domain/entities/reference.entity.js'
 import type { ProfileUpdateInput } from '../../../../platform/profile/domain/entities/profile.entity.js'
+import { compareStudents } from '../../../domain/entities/student-sort.js'
 import {
   IStudentRepository,
   CreateStudentResult,
@@ -182,7 +183,14 @@ export class PrismaStudentRepository extends IStudentRepository {
   async findAll(
     query: StudentQueryInput,
   ): Promise<PaginatedResult<StudentWithDetails>> {
-    const { page = 1, limit = 10, search, isActive } = query
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      isActive,
+      sortBy,
+      sortOrder = 'asc',
+    } = query
 
     const rows = await this.prisma.student.findMany({
       where: buildStudentListWhere(query),
@@ -191,10 +199,14 @@ export class PrismaStudentRepository extends IStudentRepository {
 
     const withUser = await this.attachUserRefs(rows)
     const filtered = this.filterRows(withUser, search, isActive)
-    filtered.sort((a, b) => {
-      const gradeDiff = (a.grade?.level ?? 0) - (b.grade?.level ?? 0)
-      return gradeDiff !== 0 ? gradeDiff : this.byName(a, b)
-    })
+    filtered.sort(
+      sortBy
+        ? compareStudents(sortBy, sortOrder)
+        : (a, b) => {
+            const gradeDiff = (a.grade?.level ?? 0) - (b.grade?.level ?? 0)
+            return gradeDiff !== 0 ? gradeDiff : this.byName(a, b)
+          },
+    )
 
     const skip = (page - 1) * limit
     return {

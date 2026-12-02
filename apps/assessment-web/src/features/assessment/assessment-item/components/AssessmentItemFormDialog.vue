@@ -28,6 +28,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { FormControl, FloatingField } from '@mts241alikhlash/ui/form'
+import { DatePicker } from '@mts241alikhlash/ui'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { AlertCircle, AlertTriangle, Loader2 } from '@lucide/vue'
 
@@ -387,7 +388,24 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
             </div>
           </FloatingField>
 
-          <div class="grid gap-4 sm:grid-cols-2">
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <FloatingField
+              v-slot="{ value, handleChange }"
+              name="assessmentDate"
+              label="Tanggal"
+            >
+              <div class="content-start">
+                <FormControl>
+                  <DatePicker
+                    :model-value="value ?? ''"
+                    allow-future-dates
+                    placeholder="Pilih tanggal"
+                    @update:model-value="handleChange"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
+
             <FloatingField
               v-slot="{ value, handleChange }"
               name="weight"
@@ -422,33 +440,33 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
                 </FormControl>
               </div>
             </FloatingField>
-          </div>
 
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="kktp"
-            label="Nilai Batas Ketercapaian (KKTP)"
-          >
-            <div class="content-start">
-              <FormControl>
-                <Input
-                  type="number"
-                  min="0"
-                  max="100"
-                  step="1"
-                  :model-value="value ?? ''"
-                  @update:model-value="
-                    (v) =>
-                      handleChange(
-                        v === '' || v === null || v === undefined
-                          ? null
-                          : Number(v),
-                      )
-                  "
-                />
-              </FormControl>
-            </div>
-          </FloatingField>
+            <FloatingField
+              v-slot="{ value, handleChange }"
+              name="kktp"
+              label="Nilai Batas Ketercapaian (KKTP)"
+            >
+              <div class="content-start">
+                <FormControl>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="1"
+                    :model-value="value ?? ''"
+                    @update:model-value="
+                      (v) =>
+                        handleChange(
+                          v === '' || v === null || v === undefined
+                            ? null
+                            : Number(v),
+                        )
+                    "
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
+          </div>
 
           <Alert
             v-if="itemForm.formError.value"

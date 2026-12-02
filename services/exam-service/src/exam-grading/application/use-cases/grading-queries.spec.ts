@@ -338,6 +338,42 @@ describe('grading queries', () => {
 
       expect(page.total).toBe(0)
     })
+
+    it('lists the sessions of its makeups with the rest and marks them', async () => {
+      const w = build()
+      const { schedule, questionIds } = await paperWithManual(w)
+      submitted(w, schedule, { [questionIds[1]]: { text: 'jawab' } })
+      const makeup = await w.schedules.createMakeup({
+        packageId: schedule.packageId!,
+        classroomId: schedule.classroomId,
+        semesterId: schedule.semesterId,
+        startsAt: new Date(schedule.endsAt.getTime() + 3_600_000),
+        endsAt: new Date(schedule.endsAt.getTime() + 7_200_000),
+        durationMinutes: 30,
+        type: schedule.type,
+        createdById: 'someone',
+        makeupOfId: schedule.id,
+        participants: [{ studentId: 'st1', reason: 'SICK', note: null }],
+      })
+      w.sessions.sessions.set('mk-1', {
+        ...w.sessions.sessions.get('ses-1')!,
+        id: 'mk-1',
+        scheduleId: makeup!.id,
+        studentId: 'st1',
+        startedAt: new Date(schedule.endsAt.getTime() + 3_700_000),
+      })
+
+      const page = await listSessions(w).execute(TEACHER, schedule.id, {
+        page: 1,
+        limit: 10,
+      })
+
+      expect(page.total).toBe(2)
+      expect(page.data.map((row) => [row.sessionId, row.makeup])).toEqual([
+        ['ses-1', false],
+        ['mk-1', true],
+      ])
+    })
   })
 
   describe('one session', () => {

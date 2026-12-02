@@ -71,7 +71,7 @@ const content = computed({
         standard
         class="px-2"
       >
-        <CardTitle>Soal</CardTitle>
+        <CardTitle size="md">Soal</CardTitle>
         <div
           v-if="$slots['soal-actions']"
           class="flex min-w-0 flex-wrap items-center gap-2"
@@ -94,7 +94,7 @@ const content = computed({
         standard
         class="px-2"
       >
-        <CardTitle>Jawaban</CardTitle>
+        <CardTitle size="md">Jawaban</CardTitle>
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <slot name="answer-actions" />
           <Button

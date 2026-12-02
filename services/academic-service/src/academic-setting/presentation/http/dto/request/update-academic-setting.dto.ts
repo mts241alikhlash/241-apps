@@ -6,8 +6,11 @@ import {
   IsArray,
   IsInt,
   IsOptional,
+  IsString,
   Max,
+  MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator'
 
 import {
@@ -53,4 +56,29 @@ export class UpdateAcademicSettingDto {
   @Max(PASSING_SCORE_MAX)
   @Type(() => Number)
   defaultPassingScore?: number
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 150,
+    description: 'School name printed on documents; null or blank clears it.',
+  })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(150)
+  schoolName?: string | null
+
+  @ApiPropertyOptional({
+    type: String,
+    nullable: true,
+    maxLength: 400,
+    description:
+      'School address printed on documents, one line per row; null or blank clears it.',
+  })
+  @IsOptional()
+  @ValidateIf((_, value) => value !== null)
+  @IsString()
+  @MaxLength(400)
+  schoolAddress?: string | null
 }

@@ -202,12 +202,6 @@ const levelRows = computed<Row[]>(() => {
   )
 })
 
-const paginatedRows = computed(() => {
-  if (activeEvent.value) return levelRows.value
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const pageTitle = computed(() => {
   if (activeRoom.value)
     return `${activeRoom.value.code} · ${activeRoom.value.name}`
@@ -657,7 +651,7 @@ void loadEvents()
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle size="lg">{{ pageTitle }}</CardTitle>
         </div>
         <div
           v-if="activeEvent"
@@ -719,10 +713,9 @@ void loadEvents()
             class="print:hidden"
             mobile="cards"
             :columns="columns"
-            :data="paginatedRows"
+            :data="levelRows"
             :page="page"
             :page-size="pageSize"
-            :total-items="levelRows.length"
             :is-loading="loading"
             :item-label="itemLabel"
             :hide-pagination="activeEvent !== null"

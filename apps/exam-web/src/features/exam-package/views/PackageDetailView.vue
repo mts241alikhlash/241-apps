@@ -120,9 +120,11 @@ onMounted(async () => {
             label="Kembali ke Paket Soal"
             @click="router.push('/exam/packages')"
           />
-          <CardTitle class="truncate font-semibold">{{
-            pkg?.title ?? 'Paket Soal'
-          }}</CardTitle>
+          <CardTitle
+            size="lg"
+            class="truncate"
+            >{{ pkg?.title ?? 'Paket Soal' }}</CardTitle
+          >
         </div>
         <div
           v-if="pkg && canEdit"

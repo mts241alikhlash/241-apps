@@ -59,9 +59,7 @@ const {
   positionCategories,
   loading,
   filters,
-  totalEmployees,
   currentPage,
-  pageSize,
   isSaving,
   formError,
   fetchEmployees,
@@ -70,8 +68,6 @@ const {
   savePosition,
   deletePosition,
   deleteEmployee,
-  setPage,
-  setPageSize,
 } = useEmployee()
 
 const {
@@ -361,12 +357,7 @@ onMounted(() => {
             :columns="tableColumns"
             :data="employees"
             :is-loading="loading"
-            :total-items="totalEmployees"
-            :page="currentPage"
-            :page-size="pageSize"
             item-label="guru"
-            @update:page="setPage"
-            @update:page-size="setPageSize"
           >
             <template #header-right>
               <SearchInput

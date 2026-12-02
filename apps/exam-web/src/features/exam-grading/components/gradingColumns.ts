@@ -4,7 +4,7 @@ import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { UserRoundPlus, Users } from '@lucide/vue'
+import { Users } from '@lucide/vue'
 import {
   examTypeLabel,
   sessionStatusLabel,
@@ -20,16 +20,13 @@ const typeText = (row: GradingSchedule) =>
   row.kind === 'MAKEUP'
     ? `${examTypeLabel(row.type)} · Susulan`
     : examTypeLabel(row.type)
-const exitText = (row: GradingSessionRow) =>
-  row.violationCount > 0 ? `${row.violationCount}×` : '-'
+const makeupText = (row: GradingSessionRow) => (row.makeup ? 'Susulan' : '-')
 const classroomText = (row: GradingSchedule) => row.classroomName ?? '-'
 
 export function buildGradingScheduleColumns(options: {
   subjectName?: (schedule: GradingSchedule) => string
   onOpen: (schedule: GradingSchedule) => void
-  canMakeup?: (schedule: GradingSchedule) => boolean
   canParticipants?: boolean
-  onMakeup?: (schedule: GradingSchedule) => void
   onParticipants?: (schedule: GradingSchedule) => void
 }): ColumnDef<GradingSchedule>[] {
   return [
@@ -50,6 +47,7 @@ export function buildGradingScheduleColumns(options: {
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: GradingSchedule) =>
@@ -62,6 +60,7 @@ export function buildGradingScheduleColumns(options: {
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: classroomText,
@@ -75,6 +74,7 @@ export function buildGradingScheduleColumns(options: {
         align: 'center',
         mobileLabel: 'Tanggal',
         mobileValue: (row: GradingSchedule) => formatDay(row.startsAt),
+        sortValue: (row: GradingSchedule) => row.startsAt,
       },
       cell: ({ row }) => formatDay(row.original.startsAt),
     },
@@ -85,6 +85,7 @@ export function buildGradingScheduleColumns(options: {
         align: 'center',
         mobileLabel: 'Jam Mulai',
         mobileValue: (row: GradingSchedule) => formatTime(row.startsAt),
+        sortValue: (row: GradingSchedule) => row.startsAt,
       },
       cell: ({ row }) => formatTime(row.original.startsAt),
     },
@@ -95,6 +96,7 @@ export function buildGradingScheduleColumns(options: {
         align: 'center',
         mobileLabel: 'Jam Selesai',
         mobileValue: (row: GradingSchedule) => formatTime(row.endsAt),
+        sortValue: (row: GradingSchedule) => row.endsAt,
       },
       cell: ({ row }) => formatTime(row.original.endsAt),
     },
@@ -143,17 +145,6 @@ export function buildGradingScheduleColumns(options: {
       meta: { align: 'center' },
       cell: ({ row }) => {
         const items = []
-        if (
-          row.original.kind === 'REGULAR' &&
-          row.original.packageId !== null &&
-          options.canMakeup?.(row.original)
-        ) {
-          items.push({
-            label: 'Susulan',
-            icon: UserRoundPlus,
-            onClick: () => options.onMakeup?.(row.original),
-          })
-        }
         if (options.canParticipants && row.original.kind === 'MAKEUP') {
           items.push({
             label: 'Peserta',
@@ -203,14 +194,14 @@ export function buildGradingSessionColumns(options: {
       cell: ({ row }) => studentText(row.original),
     },
     {
-      id: 'exits',
-      header: 'Keluar',
+      id: 'makeup',
+      header: 'Susulan',
       meta: {
         align: 'center',
-        mobileLabel: 'Keluar',
-        mobileValue: exitText,
+        mobileLabel: 'Susulan',
+        mobileValue: makeupText,
       },
-      cell: ({ row }) => exitText(row.original),
+      cell: ({ row }) => makeupText(row.original),
     },
     {
       id: 'score',

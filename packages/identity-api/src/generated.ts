@@ -1845,6 +1845,8 @@ export interface components {
             nik: string;
             /** @example 081234567890 */
             phone: string | null;
+            /** @example Islam */
+            religionName: string | null;
             /** @example 9a9e3ee8-4a56-4c74-a029-798dfb0a3909 */
             userId: string;
         };

@@ -12,6 +12,7 @@ const schedule: GradingSchedule = {
   packageId: 'p1',
   durationMinutes: 90,
   kind: 'REGULAR',
+  makeupOfId: null,
   subjectId: 'sub',
   classroomId: 'c1',
   classroomName: 'VII A',
@@ -40,6 +41,7 @@ const session = (
   awaitingGrading: true,
   violationCount: 0,
   publication: null,
+  makeup: false,
   ...overrides,
 })
 
@@ -88,26 +90,17 @@ describe('grading columns', () => {
             .items ?? []
         ).map((item) => item.label)
 
-      expect(labels({ canMakeup: () => true }, schedule)).toEqual(['Susulan'])
-      expect(labels({ canMakeup: () => false }, schedule)).toEqual([])
-      expect(labels({ canMakeup: () => true }, makeup)).toEqual([])
       expect(labels({ canParticipants: true }, makeup)).toEqual(['Peserta'])
       expect(labels({ canParticipants: true }, schedule)).toEqual([])
-      expect(
-        labels({ canMakeup: () => true }, { ...schedule, packageId: null }),
-      ).toEqual([])
     })
 
     it('calls the handlers with the row, and still opens the exam', () => {
-      const onMakeup = vi.fn()
       const onParticipants = vi.fn()
       const onOpen = vi.fn()
       const props = (row: GradingSchedule) =>
         actions(
           {
-            canMakeup: () => true,
             canParticipants: true,
-            onMakeup,
             onParticipants,
             onOpen,
           },
@@ -117,11 +110,9 @@ describe('grading columns', () => {
           onView: () => void
         }
 
-      props(schedule).items[0].onClick()
       props(makeup).items[0].onClick()
       props(schedule).onView()
 
-      expect(onMakeup).toHaveBeenCalledWith(schedule)
       expect(onParticipants).toHaveBeenCalledWith(makeup)
       expect(onOpen).toHaveBeenCalledWith(schedule)
     })
@@ -180,17 +171,18 @@ describe('grading columns', () => {
     expect(text('status', session())).toBe('Menunggu penilaian')
   })
 
-  it('says how often the student left the exam', () => {
+  it('marks the sessions of a makeup in a Susulan column instead of counting exits', () => {
     const built = buildGradingSessionColumns({ onOpen: vi.fn() })
     const text = (row: GradingSessionRow) =>
       (
-        built.find((column) => column.id === 'exits')!.meta as {
+        built.find((column) => column.id === 'makeup')!.meta as {
           mobileValue: (value: GradingSessionRow) => string
         }
       ).mobileValue(row)
 
+    expect(built.some((column) => column.id === 'exits')).toBe(false)
     expect(text(session())).toBe('-')
-    expect(text(session({ violationCount: 4 }))).toBe('4×')
+    expect(text(session({ makeup: true }))).toBe('Susulan')
   })
 
   it('shows the participant number and the name in separate columns, without the nis', () => {

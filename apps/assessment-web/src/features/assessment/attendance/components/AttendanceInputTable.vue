@@ -150,7 +150,7 @@ const tableData = computed(() => {
         @click="statusFilter = chip.key"
       >
         {{ chip.label }}
-        <span class="tabular-nums">{{ chip.count }}</span>
+        <span>{{ chip.count }}</span>
       </Button>
     </div>
 

@@ -48,6 +48,10 @@ const teacherAssignments = (
         ids.map((id) => ({ id, code: id.toUpperCase(), name: `Kelas ${id}` })),
       ),
   },
+  enrollments: {
+    listByIds: (ids: string[]) =>
+      Promise.resolve(ids.map((id) => ({ id, studentGender: 'FEMALE' }))),
+  },
 })
 
 const noSync = {
@@ -104,6 +108,7 @@ describe('exam scores', () => {
           repo,
           lookups.employees,
           lookups.academic as never,
+          lookups.enrollments as never,
         ),
       }
     }
@@ -197,6 +202,24 @@ describe('exam scores', () => {
         limit: 10,
       })
       expect(degraded.data[0].classroomName).toBeNull()
+    })
+
+    it('labels rows with the student gender and survives a failing enrollment lookup', async () => {
+      const { useCase, lookups } = await build([
+        { subjectId: 'math', classroomId: '7a' },
+      ])
+      const ok = await useCase.execute(reader(['exam-scores.read']), {
+        page: 1,
+        limit: 10,
+      })
+      expect(ok.data[0].studentGender).toBe('FEMALE')
+
+      lookups.enrollments.listByIds = () => Promise.reject(new Error('down'))
+      const degraded = await useCase.execute(reader(['exam-scores.read']), {
+        page: 1,
+        limit: 10,
+      })
+      expect(degraded.data[0].studentGender).toBeNull()
     })
   })
 })

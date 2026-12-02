@@ -15,6 +15,8 @@ export const academicSettingService = {
       if (!setting) return
       store.weeklyHolidays = setting.weeklyHolidays ?? []
       store.defaultPassingScore = setting.defaultPassingScore
+      store.schoolName = setting.schoolName ?? null
+      store.schoolAddress = setting.schoolAddress ?? null
     } catch (error: unknown) {
       store.loadError = getIndonesianErrorMessage(
         error,
@@ -35,6 +37,8 @@ export const academicSettingService = {
       store.weeklyHolidays = saved?.weeklyHolidays ?? payload.weeklyHolidays
       store.defaultPassingScore =
         saved?.defaultPassingScore ?? payload.defaultPassingScore
+      store.schoolName = saved ? saved.schoolName : payload.schoolName
+      store.schoolAddress = saved ? saved.schoolAddress : payload.schoolAddress
       toast.success('Pengaturan akademik berhasil disimpan.')
       return { success: true }
     } catch (error: unknown) {

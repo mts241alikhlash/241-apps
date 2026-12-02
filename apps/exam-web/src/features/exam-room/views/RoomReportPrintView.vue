@@ -76,7 +76,7 @@ onMounted(load)
               label="Kembali"
               @click="goBack"
             />
-            <CardTitle class="font-semibold">Cetak Berita Acara</CardTitle>
+            <CardTitle size="lg">Cetak Berita Acara</CardTitle>
           </div>
           <Button
             :disabled="loading || report === null"

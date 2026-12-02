@@ -1,8 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { RaporData, RaporSummary } from '../types'
-import type { Classroom } from '@/features/lookup/classroom'
-import type { Semester } from '@/features/lookup/semester'
 
 export const useRaporStore = defineStore('rapor', () => {
   const rapors = ref<RaporData[]>([])
@@ -12,11 +10,8 @@ export const useRaporStore = defineStore('rapor', () => {
   const pageSize = ref(10)
   const loading = ref(false)
   const isSaving = ref(false)
-  const isGenerating = ref(false)
+  const isPublishing = ref(false)
   const formError = ref<string | null>(null)
-
-  const classrooms = ref<Classroom[]>([])
-  const semesters = ref<Semester[]>([])
 
   const selectedClassroomId = ref<string | null>(null)
   const selectedClassroomIds = ref<string[] | null>(null)
@@ -30,10 +25,8 @@ export const useRaporStore = defineStore('rapor', () => {
     pageSize,
     loading,
     isSaving,
-    isGenerating,
+    isPublishing,
     formError,
-    classrooms,
-    semesters,
     selectedClassroomId,
     selectedClassroomIds,
     selectedSemesterId,

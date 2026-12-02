@@ -13,6 +13,8 @@ export interface AcademicSettingProps {
   id: string
   weeklyHolidays: number[]
   defaultPassingScore: number
+  schoolName: string | null
+  schoolAddress: string | null
   createdAt: Date
   updatedAt: Date
 }
@@ -21,6 +23,8 @@ export class AcademicSetting {
   readonly id: string
   readonly weeklyHolidays: number[]
   readonly defaultPassingScore: number
+  readonly schoolName: string | null
+  readonly schoolAddress: string | null
   readonly createdAt: Date
   readonly updatedAt: Date
 
@@ -28,6 +32,8 @@ export class AcademicSetting {
     this.id = props.id
     this.weeklyHolidays = props.weeklyHolidays
     this.defaultPassingScore = props.defaultPassingScore
+    this.schoolName = props.schoolName
+    this.schoolAddress = props.schoolAddress
     this.createdAt = props.createdAt
     this.updatedAt = props.updatedAt
   }
@@ -39,6 +45,8 @@ export class AcademicSetting {
   withUpdate(input: {
     weeklyHolidays?: number[]
     defaultPassingScore?: number
+    schoolName?: string | null
+    schoolAddress?: string | null
   }): AcademicSetting {
     const weeklyHolidays = input.weeklyHolidays ?? this.weeklyHolidays
     const defaultPassingScore =
@@ -53,7 +61,20 @@ export class AcademicSetting {
       updatedAt: this.updatedAt,
       weeklyHolidays,
       defaultPassingScore,
+      schoolName: AcademicSetting.blankToNull(
+        input.schoolName === undefined ? this.schoolName : input.schoolName,
+      ),
+      schoolAddress: AcademicSetting.blankToNull(
+        input.schoolAddress === undefined
+          ? this.schoolAddress
+          : input.schoolAddress,
+      ),
     })
+  }
+
+  private static blankToNull(value: string | null): string | null {
+    const trimmed = value?.trim()
+    return trimmed ? trimmed : null
   }
 
   private static validateWeeklyHolidays(weeklyHolidays: number[]): void {

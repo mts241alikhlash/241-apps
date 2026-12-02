@@ -314,7 +314,7 @@ onMounted(() => void load())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Kehadiran Saya</CardTitle>
+        <CardTitle size="lg">Kehadiran Saya</CardTitle>
       </CardHeader>
 
       <CardContent
@@ -330,7 +330,7 @@ onMounted(() => void load())
           >
             <dt class="text-control text-muted-foreground">{{ item.label }}</dt>
             <dd
-              class="font-medium tabular-nums"
+              class="font-medium"
               :class="item.color"
             >
               {{ item.value }}
@@ -453,7 +453,7 @@ onMounted(() => void load())
             >
               <div class="flex items-center justify-between">
                 <span
-                  class="text-control font-medium inline-flex size-6 items-center justify-center rounded-full tabular-nums"
+                  class="text-control font-medium inline-flex size-6 items-center justify-center rounded-full"
                   :class="[
                     day.isToday
                       ? 'bg-primary text-primary-foreground font-semibold'
@@ -469,7 +469,7 @@ onMounted(() => void load())
 
                 <span
                   v-if="day.attendances.length > 1"
-                  class="text-xs text-muted-foreground tabular-nums"
+                  class="text-xs text-muted-foreground"
                 >
                   {{ day.attendances.length }} sesi
                 </span>

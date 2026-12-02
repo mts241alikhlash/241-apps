@@ -26,6 +26,7 @@ export interface GradingSessionRow {
   awaitingGrading: boolean
   violationCount: number
   publication: 'PENDING' | 'SENT' | null
+  makeup: boolean
 }
 
 @Injectable()
@@ -56,8 +57,12 @@ export class ListGradingSessionsUseCase {
       throw new NotFoundException('Jadwal tidak ditemukan')
     }
 
-    const page = await this.sessions.findPageBySchedule(
-      scheduleId,
+    const makeups =
+      schedule.kind === 'REGULAR'
+        ? await this.schedules.findMakeupsOf(scheduleId)
+        : []
+    const page = await this.sessions.findPageBySchedules(
+      [scheduleId, ...makeups.map((makeup) => makeup.id)],
       query.page,
       query.limit,
       query.status,
@@ -85,6 +90,7 @@ export class ListGradingSessionsUseCase {
         awaitingGrading: row.status === 'SUBMITTED' || row.status === 'EXPIRED',
         violationCount: row.violationCount,
         publication: publications.get(row.id) ?? null,
+        makeup: row.scheduleId !== scheduleId,
       })),
     }
   }

@@ -72,6 +72,7 @@ export function buildSeatColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: SeatedStudent) => gradeText(row.gradeName),
@@ -82,6 +83,7 @@ export function buildSeatColumns(
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: (row: SeatedStudent) => row.className ?? '-',

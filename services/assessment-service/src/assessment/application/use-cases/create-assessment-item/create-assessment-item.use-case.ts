@@ -73,6 +73,7 @@ export class CreateAssessmentItemUseCase {
       maxScore: input.maxScore,
       material: input.material,
       kktp: input.kktp,
+      assessmentDate: input.assessmentDate,
     })
   }
 }

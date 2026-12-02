@@ -5,6 +5,7 @@ export interface ScoredAssessment {
   itemWeight: number
   maxScore: number
   score: number
+  material?: string | null
 }
 
 export interface SubjectGradeInput {
@@ -28,6 +29,7 @@ export interface SubjectGradeRow {
   predicate: string
   description: string
   isComplete: boolean
+  competency: string | null
 }
 
 const PREDICATE_DESCRIPTIONS = {
@@ -117,6 +119,36 @@ export function calculateSubjectScore(input: SubjectGradeInput): number | null {
   return totalWeight > 0 ? weighted / totalWeight : null
 }
 
+const MASTERY_BANDS: [number, string][] = [
+  [80, 'sangat baik'],
+  [70, 'baik'],
+  [60, 'cukup'],
+]
+
+function masteryLabel(score: number): string {
+  return MASTERY_BANDS.find(([min]) => score >= min)?.[1] ?? 'perlu bimbingan'
+}
+
+function competencyText(
+  subject: SubjectGradeInput,
+  scoreValue: number,
+): string | null {
+  const rated = subject.assessments
+    .filter((a) => a.material?.trim() && a.maxScore > 0)
+    .map((a) => ({
+      text: a.material!.trim(),
+      percent: (a.score / a.maxScore) * 100,
+    }))
+    .sort((a, b) => b.percent - a.percent)
+  if (rated.length === 0) return null
+  const best = rated[0]
+  const worst = rated[rated.length - 1]
+  const head = `Menunjukkan penguasaan yang ${masteryLabel(scoreValue)} dalam ${best.text}`
+  return worst.text !== best.text && worst.percent < subject.passingScore
+    ? `${head}, perlu ditingkatkan dalam ${worst.text}`
+    : head
+}
+
 export function calculateSubjectGrades(
   subjects: SubjectGradeInput[],
 ): SubjectGradeRow[] {
@@ -143,6 +175,7 @@ export function calculateSubjectGrades(
       predicate,
       description: PREDICATE_DESCRIPTIONS[predicate],
       isComplete,
+      competency: competencyText(subject, scoreValue),
     })
   }
 

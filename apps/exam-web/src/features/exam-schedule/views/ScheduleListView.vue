@@ -69,7 +69,7 @@ const { category, sectionPrefix } = useRouteCategory()
 const route = useRoute()
 const { subjectOf } = usePackageSubjects()
 const subjectName = (schedule: ExamSchedule) =>
-  subjectOf(schedule.packageId, schedule.packageTitle)
+  subjectOf(schedule.packageId, schedule.packageTitle, schedule.subjectId)
 
 const status = ref('ALL')
 const page = ref(1)
@@ -347,6 +347,7 @@ const dayColumns: ColumnDef<DayGroup>[] = [
     meta: {
       mobile: 'title',
       mobileValue: (row: DayGroup) => fullDate(row.startsAt),
+      sortValue: (row: DayGroup) => row.startsAt,
     },
     cell: ({ row }) => fullDate(row.original.startsAt),
   },
@@ -357,6 +358,7 @@ const dayColumns: ColumnDef<DayGroup>[] = [
       align: 'center',
       mobileLabel: 'Jam Mulai',
       mobileValue: (row: DayGroup) => clock(row.startsAt),
+      sortValue: (row: DayGroup) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -367,6 +369,7 @@ const dayColumns: ColumnDef<DayGroup>[] = [
       align: 'center',
       mobileLabel: 'Jam Selesai',
       mobileValue: (row: DayGroup) => clock(row.endsAt),
+      sortValue: (row: DayGroup) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },
@@ -470,7 +473,7 @@ const columns = computed(
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ levelTitle }}</CardTitle>
+          <CardTitle size="lg">{{ levelTitle }}</CardTitle>
         </div>
         <Button
           v-if="hasPermission('exam-schedules.manage') && canWriteInCategory"

@@ -4,12 +4,18 @@ import { Transform } from 'class-transformer'
 import {
   IsBoolean,
   IsEnum,
+  IsIn,
   IsOptional,
   IsString,
   IsUUID,
 } from 'class-validator'
 import { PaginationQueryDto } from '@mts241alikhlash/nest-core/dto'
 import { toBooleanFromTransform } from '@mts241alikhlash/nest-core/validators'
+import {
+  STUDENT_SORT_KEYS,
+  type StudentSortKey,
+  type StudentSortOrder,
+} from '../../../../domain/entities/student-sort.js'
 
 export class StudentQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ description: 'Search by name, NIS, or NISN' })
@@ -49,4 +55,17 @@ export class StudentQueryDto extends PaginationQueryDto {
   @Transform(toBooleanFromTransform)
   @IsBoolean()
   isActive?: boolean
+
+  @ApiPropertyOptional({
+    enum: STUDENT_SORT_KEYS,
+    description: 'Column to sort by; grade sorts by level',
+  })
+  @IsOptional()
+  @IsIn(STUDENT_SORT_KEYS)
+  sortBy?: StudentSortKey
+
+  @ApiPropertyOptional({ enum: ['asc', 'desc'], default: 'asc' })
+  @IsOptional()
+  @IsIn(['asc', 'desc'])
+  sortOrder?: StudentSortOrder
 }

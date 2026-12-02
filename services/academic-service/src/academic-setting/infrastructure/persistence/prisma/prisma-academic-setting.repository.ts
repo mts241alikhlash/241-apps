@@ -11,6 +11,8 @@ const ACADEMIC_SETTING_SELECT = {
   id: true,
   weeklyHolidays: true,
   defaultPassingScore: true,
+  schoolName: true,
+  schoolAddress: true,
   createdAt: true,
   updatedAt: true,
 } satisfies Prisma.AcademicSettingSelect
@@ -40,6 +42,12 @@ export class PrismaAcademicSettingRepository extends IAcademicSettingRepository 
         }),
         ...(input.defaultPassingScore !== undefined && {
           defaultPassingScore: input.defaultPassingScore,
+        }),
+        ...(input.schoolName !== undefined && {
+          schoolName: input.schoolName,
+        }),
+        ...(input.schoolAddress !== undefined && {
+          schoolAddress: input.schoolAddress,
         }),
       },
       select: ACADEMIC_SETTING_SELECT,

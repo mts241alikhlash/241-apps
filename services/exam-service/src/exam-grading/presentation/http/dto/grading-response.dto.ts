@@ -35,6 +35,8 @@ export class GradingScheduleDto {
   packageId!: string | null
   @ApiProperty() durationMinutes!: number
   @ApiProperty({ enum: EXAM_SCHEDULE_KINDS }) kind!: ExamScheduleKind
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  makeupOfId!: string | null
   @ApiProperty({ format: 'date-time' }) startsAt!: string
   @ApiProperty({ format: 'date-time' }) endsAt!: string
   @ApiProperty() sessions!: number
@@ -57,6 +59,7 @@ export class GradingScheduleDto {
     dto.packageId = domain.packageId
     dto.durationMinutes = domain.durationMinutes
     dto.kind = domain.kind
+    dto.makeupOfId = domain.makeupOfId
     dto.startsAt = domain.startsAt.toISOString()
     dto.endsAt = domain.endsAt.toISOString()
     dto.sessions = domain.sessions
@@ -100,6 +103,10 @@ export class GradingSessionRowDto {
   @ApiProperty() violationCount!: number
   @ApiProperty({ type: String, enum: ['PENDING', 'SENT'], nullable: true })
   publication!: 'PENDING' | 'SENT' | null
+  @ApiProperty({
+    description: 'True when the session belongs to a makeup of this exam',
+  })
+  makeup!: boolean
 
   static fromDomain(domain: GradingSessionRow): GradingSessionRowDto {
     const dto = new GradingSessionRowDto()
@@ -115,6 +122,7 @@ export class GradingSessionRowDto {
     dto.awaitingGrading = domain.awaitingGrading
     dto.violationCount = domain.violationCount
     dto.publication = domain.publication
+    dto.makeup = domain.makeup
     return dto
   }
 }

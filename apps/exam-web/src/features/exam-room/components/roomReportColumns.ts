@@ -144,6 +144,7 @@ export function buildSubjectColumns(
       meta: {
         align: 'center',
         mobileValue: (row: SubjectGroup) => clock(row.startsAt),
+        sortValue: (row: SubjectGroup) => row.startsAt,
       },
       cell: ({ row }) => h('span', clock(row.original.startsAt)),
     },
@@ -153,6 +154,7 @@ export function buildSubjectColumns(
       meta: {
         align: 'center',
         mobileValue: (row: SubjectGroup) => clock(row.endsAt),
+        sortValue: (row: SubjectGroup) => row.endsAt,
       },
       cell: ({ row }) => h('span', clock(row.original.endsAt)),
     },

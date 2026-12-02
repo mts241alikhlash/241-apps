@@ -21,7 +21,7 @@ describe('default roles', () => {
     const codes = DEFAULT_ROLES.map((role) => role.code)
     expect(codes).toContain('EXAM_ADMIN')
     expect(codes).not.toContain('ASSESSMENT_ADMIN')
-    expect(DEFAULT_ROLES.filter((role) => !role.structural)).toHaveLength(25)
+    expect(DEFAULT_ROLES.filter((role) => !role.structural)).toHaveLength(27)
     expect(
       DEFAULT_ROLES.filter((role) => role.structural)
         .map((role) => role.code)

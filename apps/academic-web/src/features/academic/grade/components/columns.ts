@@ -10,7 +10,7 @@ export const createGradeColumns = (
   {
     id: 'level',
     header: 'Tingkat',
-    meta: { align: 'center' },
+    meta: { sortKind: 'grade', align: 'center' },
     cell: ({ row }) => row.original.level,
     accessorKey: 'level',
   },

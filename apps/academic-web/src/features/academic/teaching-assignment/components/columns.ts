@@ -26,11 +26,13 @@ export const createTeachingAssignmentColumns = (
   {
     id: 'grade',
     header: 'Tingkat',
+    meta: { sortKind: 'grade' },
     cell: ({ row }) => gradeText(row.original.classroom?.grade?.name),
   },
   {
     id: 'classroom',
     header: 'Kelas',
+    meta: { sortKind: 'grade' },
     cell: ({ row }) => row.original.classroom?.name ?? '-',
   },
   {
