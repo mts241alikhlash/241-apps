@@ -13,9 +13,22 @@ export class HomeroomExtracurricularResponseDto {
 export class HomeroomAchievementResponseDto {
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: String }) note!: string
+  @ApiProperty({ type: String, nullable: true }) level!: string | null
+  @ApiProperty({ type: String, nullable: true }) rank!: string | null
+  @ApiProperty({ type: String, nullable: true }) field!: string | null
+}
+
+export class HomeroomCocurricularResponseDto {
+  @ApiProperty({ type: String }) dimension!: string
+  @ApiProperty({ type: String }) level!: string
+  @ApiProperty({ type: String }) predicate!: string
+  @ApiProperty({ type: String }) description!: string
 }
 
 export class HomeroomStudentResponseDto {
+  @ApiProperty({ type: () => [HomeroomCocurricularResponseDto] })
+  cocurriculars!: HomeroomCocurricularResponseDto[]
+
   @ApiProperty({ type: () => [HomeroomAchievementResponseDto] })
   achievements!: HomeroomAchievementResponseDto[]
 
@@ -23,6 +36,14 @@ export class HomeroomStudentResponseDto {
   @ApiPropertyOptional({ type: String, nullable: true }) studentName!:
     string | null
   @ApiPropertyOptional({ type: String, nullable: true }) studentNis!:
+    string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) studentNisn!:
+    string | null
+  @ApiPropertyOptional({ enum: ['MALE', 'FEMALE'], nullable: true })
+  gender!: 'MALE' | 'FEMALE' | null
+  @ApiPropertyOptional({ type: String, nullable: true }) birthPlace!:
+    string | null
+  @ApiPropertyOptional({ type: String, nullable: true }) birthDate!:
     string | null
   @ApiProperty({ type: () => [HomeroomExtracurricularResponseDto] })
   extracurriculars!: HomeroomExtracurricularResponseDto[]
@@ -38,8 +59,6 @@ export class HomeroomStudentResponseDto {
   @ApiProperty({ type: String, nullable: true }) homeroomNote!: string | null
   @ApiPropertyOptional({ type: String, nullable: true }) cocurricularNote?:
     string | null
-  @ApiPropertyOptional({ type: String, nullable: true }) parentNote?:
-    string | null
   @ApiProperty({ type: String, nullable: true }) promotionStatus!: string | null
   @ApiProperty({ type: String, nullable: true }) promotionTarget!: string | null
 
@@ -50,7 +69,12 @@ export class HomeroomStudentResponseDto {
     dto.enrollmentId = domain.enrollmentId
     dto.studentName = domain.studentName
     dto.studentNis = domain.studentNis
+    dto.studentNisn = domain.studentNisn
+    dto.gender = domain.gender
+    dto.birthPlace = domain.birthPlace
+    dto.birthDate = domain.birthDate
     dto.achievements = domain.achievements.map((item) => ({ ...item }))
+    dto.cocurriculars = domain.cocurriculars.map((item) => ({ ...item }))
     dto.extracurriculars = domain.extracurriculars.map((item) => ({ ...item }))
     dto.worshipConduct = domain.worshipConduct
     dto.moralConduct = domain.moralConduct
@@ -63,7 +87,6 @@ export class HomeroomStudentResponseDto {
     dto.absentDays = domain.absentDays
     dto.homeroomNote = domain.homeroomNote
     dto.cocurricularNote = domain.cocurricularNote ?? null
-    dto.parentNote = domain.parentNote ?? null
     dto.promotionStatus = domain.promotionStatus
     dto.promotionTarget = domain.promotionTarget
     return dto
@@ -74,6 +97,7 @@ export class HomeroomDataResponseDto {
   @ApiProperty({ type: String }) classroomId!: string
   @ApiProperty({ type: String }) semesterId!: string
   @ApiProperty({ type: Boolean }) isEvenSemester!: boolean
+  @ApiProperty({ type: Number }) cocurricularActivityCount!: number
   @ApiProperty({ type: () => [HomeroomStudentResponseDto] })
   students!: HomeroomStudentResponseDto[]
 
@@ -82,6 +106,7 @@ export class HomeroomDataResponseDto {
     dto.classroomId = domain.classroomId
     dto.semesterId = domain.semesterId
     dto.isEvenSemester = domain.isEvenSemester
+    dto.cocurricularActivityCount = domain.cocurricularActivityCount
     dto.students = domain.students.map((s) =>
       HomeroomStudentResponseDto.fromDomain(s),
     )

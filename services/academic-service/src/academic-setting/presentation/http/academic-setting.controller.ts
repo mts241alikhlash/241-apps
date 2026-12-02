@@ -43,6 +43,8 @@ export class AcademicSettingController {
     const setting = await this.updateAcademicSetting.execute({
       weeklyHolidays: dto.weeklyHolidays,
       defaultPassingScore: dto.defaultPassingScore,
+      schoolName: dto.schoolName,
+      schoolAddress: dto.schoolAddress,
     })
     return AcademicSettingResponseDto.fromDomain(setting)
   }

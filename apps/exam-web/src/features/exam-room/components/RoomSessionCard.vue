@@ -139,12 +139,7 @@ const connection = computed(() =>
 
       <div class="space-y-1">
         <p class="text-control text-muted-foreground">{{ label }}</p>
-        <p
-          :class="[
-            'text-3xl font-semibold tabular-nums',
-            urgent && 'text-destructive',
-          ]"
-        >
+        <p :class="['text-3xl font-semibold', urgent && 'text-destructive']">
           {{ remaining }}
         </p>
         <Progress :model-value="percent" />

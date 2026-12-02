@@ -72,11 +72,10 @@ afterEach(() => {
 })
 
 describe('ExtracurricularScoreView', () => {
-  it('lists extracurriculars with members and scored counts', async () => {
+  it('picks the only extracurricular and lists its members', async () => {
     const w = await mountAt({}, true)
-    expect(w.text()).toContain('Pramuka')
-    expect(w.text()).toContain('1 siswa')
-    expect(w.text()).toContain('1/1')
+    expect(api.scores).toHaveBeenCalledWith('ex-1', 'sem-1')
+    expect(w.find('tbody').text()).toContain('Ahmad')
   })
 
   it('shows a non-supervisor the grades read-only, with no save button', async () => {
@@ -85,18 +84,18 @@ describe('ExtracurricularScoreView', () => {
     expect(w.findAll('button').some((b) => b.text() === 'Simpan')).toBe(false)
   })
 
-  it('lists members with predicate and description, no numeric score', async () => {
+  it('lists members with the score in words and a description', async () => {
     const w = await mountAt({ extracurricular: 'ex-1' }, true)
     const heads = w.findAll('th').map((th) => th.text())
     expect(heads).toEqual([
       'No',
+      'Nama Siswa',
       'NIS',
       'NISN',
-      'Nama Siswa',
+      'L/P',
       'Tingkat',
       'Kelas',
-      'L/P',
-      'Predikat',
+      'Nilai',
       'Deskripsi',
     ])
     expect(w.find('tbody').text()).toContain('0099')

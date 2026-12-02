@@ -332,7 +332,7 @@ async function confirmSave() {
             label="Kembali ke paket"
             @click="router.push(`/exam/packages/${packageId}`)"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ isEdit ? 'Ubah Soal' : 'Tambah Soal' }}
           </CardTitle>
         </div>
@@ -447,7 +447,7 @@ async function confirmSave() {
               class="hidden min-w-0 lg:flex"
             >
               <CardHeader standard>
-                <CardTitle>Daftar soal</CardTitle>
+                <CardTitle size="md">Daftar soal</CardTitle>
                 <Button
                   variant="ghost"
                   size="icon-sm"
@@ -480,7 +480,7 @@ async function confirmSave() {
                 class="min-w-0"
               >
                 <CardHeader standard>
-                  <CardTitle>Soal {{ activeIndex + 1 }}</CardTitle>
+                  <CardTitle size="md">Soal {{ activeIndex + 1 }}</CardTitle>
                 </CardHeader>
                 <CardContent class="flex flex-col gap-2 p-2">
                   <QuestionEditor

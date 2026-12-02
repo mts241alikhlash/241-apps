@@ -48,6 +48,10 @@ const scoresByEnrollment: Record<string, ReturnType<typeof scoreRow>[]> = {
 
 function build(supervises = true) {
   const academic = {
+    findPassingScores: vi.fn().mockResolvedValue([]),
+    listClassrooms: vi.fn().mockResolvedValue([]),
+    listSubjectLayout: vi.fn().mockResolvedValue([]),
+    listSubjects: vi.fn().mockResolvedValue([]),
     findSetting: vi.fn().mockResolvedValue({ defaultPassingScore: 75 }),
     findSemester: vi.fn().mockResolvedValue({
       id: 'sem-1',
@@ -113,7 +117,7 @@ describe('GetLeggerUseCase', () => {
       total: 170,
       average: 85,
     })
-    expect(legger.subjects.map((s) => s.name)).toEqual(['IPA', 'Matematika'])
+    expect(legger.subjects.map((s) => s.name)).toEqual(['Matematika', 'IPA'])
   })
 
   it('ranks by average, sharing ties, and leaves a student with no scores unranked', async () => {

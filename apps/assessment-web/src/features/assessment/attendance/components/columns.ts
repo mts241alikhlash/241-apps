@@ -86,7 +86,7 @@ export const createRecapColumns = (): ColumnDef<AttendanceRecapItem>[] => [
       const pct = row.original.percentage
       return h('div', { class: 'flex items-center gap-2 min-w-28' }, [
         h(Progress, { modelValue: pct, class: 'h-1.5' }),
-        h('span', { class: 'tabular-nums' }, `${pct}%`),
+        h('span', {}, `${pct}%`),
       ])
     },
   },

@@ -15537,11 +15537,21 @@
             "items": {
               "type": "number"
             }
+          },
+          "schoolName": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolAddress": {
+            "type": "string",
+            "nullable": true
           }
         },
         "required": [
           "defaultPassingScore",
-          "weeklyHolidays"
+          "weeklyHolidays",
+          "schoolName",
+          "schoolAddress"
         ]
       },
       "AcademicSettingSummaryResponseDto": {
@@ -15583,6 +15593,14 @@
             "description": "Pass mark used when neither the teaching assignment nor the curriculum sets one for a subject.",
             "example": 75
           },
+          "schoolName": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolAddress": {
+            "type": "string",
+            "nullable": true
+          },
           "createdAt": {
             "type": "string",
             "format": "date-time"
@@ -15596,6 +15614,8 @@
           "id",
           "weeklyHolidays",
           "defaultPassingScore",
+          "schoolName",
+          "schoolAddress",
           "createdAt",
           "updatedAt"
         ]
@@ -15623,6 +15643,18 @@
             "maximum": 100,
             "description": "Pass mark used when neither the teaching assignment nor the curriculum sets one for a subject.",
             "example": 75
+          },
+          "schoolName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150,
+            "description": "School name printed on documents; null or blank clears it."
+          },
+          "schoolAddress": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 400,
+            "description": "School address printed on documents, one line per row; null or blank clears it."
           }
         }
       },

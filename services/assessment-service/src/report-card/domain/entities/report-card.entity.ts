@@ -36,9 +36,11 @@ export interface ReportCardWithDetails extends ReportCardEntity {
     semesterId?: string | null
     student?: {
       nis?: string | null
+      nisn?: string | null
       user?: {
         profile?: {
           name?: string | null
+          gender?: 'MALE' | 'FEMALE' | null
         } | null
       } | null
     } | null

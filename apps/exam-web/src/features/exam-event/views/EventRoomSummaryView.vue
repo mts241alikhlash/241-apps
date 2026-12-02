@@ -77,7 +77,7 @@ onMounted(() => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">{{ title }}</CardTitle>
+        <CardTitle size="lg">{{ title }}</CardTitle>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-4 sm:p-4"

@@ -39,34 +39,29 @@ const assignment = vi.hoisted(
       classroom: { code, gradeId, grade: { name: `Kelas ${level}`, level } },
     }),
 )
+const fixture = vi.hoisted(() => ({
+  rows: [] as ReturnType<typeof assignment>[],
+}))
 vi.mock('@/features/lookup/teaching-assignment', async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  loadAssignments: vi.fn().mockResolvedValue({
-    rows: [
-      assignment('ta-7a', 'c7a', '7A', 'g7', 7),
-      assignment('ta-8a', 'c8a', '8A', 'g8', 8),
-    ],
-    total: 2,
-  }),
+  loadAssignments: vi.fn(() =>
+    Promise.resolve({ rows: fixture.rows, total: fixture.rows.length }),
+  ),
 }))
 
 const dialogStub = (name: string) =>
   defineComponent({
     name,
     props: {
-      open: Boolean,
       teachingAssignmentId: String,
       kind: String,
-      title: String,
     },
     setup: (props) => () =>
-      props.open
-        ? h(
-            'div',
-            { 'data-dialog': name },
-            `${props.teachingAssignmentId} ${props.kind ?? ''}`,
-          )
-        : null,
+      h(
+        'div',
+        { 'data-panel': name },
+        `${props.teachingAssignmentId} ${props.kind ?? ''}`.trim(),
+      ),
   })
 
 import ScoreExportView from './ScoreExportView.vue'
@@ -87,9 +82,9 @@ async function mountAt(
     global: {
       plugins: [router, createPinia()],
       stubs: {
-        ActionCell: true,
-        RdmFillDialog: dialogStub('RdmFillDialog'),
-        ScoreExchangeDialog: dialogStub('ScoreExchangeDialog'),
+        RdmFillPanel: dialogStub('RdmFillPanel'),
+        RdmImportPanel: dialogStub('RdmImportPanel'),
+        ScoreSheetExportPanel: dialogStub('ScoreSheetExportPanel'),
       },
     },
   })
@@ -97,42 +92,36 @@ async function mountAt(
   return w
 }
 
-const firstRow = (w: ReturnType<typeof mount>) =>
-  w
-    .find('tbody tr')
-    .findAll('td')
-    .map((td) => td.text())
-
 afterEach(() => {
   document.body.innerHTML = ''
 })
 
 describe('ScoreExportView', () => {
-  it('sums grades, classes and students per subject', async () => {
+  it('orders the grades by level and waits for a class and subject', async () => {
+    fixture.rows = [
+      assignment('ta-8a', 'c8a', '8A', 'g8', 8),
+      assignment('ta-7a', 'c7a', '7A', 'g7', 7),
+    ]
     const w = await mountAt('sumatif')
-    expect(firstRow(w)).toEqual(
-      expect.arrayContaining([
-        'Matematika',
-        '2 tingkat',
-        '2 kelas',
-        '58 siswa',
-      ]),
+    const vm = w.vm as unknown as { gradeOptions: { value: string }[] }
+    expect(vm.gradeOptions.map((option) => option.value)).toEqual(['g7', 'g8'])
+    expect(w.text()).toContain(
+      'Pilih tingkat, kelas, dan mata pelajaran terlebih dahulu.',
     )
+    expect(w.find('[data-panel]').exists()).toBe(false)
   })
 
-  it('opens the system import/export for a daily-score class', async () => {
-    const w = await mountAt('sumatif', { subject: 'mtk', grade: 'g7' })
-    await w.find('tbody tr').trigger('click')
-    await flushPromises()
-    expect(w.find('[data-dialog="ScoreExchangeDialog"]').text()).toBe('ta-7a')
-    expect(w.find('[data-dialog="RdmFillDialog"]').exists()).toBe(false)
+  it('opens the system import for the only daily-score class', async () => {
+    fixture.rows = [assignment('ta-7a', 'c7a', '7A', 'g7', 7)]
+    const w = await mountAt('sumatif')
+    expect(w.find('[data-panel="RdmImportPanel"]').text()).toBe('ta-7a')
+    expect(w.find('[data-panel="RdmFillPanel"]').exists()).toBe(false)
   })
 
-  it('opens the template fill for an exam class', async () => {
-    const w = await mountAt('sas', { subject: 'mtk', grade: 'g8' })
-    await w.find('tbody tr').trigger('click')
-    await flushPromises()
-    expect(w.find('[data-dialog="RdmFillDialog"]').text()).toBe('ta-8a sas')
-    expect(w.find('[data-dialog="ScoreExchangeDialog"]').exists()).toBe(false)
+  it('opens the template fill for the only exam class', async () => {
+    fixture.rows = [assignment('ta-8a', 'c8a', '8A', 'g8', 8)]
+    const w = await mountAt('sas')
+    expect(w.find('[data-panel="RdmFillPanel"]').text()).toBe('ta-8a sas')
+    expect(w.find('[data-panel="RdmImportPanel"]').exists()).toBe(false)
   })
 })

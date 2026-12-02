@@ -11,6 +11,7 @@ import type {
 } from '../../../domain/repositories/report-card.repository.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
+import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { decorateReportCards } from './prisma-report-card.refs.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { PaginatedResult } from '@mts241alikhlash/nest-core/domain'
@@ -38,6 +39,7 @@ export class PrismaReportCardRepository extends IReportCardRepository {
     private readonly prisma: PrismaService,
     private readonly academicLookup: IAcademicLookupPort,
     private readonly enrollmentLookup: IEnrollmentLookupPort,
+    private readonly profileLookup: IProfileLookupPort,
   ) {
     super()
   }
@@ -45,7 +47,12 @@ export class PrismaReportCardRepository extends IReportCardRepository {
   private async decorate(
     rows: ReportCardRow[],
   ): Promise<ReportCardWithDetails[]> {
-    return decorateReportCards(rows, this.enrollmentLookup, this.academicLookup)
+    return decorateReportCards(
+      rows,
+      this.enrollmentLookup,
+      this.academicLookup,
+      this.profileLookup,
+    )
   }
 
   private async decorateOne(
@@ -260,18 +267,28 @@ export class PrismaReportCardRepository extends IReportCardRepository {
         totalAverage: { not: null },
         enrollmentId: { in: enrollments.map((enrollment) => enrollment.id) },
       },
-      select: { id: true, enrollmentId: true, totalAverage: true },
-      orderBy: { totalAverage: 'desc' },
+      select: {
+        id: true,
+        enrollmentId: true,
+        totalAverage: true,
+        rank: true,
+        isPublished: true,
+      },
     })
 
+    const distinct = [
+      ...new Set(reportCardsInClass.map((item) => Number(item.totalAverage))),
+    ].sort((a, b) => b - a)
+
     let targetRank: number | null = null
-    for (let i = 0; i < reportCardsInClass.length; i++) {
-      const item = reportCardsInClass[i]
-      const rankValue = i + 1
-      await this.prisma.reportCard.update({
-        where: { id: item.id },
-        data: { rank: rankValue },
-      })
+    for (const item of reportCardsInClass) {
+      const rankValue = distinct.indexOf(Number(item.totalAverage)) + 1
+      if (!item.isPublished && item.rank !== rankValue) {
+        await this.prisma.reportCard.update({
+          where: { id: item.id },
+          data: { rank: rankValue },
+        })
+      }
       if (item.enrollmentId === targetEnrollmentId) {
         targetRank = rankValue
       }

@@ -263,6 +263,9 @@ export class AssessmentItemResponseDto {
   @ApiProperty({ type: Number, nullable: true })
   kktp!: number | null
 
+  @ApiPropertyOptional({ type: String, nullable: true, format: 'date' })
+  assessmentDate?: string | null
+
   @ApiPropertyOptional({ type: Number })
   gradedCount?: number
 
@@ -293,6 +296,9 @@ export class AssessmentItemResponseDto {
     dto.maxScore = domain.maxScore
     dto.material = domain.material
     dto.kktp = domain.kktp
+    dto.assessmentDate = domain.assessmentDate
+      ? domain.assessmentDate.toISOString().slice(0, 10)
+      : null
     if (domain.gradedCount !== undefined) dto.gradedCount = domain.gradedCount
     if (domain.studentCount !== undefined)
       dto.studentCount = domain.studentCount

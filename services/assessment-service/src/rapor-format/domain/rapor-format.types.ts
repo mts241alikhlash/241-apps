@@ -42,12 +42,23 @@ export interface PrintedExtracurricular {
   description: string | null
 }
 
+export interface UnscoredSubject {
+  subjectId: string
+  name: string
+}
+
 export interface PrintedStudent {
+  isDraft: boolean
+  unscoredSubjects: UnscoredSubject[]
   enrollmentId: string
   studentName: string
   studentNis: string
+  studentNisn: string | null
   className: string
+  classCode: string
+  phase: string | null
   semesterLabel: string
+  semesterName: string
   academicYearName: string
   subjects: PrintedSubjects
   total: number
@@ -59,12 +70,30 @@ export interface PrintedStudent {
   absence: { sickDays: number; excusedDays: number; absentDays: number }
   homeroomNote: string | null
   cocurricularNote?: string | null
-  parentNote?: string | null
-  achievements?: { name: string; note: string }[]
+  cocurriculars?: {
+    dimension: string
+    level: string
+    predicate: string
+    description: string
+  }[]
+  achievements?: {
+    name: string
+    level: string | null
+    rank: string | null
+    field: string | null
+  }[]
+  rekap?: RekapScores
+  biodata?: StudentBiodata
   promotion: string | null
 }
 
+export interface RaporSchool {
+  name: string | null
+  addressLines: string[]
+}
+
 export interface RaporPrintData {
+  school: RaporSchool
   classroomId: string
   semesterId: string
   isEvenSemester: boolean
@@ -73,10 +102,57 @@ export interface RaporPrintData {
   students: PrintedStudent[]
 }
 
+export interface StudentBiodata {
+  birthPlace: string | null
+  birthDate: string | null
+  gender: string | null
+  religion: string | null
+  familyStatus: string | null
+  childOrder: number | null
+  address: string | null
+  phone: string | null
+  previousSchool: string | null
+  admittedGrade: string | null
+  admittedAt: string | null
+  fatherName: string | null
+  motherName: string | null
+  parentAddress: string | null
+  fatherJob: string | null
+  motherJob: string | null
+  guardianName: string | null
+  guardianJob: string | null
+  guardianAddress: string | null
+}
+
+export const EMPTY_BIODATA: StudentBiodata = {
+  birthPlace: null,
+  birthDate: null,
+  gender: null,
+  religion: null,
+  familyStatus: null,
+  childOrder: null,
+  address: null,
+  phone: null,
+  previousSchool: null,
+  admittedGrade: null,
+  admittedAt: null,
+  fatherName: null,
+  motherName: null,
+  parentAddress: null,
+  fatherJob: null,
+  motherJob: null,
+  guardianName: null,
+  guardianJob: null,
+  guardianAddress: null,
+}
+
+export type RekapScores = Record<string, Record<string, number>>
+
 export interface RaporStudentInput {
   enrollmentId: string
   studentName: string
   studentNis: string
+  studentNisn: string | null
   subjects: {
     subjectId: string
     name: string
@@ -86,7 +162,20 @@ export interface RaporStudentInput {
     description: string
   }[]
   absence: { sickDays: number; excusedDays: number; absentDays: number }
-  achievements?: { name: string; note: string }[]
+  achievements?: {
+    name: string
+    level: string | null
+    rank: string | null
+    field: string | null
+  }[]
+  cocurriculars?: {
+    dimension: string
+    level: string
+    predicate: string
+    description: string
+  }[]
+  rekap?: RekapScores
+  biodata?: StudentBiodata
   record: HomeroomRecordValues
 }
 
@@ -98,16 +187,19 @@ export const PERSONALITY_ASPECTS: {
   {
     field: 'worshipConduct',
     aspect: 'Ibadah',
-    description: 'Pelaksanaan ibadah: shalat, infaq, pengajian, dan lainnya',
+    description:
+      'menjalankan ibadah wajib dan sunnah, seperti shalat berjamaah, infaq, dan pengajian',
   },
   {
     field: 'moralConduct',
     aspect: 'Akhlak',
-    description: 'Menjaga lisan, sikap, dan perbuatan, termasuk kedisiplinan',
+    description:
+      'bersikap santun dalam ucapan dan perbuatan serta disiplin menaati tata tertib madrasah',
   },
   {
     field: 'diligence',
     aspect: 'Kerajinan',
-    description: 'Pelaksanaan PR, keaktifan belajar, prestasi, dan lainnya',
+    description:
+      'belajar dengan sungguh-sungguh, mengerjakan tugas dan PR tepat waktu, serta aktif di kelas',
   },
 ]

@@ -38,6 +38,9 @@ export class ProfileSummaryResponseDto {
 
   @ApiProperty({ example: '081234567890', nullable: true })
   phone!: string | null
+
+  @ApiProperty({ example: 'Islam', nullable: true })
+  religionName!: string | null
 }
 
 export class BatchProfileLookupResponseDto {

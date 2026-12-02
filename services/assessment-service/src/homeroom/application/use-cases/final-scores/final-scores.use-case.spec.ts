@@ -39,6 +39,7 @@ function build(options: {
   passingScore?: number | null
 }) {
   const academic = {
+    findPassingScores: vi.fn().mockResolvedValue([]),
     findSetting: vi
       .fn()
       .mockResolvedValue(

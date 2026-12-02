@@ -183,9 +183,7 @@ function handleResetFlow() {
                       Pilih Penilaian Sumatif
                     </span>
                     <div class="flex items-center gap-2">
-                      <span
-                        class="text-control text-muted-foreground tabular-nums"
-                      >
+                      <span class="text-control text-muted-foreground">
                         Dipilih: {{ fill.selectedIds.value.length }}/{{
                           RDM_MAX_SUMATIF_ITEMS
                         }}
@@ -326,9 +324,7 @@ function handleResetFlow() {
               >
                 <TableCell class="font-medium">{{ sheet.sheetName }}</TableCell>
                 <TableCell>{{ sheet.itemName }}</TableCell>
-                <TableCell class="text-right tabular-nums">{{
-                  sheet.written
-                }}</TableCell>
+                <TableCell class="text-right">{{ sheet.written }}</TableCell>
               </TableRow>
             </TableBody>
           </Table>

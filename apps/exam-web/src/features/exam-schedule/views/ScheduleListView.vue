@@ -473,7 +473,7 @@ const columns = computed(
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ levelTitle }}</CardTitle>
+          <CardTitle size="lg">{{ levelTitle }}</CardTitle>
         </div>
         <Button
           v-if="hasPermission('exam-schedules.manage') && canWriteInCategory"

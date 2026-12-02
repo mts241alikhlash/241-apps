@@ -10,6 +10,8 @@ import { GetReportCardDetailUseCase } from '../../application/use-cases/get-repo
 import { GetMyReportCardDetailUseCase } from '../../application/use-cases/get-my-report-card-detail/get-my-report-card-detail.use-case.js'
 import { GetReportCardsUseCase } from '../../application/use-cases/get-report-cards/get-report-cards.use-case.js'
 import { GetMyReportCardsUseCase } from '../../application/use-cases/get-my-report-cards/get-my-report-cards.use-case.js'
+import { PublishClassReportCardsUseCase } from '../../application/use-cases/publish-class-report-cards/publish-class-report-cards.use-case.js'
+import { UnpublishClassReportCardsUseCase } from '../../application/use-cases/unpublish-class-report-cards/unpublish-class-report-cards.use-case.js'
 import { PublishReportCardUseCase } from '../../application/use-cases/publish-report-card/publish-report-card.use-case.js'
 import { UpdateReportCardUseCase } from '../../application/use-cases/update-report-card/update-report-card.use-case.js'
 import { ExportReportCardPdfUseCase } from '../../application/use-cases/export-report-card-pdf/export-report-card-pdf.use-case.js'
@@ -60,6 +62,14 @@ describe('ReportCardController', () => {
         },
         { provide: UpdateReportCardUseCase, useValue: mockUpdateReportCard },
         { provide: PublishReportCardUseCase, useValue: mockPublishReportCard },
+        {
+          provide: PublishClassReportCardsUseCase,
+          useValue: { execute: vi.fn() },
+        },
+        {
+          provide: UnpublishClassReportCardsUseCase,
+          useValue: { execute: vi.fn() },
+        },
         { provide: DeleteReportCardUseCase, useValue: mockDeleteReportCard },
         {
           provide: ExportReportCardPdfUseCase,

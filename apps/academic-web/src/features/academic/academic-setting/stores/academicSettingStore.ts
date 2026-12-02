@@ -6,6 +6,8 @@ import { FALLBACK_PASSING_SCORE } from '../constants/passing-score'
 export const useAcademicSettingStore = defineStore('academicSetting', () => {
   const weeklyHolidays = ref<number[]>([DEFAULT_WEEKLY_HOLIDAY])
   const defaultPassingScore = ref<number>(FALLBACK_PASSING_SCORE)
+  const schoolName = ref<string | null>(null)
+  const schoolAddress = ref<string | null>(null)
   const loading = ref(false)
   const isSaving = ref(false)
   const loadError = ref<string | null>(null)
@@ -14,6 +16,8 @@ export const useAcademicSettingStore = defineStore('academicSetting', () => {
   return {
     weeklyHolidays,
     defaultPassingScore,
+    schoolName,
+    schoolAddress,
     loading,
     isSaving,
     loadError,

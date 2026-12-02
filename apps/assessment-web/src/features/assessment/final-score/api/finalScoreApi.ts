@@ -17,6 +17,7 @@ export interface FinalScoreStudent {
   studentNisn: string | null
   daily: number | null
   assignment: number | null
+  practical: number | null
   midterm: number | null
   final: number | null
   score: number | null

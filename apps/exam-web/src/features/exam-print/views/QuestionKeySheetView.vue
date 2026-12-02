@@ -586,7 +586,7 @@ void loadEvents()
             "
             @click="goTo(activeSubject ? activeEvent.id : null)"
           />
-          <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle size="lg">{{ pageTitle }}</CardTitle>
         </div>
         <Button
           v-if="activeEvent"

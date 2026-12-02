@@ -705,7 +705,7 @@ void loadEvents()
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ pageTitle }}
           </CardTitle>
         </div>

@@ -5,6 +5,8 @@ import type { IEnrollmentLookupPort } from '../../../../platform/enrollment-look
 import type { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import type { IHomeroomRecordRepository } from '../../../domain/repositories/homeroom-record.repository.js'
 import type { HomeroomRecordEntity } from '../../../domain/homeroom-record.types.js'
+import type { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
+import type { PrismaService } from '../../../../core/database/prisma.service.js'
 import { HomeroomAccessService } from '../../services/homeroom-access.service.js'
 import { GetHomeroomDataUseCase } from './get-homeroom-data.use-case.js'
 
@@ -81,6 +83,15 @@ function build(options: {
     enrollmentLookup,
     records,
     attendance,
+    {
+      findByUserIds: vi.fn().mockResolvedValue([]),
+    } as unknown as IProfileLookupPort,
+    {
+      cocurricularActivity: {
+        findMany: vi.fn().mockResolvedValue([]),
+        count: vi.fn().mockResolvedValue(0),
+      },
+    } as unknown as PrismaService,
   )
   return { useCase, supervisesClassroom, getStatusCounts, records }
 }
@@ -164,7 +175,13 @@ describe('GetHomeroomDataUseCase', () => {
     const result = await useCase.execute(caller, 'class-7a', 'sem-1')
 
     expect(result.students[0]?.achievements).toEqual([
-      { name: 'Juara MTQ', note: 'Juara 1 · Kabupaten · Keagamaan' },
+      {
+        name: 'Juara MTQ',
+        note: 'Juara 1 · Kabupaten · Keagamaan',
+        level: 'Kabupaten',
+        rank: 'Juara 1',
+        field: 'Keagamaan',
+      },
     ])
     expect(result.students[1]?.achievements).toEqual([])
   })

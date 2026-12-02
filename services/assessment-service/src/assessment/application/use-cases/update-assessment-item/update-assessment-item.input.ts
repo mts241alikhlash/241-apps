@@ -7,4 +7,5 @@ export interface UpdateAssessmentItemInput {
   maxScore?: number
   material?: string | null
   kktp?: number | null
+  assessmentDate?: string | null
 }

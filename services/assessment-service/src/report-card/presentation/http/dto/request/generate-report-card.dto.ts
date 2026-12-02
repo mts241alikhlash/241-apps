@@ -1,11 +1,4 @@
-import {
-  IsBoolean,
-  IsNumber,
-  IsOptional,
-  IsString,
-  IsUUID,
-  Min,
-} from 'class-validator'
+import { IsOptional, IsString, IsUUID } from 'class-validator'
 
 export class GenerateReportCardDto {
   @IsUUID()
@@ -14,13 +7,4 @@ export class GenerateReportCardDto {
   @IsOptional()
   @IsString()
   employeeNote?: string
-
-  @IsOptional()
-  @IsNumber()
-  @Min(1)
-  rank?: number
-
-  @IsOptional()
-  @IsBoolean()
-  isPublished?: boolean
 }

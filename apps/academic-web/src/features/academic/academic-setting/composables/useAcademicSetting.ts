@@ -18,6 +18,8 @@ export function useAcademicSetting() {
   const {
     weeklyHolidays,
     defaultPassingScore,
+    schoolName,
+    schoolAddress,
     loading,
     isSaving,
     loadError,
@@ -26,6 +28,8 @@ export function useAcademicSetting() {
 
   const draftHolidays = ref<number[]>([...weeklyHolidays.value])
   const draftPassingScore = ref<number>(defaultPassingScore.value)
+  const draftSchoolName = ref(schoolName.value ?? '')
+  const draftSchoolAddress = ref(schoolAddress.value ?? '')
 
   watch(weeklyHolidays, (saved) => {
     draftHolidays.value = [...saved]
@@ -35,10 +39,20 @@ export function useAcademicSetting() {
     draftPassingScore.value = saved
   })
 
+  watch(schoolName, (saved) => {
+    draftSchoolName.value = saved ?? ''
+  })
+
+  watch(schoolAddress, (saved) => {
+    draftSchoolAddress.value = saved ?? ''
+  })
+
   const isDirty = computed(
     () =>
       !sameHolidays(draftHolidays.value, weeklyHolidays.value) ||
-      draftPassingScore.value !== defaultPassingScore.value,
+      draftPassingScore.value !== defaultPassingScore.value ||
+      draftSchoolName.value.trim() !== (schoolName.value ?? '') ||
+      draftSchoolAddress.value.trim() !== (schoolAddress.value ?? ''),
   )
 
   const isValid = computed(
@@ -61,18 +75,24 @@ export function useAcademicSetting() {
   function reset() {
     draftHolidays.value = [...weeklyHolidays.value]
     draftPassingScore.value = defaultPassingScore.value
+    draftSchoolName.value = schoolName.value ?? ''
+    draftSchoolAddress.value = schoolAddress.value ?? ''
   }
 
   async function save() {
     await academicSettingService.saveAcademicSetting({
       weeklyHolidays: draftHolidays.value,
       defaultPassingScore: draftPassingScore.value,
+      schoolName: draftSchoolName.value.trim() || null,
+      schoolAddress: draftSchoolAddress.value.trim() || null,
     })
   }
 
   return {
     draftHolidays,
     draftPassingScore,
+    draftSchoolName,
+    draftSchoolAddress,
     weeklyHolidays,
     defaultPassingScore,
     loading,

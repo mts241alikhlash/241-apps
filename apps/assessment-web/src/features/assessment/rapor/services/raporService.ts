@@ -3,45 +3,17 @@ import { useRaporStore } from '../stores/raporStore'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { toast } from 'vue-sonner'
-import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
 import type {
-  BulkGenerateResult,
   GenerateRaporPayload,
   RaporQueryParams,
   RaporScoreRow,
   UpdateRaporPayload,
 } from '../types'
-import { classroomApi } from '@/features/lookup/classroom'
-import { semesterApi } from '@/features/lookup/semester'
 import { studentScoreApi } from '@/features/assessment/student-score'
 import type { StudentScoreItem } from '@/features/assessment/student-score/types'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const raporService = {
-  fetchFilterOptions: async () => {
-    const store = useRaporStore()
-    try {
-      const [classrooms, semesters] = await Promise.all([
-        useReferenceList().read('classrooms', async () => {
-          const res = await classroomApi.getClassrooms({
-            limit: PAGINATION.REFERENCE_LIMIT,
-          })
-          return res.data?.data ?? []
-        }),
-        useReferenceList().read('semesters', async () => {
-          const res = await semesterApi.getSemesters({
-            limit: PAGINATION.REFERENCE_LIMIT,
-          })
-          return res.data?.data ?? []
-        }),
-      ])
-      store.classrooms = classrooms
-      store.semesters = semesters
-    } catch (error: unknown) {
-      notifyError(error, 'Gagal memuat opsi filter.')
-    }
-  },
-
   fetchMine: async () => {
     const store = useRaporStore()
     store.loading = true
@@ -76,8 +48,8 @@ export const raporService = {
     store.loading = true
     try {
       const params: RaporQueryParams = {
-        page: store.currentPage,
-        limit: store.pageSize,
+        page: 1,
+        limit: PAGINATION.CHILD_ENTITY_LIMIT,
         semesterId: store.selectedSemesterId,
         ...(store.selectedClassroomId
           ? { classroomId: store.selectedClassroomId }
@@ -114,46 +86,6 @@ export const raporService = {
       return { success: false }
     } finally {
       store.isSaving = false
-    }
-  },
-
-  bulkGenerateRapor: async () => {
-    const store = useRaporStore()
-    const { selectedClassroomId, selectedSemesterId } = store
-
-    if (!selectedClassroomId || !selectedSemesterId) {
-      toast.error('Pilih kelas dan semester terlebih dahulu.')
-      return { success: false }
-    }
-
-    store.isGenerating = true
-    try {
-      const promise = raporApi.bulkGenerateRapor({
-        classroomId: selectedClassroomId,
-        semesterId: selectedSemesterId,
-      })
-      toast.promise(promise, {
-        loading: 'Sedang men-generate semua rapor...',
-        success: (res: { data: { data?: BulkGenerateResult } }) => {
-          const result = res.data?.data
-          const base = `Berhasil men-generate ${result?.generated ?? 0} rapor dari ${result?.total ?? 0} siswa.`
-          return result?.skipped
-            ? `${base} ${result.skipped} dilewati karena sudah terbit.`
-            : base
-        },
-        error: (err: unknown) =>
-          getIndonesianErrorMessage(
-            err,
-            'Gagal men-generate rapor secara massal.',
-          ),
-      })
-      await promise
-      await raporService.fetchRapors()
-      return { success: true }
-    } catch {
-      return { success: false }
-    } finally {
-      store.isGenerating = false
     }
   },
 
@@ -208,22 +140,90 @@ export const raporService = {
     }
   },
 
-  togglePublish: async (id: string, currentlyPublished: boolean) => {
+  publishClass: async () => {
+    const store = useRaporStore()
+    const { selectedClassroomId, selectedSemesterId } = store
+    if (!selectedClassroomId || !selectedSemesterId) {
+      toast.error('Pilih kelas dan semester terlebih dahulu.')
+      return { success: false }
+    }
+
+    store.isPublishing = true
     try {
-      const promise = raporApi.updateRapor(id, {
-        isPublished: !currentlyPublished,
+      const promise = raporApi.publishClass({
+        classroomId: selectedClassroomId,
+        semesterId: selectedSemesterId,
       })
       toast.promise(promise, {
-        loading: currentlyPublished
-          ? 'Meng-unpublish rapor...'
-          : 'Mempublish rapor...',
-        success: currentlyPublished
-          ? 'Rapor berhasil di-unpublish.'
-          : 'Rapor berhasil dipublish.',
+        loading: 'Menerbitkan rapor satu kelas...',
+        success: (res: Awaited<typeof promise>) => {
+          const result = res.data?.data
+          const base = `${result?.published ?? 0} rapor diterbitkan.`
+          return result?.withoutScores
+            ? `${base} ${result.withoutScores} belum punya nilai.`
+            : base
+        },
+        error: (err: unknown) =>
+          getIndonesianErrorMessage(err, 'Gagal menerbitkan rapor kelas.'),
+      })
+      await promise
+      await raporService.fetchRapors()
+      return { success: true }
+    } catch {
+      return { success: false }
+    } finally {
+      store.isPublishing = false
+    }
+  },
+
+  unpublishClass: async () => {
+    const store = useRaporStore()
+    const { selectedClassroomId, selectedSemesterId } = store
+    if (!selectedClassroomId || !selectedSemesterId) {
+      toast.error('Pilih kelas dan semester terlebih dahulu.')
+      return { success: false }
+    }
+
+    store.isPublishing = true
+    try {
+      const promise = raporApi.unpublishClass({
+        classroomId: selectedClassroomId,
+        semesterId: selectedSemesterId,
+      })
+      toast.promise(promise, {
+        loading: 'Membatalkan penerbitan rapor satu kelas...',
+        success: (res: Awaited<typeof promise>) =>
+          `${res.data?.data?.unpublished ?? 0} rapor dikembalikan ke draf.`,
         error: (err: unknown) =>
           getIndonesianErrorMessage(
             err,
-            'Gagal mengubah status publish rapor.',
+            'Gagal membatalkan penerbitan rapor kelas.',
+          ),
+      })
+      await promise
+      await raporService.fetchRapors()
+      return { success: true }
+    } catch {
+      return { success: false }
+    } finally {
+      store.isPublishing = false
+    }
+  },
+
+  togglePublish: async (id: string, currentlyPublished: boolean) => {
+    try {
+      const promise = raporApi.publishRapor(id)
+      toast.promise(promise, {
+        loading: currentlyPublished
+          ? 'Membatalkan penerbitan rapor...'
+          : 'Menerbitkan rapor...',
+        success: currentlyPublished
+          ? 'Penerbitan rapor dibatalkan.'
+          : 'Rapor berhasil diterbitkan.',
+        error: (err: unknown) =>
+          getIndonesianErrorMessage(
+            err,
+            'Gagal mengubah status penerbitan rapor.',
           ),
       })
       await promise
@@ -257,33 +257,6 @@ export const raporService = {
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat data nilai.')
       return []
-    }
-  },
-
-  exportReportCard: async (id: string, studentName: string) => {
-    const toastId = toast.loading('Sedang mengunduh berkas PDF rapor...')
-    try {
-      const res = await raporApi.exportReportCard(id)
-      const blob = new Blob([res.data], { type: 'application/pdf' })
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute(
-        'download',
-        `Rapor-${studentName.replace(/[^a-zA-Z0-9]/g, '_')}.pdf`,
-      )
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      window.URL.revokeObjectURL(url)
-      toast.success('Rapor PDF berhasil diunduh.', { id: toastId })
-      return { success: true }
-    } catch (error: unknown) {
-      toast.error(
-        getIndonesianErrorMessage(error, 'Gagal mengunduh berkas PDF rapor.'),
-        { id: toastId },
-      )
-      return { success: false }
     }
   },
 }

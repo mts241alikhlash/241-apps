@@ -60,7 +60,24 @@ export class SaveRaporFormatSettingsDto {
   conductScale!: ScaleBandDto[]
 }
 
+export const RAPOR_PRINT_PARTS = [
+  'nilai',
+  'rapor',
+  'rekap',
+  'identitas',
+  'sampul',
+] as const
+export type RaporPrintPart = (typeof RAPOR_PRINT_PARTS)[number]
+
 export class RaporFormatQueryDto {
+  @ApiPropertyOptional({
+    enum: RAPOR_PRINT_PARTS,
+    description: 'Which document to print; defaults to rapor',
+  })
+  @IsOptional()
+  @IsIn(RAPOR_PRINT_PARTS)
+  part?: RaporPrintPart
+
   @ApiPropertyOptional({
     type: String,
     format: 'uuid',

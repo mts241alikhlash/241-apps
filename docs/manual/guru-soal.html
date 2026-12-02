@@ -1,0 +1,1593 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Manual Guru — Pembuatan Soal (exam-web)</title>
+    <style>
+      @font-face {
+        font-family: 'DM Sans';
+        src: url("brand/fonts/DMSans-var.woff2") format('woff2');
+        font-weight: 100 1000; font-style: normal; font-display: block;
+      }
+
+      /* Halaman: kop berjalan di atas, footer bernomor di bawah. Sampul tanpa kop. */
+      @page {
+        size: A4;
+        margin: 40mm 18mm 24mm;
+        @top-left {
+          content: "";
+          display: block;
+          width: 50mm; height: 13mm;
+          background: url("brand/logo-name.png") no-repeat left bottom;
+          background-size: contain;
+          vertical-align: bottom;
+          border-bottom: 1pt solid #A99D69;
+        }
+        @top-right {
+          content: "Manual Guru · Membuat Soal Ujian\A Istiqra · exam-web";
+          white-space: pre;
+          height: 13mm;
+          font: 8pt "DM Sans"; color: #6A7282; text-align: right;
+          vertical-align: bottom; padding-bottom: 3mm;
+          border-bottom: 1pt solid #A99D69;
+        }
+        @bottom-left {
+          content: "MTs Persis 241 Al-Ikhlash · Tahun Ajaran 2026/2027";
+          font: 7.5pt "DM Sans"; color: #9AA1AC;
+          vertical-align: top; padding-top: 3.5mm;
+        }
+        @bottom-right {
+          content: "Halaman " counter(page) " dari " counter(pages);
+          font: 7.5pt "DM Sans"; color: #9AA1AC;
+          vertical-align: top; padding-top: 3.5mm;
+        }
+      }
+      @page :first {
+        margin: 0;
+        @top-left { content: none; border: none; }
+        @top-right { content: none; border: none; }
+        @bottom-left { content: none; }
+        @bottom-right { content: none; }
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        font-family: "DM Sans", "Noto Sans", sans-serif;
+        font-size: 10.5pt; line-height: 1.55; color: #030712; margin: 0;
+      }
+      h1, h2, h3 { color: #1D3D76; line-height: 1.25; page-break-after: avoid; }
+      h1 { font-size: 20pt; margin: 0 0 6pt; }
+      h2 { font-size: 14pt; margin: 0 0 6pt; padding-bottom: 4pt; border-bottom: 1.5pt solid #A99D69; }
+      h3 { font-size: 11.5pt; margin: 10pt 0 4pt; page-break-after: avoid; }
+      p { margin: 0 0 5pt; }
+      ul, ol { margin: 0 0 7pt; padding-left: 16pt; }
+      li { margin-bottom: 2pt; }
+      small { font-size: 8.5pt; color: #6A7282; }
+      code { font-family: "Liberation Mono", monospace; font-size: 9pt; }
+      strong { font-weight: 600; }
+
+      .page { page-break-after: auto; }
+      .page.toc, .page.cover { page-break-after: always; }
+      section.page + section.page h2 { margin-top: 16pt; }
+
+      /* ---------- Sampul ---------- */
+      .cover {
+        position: relative;
+        height: 297mm; width: 210mm;
+        background: #1D3D76;
+        color: #F9FAFB;
+        display: flex; flex-direction: column;
+        padding: 0; overflow: hidden;
+      }
+      .cover-band {
+        background: #fff;
+        padding: 12mm 22mm 10mm;
+        display: flex; align-items: center; justify-content: space-between;
+      }
+      .cover-band img { width: 78mm; }
+      .cover-band .meta {
+        text-align: right; font-size: 8.5pt; color: #6A7282; line-height: 1.5;
+      }
+      .cover-band .meta b { display: block; color: #1D3D76; font-weight: 600; font-size: 9pt; }
+      .cover-kicker {
+        margin: 18mm 22mm 0;
+        font-size: 9pt; letter-spacing: 3pt; text-transform: uppercase;
+        color: #C9BE8C;
+      }
+      .cover-title {
+        font-size: 34pt; line-height: 1.12; font-weight: 700;
+        color: #fff; margin: 5mm 22mm 0;
+      }
+      .cover-sub {
+        font-size: 12pt; color: #D7DEEC; margin: 5mm 22mm 0; font-weight: 400;
+      }
+      .cover-rule {
+        width: 34mm; height: 2pt; background: #A99D69; margin: 9mm 22mm 0;
+      }
+      .cover-body {
+        padding: 0 22mm; margin-top: 11mm;
+        font-size: 10pt; color: #D7DEEC; line-height: 1.65;
+      }
+      .cover-steps {
+        margin: 11mm 22mm 0; border-collapse: collapse; width: calc(100% - 44mm);
+        font-size: 9pt;
+      }
+      .cover-steps td {
+        border: none; border-top: .5pt solid rgba(255,255,255,.18);
+        padding: 2.6mm 3mm 2.6mm 0; color: #E4E9F3; vertical-align: top;
+      }
+      .cover-steps td:first-child {
+        width: 26mm; color: #C9BE8C; font-weight: 600; white-space: nowrap;
+      }
+      .cover-foot {
+        margin-top: auto;
+        padding: 7mm 22mm 11mm;
+        border-top: .5pt solid rgba(255,255,255,.2);
+        display: flex; justify-content: space-between; align-items: flex-end;
+        font-size: 8.5pt; color: #B9C3D6;
+      }
+      .cover-foot b { display: block; color: #fff; font-weight: 600; font-size: 9.5pt; margin-bottom: 1mm; }
+      .cover-foot .right { text-align: right; }
+
+      /* ---------- Daftar isi ---------- */
+      .toc ol { list-style: none; padding-left: 0; counter-reset: toc; margin-top: 4pt; }
+      .toc li {
+        counter-increment: toc; padding: 3.4pt 0;
+        border-bottom: .5pt dotted #D6DAE1; font-size: 10pt;
+      }
+      .toc li::before { content: counter(toc) ". "; color: #1D3D76; font-weight: 600; }
+      .toc .pg { float: right; color: #6A7282; font-variant-numeric: tabular-nums; }
+      .toc .frontmatter li::before { content: "· "; color: #A99D69; }
+
+      .note, .warn {
+        border-left: 3pt solid #1D3D76; background: #F9FAFC;
+        padding: 8pt 10pt; margin: 8pt 0; font-size: 9.5pt; border-radius: 0 3pt 3pt 0;
+        page-break-inside: avoid;
+      }
+      .warn { border-left-color: #A92321; background: #FDF6F6; }
+      .warn strong { color: #A92321; }
+      .note strong { color: #1D3D76; }
+
+      .steps { counter-reset: step; list-style: none; padding-left: 0; }
+      .steps > li { counter-increment: step; position: relative; padding-left: 24pt; margin-bottom: 5pt; }
+      .steps > li::before {
+        content: counter(step); position: absolute; left: 0; top: 1pt;
+        width: 15pt; height: 15pt; border-radius: 50%; background: #1D3D76; color: #fff;
+        font-size: 8.5pt; font-weight: 700; text-align: center; line-height: 15pt;
+      }
+
+      table { border-collapse: collapse; width: 100%; margin: 5pt 0 8pt; font-size: 9.5pt; }
+      tr { page-break-inside: avoid; }
+      table.keep { page-break-inside: avoid; }
+      th, td { border: .5pt solid #E5E7EB; padding: 3.5pt 7pt; text-align: left; vertical-align: top; }
+      th { background: #F1F4F9; color: #1D3D76; font-weight: 600; }
+
+      figure { margin: 8pt 0 10pt; page-break-inside: avoid; text-align: center; }
+      figure img { width: 100%; border: .5pt solid #E5E7EB; border-radius: 3pt; }
+      figure.narrow img { width: 60%; }
+      figure.dialog img { width: auto; max-width: 74%; border: .5pt solid #D6DAE1; border-radius: 3pt; }
+      figure.menu img { width: auto; max-width: 34%; border: .5pt solid #D6DAE1; border-radius: 3pt; }
+      .two-col { display: flex; gap: 10pt; page-break-inside: avoid; }
+      .two-col > div { flex: 1; }
+      .two-col figure { margin: 0; }
+      .two-col figure img { max-height: 46mm; width: auto; max-width: 100%; }
+      .two-col figcaption { text-align: left; }
+
+      figcaption { font-size: 8.5pt; color: #6A7282; margin-top: 4pt; text-align: left; }
+
+        display: inline-block; border-radius: 3pt; padding: 0 3pt; margin-right: 0;
+        font-size: 8.5pt; font-weight: 600; border: .5pt solid #E5E7EB;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page cover">
+      <div class="cover-band">
+        <img
+          src="brand/logo-name.png"
+          alt="MTs Persis 241 Al-Ikhlash"
+        />
+        <div class="meta">
+          <b>Manual Pengguna</b>
+          Versi 1.0 · November 2026
+        </div>
+      </div>
+
+      <div class="cover-kicker">Panduan Guru</div>
+      <h1 class="cover-title">Membuat<br />Soal Ujian</h1>
+      <div class="cover-sub">Aplikasi Istiqra · exam-web</div>
+      <div class="cover-rule"></div>
+
+      <div class="cover-body">
+        Manual ini memandu penyusunan paket soal dari awal sampai siap
+        dijadwalkan: membuat paket, menulis soal kelima jenis, menyisipkan rumus
+        dan gambar, mengimpor dari Excel atau Word, lalu mengajukannya untuk
+        disetujui.
+      </div>
+
+      <table class="cover-steps">
+        <tr>
+          <td>1. Paket</td>
+          <td>Buat paket dengan judul, mapel, dan tingkat.</td>
+        </tr>
+        <tr>
+          <td>2. Soal</td>
+          <td>
+            Tulis di editor, impor dari Excel/Word, atau salin dari paket lain.
+          </td>
+        </tr>
+        <tr>
+          <td>3. Ajukan</td>
+          <td>Kirim paket ke penyetuju lewat menu Opsi.</td>
+        </tr>
+        <tr>
+          <td>4. Tinjau</td>
+          <td>
+            Penyetuju memeriksa; bila ada yang salah, paket dikembalikan dengan
+            catatan.
+          </td>
+        </tr>
+        <tr>
+          <td>5. Jadwal</td>
+          <td>Paket disetujui, lalu dijadwalkan oleh panitia ujian.</td>
+        </tr>
+      </table>
+
+      <div class="cover-foot">
+        <div>
+          <b>MTs Persis 241 Al-Ikhlash</b>
+          Tahun Ajaran 2026/2027
+        </div>
+        <div class="right">
+          <b>Istiqra</b>
+          Sistem ujian sekolah
+        </div>
+      </div>
+    </section>
+
+    <section class="page toc">
+      <h2>Daftar Isi</h2>
+      <ol class="chapters">
+        <li>Masuk dan mengenal menu<span class="pg">3</span></li>
+        <li>Membuat paket soal<span class="pg">3</span></li>
+        <li>Menulis soal di editor<span class="pg">4</span></li>
+        <li>Lima jenis soal dan kuncinya<span class="pg">5</span></li>
+        <li>Rumus dan gambar<span class="pg">6</span></li>
+        <li>Menyimpan soal<span class="pg">7</span></li>
+        <li>Mengimpor soal dari Excel atau Word<span class="pg">8</span></li>
+        <li>Menyalin soal dari paket lain<span class="pg">10</span></li>
+        <li>Mengajukan paket untuk disetujui<span class="pg">11</span></li>
+        <li>Meninjau dan mengembalikan paket<span class="pg">12</span></li>
+        <li>Status paket dan aturannya<span class="pg">13</span></li>
+        <li>Ralat kunci setelah paket terjadwal<span class="pg">15</span></li>
+        <li>Jika ada kendala<span class="pg">17</span></li>
+      </ol>
+      <h3>Cara memakai manual ini</h3>
+      <p>
+        Bab 1 sampai 3 dibaca sekali saat pertama memakai aplikasi. Bab 4 sampai
+        8 dipakai saat menyusun soal. Bab 9 sampai 12 dipakai saat mengajukan,
+        meninjau, dan merawat paket. Bab 13 dibuka ketika ada masalah.
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 32%">Penanda</th>
+            <th>Arti</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Kotak biru</td>
+            <td>Informasi penting yang membantu Anda.</td>
+          </tr>
+          <tr>
+            <td>Kotak merah</td>
+            <td>
+              Peringatan. Mengabaikannya dapat membuat paket terkunci atau nilai
+              siswa berubah.
+            </td>
+          </tr>
+          <tr>
+            <td>Angka dalam lingkaran</td>
+            <td>Langkah yang dijalankan berurutan.</td>
+          </tr>
+          <tr>
+            <td>Lencana status</td>
+            <td>
+              Status paket, misalnya <strong>Draf</strong> atau
+              <strong>Disetujui</strong>.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top: 10pt">
+        <small>
+          Semua tombol dan istilah di manual ini memakai teks yang tampil di
+          aplikasi pada bahasa Indonesia. Bila isi manual berbeda dengan layar,
+          ikuti yang tampil di layar.
+        </small>
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>1. Masuk dan mengenal menu</h2>
+      <p>
+        Masuk sekali di <strong>241 Akun</strong>, lalu pilih aplikasi
+        <strong>Ujian</strong>. Anda tidak perlu memasukkan kata sandi lagi.
+      </p>
+      <p>Di bilah kiri, kelompok <strong>Bank Soal</strong> berisi dua menu:</p>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 34%">Menu</th>
+            <th>Kegunaan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Paket Soal</td>
+            <td>
+              Membuat, mengisi, dan mengajukan paket soal. Halaman utama
+              pekerjaan Anda.
+            </td>
+          </tr>
+          <tr>
+            <td>Persetujuan Paket</td>
+            <td>
+              Hanya untuk penyetuju. Memeriksa paket yang diajukan dan
+              memutuskan disetujui atau dikembalikan.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure>
+        <img
+          src="img/01-daftar-paket.png"
+          alt="Halaman Paket Soal"
+        />
+        <figcaption>
+          Halaman <strong>Paket Soal</strong>: filter Mapel, Tingkat, dan Status
+          di atas, tombol <strong>Tambah</strong> di kanan atas, dan kolom
+          <em>Aksi</em> di tiap baris.
+        </figcaption>
+      </figure>
+
+      <div class="note">
+        <strong>Anda hanya melihat paket milik sendiri</strong> kecuali diberi
+        izin mengelola semua paket. Bila paket rekan tidak tampil, itu bukan
+        kesalahan aplikasi.
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>2. Membuat paket soal</h2>
+      <ol class="steps">
+        <li>
+          Buka menu <strong>Paket Soal</strong>, lalu tekan
+          <strong>Tambah</strong> di kanan atas.
+        </li>
+        <li>
+          Isi <strong>Judul</strong> paket. Tulis nama yang mudah dikenali,
+          misalnya "UAS Matematika Kelas 8".
+        </li>
+        <li>Pilih <strong>Mapel</strong>.</li>
+        <li>Pilih <strong>Tingkat</strong>.</li>
+        <li>Tekan <strong>Simpan</strong>.</li>
+      </ol>
+
+      <figure class="dialog">
+        <img
+          src="img/02-tambah-paket.png"
+          alt="Dialog Tambah Paket"
+        />
+        <figcaption>
+          Dialog <strong>Tambah Paket</strong>. Ketiga kolom bertanda bintang
+          wajib diisi; kolom yang kosong ditandai merah beserta pesannya.
+        </figcaption>
+      </figure>
+
+      <div class="warn">
+        <strong
+          >Mapel dan Tingkat tidak dapat diubah setelah paket dibuat.</strong
+        >
+        Bila salah pilih, hapus paket (masih berstatus Draf) lalu buat yang
+        baru.
+      </div>
+      <p>
+        Setelah tersimpan, Anda langsung dibawa ke halaman detail paket. Paket
+        baru masih kosong dan berstatus <strong>Draf</strong>.
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>3. Menulis soal di editor</h2>
+      <p>
+        Dari halaman detail paket, tekan <strong>Tambah</strong> di kanan atas.
+        Editor soal terbagi dua panel: <strong>Soal</strong> di kiri,
+        <strong>Jawaban</strong> di kanan.
+      </p>
+
+      <figure class="narrow">
+        <img
+          src="img/04-form-soal.png"
+          alt="Editor soal"
+        />
+        <figcaption>
+          Editor soal. Di kiri: teks soal dan pilihan format. Di kanan: jenis
+          soal, poin, pilihan jawaban, dan kunci. Bagian bawah menampilkan
+          pratinjau seperti yang dilihat siswa.
+        </figcaption>
+      </figure>
+
+      <h3>Menulis teks soal</h3>
+      <ul>
+        <li>
+          Ketuk kotak di bawah judul <strong>Soal</strong>, lalu ketik atau
+          tempel teks soal.
+        </li>
+        <li>
+          Bilah format di atas kotak berisi: <strong>Tebal</strong>,
+          <strong>Miring</strong>, <strong>Garis bawah</strong>,
+          <strong>Pangkat</strong>, <strong>Indeks</strong>,
+          <strong>Daftar poin</strong>, <strong>Daftar bernomor</strong>,
+          <strong>Sisipkan rumus</strong>, dan <strong>Sisipkan gambar</strong>.
+        </li>
+        <li>Pilih teks lebih dulu, baru tekan tombol format.</li>
+      </ul>
+
+      <h3>Menambah soal berikutnya</h3>
+      <p>
+        Panel <strong>Daftar soal</strong> di kiri menampung beberapa soal
+        sekaligus. Tekan ikon <strong>+</strong> pada judul panel itu untuk
+        menambah soal baru, lalu kerjakan satu per satu. Soal yang belum lengkap
+        ditandai di daftar.
+      </p>
+
+      <p>
+        <small
+          ><strong>Soal belum tersimpan sampai Anda menekan Simpan.</strong>
+          Bila menutup halaman sebelum menyimpan, isi yang sedang diketik
+          hilang.</small
+        >
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>4. Lima jenis soal dan kuncinya</h2>
+      <p>
+        Pilih jenis pada menu <strong>Jenis</strong> di kanan atas panel
+        Jawaban.
+      </p>
+
+      <figure class="menu">
+        <img
+          src="img/05-jenis-soal.png"
+          alt="Menu jenis soal"
+        />
+        <figcaption>
+          Menu <strong>Jenis</strong> berisi lima pilihan. Mengganti jenis
+          mengosongkan jawaban yang sudah diisi.
+        </figcaption>
+      </figure>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 26%">Jenis</th>
+            <th>Cara mengisi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pilihan Ganda</td>
+            <td>
+              Isi minimal dua pilihan (A&ndash;E). Pilih
+              <strong>satu</strong> kunci dengan tombol radio di kiri pilihan.
+            </td>
+          </tr>
+          <tr>
+            <td>Pilihan Ganda Kompleks</td>
+            <td>
+              Isi pilihan, lalu centang <strong>semua</strong> jawaban benar.
+              Minimal satu kunci.
+            </td>
+          </tr>
+          <tr>
+            <td>Benar/Salah</td>
+            <td>
+              Pilih <strong>Benar</strong> atau <strong>Salah</strong>. Tidak
+              perlu menulis pilihan.
+            </td>
+          </tr>
+          <tr>
+            <td>Isian Singkat</td>
+            <td>
+              Tulis semua jawaban yang dianggap benar. Siswa dinilai benar bila
+              jawabannya sama dengan salah satunya.
+            </td>
+          </tr>
+          <tr>
+            <td>Uraian</td>
+            <td>
+              Isi <strong>panduan penilaian</strong> (boleh kosong). Jawaban
+              siswa diperiksa manual saat penilaian.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Pilihan jawaban</h3>
+      <ul>
+        <li>
+          Tekan <strong>Tambah</strong> pada judul panel Jawaban untuk menambah
+          pilihan (maksimal E).
+        </li>
+        <li>
+          Ikon tempat sampah di kanan menghapus pilihan. Minimal dua pilihan
+          harus tersisa.
+        </li>
+        <li>Huruf pilihan menomori ulang otomatis setelah penghapusan.</li>
+      </ul>
+
+      <h3>Poin</h3>
+      <p>
+        Isi <strong>Poin</strong> di kanan atas panel Jawaban. Nilai yang
+        diterima antara <strong>0,25</strong> dan <strong>100</strong>,
+        kelipatan 0,25. Bawaan 1 poin.
+      </p>
+
+      <div class="warn">
+        <strong>Pesan yang muncul bila soal belum lengkap:</strong>
+        "Isi soal wajib diisi", "Isi semua pilihan jawaban", "Isi minimal dua
+        pilihan jawaban", "Kunci jawaban harus pada pilihan yang terisi", "Pilih
+        minimal satu kunci jawaban", "Isi minimal satu jawaban benar", atau
+        "Poin harus antara 0,25 dan 100". Perbaiki sesuai pesannya sebelum
+        menyimpan.
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>5. Rumus dan gambar</h2>
+
+      <h3>Menyisipkan rumus</h3>
+      <ol
+        class="steps"
+        style="page-break-inside: avoid"
+      >
+        <li>Letakkan kursor di posisi rumus akan disisipkan.</li>
+        <li>Tekan tombol <strong>Sisipkan rumus</strong> (ikon &Sigma;).</li>
+        <li>
+          Tulis rumus dalam LaTeX, misalnya <code>\frac{1}{2}</code> atau
+          <code>x^2</code>.
+        </li>
+        <li>Tekan <strong>Sisipkan</strong>.</li>
+      </ol>
+
+      <figure
+        class="dialog"
+        style="page-break-inside: avoid"
+      >
+        <img
+          src="img/12-rumus.png"
+          alt="Dialog Sisipkan Rumus"
+        />
+        <figcaption>
+          Dialog <strong>Sisipkan Rumus</strong>. Pratinjau di bawah kolom isian
+          memperlihatkan hasil rumus sebelum disisipkan.
+        </figcaption>
+      </figure>
+
+      <h3>Menyisipkan gambar</h3>
+      <p>
+        Tekan <strong>Sisipkan gambar</strong> (ikon gambar), lalu pilih berkas
+        <code>JPEG</code>, <code>PNG</code>, atau <code>WebP</code>. Gambar ikut
+        tersimpan bersama soal dan tampil di pratinjau.
+      </p>
+
+      <div class="note">
+        <strong>Gambar tidak bisa dimasukkan lewat Excel.</strong> Untuk soal
+        bergambar, tambahkan gambarnya di editor soal atau lewat berkas Word.
+      </div>
+
+      <h3>Pratinjau</h3>
+      <p>
+        Di bawah editor selalu ada blok <strong>Pratinjau</strong> berisi soal
+        seperti yang akan dilihat siswa, lengkap dengan penanda
+        <strong>Kunci</strong> pada jawaban benar. Periksa blok ini sebelum
+        menyimpan — salah ketik dan kunci yang tertukar terlihat di sini.
+      </p>
+
+      <div class="warn">
+        <strong>Jangan menempel langsung dari Word</strong> dengan gaya
+        hurufnya, memakai gambar untuk isi yang bisa ditulis sebagai teks, atau
+        menyisipkan rumus sebagai gambar. Tempel sebagai teks biasa, lalu format
+        dengan tombol di bilah editor.
+      </div>
+
+      <h3>Rumus yang sering dipakai</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 34%">Tujuan</th>
+            <th>Tulis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pecahan</td>
+            <td><code>\frac{a}{b}</code></td>
+          </tr>
+          <tr>
+            <td>Pangkat dan indeks</td>
+            <td><code>x^2</code>, <code>a_n</code></td>
+          </tr>
+          <tr>
+            <td>Akar</td>
+            <td><code>\sqrt{x}</code></td>
+          </tr>
+          <tr>
+            <td>Kali dan bagi</td>
+            <td><code>\times</code>, <code>\div</code></td>
+          </tr>
+          <tr>
+            <td>Derajat</td>
+            <td><code>90^\circ</code></td>
+          </tr>
+          <tr>
+            <td>Perbandingan</td>
+            <td><code>\le</code>, <code>\ge</code>, <code>\ne</code></td>
+          </tr>
+        </tbody>
+      </table>
+      <h3>Contoh: soal pecahan</h3>
+      <ol class="steps">
+        <li>
+          Tulis soal: <em>Hasil dari</em> lalu sisipkan rumus
+          <code>\frac{1}{2} + \frac{1}{4}</code>, lalu lanjutkan
+          <em>adalah …</em>.
+        </li>
+        <li>
+          Isi pilihan A sampai D dengan nilai yang masuk akal, misalnya
+          <code>\frac{1}{6}</code>, <code>\frac{2}{6}</code>,
+          <code>\frac{3}{4}</code>, dan <code>\frac{2}{4}</code>.
+        </li>
+        <li>
+          Tandai kunci pada pilihan yang benar, lalu periksa blok
+          <strong>Pratinjau</strong>.
+        </li>
+        <li>Isi poin sesuai bobot, lalu simpan.</li>
+      </ol>
+
+      <div class="note">
+        <strong>Berkas template juga memuat aturan ini.</strong> Lembar
+        <em>Petunjuk</em> di <strong>Template Excel</strong> (halaman Impor
+        Soal) mencantumkan cara menulis rumus dan kunci bila Anda menyusun soal
+        dari berkas.
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>6. Menyimpan soal</h2>
+      <ol class="steps">
+        <li>
+          Tekan <strong>Simpan 1 soal</strong> di kanan bawah (angkanya
+          mengikuti jumlah soal yang valid).
+        </li>
+        <li>
+          Dialog <strong>Simpan Soal</strong> menampilkan ringkasan: paket,
+          jumlah soal, total poin, dan penulis.
+        </li>
+        <li>
+          Bila Anda diberi izin mengelola semua paket, pilih
+          <strong>Penulis</strong> soal. Bila tidak, penulis otomatis nama Anda.
+        </li>
+        <li>Tekan tombol <strong>Simpan</strong> di dalam dialog.</li>
+      </ol>
+
+      <figure class="dialog">
+        <img
+          src="img/06-simpan-soal.png"
+          alt="Dialog Simpan Soal"
+        />
+        <figcaption>
+          Dialog <strong>Simpan Soal</strong>. Hanya soal yang lolos validasi
+          yang dihitung pada jumlah soal dan total poin.
+        </figcaption>
+      </figure>
+
+      <p>
+        Soal yang gagal validasi tidak ikut tersimpan. Bila ada, aplikasi
+        menampilkan pesan "1 soal belum tersimpan. Perbaiki lalu simpan lagi."
+        dan Anda kembali ke editor.
+      </p>
+
+      <h3>Mengubah soal yang sudah ada</h3>
+      <p>
+        Buka paket, tekan <em>Opsi</em> pada baris soal, lalu pilih
+        <strong>Lihat</strong>. Editor terbuka dengan isi soal sebelumnya. Tekan
+        <strong>Simpan</strong> di kanan bawah setelah selesai.
+      </p>
+
+      <h3>Mengubah urutan soal</h3>
+      <p>
+        Pada halaman detail paket, buka <em>Opsi</em> baris soal dan pilih
+        <strong>Naik</strong> atau <strong>Turun</strong>. Nomor soal mengikuti
+        urutan baru.
+      </p>
+
+      <h3>Menghapus soal</h3>
+      <p>
+        Buka <em>Opsi</em> baris soal, lalu pilih <strong>Hapus</strong>. Soal
+        yang dihapus tidak bisa dikembalikan; nomor soal sesudahnya bergeser
+        naik. Ikon tempat sampah pada baris di panel
+        <strong>Daftar soal</strong> membuang draf sebelum disimpan; satu draf
+        harus tetap ada.
+      </p>
+
+      <h3>Menambah soal serupa</h3>
+      <p>
+        Untuk soal dengan pola sama (misalnya deret pilihan ganda), tulis satu
+        soal sampai benar, simpan, lalu buka lagi lewat <em>Opsi</em> &rarr;
+        <strong>Lihat</strong> sebagai acuan saat menulis soal berikutnya.
+      </p>
+
+      <div class="note">
+        <strong>Periksa total poin sebelum menyimpan.</strong> Jumlah poin
+        seluruh soal tampil pada dialog Simpan Soal. Paket dengan total poin
+        yang tidak sesuai bobot akan merepotkan saat penilaian.
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>7. Mengimpor soal dari Excel atau Word</h2>
+      <p>
+        Untuk banyak soal sekaligus, gunakan impor. Batasnya
+        <strong>500 soal</strong> per berkas dan ukuran berkas maksimal
+        <strong>10 MB</strong>.
+      </p>
+
+      <ol class="steps">
+        <li>Buka halaman detail paket.</li>
+        <li>
+          Tekan <strong>Ambil soal</strong>, lalu pilih
+          <strong>Impor Excel/Word</strong>.
+        </li>
+        <li>
+          Tekan <strong>Template Excel</strong> atau
+          <strong>Template Word</strong> untuk mengunduh contoh format beserta
+          lembar petunjuk.
+        </li>
+        <li>Isi soal di berkas itu, simpan.</li>
+        <li>
+          Klik atau tarik berkas ke kotak unggah, lalu tekan
+          <strong>Impor</strong>.
+        </li>
+      </ol>
+
+      <figure>
+        <img
+          src="img/07-impor.png"
+          alt="Halaman Impor Soal"
+        />
+        <figcaption>
+          Halaman <strong>Impor Soal</strong>: unduh template, unggah berkas,
+          lalu tekan <strong>Impor</strong>. Kotak unggah menerima
+          <code>.xlsx</code> dan <code>.docx</code>.
+        </figcaption>
+      </figure>
+
+      <h3>Kolom template Excel</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 20%">Kolom</th>
+            <th>Isi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>No</td>
+            <td>Nomor urut, tidak dipakai saat impor.</td>
+          </tr>
+          <tr>
+            <td>Jenis</td>
+            <td>
+              <code>PG</code>, <code>PG Kompleks</code>,
+              <code>Benar/Salah</code>, <code>Isian</code>, atau
+              <code>Uraian</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>Soal</td>
+            <td>
+              Teks soal. Rumus ditulis di antara tanda dolar, misalnya
+              <code>$x^2$</code>.
+            </td>
+          </tr>
+          <tr>
+            <td>A&ndash;E</td>
+            <td>Teks pilihan. Kosongkan yang tidak dipakai.</td>
+          </tr>
+          <tr>
+            <td>Kunci</td>
+            <td>
+              PG: satu huruf (<code>B</code>). PG Kompleks: beberapa huruf
+              (<code>A,C</code>). Benar/Salah: <code>Benar</code> atau
+              <code>Salah</code>. Isian: jawaban dipisah <code>|</code> (<code
+                >Jakarta|DKI Jakarta</code
+              >). Uraian: panduan penilaian, boleh kosong.
+            </td>
+          </tr>
+          <tr>
+            <td>Abaikan harakat</td>
+            <td>
+              <code>Ya</code> bila harakat Arab tidak dihitung saat menilai
+              Isian.
+            </td>
+          </tr>
+          <tr>
+            <td>Poin</td>
+            <td>Angka. Kosong berarti 1.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Format template Word</h3>
+      <p>
+        Tulis soal sebagai daftar bernomor, lalu pilihan dengan huruf, dan baris
+        keterangan:
+      </p>
+      <pre
+        style="
+          font-family: 'Liberation Mono', monospace;
+          font-size: 8.5pt;
+          background: #f9fafc;
+          border: 0.5pt solid #e5e7eb;
+          border-radius: 3pt;
+          padding: 8pt;
+          line-height: 1.4;
+        "
+      >
+1. Berapa hasil $2+3$?
+A. 4
+B. 5
+C. 6
+D. 7
+Kunci: B
+Poin: 1
+
+2. Pilih bilangan genap.
+A. 2
+B. 3
+C. 4
+D. 5
+Kunci: A, C
+Jenis: PG Kompleks</pre>
+      <p>
+        Baris <code>Jenis:</code>, <code>Kunci:</code>, <code>Poin:</code>, dan
+        <code>Abaikan harakat:</code> boleh ditulis dalam urutan mana pun. Bila
+        <code>Jenis:</code> tidak ditulis, soal dianggap PG.
+      </p>
+
+      <h3>Hasil impor</h3>
+      <p>
+        Setelah impor, aplikasi menampilkan jumlah soal yang masuk dan daftar
+        baris yang gagal beserta alasannya, misalnya "Baris 7: Jenis soal tidak
+        dikenal". Perbaiki baris tersebut di berkas, lalu impor ulang. Soal yang
+        berhasil tetap masuk sebagai draf.
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>8. Menyalin soal dari paket lain</h2>
+      <p>
+        Soal dari paket yang sudah <strong>Disetujui</strong> bisa disalin ke
+        paket Anda, misalnya untuk ujian ulang atau paket susulan.
+      </p>
+      <ol class="steps">
+        <li>Buka halaman detail paket tujuan.</li>
+        <li>
+          Tekan <strong>Ambil soal</strong>, lalu pilih
+          <strong>Ambil dari paket lain</strong>.
+        </li>
+        <li>Pilih <strong>Paket asal</strong>.</li>
+        <li>
+          Tandai soal yang ingin disalin, lalu tekan
+          <strong>Salin soal</strong>.
+        </li>
+      </ol>
+
+      <figure class="dialog">
+        <img
+          src="img/11-ambil-soal.png"
+          alt="Dialog Ambil Soal dari Paket Lain"
+        />
+        <figcaption>
+          Dialog <strong>Ambil Soal dari Paket Lain</strong>. Hanya paket yang
+          sudah disetujui yang muncul sebagai paket asal.
+        </figcaption>
+      </figure>
+
+      <p>
+        Soal hasil salinan ditandai <strong>Salinan</strong> pada kolom
+        <em>Asal</em> di daftar soal. Anda tetap bisa mengubahnya tanpa
+        memengaruhi paket asal.
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>9. Mengajukan paket untuk disetujui</h2>
+      <ol class="steps">
+        <li>
+          Pastikan paket sudah berisi soal — paket kosong tidak bisa diajukan.
+        </li>
+        <li>
+          Di halaman <strong>Paket Soal</strong>, tekan ikon <em>Opsi</em> pada
+          baris paket.
+        </li>
+        <li>Pilih <strong>Ajukan</strong>.</li>
+        <li>
+          Dialog <strong>Ajukan paket?</strong> muncul. Tekan
+          <strong>Ajukan</strong> untuk mengirim.
+        </li>
+      </ol>
+
+      <figure class="menu">
+        <img
+          src="img/13-opsi-paket.png"
+          alt="Menu Opsi pada baris paket"
+        />
+        <figcaption>
+          Menu <em>Opsi</em> berisi <strong>Lihat</strong>,
+          <strong>Ajukan</strong>, <strong>Ganti judul</strong>, dan
+          <strong>Hapus</strong>. Isi menu menyesuaikan status paket.
+        </figcaption>
+      </figure>
+
+      <figure class="dialog">
+        <img
+          src="img/14-ajukan.png"
+          alt="Dialog Ajukan paket"
+        />
+        <figcaption>
+          Konfirmasi <strong>Ajukan paket?</strong> Setelah dikirim, paket tidak
+          bisa diubah sampai penyetuju memutuskan.
+        </figcaption>
+      </figure>
+
+      <div class="warn">
+        <strong>Selama menunggu tinjauan, paket terkunci.</strong> Anda tidak
+        bisa menambah, mengubah, atau menghapus soal sampai paket disetujui atau
+        dikembalikan.
+      </div>
+
+      <h3>Daftar periksa sebelum mengajukan paket</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 8%">&#10003;</th>
+            <th>Periksa</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td></td>
+            <td>Judul, mapel, dan tingkat sudah benar.</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>Semua soal punya teks soal dan kunci jawaban.</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>Poin tiap soal sudah sesuai bobot yang direncanakan.</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>
+              Pratinjau tiap soal sudah dibaca; tidak ada salah ketik atau kunci
+              tertukar.
+            </td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>Rumus tampil sebagai rumus, bukan teks bertanda dolar.</td>
+          </tr>
+          <tr>
+            <td></td>
+            <td>Tidak ada soal yang masih berupa draf kosong.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Yang terjadi setelah diajukan</h3>
+      <ul>
+        <li>
+          Status paket berubah menjadi <strong>Menunggu tinjauan</strong>.
+        </li>
+        <li>
+          Paket hilang dari daftar paket yang bisa Anda ubah, tetapi tetap
+          terlihat di <strong>Paket Soal</strong>.
+        </li>
+        <li>
+          Penyetuju menerima paket di menu <strong>Persetujuan Paket</strong>.
+        </li>
+        <li>
+          Bila dikembalikan, status berubah menjadi
+          <strong>Dikembalikan</strong> dan catatan perbaikan tampil di halaman
+          detail paket.
+        </li>
+      </ul>
+
+      <h3>Setelah paket dikembalikan</h3>
+      <ol class="steps">
+        <li>
+          Buka paket. Catatan penyetuju tampil di bagian atas daftar soal.
+        </li>
+        <li>
+          Perbaiki soal yang dimaksud. Catatan per soal juga tampil saat soalnya
+          dibuka.
+        </li>
+        <li>
+          Ajukan ulang lewat menu <em>Opsi</em> &rarr; <strong>Ajukan</strong>.
+        </li>
+      </ol>
+    </section>
+
+    <section class="page">
+      <h2>10. Meninjau dan mengembalikan paket</h2>
+      <p>
+        Bagian ini untuk guru yang diberi izin <em>menyetujui paket</em>. Menu
+        <strong>Persetujuan Paket</strong> menampilkan paket yang menunggu
+        tinjauan.
+      </p>
+
+      <ol class="steps">
+        <li>Buka paket dari daftar.</li>
+        <li>
+          Periksa tiap soal memakai panel <strong>Daftar soal</strong> di kiri
+          dan blok <strong>Pratinjau</strong> di kanan.
+        </li>
+        <li>
+          Bila ada soal bermasalah, tulis catatan pada kolom
+          <strong>Catatan untuk soal ini</strong> di bawah soal tersebut.
+        </li>
+        <li>
+          Tekan <strong>Kembalikan</strong> untuk meminta perbaikan, atau
+          <strong>Setujui</strong> bila semuanya sudah benar.
+        </li>
+      </ol>
+
+      <h3>Kapan paket dikembalikan</h3>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 36%">Temuan</th>
+            <th>Tindakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Kunci jawaban salah</td>
+            <td>Kembalikan dengan catatan pada soal itu.</td>
+          </tr>
+          <tr>
+            <td>Soal ambigu atau salah ketik</td>
+            <td>Kembalikan dengan catatan pada soal itu.</td>
+          </tr>
+          <tr>
+            <td>Poin tidak sesuai bobot</td>
+            <td>Kembalikan dengan catatan pada soal itu.</td>
+          </tr>
+          <tr>
+            <td>Soal kurang atau berlebih</td>
+            <td>Kembalikan dengan catatan umum untuk guru.</td>
+          </tr>
+          <tr>
+            <td>Semua sudah benar</td>
+            <td>Tekan <strong>Setujui</strong>.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <figure class="narrow">
+        <img
+          src="img/08-persetujuan.png"
+          alt="Halaman Persetujuan Paket"
+        />
+        <figcaption>
+          Halaman <strong>Persetujuan Paket Soal</strong>: daftar paket yang
+          diajukan beserta mapel, tingkat, jumlah soal, dan tanggal pengajuan.
+        </figcaption>
+      </figure>
+
+      <figure class="narrow">
+        <img
+          src="img/09-tinjau-paket.png"
+          alt="Halaman Tinjau Paket"
+        />
+        <figcaption>
+          Halaman tinjau: daftar soal di kiri, pratinjau soal terpilih di kanan,
+          kolom catatan di bawah, tombol keputusan di kanan bawah.
+        </figcaption>
+      </figure>
+
+      <figure class="dialog">
+        <img
+          src="img/10-kembalikan.png"
+          alt="Dialog Kembalikan Paket"
+        />
+        <figcaption>
+          Dialog <strong>Kembalikan Paket</strong>. Catatan untuk guru wajib
+          diisi.
+        </figcaption>
+      </figure>
+
+      <div class="note">
+        <strong
+          >Anda tidak dapat menyetujui paket yang Anda susun sendiri.</strong
+        >
+        Aplikasi menampilkan pesan bahwa penyetujuan harus dilakukan orang lain;
+        Anda tetap bisa mengembalikannya.
+      </div>
+
+      <h3>Isi catatan yang membantu</h3>
+      <p>
+        Sebutkan apa yang salah, bukan hanya "perbaiki". Bila menyangkut satu
+        soal, tulis catatan pada soal itu; catatan umum di dialog Kembalikan
+        dipakai untuk hal yang berlaku menyeluruh.
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>11. Status paket dan aturannya</h2>
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 30%">Status</th>
+            <th>Artinya dan yang bisa Anda lakukan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Draf</strong></td>
+            <td>
+              Paket baru atau sudah diperbaiki. Bisa diisi, diubah, diajukan,
+              dan dihapus.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Menunggu tinjauan</strong></td>
+            <td>
+              Terkunci menunggu keputusan penyetuju. Tidak bisa diubah atau
+              dihapus.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Dikembalikan</strong></td>
+            <td>
+              Perlu perbaikan. Catatan penyetuju tampil di halaman detail dan
+              pada soal terkait. Bisa diubah lalu diajukan ulang.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Disetujui</strong></td>
+            <td>
+              Siap dijadwalkan. Bisa disalin dan dijadwalkan. Bila Anda
+              mengubahnya, paket kembali menjadi Draf dan harus diajukan ulang.
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Terjadwal</strong></td>
+            <td>
+              Sudah dipakai pada jadwal ujian. Tidak bisa diubah; kunci jawaban
+              hanya bisa diralat.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>Paket yang sudah disetujui tetap bisa diedit</strong>, tetapi
+        statusnya kembali menjadi draf dan harus diajukan ulang sebelum
+        dijadwalkan.
+      </div>
+
+      <h3>Alur status</h3>
+      <p>
+        <strong>Draf</strong> &rarr; diajukan &rarr;
+        <strong>Menunggu tinjauan</strong> &rarr; dua kemungkinan:
+        <strong>Dikembalikan</strong> (kembali ke Draf setelah diperbaiki) atau
+        <strong>Disetujui</strong> &rarr; dijadwalkan &rarr;
+        <strong>Terjadwal</strong>.
+      </p>
+
+      <h3>Aksi yang tersedia menurut status</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 26%">Aksi</th>
+            <th>Muncul pada status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Lihat</td>
+            <td>Semua status.</td>
+          </tr>
+          <tr>
+            <td>Ajukan</td>
+            <td>
+              Draf dan Dikembalikan, dan hanya bila paket sudah berisi soal.
+            </td>
+          </tr>
+          <tr>
+            <td>Ganti judul</td>
+            <td>Paket milik Anda yang masih bisa diubah.</td>
+          </tr>
+          <tr>
+            <td>Jadwalkan</td>
+            <td>Disetujui dan Terjadwal.</td>
+          </tr>
+          <tr>
+            <td>Salin</td>
+            <td>Disetujui dan Terjadwal.</td>
+          </tr>
+          <tr>
+            <td>Hapus</td>
+            <td>
+              Draf, Dikembalikan, Disetujui. Tidak untuk Menunggu tinjauan atau
+              Terjadwal.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>Menu Opsi hanya menampilkan aksi yang berlaku.</strong> Bila
+        sebuah aksi tidak muncul, itu karena status paket atau izin akun Anda,
+        bukan karena aplikasi bermasalah.
+      </div>
+
+      <h3>Izin akun yang memengaruhi tombol</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 40%">Izin</th>
+            <th>Yang bisa dilakukan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Melihat paket</td>
+            <td>Membuka daftar dan detail paket.</td>
+          </tr>
+          <tr>
+            <td>Mengubah paket</td>
+            <td>
+              Menambah, mengubah, dan menghapus soal pada paket milik sendiri.
+            </td>
+          </tr>
+          <tr>
+            <td>Membuat soal</td>
+            <td>Mengimpor soal dari Excel atau Word.</td>
+          </tr>
+          <tr>
+            <td>Mengelola semua paket</td>
+            <td>
+              Melihat dan mengubah paket guru lain, serta memilih penulis soal.
+            </td>
+          </tr>
+          <tr>
+            <td>Menyetujui paket</td>
+            <td>Membuka menu Persetujuan Paket dan memutuskan paket.</td>
+          </tr>
+          <tr>
+            <td>Ralat kunci</td>
+            <td>Mengubah kunci pada paket Terjadwal.</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        <small
+          >Bila tombol yang Anda butuhkan tidak muncul, mintalah izin itu kepada
+          operator sekolah; jangan memakai akun guru lain.</small
+        >
+      </p>
+    </section>
+
+    <section class="page">
+      <h2>12. Ralat kunci setelah paket terjadwal</h2>
+      <p>
+        Bila kunci jawaban ternyata salah setelah ujian berjalan, jangan
+        mengubah paket. Gunakan <strong>Ralat kunci</strong>, yang mencatat
+        perubahan beserta alasannya.
+      </p>
+      <ol class="steps">
+        <li>Buka halaman detail paket berstatus <strong>Terjadwal</strong>.</li>
+        <li>
+          Pada baris soal, buka <em>Opsi</em> dan pilih
+          <strong>Ralat kunci</strong>.
+        </li>
+        <li>
+          Pilih <strong>Perlakuan</strong>:
+          <ul>
+            <li>
+              <strong>Bonus untuk semua</strong> &mdash; semua siswa mendapat
+              poin penuh untuk soal itu.
+            </li>
+            <li>
+              <strong>Ganti kunci jawaban</strong> &mdash; isi kunci pengganti
+              sesuai jenis soal.
+            </li>
+          </ul>
+        </li>
+        <li>
+          Isi <strong>Alasan</strong>, minimal 5 karakter. Alasan ikut tercatat
+          di jejak audit.
+        </li>
+        <li>Simpan.</li>
+      </ol>
+
+      <div class="warn">
+        <strong>Ralat kunci mengubah penilaian siswa.</strong> Lakukan hanya
+        setelah dipastikan salah, dan tulis alasan yang jelas agar dapat
+        dipertanggungjawabkan.
+      </div>
+
+      <h3>Langkah ralat, contoh kasus</h3>
+      <p>
+        Soal nomor 3 seharusnya berkunci C, tetapi tertulis B, dan ujian sedang
+        berlangsung.
+      </p>
+      <ol class="steps">
+        <li>Buka halaman detail paket, cari soal nomor 3.</li>
+        <li>
+          Buka <em>Opsi</em> baris itu, pilih <strong>Ralat kunci</strong>.
+        </li>
+        <li>Pilih <strong>Ganti kunci jawaban</strong>, isi <code>C</code>.</li>
+        <li>Tulis alasan: "Kunci tertulis B, seharusnya C."</li>
+        <li>
+          Simpan. Periksa bahwa soal itu kini menampilkan penanda kunci pada C.
+        </li>
+      </ol>
+
+      <h3>Kolom yang berubah menurut jenis soal</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 32%">Jenis soal</th>
+            <th>Kolom yang muncul</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Pilihan Ganda</td>
+            <td>Kunci pengganti (satu huruf).</td>
+          </tr>
+          <tr>
+            <td>Pilihan Ganda Kompleks</td>
+            <td>Kunci pengganti, pisahkan dengan koma.</td>
+          </tr>
+          <tr>
+            <td>Benar/Salah</td>
+            <td>Kunci pengganti: Benar atau Salah.</td>
+          </tr>
+          <tr>
+            <td>Isian Singkat</td>
+            <td>Jawaban diterima, pisahkan dengan koma.</td>
+          </tr>
+          <tr>
+            <td>Uraian</td>
+            <td>Panduan penilaian.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Memilih perlakuan</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 34%">Keadaan</th>
+            <th>Pilih</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Soal tidak punya jawaban benar</td>
+            <td>
+              <strong>Bonus untuk semua</strong> &mdash; semua siswa dapat poin
+              penuh.
+            </td>
+          </tr>
+          <tr>
+            <td>Kunci salah, jawaban benar ada di pilihan lain</td>
+            <td>
+              <strong>Ganti kunci jawaban</strong> dengan huruf yang benar.
+            </td>
+          </tr>
+          <tr>
+            <td>Variasi jawaban isian kurang</td>
+            <td>
+              <strong>Ganti kunci jawaban</strong>, isi semua jawaban yang
+              diterima.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Siapa yang boleh melakukan ralat</h3>
+      <p>
+        Tombol <strong>Ralat kunci</strong> hanya muncul untuk guru yang
+        memegang izin ralat kunci, dan hanya pada paket
+        <strong>Terjadwal</strong> Pada paket Draf atau Disetujui, perbaiki
+        kunci lewat editor soal seperti biasa.
+      </p>
+      <p>
+        Setiap ralat mencatat waktu, akun guru, nomor soal, perlakuan beserta
+        nilai barunya, dan alasan yang Anda tulis. Catatan ini tidak bisa
+        dihapus. Paket tetap berstatus <strong>Terjadwal</strong> dan isi soal
+        tidak berubah; hanya penilaiannya yang memakai kunci atau bonus baru.
+      </p>
+
+      <h3>Contoh alasan yang jelas</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 42%">Keadaan</th>
+            <th>Alasan yang ditulis</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Kunci tertulis salah</td>
+            <td>
+              "Kunci tertulis B, seharusnya C. Sudah dicek ulang dengan kunci
+              penyusun."
+            </td>
+          </tr>
+          <tr>
+            <td>Variasi jawaban kurang</td>
+            <td>"Jawaban 'DKI Jakarta' belum diterima padahal benar."</td>
+          </tr>
+          <tr>
+            <td>Soal dibatalkan</td>
+            <td>
+              "Semua pilihan salah ketik, soal dinilai bonus untuk semua siswa."
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="note">
+        <strong>Ralat tidak mengubah soal.</strong> Bila teks soal sendiri yang
+        salah, paket tidak dapat diperbaiki setelah terjadwal; catat kejadiannya
+        dan laporkan ke panitia ujian untuk diputuskan.
+      </div>
+    </section>
+
+    <section class="page">
+      <h2>13. Jika ada kendala</h2>
+      <p>
+        Sebelum melapor, catat: nama paket, judul soal, dan isi pesan kesalahan
+        yang tampil. Tangkapan layar sangat membantu.
+      </p>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 34%">Kendala</th>
+            <th>Tindakan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Paket tidak muncul di daftar</td>
+            <td>
+              Kosongkan filter Mapel, Tingkat, Status. Anda hanya melihat paket
+              sendiri, kecuali diberi izin mengelola semua.
+            </td>
+          </tr>
+          <tr>
+            <td>Tombol Tambah tidak muncul</td>
+            <td>
+              Paket Menunggu tinjauan atau Terjadwal terkunci. Buka paket Draf
+              atau Dikembalikan.
+            </td>
+          </tr>
+          <tr>
+            <td>Soal gagal disimpan</td>
+            <td>
+              Baca pesan merah di bawah kartu soal, perbaiki, lalu simpan lagi.
+            </td>
+          </tr>
+          <tr>
+            <td>Impor gagal atau baris ditolak</td>
+            <td>
+              Pastikan <code>.xlsx</code> atau <code>.docx</code>, bukan PDF.
+              Periksa kolom <em>Jenis</em> dan <em>Kunci</em>; jenis harus salah
+              satu dari lima nama resmi.
+            </td>
+          </tr>
+          <tr>
+            <td>Rumus tampil sebagai teks</td>
+            <td>
+              Apit rumus dengan tanda dolar (<code>$x^2$</code>) pada impor,
+              atau pakai tombol Sisipkan rumus.
+            </td>
+          </tr>
+          <tr>
+            <td>Paket Dikembalikan tanpa catatan</td>
+            <td>
+              Buka <em>Riwayat tinjauan</em> di halaman detail; catatan per soal
+              tampil di atas daftar soal.
+            </td>
+          </tr>
+          <tr>
+            <td>Tidak bisa menyetujui paket</td>
+            <td>
+              Paket disusun oleh Anda sendiri. Minta rekan penyetuju lain
+              memeriksanya.
+            </td>
+          </tr>
+          <tr>
+            <td>Halaman menampilkan pesan layanan tidak berjalan</td>
+            <td>
+              Muat ulang halaman. Bila tetap, laporkan ke operator sekolah
+              dengan waktu kejadian.
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3>Sebelum melapor</h3>
+      <p>
+        Catat dulu: nama paket, judul soal, isi pesan kesalahan, waktu kejadian,
+        dan tangkapan layar bila memungkinkan.
+      </p>
+
+      <h3>Siapa yang dihubungi</h3>
+      <table class="keep">
+        <thead>
+          <tr>
+            <th style="width: 38%">Keperluan</th>
+            <th>Hubungi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Izin membuat, mengubah, atau menyetujui paket</td>
+            <td>Operator sekolah</td>
+          </tr>
+          <tr>
+            <td>Jadwal ujian, ruang, dan pengawas</td>
+            <td>Panitia ujian</td>
+          </tr>
+          <tr>
+            <td>Mapel atau tingkat tidak ada di daftar</td>
+            <td>Operator sekolah</td>
+          </tr>
+          <tr>
+            <td>Kesalahan nilai setelah ujian</td>
+            <td>Panitia ujian</td>
+          </tr>
+          <tr>
+            <td>Aplikasi error berulang</td>
+            <td>Operator sekolah / teknisi</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p style="margin-top: 12pt">
+        <small
+          >Manual Guru &mdash; Pembuatan Soal &middot; Versi 1.0 &middot;
+          November 2026 &middot; MTs Persis 241 Al-Ikhlash. Versi cetak
+          mengikuti versi aplikasi saat manual dibuat; bila tombol atau menu
+          berbeda dengan layar, ikuti yang tampil di aplikasi.</small
+        >
+      </p>
+    </section>
+  </body>
+</html>

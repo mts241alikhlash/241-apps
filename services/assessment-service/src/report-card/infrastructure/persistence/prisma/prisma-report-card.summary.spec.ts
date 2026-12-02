@@ -1,3 +1,4 @@
+import type { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import type { Mock } from 'vitest'
 import { PrismaReportCardRepository } from './prisma-report-card.repository.js'
 import type { PrismaService } from '../../../../core/database/prisma.service.js'
@@ -30,6 +31,9 @@ describe('report card list summary', () => {
         prisma,
         academicLookup,
         enrollmentLookup,
+        {
+          findByUserIds: () => Promise.resolve([]),
+        } as unknown as IProfileLookupPort,
       ),
       findMany,
       count,

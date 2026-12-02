@@ -29,10 +29,9 @@ describe('UpdateReportCardUseCase', () => {
     it('should update reportCard successfully', async () => {
       const input: UpdateReportCardInput = {
         employeeNote: 'Baik sekali',
-        rank: 1,
       }
       mockRepo.findById.mockResolvedValue({ id: 'rap-1' })
-      const updated = { id: 'rap-1', employeeNote: 'Baik sekali', rank: 1 }
+      const updated = { id: 'rap-1', employeeNote: 'Baik sekali' }
       mockRepo.update.mockResolvedValue(updated)
 
       const result = await useCase.execute('rap-1', input)
@@ -40,7 +39,6 @@ describe('UpdateReportCardUseCase', () => {
       expect(mockRepo.findById).toHaveBeenCalledWith('rap-1')
       expect(mockRepo.update).toHaveBeenCalledWith('rap-1', {
         employeeNote: input.employeeNote,
-        rank: input.rank,
       })
       expect(result).toEqual(updated)
     })

@@ -10,12 +10,30 @@ export interface HomeroomExtracurricular {
   description?: string | null
 }
 
+export interface HomeroomCocurricular {
+  dimension: string
+  level: string
+  predicate: string
+  description: string
+}
+
 export interface HomeroomStudent {
   enrollmentId: string
   studentName: string | null
   studentNis: string | null
+  studentNisn?: string | null
+  gender?: 'MALE' | 'FEMALE' | null
+  birthPlace?: string | null
+  birthDate?: string | null
   extracurriculars: HomeroomExtracurricular[]
-  achievements?: { name: string; note: string }[]
+  cocurriculars: HomeroomCocurricular[]
+  achievements?: {
+    name: string
+    note: string
+    level: string | null
+    rank: string | null
+    field: string | null
+  }[]
   worshipConduct: PredicateLetter | null
   moralConduct: PredicateLetter | null
   diligence: PredicateLetter | null
@@ -27,7 +45,6 @@ export interface HomeroomStudent {
   absentDays: number
   homeroomNote: string | null
   cocurricularNote?: string | null
-  parentNote?: string | null
   promotionStatus: 'PROMOTED' | 'RETAINED' | null
   promotionTarget: string | null
 }
@@ -36,13 +53,19 @@ export interface HomeroomData {
   classroomId: string
   semesterId: string
   isEvenSemester: boolean
+  cocurricularActivityCount: number
   students: HomeroomStudent[]
 }
 
 export interface Legger {
   classroomId: string
   semesterId: string
-  subjects: { subjectId: string; name: string; code: string | null }[]
+  subjects: {
+    subjectId: string
+    name: string
+    code: string | null
+    group: string | null
+  }[]
   students: {
     enrollmentId: string
     studentName: string | null
@@ -75,6 +98,11 @@ export const homeroomApi = {
       `/homeroom/classrooms/${classroomId}/legger`,
       { params: { semesterId } },
     ),
+  downloadLeggerPdf: (classroomId: string, semesterId?: string) =>
+    api.get<Blob>(`/homeroom/classrooms/${classroomId}/legger/pdf`, {
+      params: { semesterId },
+      responseType: 'blob',
+    }),
   getData: (classroomId: string, semesterId?: string) =>
     api.get<ApiSingleResponse<HomeroomData>>(
       `/homeroom/classrooms/${classroomId}/data`,
@@ -82,7 +110,7 @@ export const homeroomApi = {
     ),
   saveData: (
     classroomId: string,
-    students: HomeroomStudent[],
+    students: Omit<HomeroomStudent, 'achievements' | 'cocurriculars'>[],
     semesterId?: string,
   ) =>
     api.put<ApiSingleResponse<{ saved: number }>>(

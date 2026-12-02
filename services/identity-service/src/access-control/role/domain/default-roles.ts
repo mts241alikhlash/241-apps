@@ -567,6 +567,31 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       },
     ],
   ),
+  role(
+    'COCURRICULAR_TEACHER',
+    'Guru Kokurikuler',
+    'Mengisi kegiatan dan nilai kokurikuler di kelas yang ditugaskan',
+    [
+      {
+        codes: [
+          'semesters.read',
+          'classrooms.read',
+          'enrollments.read',
+          'cocurricular-scores.read',
+          'cocurricular-scores.manage',
+        ],
+      },
+    ],
+  ),
+  role(
+    'COCURRICULAR_COORDINATOR',
+    'Koordinator Kokurikuler',
+    'Menugaskan guru kokurikuler dan mengelola seluruh kelas',
+    [
+      { includes: 'COCURRICULAR_TEACHER' },
+      { codes: ['cocurricular-scores.manage-all', 'employees.read'] },
+    ],
+  ),
   role('PARENT', 'Orang Tua', 'Orang tua atau wali siswa', []),
   role(
     'EMPLOYEE',

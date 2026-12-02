@@ -29,7 +29,7 @@ const percent = (filled: number, expected: number) =>
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Dasbor</CardTitle>
+        <CardTitle size="lg">Dasbor</CardTitle>
       </CardHeader>
 
       <CardContent
@@ -60,7 +60,7 @@ const percent = (filled: number, expected: number) =>
                 class="flex justify-between"
               >
                 <span>{{ row.classroomName }}</span>
-                <span class="font-medium tabular-nums">
+                <span class="font-medium">
                   {{ row.filled }}/{{ row.expected }} ({{
                     percent(row.filled, row.expected)
                   }}%)
@@ -76,19 +76,19 @@ const percent = (filled: number, expected: number) =>
           >
             <dl class="grid grid-cols-2 gap-2">
               <dt>Hadir</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ query.data.value?.attendanceToday.present }}
               </dd>
               <dt>Sakit</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ query.data.value?.attendanceToday.sick }}
               </dd>
               <dt>Izin</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ query.data.value?.attendanceToday.permit }}
               </dd>
               <dt>Alpa</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ query.data.value?.attendanceToday.absent }}
               </dd>
             </dl>
@@ -101,11 +101,11 @@ const percent = (filled: number, expected: number) =>
           >
             <dl class="grid grid-cols-2 gap-2">
               <dt>Dipublikasikan</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ query.data.value?.examScores.published }}
               </dd>
               <dt>Belum dipublikasikan</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ query.data.value?.examScores.unpublished }}
               </dd>
             </dl>

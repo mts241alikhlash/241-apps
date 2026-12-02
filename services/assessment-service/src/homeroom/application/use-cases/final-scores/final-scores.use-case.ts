@@ -12,6 +12,7 @@ import {
   type SubjectGradeInput,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
 import { groupScoresBySubject } from '../../../../report-card/application/services/group-scores-by-subject.js'
+import { createPassingScoreResolver } from '../../../../report-card/application/services/create-enrollment-grader.js'
 import {
   HOMEROOM_ENROLLMENT_LIMIT,
   HOMEROOM_READ_ALL_PERMISSION,
@@ -42,6 +43,7 @@ export interface FinalScoreStudent {
   studentNisn: string | null
   daily: number | null
   assignment: number | null
+  practical: number | null
   midterm: number | null
   final: number | null
   score: number | null
@@ -121,6 +123,10 @@ export class FinalScoresUseCase {
     const scope = await this.scopeOf(caller, semesterId)
     const taught = await this.taughtSubjects(scope, classroomId)
     const defaultPassingScore = await resolveDefaultPassingScore(this.academic)
+    const resolverFor = createPassingScoreResolver(
+      this.academic,
+      defaultPassingScore,
+    )
 
     const enrollments = await this.enrollments.listByClassroom(
       classroomId,
@@ -149,12 +155,11 @@ export class FinalScoresUseCase {
           taught === null ||
           taught.has(row.assessmentItem.teachingAssignment.subject.id),
       )
-      const inputs = groupScoresBySubject(
-        scores,
-        (assignment) => assignment.passingScore ?? defaultPassingScore,
-      )
+      const inputs = groupScoresBySubject(scores, await resolverFor(scores))
       for (const input of inputs) {
-        if (!subjects.has(input.subjectId)) {
+        const known = subjects.get(input.subjectId)
+        if (known) known.passingScore = input.passingScore
+        if (!known) {
           subjects.set(input.subjectId, {
             subjectId: input.subjectId,
             name: input.subjectName,
@@ -176,6 +181,7 @@ export class FinalScoresUseCase {
           studentNisn: enrollment.studentNisn,
           daily: types.DAILY ?? null,
           assignment: types.ASSIGNMENT ?? null,
+          practical: types.PRACTICAL ?? null,
           midterm: types.MIDTERM ?? null,
           final: types.FINAL ?? null,
           score: grade?.scoreValue ?? null,
@@ -228,6 +234,7 @@ export class FinalScoresUseCase {
                     studentNisn: enrollment.studentNisn,
                     daily: null,
                     assignment: null,
+                    practical: null,
                     midterm: null,
                     final: null,
                     score: null,

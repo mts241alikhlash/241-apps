@@ -369,7 +369,7 @@ watch(levelTotal, () => {
             label="Kembali ke Periode Ujian"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ activeEvent ? activeEvent.name : 'Jadwal Ujian' }}
           </CardTitle>
         </div>

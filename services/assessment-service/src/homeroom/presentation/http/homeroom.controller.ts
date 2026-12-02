@@ -6,8 +6,11 @@ import {
   ParseUUIDPipe,
   Put,
   Query,
+  Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common'
+import type { Response } from 'express'
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -21,6 +24,7 @@ import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
 import type { HomeroomCaller } from '../../application/services/homeroom-access.service.js'
 import { GetHomeroomDataUseCase } from '../../application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
 import { SaveHomeroomDataUseCase } from '../../application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
+import { ExportLeggerPdfUseCase } from '../../application/use-cases/export-legger-pdf/export-legger-pdf.use-case.js'
 import { GetLeggerUseCase } from '../../application/use-cases/get-legger/get-legger.use-case.js'
 import { ListHomeroomClassroomsUseCase } from '../../application/use-cases/list-homeroom-classrooms/list-homeroom-classrooms.use-case.js'
 import { SaveHomeroomDataDto } from './dto/request/save-homeroom-data.dto.js'
@@ -41,6 +45,7 @@ export class HomeroomController {
     private readonly getData: GetHomeroomDataUseCase,
     private readonly saveData: SaveHomeroomDataUseCase,
     private readonly legger: GetLeggerUseCase,
+    private readonly leggerPdf: ExportLeggerPdfUseCase,
     private readonly classrooms: ListHomeroomClassroomsUseCase,
   ) {}
 
@@ -75,6 +80,30 @@ export class HomeroomController {
     return LeggerResponseDto.fromDomain(
       await this.legger.execute(user, classroomId, query.semesterId),
     )
+  }
+
+  @Get('classrooms/:classroomId/legger/pdf')
+  @RequirePermissions('homeroom-records.read')
+  @ApiOperation({ summary: 'Class legger as a landscape PDF' })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  @ApiResponse({ status: 200, description: 'Legger PDF', type: StreamableFile })
+  async findLeggerPdf(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+    @Res() res: Response,
+  ): Promise<void> {
+    const pdf = await this.leggerPdf.execute(
+      user,
+      classroomId,
+      query.semesterId,
+    )
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename=legger-${classroomId}.pdf`,
+      'Content-Length': pdf.length,
+    })
+    res.end(pdf)
   }
 
   @Get('classrooms/:classroomId/data')

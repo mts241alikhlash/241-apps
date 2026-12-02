@@ -3,6 +3,8 @@ model AcademicSetting {
   singleton           Boolean  @unique @default(true)
   weeklyHolidays      Int[]    @default([0]) @map("weekly_holidays")
   defaultPassingScore Int      @default(75) @map("default_passing_score")
+  schoolName          String?  @map("school_name") @db.VarChar(150)
+  schoolAddress       String?  @map("school_address") @db.VarChar(400)
   createdAt           DateTime @default(now()) @map("created_at")
   updatedAt           DateTime @updatedAt @map("updated_at")
 

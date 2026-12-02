@@ -93,7 +93,7 @@ function formatScore(val: number | null): string {
           >
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Rata-rata</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{
                   detailData.totalAverage !== null
                     ? Number(detailData.totalAverage).toFixed(2)
@@ -103,7 +103,7 @@ function formatScore(val: number | null): string {
             </div>
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Peringkat</dt>
-              <dd class="font-medium tabular-nums">
+              <dd class="font-medium">
                 {{ detailData.rank ?? '-' }}
               </dd>
             </div>
@@ -113,13 +113,9 @@ function formatScore(val: number | null): string {
                 <Badge
                   :variant="detailData.isPublished ? 'success' : 'warning'"
                 >
-                  {{ detailData.isPublished ? 'Published' : 'Draft' }}
+                  {{ detailData.isPublished ? 'Diterbitkan' : 'Draf' }}
                 </Badge>
               </dd>
-            </div>
-            <div class="flex flex-col gap-0.5">
-              <dt class="text-control text-muted-foreground">Catatan</dt>
-              <dd class="font-medium">{{ detailData.employeeNote || '-' }}</dd>
             </div>
           </dl>
 
@@ -130,19 +126,19 @@ function formatScore(val: number | null): string {
             >
               <div class="flex flex-col gap-0.5">
                 <dt class="text-control text-muted-foreground">Alpha</dt>
-                <dd class="font-medium tabular-nums text-destructive">
+                <dd class="font-medium text-destructive">
                   {{ detailData.attendance?.ABSENT || 0 }}
                 </dd>
               </div>
               <div class="flex flex-col gap-0.5">
                 <dt class="text-control text-muted-foreground">Sakit</dt>
-                <dd class="font-medium tabular-nums text-warning">
+                <dd class="font-medium text-warning">
                   {{ detailData.attendance?.SICK || 0 }}
                 </dd>
               </div>
               <div class="flex flex-col gap-0.5">
                 <dt class="text-control text-muted-foreground">Izin</dt>
-                <dd class="font-medium tabular-nums text-info">
+                <dd class="font-medium text-info">
                   {{ detailData.attendance?.EXCUSED || 0 }}
                 </dd>
               </div>
@@ -190,14 +186,10 @@ function formatScore(val: number | null): string {
                     <td class="px-3 py-1.5 font-medium">
                       {{ subject.subjectName }}
                     </td>
-                    <td
-                      class="px-3 py-1.5 text-right text-muted-foreground tabular-nums"
-                    >
+                    <td class="px-3 py-1.5 text-right text-muted-foreground">
                       {{ subject.passingScore }}
                     </td>
-                    <td
-                      class="px-3 py-1.5 text-right font-semibold tabular-nums"
-                    >
+                    <td class="px-3 py-1.5 text-right font-semibold">
                       {{ Number(subject.score).toFixed(2) }}
                     </td>
                     <td class="px-3 py-1.5 text-center">
@@ -254,10 +246,10 @@ function formatScore(val: number | null): string {
                     <td class="px-3 py-1.5">
                       {{ assessmentTypeLabel(score.type) }}
                     </td>
-                    <td class="px-3 py-1.5 text-right tabular-nums">
+                    <td class="px-3 py-1.5 text-right">
                       {{ score.weight }}
                     </td>
-                    <td class="px-3 py-1.5 text-right tabular-nums">
+                    <td class="px-3 py-1.5 text-right">
                       {{ formatScore(score.score) }}
                     </td>
                   </tr>

@@ -496,7 +496,7 @@ onMounted(async () => {
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle size="lg">{{ pageTitle }}</CardTitle>
         </div>
       </CardHeader>
       <CardContent

@@ -47,6 +47,7 @@ export function groupScoresBySubject(
       itemWeight: item.weight ?? 1,
       maxScore: item.maxScore ?? 100,
       score: row.score,
+      material: item.material ?? null,
     })
   }
 

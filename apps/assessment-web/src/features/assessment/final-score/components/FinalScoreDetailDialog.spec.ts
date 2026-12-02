@@ -10,6 +10,7 @@ const student: FinalScoreStudent = {
   studentNis: '001',
   studentNisn: '9001',
   daily: 92,
+  practical: null,
   assignment: 85,
   midterm: 91,
   final: 92,
@@ -68,29 +69,20 @@ describe('FinalScoreDetailDialog', () => {
     ).toBe('Ahmad')
   })
 
-  it('shows each type with its weighted share and skips a zero weight', async () => {
+  it('shows each type with its average, weight and weighted share', async () => {
     await open()
     const text = bodyText()
 
-    expect(text).toContain('92 × 40 ÷ 100 = 36,8')
-    expect(text).toContain('91 × 30 ÷ 100 = 27,3')
-    expect(text).toContain('92 × 30 ÷ 100 = 27,6')
-    expect(text).toContain('Tidak dihitung')
+    expect(text).toContain('184 ÷ 2 = 92')
+    expect(text).toContain('36,8')
+    expect(text).toContain('27,3')
+    expect(text).toContain('27,6')
   })
 
-  it('closes the summary with the final score, predicate and completion', async () => {
+  it('closes with the final score, predicate and completion', async () => {
     await open()
-    const footer = [...document.querySelectorAll('tfoot tr')].map((tr) =>
-      [...tr.querySelectorAll('td')]
-        .map((td) => td.textContent?.trim())
-        .filter(Boolean),
-    )
 
-    expect(footer).toEqual([
-      ['Nilai Akhir', '91,7'],
-      ['Predikat', 'A'],
-      ['Ketuntasan', 'Tuntas'],
-    ])
+    expect(bodyText()).toContain('Nilai Akhir91,7PredikatAKetuntasanTuntas')
   })
 
   it('says so when the student has no score yet', async () => {

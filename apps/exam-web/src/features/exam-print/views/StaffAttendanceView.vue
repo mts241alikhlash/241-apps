@@ -571,7 +571,7 @@ void loadEvents()
             label="Kembali ke daftar periode"
             @click="goTo(null)"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ pageTitle }}
           </CardTitle>
         </div>

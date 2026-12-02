@@ -32,6 +32,10 @@ import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
 import type { AuthenticatedUser } from '@mts241alikhlash/nest-core/types'
 
+import { UnpublishClassReportCardResponseDto } from './dto/response/unpublish-class-report-card-response.dto.js'
+import { UnpublishClassReportCardsUseCase } from '../../application/use-cases/unpublish-class-report-cards/unpublish-class-report-cards.use-case.js'
+import { PublishClassReportCardResponseDto } from './dto/response/publish-class-report-card-response.dto.js'
+import { PublishClassReportCardsUseCase } from '../../application/use-cases/publish-class-report-cards/publish-class-report-cards.use-case.js'
 import { BulkGenerateReportCardDto } from './dto/request/bulk-generate-report-card.dto.js'
 import { BulkGenerateReportCardResponseDto } from './dto/response/bulk-generate-report-card-response.dto.js'
 import { GenerateReportCardDto } from './dto/request/generate-report-card.dto.js'
@@ -64,6 +68,8 @@ export class ReportCardController {
     private readonly bulkGenerateReportCardsService: BulkGenerateReportCardsUseCase,
     private readonly updateReportCardService: UpdateReportCardUseCase,
     private readonly publishReportCardService: PublishReportCardUseCase,
+    private readonly publishClassReportCardsService: PublishClassReportCardsUseCase,
+    private readonly unpublishClassReportCardsService: UnpublishClassReportCardsUseCase,
     private readonly deleteReportCardService: DeleteReportCardUseCase,
     private readonly exportReportCardPdfService: ExportReportCardPdfUseCase,
   ) {}
@@ -170,6 +176,34 @@ export class ReportCardController {
     return ReportCardResponseDto.fromDomain(
       await this.updateReportCardService.execute(id, dto),
     )
+  }
+
+  @Post('publish/bulk')
+  @RequirePermissions('report-cards.publish')
+  @ApiOperation({
+    summary: 'Publish every report card in a classroom',
+    description:
+      'Recomputes drafts from current scores, then publishes the ones that have scores. Cards already published are left untouched.',
+  })
+  @ApiResponse({ status: 201, type: PublishClassReportCardResponseDto })
+  async publishClass(
+    @Body() dto: BulkGenerateReportCardDto,
+  ): Promise<PublishClassReportCardResponseDto> {
+    return this.publishClassReportCardsService.execute(dto)
+  }
+
+  @Post('unpublish/bulk')
+  @RequirePermissions('report-cards.publish')
+  @ApiOperation({
+    summary: 'Unpublish every published report card in a classroom',
+    description:
+      'Returns published cards to draft and discards their frozen print snapshot.',
+  })
+  @ApiResponse({ status: 201, type: UnpublishClassReportCardResponseDto })
+  async unpublishClass(
+    @Body() dto: BulkGenerateReportCardDto,
+  ): Promise<UnpublishClassReportCardResponseDto> {
+    return this.unpublishClassReportCardsService.execute(dto)
   }
 
   @Patch(':id/publish')

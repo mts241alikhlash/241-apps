@@ -601,7 +601,7 @@ onMounted(load)
             label="Kembali ke Periode Ujian"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ heading }}</CardTitle>
+          <CardTitle size="lg">{{ heading }}</CardTitle>
         </div>
         <Button
           v-if="canManage && level === 'activity'"

@@ -17,6 +17,7 @@ export interface AssessmentItem {
   maxScore: number
   material?: string | null
   kktp?: number | null
+  assessmentDate?: string | null
   gradedCount?: number
   studentCount?: number
   _count?: {

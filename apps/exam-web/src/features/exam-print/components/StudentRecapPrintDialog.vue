@@ -445,7 +445,7 @@ function submit() {
             class="space-y-2 rounded-md border p-2"
           >
             <div class="flex items-center justify-between text-xs">
-              <span class="text-muted-foreground tabular-nums">
+              <span class="text-muted-foreground">
                 {{ selectedStudentIds.length }} dipilih
               </span>
               <div class="flex items-center gap-2">
@@ -493,7 +493,7 @@ function submit() {
                 <span class="flex-1 truncate">
                   {{ person.studentName ?? '-' }}
                 </span>
-                <span class="text-xs text-muted-foreground tabular-nums">
+                <span class="text-xs text-muted-foreground">
                   {{ person.participantNumber ?? '-' }}
                 </span>
               </label>

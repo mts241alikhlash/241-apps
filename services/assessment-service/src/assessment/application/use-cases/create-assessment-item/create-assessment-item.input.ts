@@ -8,4 +8,5 @@ export interface CreateAssessmentItemInput {
   maxScore?: number
   material?: string | null
   kktp?: number | null
+  assessmentDate?: string | null
 }

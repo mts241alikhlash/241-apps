@@ -3,6 +3,9 @@ import type { IAcademicLookupPort } from '../../../platform/academic-lookup/acad
 export interface RaporAchievement {
   name: string
   note: string
+  level: string | null
+  rank: string | null
+  field: string | null
 }
 
 export async function achievementsByEnrollment(
@@ -21,6 +24,9 @@ export async function achievementsByEnrollment(
       note:
         [row.rank, row.levelName, row.fieldName].filter(Boolean).join(' · ') ||
         '-',
+      level: row.levelName,
+      rank: row.rank,
+      field: row.fieldName,
     })
     grouped.set(row.enrollmentId, list)
   }

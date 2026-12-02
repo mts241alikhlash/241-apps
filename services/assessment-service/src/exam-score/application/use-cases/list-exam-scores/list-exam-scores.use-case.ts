@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common'
+import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import type { PaginatedResult } from '@mts241alikhlash/nest-core/domain'
@@ -15,6 +16,7 @@ export interface ExamScoreReader {
 
 export interface ExamScoreRow extends ExamScore {
   classroomName: string | null
+  studentGender: string | null
 }
 
 @Injectable()
@@ -25,6 +27,7 @@ export class ListExamScoresUseCase {
     private readonly scores: IExamScoreRepository,
     private readonly employees: IEmployeeIdentityReadPort,
     private readonly academic: IAcademicLookupPort,
+    private readonly enrollments: IEnrollmentLookupPort,
   ) {}
 
   async execute(
@@ -72,11 +75,13 @@ export class ListExamScoresUseCase {
     const names = await this.classroomNames(
       page.data.map((row) => row.classroomId),
     )
+    const genders = await this.genders(page.data.map((row) => row.enrollmentId))
     return {
       ...page,
       data: page.data.map((row) => ({
         ...row,
         classroomName: names.get(row.classroomId) ?? null,
+        studentGender: genders.get(row.enrollmentId) ?? null,
       })),
     }
   }
@@ -90,6 +95,17 @@ export class ListExamScoresUseCase {
       )
     } catch (error) {
       this.logger.warn(`Classroom names unavailable: ${String(error)}`)
+      return new Map()
+    }
+  }
+
+  private async genders(ids: string[]): Promise<Map<string, string | null>> {
+    if (ids.length === 0) return new Map()
+    try {
+      const rows = await this.enrollments.listByIds([...new Set(ids)])
+      return new Map(rows.map((row) => [row.id, row.studentGender ?? null]))
+    } catch (error) {
+      this.logger.warn(`Student genders unavailable: ${String(error)}`)
       return new Map()
     }
   }

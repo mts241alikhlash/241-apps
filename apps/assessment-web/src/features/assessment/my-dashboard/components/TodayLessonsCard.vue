@@ -61,9 +61,7 @@ const isEmpty = computed(() => props.lessons.length === 0)
           :key="lesson.id"
           class="flex items-center gap-3 rounded-lg border px-4 py-2"
         >
-          <div
-            class="w-24 shrink-0 text-sm font-medium text-muted-foreground tabular-nums"
-          >
+          <div class="w-24 shrink-0 text-sm font-medium text-muted-foreground">
             {{ lesson.startTime }} - {{ lesson.endTime }}
           </div>
           <div class="min-w-0 flex-1">

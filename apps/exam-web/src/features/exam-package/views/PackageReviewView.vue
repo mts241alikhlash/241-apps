@@ -120,9 +120,11 @@ onMounted(() => {
             label="Kembali ke Persetujuan Paket"
             @click="router.push('/exam/package-approvals')"
           />
-          <CardTitle class="truncate font-semibold">{{
-            pkg?.title ?? 'Tinjau Paket'
-          }}</CardTitle>
+          <CardTitle
+            size="lg"
+            class="truncate"
+            >{{ pkg?.title ?? 'Tinjau Paket' }}</CardTitle
+          >
         </div>
       </CardHeader>
 
@@ -184,7 +186,7 @@ onMounted(() => {
                 standard
                 class="px-2"
               >
-                <CardTitle>Daftar soal</CardTitle>
+                <CardTitle size="md">Daftar soal</CardTitle>
               </CardHeader>
               <CardContent variant="flush">
                 <ScrollArea
@@ -264,7 +266,9 @@ onMounted(() => {
                   standard
                   class="px-2"
                 >
-                  <CardTitle>Soal {{ activeItem.position }}</CardTitle>
+                  <CardTitle size="md"
+                    >Soal {{ activeItem.position }}</CardTitle
+                  >
                   <Badge :variant="markerVariant(activeItem.marker)">
                     {{ markerLabel(activeItem.marker) }}
                   </Badge>

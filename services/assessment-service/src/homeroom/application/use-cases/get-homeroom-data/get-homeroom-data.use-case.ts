@@ -1,5 +1,11 @@
 import { Injectable } from '@nestjs/common'
+import { PrismaService } from '../../../../core/database/prisma.service.js'
+import {
+  cocurricularsByEnrollment,
+  type RaporCocurricular,
+} from '../../../../cocurricular/application/cocurriculars-by-enrollment.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import { HOMEROOM_ENROLLMENT_LIMIT } from '../../../constants/homeroom.constants.js'
@@ -25,7 +31,12 @@ export interface HomeroomStudentData extends Omit<
   enrollmentId: string
   studentName: string | null
   studentNis: string | null
+  studentNisn: string | null
+  gender: 'MALE' | 'FEMALE' | null
+  birthPlace: string | null
+  birthDate: string | null
   achievements: RaporAchievement[]
+  cocurriculars: RaporCocurricular[]
   sickDays: number
   excusedDays: number
   absentDays: number
@@ -35,6 +46,7 @@ export interface HomeroomData {
   classroomId: string
   semesterId: string
   isEvenSemester: boolean
+  cocurricularActivityCount: number
   students: HomeroomStudentData[]
 }
 
@@ -46,6 +58,8 @@ export class GetHomeroomDataUseCase {
     private readonly enrollmentLookup: IEnrollmentLookupPort,
     private readonly records: IHomeroomRecordRepository,
     private readonly attendance: IAttendanceRepository,
+    private readonly profiles: IProfileLookupPort,
+    private readonly prisma: PrismaService,
   ) {}
 
   async execute(
@@ -73,8 +87,30 @@ export class GetHomeroomDataUseCase {
       enrollments.map((e) => e.id),
     )
 
+    const cocurriculars = await cocurricularsByEnrollment(
+      this.prisma,
+      classroomId,
+      semester.id,
+      enrollments.map((e) => e.id),
+    )
+    const cocurricularActivityCount =
+      await this.prisma.cocurricularActivity.count({
+        where: { classroomId, semesterId: semester.id, deletedAt: null },
+      })
+
+    const profileOf = new Map(
+      (
+        await this.profiles.findByUserIds(
+          enrollments
+            .map((e) => e.studentUserId)
+            .filter((id): id is string => Boolean(id)),
+        )
+      ).map((profile) => [profile.userId, profile]),
+    )
+
     const students: HomeroomStudentData[] = []
     for (const enrollment of enrollments) {
+      const profile = profileOf.get(enrollment.studentUserId ?? '')
       const record = saved.get(enrollment.id) ?? {
         enrollmentId: enrollment.id,
         ...emptyHomeroomRecordValues(),
@@ -96,7 +132,12 @@ export class GetHomeroomDataUseCase {
         enrollmentId: enrollment.id,
         studentName: enrollment.studentName,
         studentNis: enrollment.studentNis,
+        studentNisn: enrollment.studentNisn,
+        gender: profile?.gender ?? null,
+        birthPlace: profile?.birthPlace ?? null,
+        birthDate: profile?.birthDate ?? null,
         achievements: achievements.get(enrollment.id) ?? [],
+        cocurriculars: cocurriculars.get(enrollment.id) ?? [],
         sickDays: absence.sickDays ?? fromAttendance?.sick ?? 0,
         excusedDays: absence.excusedDays ?? fromAttendance?.excused ?? 0,
         absentDays: absence.absentDays ?? fromAttendance?.absent ?? 0,
@@ -111,6 +152,7 @@ export class GetHomeroomDataUseCase {
       classroomId,
       semesterId: semester.id,
       isEvenSemester: semester.isEven,
+      cocurricularActivityCount,
       students,
     }
   }

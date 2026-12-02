@@ -181,10 +181,10 @@ async function handleConfirm() {
                       {{ sheet.action === 'create' ? 'Buat baru' : 'Perbarui' }}
                     </Badge>
                   </TableCell>
-                  <TableCell class="text-right tabular-nums">{{
+                  <TableCell class="text-right">{{
                     sheet.scoresToWrite
                   }}</TableCell>
-                  <TableCell class="text-right tabular-nums">{{
+                  <TableCell class="text-right">{{
                     sheet.unchanged
                   }}</TableCell>
                 </TableRow>

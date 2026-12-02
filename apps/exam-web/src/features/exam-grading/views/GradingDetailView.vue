@@ -143,7 +143,7 @@ onMounted(load)
             label="Kembali ke Daftar Siswa"
             @click="router.push(sessionsLocation)"
           />
-          <CardTitle class="font-semibold">{{ studentLabel }}</CardTitle>
+          <CardTitle size="lg">{{ studentLabel }}</CardTitle>
         </div>
       </CardHeader>
       <CardContent

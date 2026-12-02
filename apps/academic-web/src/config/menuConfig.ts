@@ -226,6 +226,11 @@ export const menuSections: MenuSection[] = [
             requiredPermission: 'academic-settings.read',
           },
           {
+            title: 'menu.schoolIdentity',
+            url: '/setting/school-identity',
+            requiredPermission: 'academic-settings.read',
+          },
+          {
             title: 'menu.passingScore',
             url: '/setting/passing-score',
             requiredPermission: 'academic-settings.read',

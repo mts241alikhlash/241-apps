@@ -212,6 +212,7 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
             weight: row.assessmentItem.weight,
             maxScore: row.assessmentItem.maxScore,
             isFinalOverride: row.assessmentItem.isFinalOverride,
+            material: row.assessmentItem.material,
             teachingAssignment: {
               id: assignment.id,
               passingScore: assignment.passingScore,

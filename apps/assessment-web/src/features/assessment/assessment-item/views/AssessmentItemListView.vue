@@ -5,14 +5,18 @@ import {
   EVERY_CLASSROOM,
   EVERY_GRADE,
   EVERY_SUBJECT,
-  EVERY_TYPE,
 } from '@/features/lookup/teaching-assignment'
 import { reconcileFilter } from '@/features/lookup'
 import AssessmentItemFormDialog from '../components/AssessmentItemFormDialog.vue'
 import { createAssessmentItemColumns } from '../components/columns'
 import { useAssessmentItem } from '../composables/useAssessmentItem'
-import type { AssessmentItem, AssessmentType } from '../types'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import type { AssessmentItem } from '../types'
+import {
+  AppCombobox,
+  DataTable,
+  DataTableEmpty,
+  SearchInput,
+} from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -43,14 +47,11 @@ import { Filter, Plus } from '@lucide/vue'
 import { computed, onMounted, ref, useId, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
-  ASSESSMENT_TYPE_LABELS,
   buildGradeFilterOptions,
-  isAssessmentType,
   CATEGORY_TYPES,
   categoryFromRoute,
   compareAssessmentItems,
   gradeIdOf,
-  gradeLabelOf,
   isTypeInCategory,
 } from '../constants/category'
 
@@ -85,7 +86,6 @@ const {
 const selectedGradeId = ref<string>(EVERY_GRADE)
 const taskClassroomId = ref<string>(EVERY_CLASSROOM)
 const taskSubjectId = ref<string>(EVERY_SUBJECT)
-const selectedType = ref<AssessmentType | typeof EVERY_TYPE>(EVERY_TYPE)
 
 const filterId = useId()
 const mobileFilterId = useId()
@@ -103,28 +103,12 @@ const classroomObjectById = computed(
 )
 
 const gradeFilterOptions = computed<FilterOption[]>(() => {
-  const allowed = new Set(
-    assignments.value
-      .filter(
-        (a) =>
-          taskSubjectId.value === EVERY_SUBJECT ||
-          a.subjectId === taskSubjectId.value,
-      )
-      .map((a) => a.classroomId),
-  )
+  const allowed = new Set(assignments.value.map((a) => a.classroomId))
   return buildGradeFilterOptions(classrooms.value, allowed)
 })
 
 const classroomFilterOptions = computed<FilterOption[]>(() => {
-  const allowed = new Set(
-    assignments.value
-      .filter(
-        (a) =>
-          taskSubjectId.value === EVERY_SUBJECT ||
-          a.subjectId === taskSubjectId.value,
-      )
-      .map((a) => a.classroomId),
-  )
+  const allowed = new Set(assignments.value.map((a) => a.classroomId))
   return classrooms.value
     .filter(
       (c) =>
@@ -162,23 +146,6 @@ const hasClassroomChoice = computed(
 )
 const hasSubjectChoice = computed(() => subjectFilterOptions.value.length > 1)
 
-const typeFilterOptions = computed<FilterOption[]>(() => {
-  const types = category.value
-    ? CATEGORY_TYPES[category.value]
-    : (Object.keys(ASSESSMENT_TYPE_LABELS) as AssessmentItem['type'][])
-  return types.map((type) => ({
-    value: type,
-    label: ASSESSMENT_TYPE_LABELS[type],
-  }))
-})
-
-const typeModel = computed({
-  get: () => selectedType.value,
-  set: (value: string) => {
-    selectedType.value = isAssessmentType(value) ? value : EVERY_TYPE
-  },
-})
-
 const semesterModel = computed({
   get: () => selectedSemesterId.value ?? '',
   set: (value: string) => {
@@ -187,21 +154,23 @@ const semesterModel = computed({
 })
 
 const gradeModel = computed({
-  get: () => selectedGradeId.value,
+  get: () =>
+    selectedGradeId.value === EVERY_GRADE ? '' : selectedGradeId.value,
   set: (value: string) => {
     selectedGradeId.value = value || EVERY_GRADE
   },
 })
 
 const classroomModel = computed({
-  get: () => taskClassroomId.value,
+  get: () =>
+    taskClassroomId.value === EVERY_CLASSROOM ? '' : taskClassroomId.value,
   set: (value: string) => {
     taskClassroomId.value = value || EVERY_CLASSROOM
   },
 })
 
 const subjectModel = computed({
-  get: () => taskSubjectId.value,
+  get: () => (taskSubjectId.value === EVERY_SUBJECT ? '' : taskSubjectId.value),
   set: (value: string) => {
     taskSubjectId.value = value || EVERY_SUBJECT
   },
@@ -243,7 +212,16 @@ const initialDialogSubjectId = computed(() =>
       : null,
 )
 
-const isFilterReady = computed(() => Boolean(selectedSemesterId.value))
+const isSelectionComplete = computed(
+  () =>
+    selectedGradeId.value !== EVERY_GRADE &&
+    taskClassroomId.value !== EVERY_CLASSROOM &&
+    taskSubjectId.value !== EVERY_SUBJECT,
+)
+
+const isFilterReady = computed(
+  () => Boolean(selectedSemesterId.value) && isSelectionComplete.value,
+)
 
 const waitingFor = computed(() => {
   if (relatedLoading.value) return null
@@ -251,6 +229,12 @@ const waitingFor = computed(() => {
     return semesters.value.length === 0
       ? 'Belum ada semester aktif. Aktifkan satu lewat menu Periode Akademik.'
       : 'Pilih tahun ajaran dan semester terlebih dahulu.'
+  }
+  if (assignments.value.length === 0) {
+    return 'Tidak ada jadwal mengajar pada semester yang dipilih.'
+  }
+  if (!isSelectionComplete.value) {
+    return 'Pilih tingkat, kelas, dan mata pelajaran terlebih dahulu.'
   }
   if (matchingAssignments.value.length === 0) {
     return 'Tidak ada jadwal mengajar pada semester atau filter yang dipilih.'
@@ -278,16 +262,6 @@ const classroomNameByAssignment = computed(
     ),
 )
 
-const gradeNameByAssignment = computed(
-  () =>
-    new Map(
-      assignments.value.map((a) => [
-        a.id,
-        gradeLabelOf(classroomObjectById.value.get(a.classroomId)),
-      ]),
-    ),
-)
-
 const subjectName = (item: AssessmentItem): string =>
   item.teachingAssignment?.subject?.name ??
   subjectNameByAssignment.value.get(item.teachingAssignmentId) ??
@@ -299,19 +273,14 @@ const classroomName = (item: AssessmentItem): string =>
   classroomNameByAssignment.value.get(item.teachingAssignmentId) ??
   '-'
 
-const gradeName = (item: AssessmentItem): string =>
-  gradeNameByAssignment.value.get(item.teachingAssignmentId) ?? '-'
-
 const canCreate = computed(() => can('assessment-items.create'))
 const canUpdate = computed(() => can('assessment-items.update'))
 const canDelete = computed(() => can('assessment-items.delete'))
 
 const filteredItems = computed(() => {
   if (waitingFor.value) return []
-  const byCategory = items.value.filter(
-    (item) =>
-      isTypeInCategory(item.type, category.value) &&
-      (selectedType.value === EVERY_TYPE || item.type === selectedType.value),
+  const byCategory = items.value.filter((item) =>
+    isTypeInCategory(item.type, category.value),
   )
   const keyword = search.value.trim().toLocaleLowerCase('id')
   const matched = keyword
@@ -322,8 +291,10 @@ const filteredItems = computed(() => {
           classroomName(item).toLocaleLowerCase('id').includes(keyword),
       )
     : byCategory
-  return matched.sort((left, right) =>
-    compareAssessmentItems(left, right, subjectName, classroomName),
+  return matched.sort(
+    (left, right) =>
+      (right.assessmentDate ?? '').localeCompare(left.assessmentDate ?? '') ||
+      compareAssessmentItems(left, right, subjectName, classroomName),
   )
 })
 
@@ -336,9 +307,6 @@ const activeFiltersCount = computed(() => {
     count += 1
   }
   if (hasSubjectChoice.value && taskSubjectId.value !== EVERY_SUBJECT) {
-    count += 1
-  }
-  if (selectedType.value !== EVERY_TYPE) {
     count += 1
   }
   return count
@@ -358,9 +326,7 @@ const columns = computed(() =>
     canDelete: canDelete.value,
     typeFirst: true,
     nameLabel: isExam.value ? 'Nama Ujian' : 'Nama Tugas',
-    subjectName,
-    gradeName,
-    classroomName,
+    showDate: true,
     onEdit: (item) => {
       editingItem.value = item
       openForm.value = true
@@ -393,7 +359,6 @@ function resetFilters() {
   if (hasSubjectChoice.value) {
     taskSubjectId.value = EVERY_SUBJECT
   }
-  selectedType.value = EVERY_TYPE
 }
 
 async function handleFilter() {
@@ -429,17 +394,12 @@ watch(
   { immediate: true },
 )
 
-watch(category, () => {
-  selectedType.value = EVERY_TYPE
-})
-
 watch(
   [
     search,
     selectedGradeId,
     taskClassroomId,
     taskSubjectId,
-    selectedType,
     selectedSemesterId,
     category,
   ],
@@ -496,7 +456,7 @@ onMounted(async () => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+        <CardTitle size="lg">{{ pageTitle }}</CardTitle>
         <div
           v-if="!waitingFor && canCreate"
           class="flex shrink-0 items-center gap-2"
@@ -521,6 +481,7 @@ onMounted(async () => {
           :data="filteredItems"
           :page="page"
           :page-size="pageSize"
+          :hide-pagination="filteredItems.length <= 25"
           :is-loading="relatedLoading || loading"
           :item-label="itemNoun"
           @update:page="page = $event"
@@ -544,10 +505,9 @@ onMounted(async () => {
                   :id="`${filterId}-grade`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Semua tingkat" />
+                  <SelectValue placeholder="Pilih tingkat" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
                   <SelectItem
                     v-for="g in gradeFilterOptions"
                     :key="g.value"
@@ -566,15 +526,17 @@ onMounted(async () => {
               class="w-fit min-w-28"
               floating
             >
-              <Select v-model="classroomModel">
+              <Select
+                v-model="classroomModel"
+                :disabled="selectedGradeId === EVERY_GRADE"
+              >
                 <SelectTrigger
                   :id="`${filterId}-classroom`"
                   class="w-full"
                 >
-                  <SelectValue placeholder="Semua kelas" />
+                  <SelectValue placeholder="Pilih kelas" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem :value="EVERY_CLASSROOM"> Semua </SelectItem>
                   <SelectItem
                     v-for="c in classroomFilterOptions"
                     :key="c.value"
@@ -590,53 +552,17 @@ onMounted(async () => {
               v-if="hasSubjectChoice"
               label="Mata Pelajaran"
               :for="`${filterId}-subject`"
-              class="w-fit min-w-44"
+              class="w-56 shrink-0"
               floating
             >
-              <Select v-model="subjectModel">
-                <SelectTrigger
-                  :id="`${filterId}-subject`"
-                  class="w-full"
-                >
-                  <SelectValue placeholder="Semua mapel" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="EVERY_SUBJECT"> Semua </SelectItem>
-                  <SelectItem
-                    v-for="sub in subjectFilterOptions"
-                    :key="sub.value"
-                    :value="sub.value"
-                  >
-                    {{ sub.label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
-
-            <FloatingLabelField
-              label="Tipe"
-              :for="`${filterId}-type`"
-              class="w-fit min-w-32"
-              floating
-            >
-              <Select v-model="typeModel">
-                <SelectTrigger
-                  :id="`${filterId}-type`"
-                  class="w-full"
-                >
-                  <SelectValue placeholder="Semua tipe" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="EVERY_TYPE"> Semua </SelectItem>
-                  <SelectItem
-                    v-for="t in typeFilterOptions"
-                    :key="t.value"
-                    :value="t.value"
-                  >
-                    {{ t.label }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
+              <AppCombobox
+                v-model="subjectModel"
+                :disabled="taskClassroomId === EVERY_CLASSROOM"
+                :options="subjectFilterOptions"
+                placeholder="Pilih mapel"
+                search-placeholder="Cari mata pelajaran..."
+                empty-text="Mata pelajaran tidak ditemukan."
+              />
             </FloatingLabelField>
           </template>
           <template #header-right>
@@ -682,8 +608,8 @@ onMounted(async () => {
         <DialogHeader standard>
           <DialogTitle>Filter {{ pageTitle }}</DialogTitle>
           <DialogDescription>
-            Pilih periode, tingkat, kelas, mata pelajaran, dan tipe untuk
-            menampilkan data.
+            Pilih periode, tingkat, kelas, dan mata pelajaran untuk menampilkan
+            data.
           </DialogDescription>
         </DialogHeader>
         <DialogBody class="space-y-4">
@@ -704,10 +630,9 @@ onMounted(async () => {
                 :id="`${mobileFilterId}-grade`"
                 class="w-full"
               >
-                <SelectValue placeholder="Semua tingkat" />
+                <SelectValue placeholder="Pilih tingkat" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem :value="EVERY_GRADE"> Semua </SelectItem>
                 <SelectItem
                   v-for="g in gradeFilterOptions"
                   :key="g.value"
@@ -725,15 +650,17 @@ onMounted(async () => {
             :for="`${mobileFilterId}-classroom`"
             floating
           >
-            <Select v-model="classroomModel">
+            <Select
+              v-model="classroomModel"
+              :disabled="selectedGradeId === EVERY_GRADE"
+            >
               <SelectTrigger
                 :id="`${mobileFilterId}-classroom`"
                 class="w-full"
               >
-                <SelectValue placeholder="Semua kelas" />
+                <SelectValue placeholder="Pilih kelas" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem :value="EVERY_CLASSROOM"> Semua </SelectItem>
                 <SelectItem
                   v-for="c in classroomFilterOptions"
                   :key="c.value"
@@ -751,49 +678,14 @@ onMounted(async () => {
             :for="`${mobileFilterId}-subject`"
             floating
           >
-            <Select v-model="subjectModel">
-              <SelectTrigger
-                :id="`${mobileFilterId}-subject`"
-                class="w-full"
-              >
-                <SelectValue placeholder="Semua mapel" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="EVERY_SUBJECT"> Semua </SelectItem>
-                <SelectItem
-                  v-for="sub in subjectFilterOptions"
-                  :key="sub.value"
-                  :value="sub.value"
-                >
-                  {{ sub.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
-
-          <FloatingLabelField
-            label="Tipe"
-            :for="`${mobileFilterId}-type`"
-            floating
-          >
-            <Select v-model="typeModel">
-              <SelectTrigger
-                :id="`${mobileFilterId}-type`"
-                class="w-full"
-              >
-                <SelectValue placeholder="Semua tipe" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem :value="EVERY_TYPE"> Semua </SelectItem>
-                <SelectItem
-                  v-for="t in typeFilterOptions"
-                  :key="t.value"
-                  :value="t.value"
-                >
-                  {{ t.label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+            <AppCombobox
+              v-model="subjectModel"
+              :disabled="taskClassroomId === EVERY_CLASSROOM"
+              :options="subjectFilterOptions"
+              placeholder="Pilih mapel"
+              search-placeholder="Cari mata pelajaran..."
+              empty-text="Mata pelajaran tidak ditemukan."
+            />
           </FloatingLabelField>
         </DialogBody>
         <DialogFooter
@@ -822,7 +714,6 @@ onMounted(async () => {
       :initial-subject-id="initialDialogSubjectId"
       :edit-data="editingItem"
       :allowed-types="allowedTypes"
-      :default-type="selectedType !== EVERY_TYPE ? selectedType : undefined"
       @save-success="handleFilter"
     />
   </div>

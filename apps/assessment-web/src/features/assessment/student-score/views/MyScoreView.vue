@@ -128,7 +128,7 @@ const columns: ColumnDef<StudentScoreItem>[] = [
       const score = row.original.score
       return score === null || score === undefined
         ? h('span', { class: 'text-muted-foreground' }, 'Belum dinilai')
-        : h('span', { class: 'tabular-nums' }, String(score))
+        : h('span', {}, String(score))
     },
   },
 ]
@@ -167,7 +167,7 @@ onMounted(() => void load())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Nilai Saya</CardTitle>
+        <CardTitle size="lg">Nilai Saya</CardTitle>
       </CardHeader>
 
       <CardContent

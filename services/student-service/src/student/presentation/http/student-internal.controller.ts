@@ -28,6 +28,7 @@ import { ListParticipantNumbersUseCase } from '../../application/use-cases/list-
 import { LookupParticipantNumbersDto } from './dto/request/lookup-participant-numbers.dto.js'
 import { ListParticipantNumbersResponseDto } from './dto/response/list-participant-numbers-response.dto.js'
 import { ParticipantNumberResponseDto } from './dto/response/participant-number-response.dto.js'
+import { GetStudentBiodataUseCase } from '../../application/use-cases/get-student-biodata/get-student-biodata.use-case.js'
 import { IStudentIdentityReadPort } from '../../domain/repositories/student-identity-read.port.js'
 
 export class StudentIdByUserDataDto {
@@ -64,6 +65,42 @@ export class StudentRefDto {
   @ApiProperty() nis!: string
 }
 
+export class StudentBiodataPartyDto {
+  @ApiProperty() name!: string
+
+  @ApiProperty({ type: String, nullable: true }) occupation!: string | null
+}
+
+export class StudentBiodataDto {
+  @ApiProperty() id!: string
+  @ApiProperty() userId!: string
+  @ApiProperty({ type: Number, nullable: true }) childOrder!: number | null
+  @ApiProperty({ type: String, nullable: true }) familyStatus!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  previousSchoolName!: string | null
+
+  @ApiProperty({ type: String, nullable: true, description: 'YYYY-MM-DD' })
+  admittedAt!: string | null
+
+  @ApiProperty({ type: String, nullable: true })
+  admittedGradeName!: string | null
+
+  @ApiProperty({ type: () => StudentBiodataPartyDto, nullable: true })
+  father!: StudentBiodataPartyDto | null
+
+  @ApiProperty({ type: () => StudentBiodataPartyDto, nullable: true })
+  mother!: StudentBiodataPartyDto | null
+
+  @ApiProperty({ type: () => StudentBiodataPartyDto, nullable: true })
+  guardian!: StudentBiodataPartyDto | null
+}
+
+export class StudentBiodataListResponseDto {
+  @ApiProperty({ type: [StudentBiodataDto] })
+  data!: StudentBiodataDto[]
+}
+
 export class StudentRefListResponseDto {
   @ApiProperty({ type: [StudentRefDto] })
   data!: StudentRefDto[]
@@ -94,6 +131,7 @@ export class IssueParticipantNumbersResponseDto {
 export class StudentInternalController {
   constructor(
     private readonly studentIdentityRead: IStudentIdentityReadPort,
+    private readonly getBiodata: GetStudentBiodataUseCase,
     private readonly getParticipantNumber: GetParticipantNumberUseCase,
     private readonly issueNumbers: IssueParticipantNumbersUseCase,
     private readonly listParticipantNumbers: ListParticipantNumbersUseCase,
@@ -119,6 +157,26 @@ export class StudentInternalController {
     return {
       data: rows.map(({ id, userId, nis }) => ({ id, userId, nis })),
     }
+  }
+
+  @Post('biodata/by-ids')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({
+    summary: 'Biodata for a batch of students',
+    description:
+      'The rapor identity page needs the family and admission fields that ' +
+      'live on the student and its parents, with the grade and occupation ' +
+      'names already resolved. Ids that match nothing are absent.',
+  })
+  @ApiResponse({ status: 200, type: StudentBiodataListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async biodataByIds(
+    @Body() dto: StudentIdsDto,
+  ): Promise<StudentBiodataListResponseDto> {
+    return { data: await this.getBiodata.execute(dto.ids) }
   }
 
   @Post('participant-numbers/issue')

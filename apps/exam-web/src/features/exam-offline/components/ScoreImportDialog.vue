@@ -171,10 +171,10 @@ function close(open: boolean) {
                   v-for="item in result.rejected"
                   :key="`${item.row}-${item.reason}`"
                 >
-                  <TableCell class="text-center tabular-nums">
+                  <TableCell class="text-center">
                     {{ item.row }}
                   </TableCell>
-                  <TableCell class="text-center tabular-nums">
+                  <TableCell class="text-center">
                     {{ item.participantNumber ?? '-' }}
                   </TableCell>
                   <TableCell class="whitespace-normal text-destructive">

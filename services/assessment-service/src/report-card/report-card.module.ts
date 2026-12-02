@@ -15,6 +15,8 @@ import { GetReportCardsUseCase } from './application/use-cases/get-report-cards/
 import { GetMyReportCardsUseCase } from './application/use-cases/get-my-report-cards/get-my-report-cards.use-case.js'
 import { GetReportCardDetailUseCase } from './application/use-cases/get-report-card-detail/get-report-card-detail.use-case.js'
 import { GetMyReportCardDetailUseCase } from './application/use-cases/get-my-report-card-detail/get-my-report-card-detail.use-case.js'
+import { UnpublishClassReportCardsUseCase } from './application/use-cases/unpublish-class-report-cards/unpublish-class-report-cards.use-case.js'
+import { PublishClassReportCardsUseCase } from './application/use-cases/publish-class-report-cards/publish-class-report-cards.use-case.js'
 import { PublishReportCardUseCase } from './application/use-cases/publish-report-card/publish-report-card.use-case.js'
 import { UpdateReportCardUseCase } from './application/use-cases/update-report-card/update-report-card.use-case.js'
 import { ExportReportCardPdfUseCase } from './application/use-cases/export-report-card-pdf/export-report-card-pdf.use-case.js'
@@ -44,6 +46,8 @@ import { ReportCardInternalController } from './presentation/http/report-card-in
     BulkGenerateReportCardsUseCase,
     UpdateReportCardUseCase,
     PublishReportCardUseCase,
+    PublishClassReportCardsUseCase,
+    UnpublishClassReportCardsUseCase,
     DeleteReportCardUseCase,
     PdfService,
     ExportReportCardPdfUseCase,

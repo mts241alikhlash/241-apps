@@ -61,6 +61,22 @@ export const raporApi = {
       payload,
     )
   },
+  publishClass: (payload: BulkGeneratePayload) => {
+    return api.post<
+      ApiSingleResponse<{
+        total: number
+        published: number
+        alreadyPublished: number
+        withoutScores: number
+      }>
+    >('/student-report-cards/publish/bulk', payload)
+  },
+  unpublishClass: (payload: BulkGeneratePayload) => {
+    return api.post<ApiSingleResponse<{ total: number; unpublished: number }>>(
+      '/student-report-cards/unpublish/bulk',
+      payload,
+    )
+  },
   publishRapor: (id: string) => {
     return api.patch<ApiSingleResponse<RaporData>>(
       `/student-report-cards/${id}/publish`,
@@ -68,10 +84,5 @@ export const raporApi = {
   },
   deleteRapor: (id: string) => {
     return api.delete(`/student-report-cards/${id}`)
-  },
-  exportReportCard: (id: string) => {
-    return api.get(`/student-report-cards/${id}/export`, {
-      responseType: 'blob',
-    })
   },
 }

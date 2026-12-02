@@ -178,7 +178,7 @@ async function download() {
             label="Kembali ke Nilai Offline"
             @click="router.push(OFFLINE_SCORES_PATH)"
           />
-          <CardTitle class="font-semibold">{{ title }}</CardTitle>
+          <CardTitle size="lg">{{ title }}</CardTitle>
         </div>
         <Button
           v-if="canWrite"

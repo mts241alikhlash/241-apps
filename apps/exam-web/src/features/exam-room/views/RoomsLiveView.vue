@@ -855,7 +855,11 @@ const noteColumns = computed<ColumnDef<LiveNote>[]>(() => {
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="truncate font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle
+            size="lg"
+            class="truncate"
+            >{{ pageTitle }}</CardTitle
+          >
         </div>
       </CardHeader>
       <CardContent
@@ -1103,7 +1107,7 @@ const noteColumns = computed<ColumnDef<LiveNote>[]>(() => {
                   <div class="min-w-0 rounded-md border px-2 py-2 text-center">
                     <p class="text-control text-muted-foreground">Sisa Waktu</p>
                     <p
-                      class="mt-0.5 break-words text-base font-bold leading-tight tabular-nums sm:text-lg"
+                      class="mt-0.5 break-words text-base font-bold leading-tight sm:text-lg"
                     >
                       {{ remainingOf(live) }}
                     </p>

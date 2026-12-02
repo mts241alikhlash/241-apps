@@ -9,6 +9,7 @@ import {
   IsOptional,
   IsString,
   Max,
+  Matches,
   MaxLength,
   Min,
 } from 'class-validator'
@@ -54,4 +55,8 @@ export class UpdateAssessmentItemDto {
   @Min(0)
   @Max(100)
   kktp?: number | null
+  @ApiPropertyOptional({ type: String, nullable: true, format: 'date' })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/)
+  assessmentDate?: string | null
 }

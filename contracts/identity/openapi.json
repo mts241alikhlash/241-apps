@@ -6439,6 +6439,11 @@
             "type": "string",
             "nullable": true,
             "example": "081234567890"
+          },
+          "religionName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Islam"
           }
         },
         "required": [
@@ -6452,7 +6457,8 @@
           "birthPlace",
           "birthDate",
           "email",
-          "phone"
+          "phone",
+          "religionName"
         ]
       },
       "BatchProfileLookupResponseDto": {

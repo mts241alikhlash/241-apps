@@ -135,12 +135,6 @@ export class HomeroomStudentInputDto {
   @MaxLength(1000)
   cocurricularNote?: string | null
 
-  @ApiPropertyOptional({ type: String, nullable: true, maxLength: 500 })
-  @IsOptional()
-  @IsString()
-  @MaxLength(500)
-  parentNote?: string | null
-
   @ApiPropertyOptional({ enum: PROMOTION_STATUSES, nullable: true })
   @IsOptional()
   @IsIn(PROMOTION_STATUSES)
@@ -176,7 +170,6 @@ export class HomeroomStudentInputDto {
       absentDays: this.absentDays ?? null,
       homeroomNote: this.homeroomNote ?? null,
       cocurricularNote: this.cocurricularNote ?? null,
-      parentNote: this.parentNote ?? null,
       promotionStatus: this.promotionStatus ?? null,
       promotionTarget: this.promotionTarget ?? null,
     }

@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { Loader2 } from '@lucide/vue'
+import { Filter, Loader2, Save } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
@@ -25,6 +24,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
   type AcceptableValue,
@@ -43,12 +43,13 @@ import {
   type ExtracurricularScore,
 } from '../api/extracurricularApi'
 
-const BASE = '/extracurricular/scores'
 const NONE = 'none'
-const GRADES: ExtracurricularGrade[] = ['A', 'B', 'C', 'D']
-
-const route = useRoute()
-const router = useRouter()
+const GRADES: { value: ExtracurricularGrade; label: string }[] = [
+  { value: 'A', label: 'Sangat baik' },
+  { value: 'B', label: 'Baik' },
+  { value: 'C', label: 'Cukup' },
+  { value: 'D', label: 'Perlu bimbingan' },
+]
 
 const semesters = ref<Semester[]>([])
 const semesterId = ref('')
@@ -58,12 +59,9 @@ const loading = ref(false)
 const saving = ref(false)
 const dirty = ref(false)
 const confirmOpen = ref(false)
+const filterOpen = ref(false)
 
-const selectedId = computed(() => {
-  const raw = route.query.extracurricular
-  const value = Array.isArray(raw) ? raw[0] : raw
-  return typeof value === 'string' && value !== '' ? value : null
-})
+const selectedId = ref('')
 const selected = computed(
   () => items.value.find((i) => i.id === selectedId.value) ?? null,
 )
@@ -74,6 +72,9 @@ async function loadItems() {
   loading.value = true
   try {
     items.value = (await extracurricularApi.list(semesterId.value)).data.data
+    if (!items.value.some((i) => i.id === selectedId.value)) {
+      selectedId.value = items.value.length === 1 ? items.value[0].id : ''
+    }
   } finally {
     loading.value = false
   }
@@ -138,49 +139,26 @@ const genderLetter = (row: ExtracurricularScore) =>
       ? 'P'
       : '-'
 
-const listColumns: ColumnDef<ExtracurricularScoreSummary>[] = [
-  {
-    id: 'name',
-    header: 'Ekstrakurikuler',
-    meta: { align: 'left', strong: true, mobile: 'title' },
-    cell: ({ row }) => row.original.name,
-  },
-  {
-    id: 'members',
-    header: 'Jumlah Anggota',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Jumlah Anggota',
-      mobileValue: (row: ExtracurricularScoreSummary) =>
-        `${row.memberCount} siswa`,
-    },
-    cell: ({ row }) => `${row.original.memberCount} siswa`,
-  },
-  {
-    id: 'scored',
-    header: 'Sudah Dinilai',
-    meta: {
-      align: 'center',
-      mobileLabel: 'Sudah Dinilai',
-      mobileValue: (row: ExtracurricularScoreSummary) =>
-        `${row.scoredCount}/${row.memberCount}`,
-    },
-    cell: ({ row }) =>
-      `${row.original.scoredCount}/${row.original.memberCount}`,
-  },
-]
-
 const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
   {
     id: 'no',
     header: 'No',
     size: 56,
+    enableSorting: false,
     meta: { align: 'center' },
     cell: ({ row }) => row.index + 1,
   },
   {
+    id: 'name',
+    header: 'Nama Siswa',
+    accessorFn: (row) => row.studentName ?? '',
+    meta: { align: 'left', strong: true, mobile: 'title' },
+    cell: ({ row }) => row.original.studentName ?? '-',
+  },
+  {
     id: 'nis',
     header: 'NIS',
+    accessorFn: (row) => row.studentNis ?? '',
     meta: {
       align: 'center',
       mobileLabel: 'NIS',
@@ -191,6 +169,7 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
   {
     id: 'nisn',
     header: 'NISN',
+    accessorFn: (row) => row.studentNisn ?? '',
     meta: {
       align: 'center',
       mobileLabel: 'NISN',
@@ -199,14 +178,21 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
     cell: ({ row }) => row.original.studentNisn ?? '-',
   },
   {
-    id: 'name',
-    header: 'Nama Siswa',
-    meta: { align: 'left', strong: true, mobile: 'title' },
-    cell: ({ row }) => row.original.studentName ?? '-',
+    id: 'gender',
+    header: 'L/P',
+    size: 56,
+    accessorFn: (row) => genderLetter(row),
+    meta: {
+      align: 'center',
+      mobileLabel: 'L/P',
+      mobileValue: (row: ExtracurricularScore) => genderLetter(row),
+    },
+    cell: ({ row }) => genderLetter(row.original),
   },
   {
     id: 'tingkat',
     header: 'Tingkat',
+    accessorFn: (row) => gradeText(row.gradeName),
     meta: {
       sortKind: 'grade',
       align: 'center',
@@ -218,6 +204,7 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
   {
     id: 'classroom',
     header: 'Kelas',
+    accessorFn: (row) => row.classroomCode ?? '',
     meta: {
       sortKind: 'grade',
       align: 'center',
@@ -227,26 +214,16 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
     cell: ({ row }) => row.original.classroomCode ?? '-',
   },
   {
-    id: 'gender',
-    header: 'L/P',
-    size: 56,
-    meta: {
-      align: 'center',
-      mobileLabel: 'L/P',
-      mobileValue: (row: ExtracurricularScore) => genderLetter(row),
-    },
-    cell: ({ row }) => genderLetter(row.original),
-  },
-  {
     id: 'grade',
-    header: 'Predikat',
-    size: 96,
-    meta: { align: 'center', mobileLabel: 'Predikat' },
+    header: 'Nilai',
+    size: 170,
+    enableSorting: false,
+    meta: { align: 'center', mobileLabel: 'Nilai' },
     cell: ({ row }) =>
       h(
         Select,
         {
-          modelValue: row.original.grade ?? NONE,
+          modelValue: row.original.grade ?? undefined,
           disabled: !canManage.value,
           'onUpdate:modelValue': (v: AcceptableValue) =>
             update(row.original, {
@@ -257,14 +234,16 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
           h(
             SelectTrigger,
             {
-              class: 'mx-auto w-14',
-              'aria-label': `Predikat ${row.original.studentName ?? ''}`,
+              class: 'mx-auto w-40',
+              'aria-label': `Nilai ${row.original.studentName ?? ''}`,
             },
-            () => h(SelectValue),
+            () => h(SelectValue, { placeholder: 'Pilih nilai' }),
           ),
           h(SelectContent, null, () => [
-            h(SelectItem, { value: NONE }, () => '-'),
-            ...GRADES.map((g) => h(SelectItem, { value: g }, () => g)),
+            h(SelectItem, { value: NONE }, () => 'Belum dinilai'),
+            ...GRADES.map((g) =>
+              h(SelectItem, { value: g.value }, () => g.label),
+            ),
           ]),
         ],
       ),
@@ -272,12 +251,15 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
   {
     id: 'description',
     header: 'Deskripsi',
-    size: 320,
+    size: 480,
+    minSize: 360,
+    enableSorting: false,
     meta: { align: 'left', mobileLabel: 'Deskripsi' },
     cell: ({ row }) =>
       h(Input, {
         modelValue: row.original.description ?? '',
         maxlength: 500,
+        class: 'min-w-80',
         disabled: !canManage.value,
         'aria-label': `Deskripsi ${row.original.studentName ?? ''}`,
         'data-row-click-ignore': '',
@@ -287,17 +269,9 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
   },
 ])
 
-function openItem(item: ExtracurricularScoreSummary) {
-  void router.push({ path: BASE, query: { extracurricular: item.id } })
-}
-
-function goBack() {
-  void router.push({ path: BASE })
-}
-
 useBreadcrumbs(() => [
   { title: 'Ekstrakurikuler', href: '#' },
-  { title: 'Nilai Ekstrakurikuler', href: BASE },
+  { title: 'Nilai Ekstrakurikuler', href: '#' },
   ...(selected.value ? [{ title: selected.value.name, href: '#' }] : []),
 ])
 
@@ -324,22 +298,12 @@ onMounted(async () => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <div class="flex min-w-0 items-center gap-3">
-          <BackButton
-            v-if="selectedId"
-            label="Kembali ke daftar ekstrakurikuler"
-            @click="goBack"
-          />
-          <CardTitle size="lg">
-            {{ selected?.name ?? 'Nilai Ekstrakurikuler' }}
-          </CardTitle>
-        </div>
+        <CardTitle size="lg">Nilai Ekstrakurikuler</CardTitle>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
       >
         <DataTable
-          v-if="selectedId"
           mobile="cards"
           :columns="memberColumns"
           :data="members"
@@ -347,33 +311,53 @@ onMounted(async () => {
           item-label="anggota"
           hide-pagination
         >
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada anggota. Anggota diatur di aplikasi Akademik."
-            />
-          </template>
-        </DataTable>
-
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="listColumns"
-          :data="items"
-          :is-loading="loading"
-          item-label="ekstrakurikuler"
-          hide-pagination
-          :row-clickable="() => true"
-          @row-click="openItem"
-        >
           <template #filters>
             <AcademicPeriodFilter
               v-model:semester-id="semesterId"
               :semesters="semesters"
             />
+            <FloatingLabelField
+              label="Ekstrakurikuler"
+              for="ekskul-select"
+              class="w-fit min-w-56"
+              floating
+            >
+              <Select v-model="selectedId">
+                <SelectTrigger
+                  id="ekskul-select"
+                  class="w-full"
+                >
+                  <SelectValue placeholder="Pilih ekstrakurikuler" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="item in items"
+                    :key="item.id"
+                    :value="item.id"
+                  >
+                    {{ item.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
+          </template>
+          <template #mobile-filter>
+            <Button
+              variant="outline"
+              class="shrink-0"
+              @click="filterOpen = true"
+            >
+              <Filter />
+              Filter
+            </Button>
           </template>
           <template #empty>
             <DataTableEmpty
-              message="Belum ada ekstrakurikuler. Ekstrakurikuler diatur di aplikasi Akademik."
+              :message="
+                items.length
+                  ? 'Belum ada anggota. Anggota diatur di aplikasi Akademik.'
+                  : 'Belum ada ekstrakurikuler. Ekstrakurikuler diatur di aplikasi Akademik.'
+              "
             />
           </template>
         </DataTable>
@@ -390,6 +374,7 @@ onMounted(async () => {
             v-if="saving"
             class="animate-spin"
           />
+          <Save v-else />
           Simpan
         </Button>
       </CardFooter>
@@ -398,6 +383,54 @@ onMounted(async () => {
         plain
       />
     </Card>
+
+    <Dialog v-model:open="filterOpen">
+      <DialogContent size="md">
+        <DialogHeader standard>
+          <DialogTitle>Filter</DialogTitle>
+          <DialogDescription>
+            Pilih tahun ajaran, semester, dan ekstrakurikuler.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody class="space-y-4">
+          <AcademicPeriodFilter
+            v-model:semester-id="semesterId"
+            :semesters="semesters"
+            full-width
+          />
+          <FloatingLabelField
+            label="Ekstrakurikuler"
+            for="ekskul-select-mobile"
+            class="w-full"
+            floating
+          >
+            <Select v-model="selectedId">
+              <SelectTrigger
+                id="ekskul-select-mobile"
+                class="w-full"
+              >
+                <SelectValue placeholder="Pilih ekstrakurikuler" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="item in items"
+                  :key="item.id"
+                  :value="item.id"
+                >
+                  {{ item.name }}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
+        </DialogBody>
+        <DialogFooter
+          standard
+          class="justify-end"
+        >
+          <Button @click="filterOpen = false">Tutup</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
 
     <Dialog v-model:open="confirmOpen">
       <DialogContent>

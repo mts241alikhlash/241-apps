@@ -34,6 +34,8 @@ export class UpdateAcademicSettingUseCase {
     const updated = await this.repository.update(existing.id, {
       weeklyHolidays: validated.weeklyHolidays,
       defaultPassingScore: validated.defaultPassingScore,
+      schoolName: validated.schoolName,
+      schoolAddress: validated.schoolAddress,
     })
 
     this.logger.log(

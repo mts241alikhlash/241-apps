@@ -14,9 +14,13 @@ const settings: RaporFormatSettings = {
 
 const context: AssembleContext = {
   className: 'VII (Tujuh)',
+  classCode: 'VII.A',
+  phase: 'D',
   semesterLabel: '1 (Ganjil)',
+  semesterName: 'Ganjil',
   academicYearName: '2026/2027',
   isEvenSemester: false,
+  gradeSubjects: [],
   layouts: new Map([['mtk', { parentLabel: null, sortOrder: 1 }]]),
   settings,
 }
@@ -30,6 +34,7 @@ function student(
     enrollmentId,
     studentName: enrollmentId,
     studentNis: `NIS-${enrollmentId}`,
+    studentNisn: null,
     subjects: scores.map(([subjectId, scoreValue]) => ({
       subjectId,
       name: subjectId,
@@ -134,18 +139,19 @@ describe('assembleRapor', () => {
       {
         aspect: 'Ibadah',
         description:
-          'Pelaksanaan ibadah: shalat, infaq, pengajian, dan lainnya',
+          'menjalankan ibadah wajib dan sunnah, seperti shalat berjamaah, infaq, dan pengajian',
         letter: 'A',
       },
       {
         aspect: 'Akhlak',
         description:
-          'Menjaga lisan, sikap, dan perbuatan, termasuk kedisiplinan',
+          'bersikap santun dalam ucapan dan perbuatan serta disiplin menaati tata tertib madrasah',
         letter: 'B',
       },
       {
         aspect: 'Kerajinan',
-        description: 'Pelaksanaan PR, keaktifan belajar, prestasi, dan lainnya',
+        description:
+          'belajar dengan sungguh-sungguh, mengerjakan tugas dan PR tepat waktu, serta aktif di kelas',
         letter: 'C',
       },
     ])

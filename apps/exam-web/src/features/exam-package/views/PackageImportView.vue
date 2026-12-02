@@ -200,7 +200,7 @@ onMounted(init)
             label="Kembali ke paket"
             @click="router.push(`/exam/packages/${packageId}`)"
           />
-          <CardTitle class="font-semibold">Impor Soal</CardTitle>
+          <CardTitle size="lg">Impor Soal</CardTitle>
         </div>
       </CardHeader>
       <CardContent

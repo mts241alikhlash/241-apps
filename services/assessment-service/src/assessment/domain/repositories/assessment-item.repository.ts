@@ -22,6 +22,7 @@ export interface CreateAssessmentItemRepositoryInput {
   maxScore?: number
   material?: string | null
   kktp?: number | null
+  assessmentDate?: string | null
   isFinalOverride?: boolean
 }
 

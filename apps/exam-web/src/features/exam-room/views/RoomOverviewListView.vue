@@ -519,7 +519,11 @@ onMounted(loadEvents)
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="truncate font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle
+            size="lg"
+            class="truncate"
+            >{{ pageTitle }}</CardTitle
+          >
         </div>
       </CardHeader>
       <CardContent

@@ -1645,6 +1645,25 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
     description: 'Fill the rapor scores of every extracurricular',
   },
   {
+    module: 'cocurricular-scores',
+    action: 'read',
+    code: 'cocurricular-scores.read',
+    description: 'Read the cocurricular activities and levels of a class',
+  },
+  {
+    module: 'cocurricular-scores',
+    action: 'manage',
+    code: 'cocurricular-scores.manage',
+    description:
+      'Add cocurricular activities and fill the levels of the classes one is assigned to',
+  },
+  {
+    module: 'cocurricular-scores',
+    action: 'manage-all',
+    code: 'cocurricular-scores.manage-all',
+    description: 'Fill every class and assign the cocurricular teachers',
+  },
+  {
     module: 'homeroom-records',
     action: 'read',
     code: 'homeroom-records.read',

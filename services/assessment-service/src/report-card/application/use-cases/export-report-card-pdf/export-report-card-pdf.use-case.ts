@@ -74,6 +74,7 @@ export class ExportReportCardPdfUseCase {
         predicate: subject.predicate,
         description: subject.description,
         isComplete: subject.isComplete,
+        competency: null,
       }),
     )
 

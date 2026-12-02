@@ -7,6 +7,17 @@ import type { AssessmentItem, AssessmentItemColumnActions } from '../types'
 
 const TYPE_LABELS = ASSESSMENT_TYPE_LABELS
 
+function formatItemDate(value?: string | null): string {
+  if (!value) return '-'
+  const [year, month, day] = value.split('-').map(Number)
+  return new Date(Date.UTC(year, month - 1, day)).toLocaleDateString('id-ID', {
+    timeZone: 'UTC',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  })
+}
+
 function filledText(item: AssessmentItem): string {
   if (item.studentCount === undefined) return '-'
   if (item.studentCount === 0) return '0/0'
@@ -110,6 +121,23 @@ export const createAssessmentItemColumns = (
       ]
     : []
 
+  const dateColumns: ColumnDef<AssessmentItem>[] = actions.showDate
+    ? [
+        {
+          id: 'assessmentDate',
+          header: 'Tanggal',
+          accessorFn: (row) => row.assessmentDate ?? '',
+          meta: {
+            align: 'center',
+            mobileLabel: 'Tanggal',
+            mobileValue: (row: AssessmentItem) =>
+              formatItemDate(row.assessmentDate),
+          },
+          cell: ({ row }) => formatItemDate(row.original.assessmentDate),
+        },
+      ]
+    : []
+
   const detailColumns: ColumnDef<AssessmentItem>[] = [
     {
       id: 'weight',
@@ -143,8 +171,7 @@ export const createAssessmentItemColumns = (
             mobileLabel: 'Terisi',
             mobileValue: filledText,
           },
-          cell: ({ row }) =>
-            h('span', { class: 'tabular-nums' }, filledText(row.original)),
+          cell: ({ row }) => h('span', {}, filledText(row.original)),
         },
         {
           id: 'status',
@@ -200,6 +227,7 @@ export const createAssessmentItemColumns = (
       ...gradeColumns,
       ...classroomColumns,
       nameColumn,
+      ...dateColumns,
       ...detailColumns,
       ...statusColumns,
       actionColumn,
@@ -208,6 +236,7 @@ export const createAssessmentItemColumns = (
 
   return [
     nameColumn,
+    ...dateColumns,
     ...typeColumns,
     ...subjectColumns,
     ...gradeColumns,

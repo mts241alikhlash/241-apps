@@ -904,7 +904,7 @@ else void loadSchedules()
             :label="backLabel"
             @click="goBack"
           />
-          <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+          <CardTitle size="lg">{{ pageTitle }}</CardTitle>
         </div>
         <Button
           v-if="!atEventList"

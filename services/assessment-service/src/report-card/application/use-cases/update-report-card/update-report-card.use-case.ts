@@ -15,7 +15,6 @@ export class UpdateReportCardUseCase {
 
     const updated = await this.reportCardRepository.update(id, {
       employeeNote: input.employeeNote,
-      rank: input.rank,
     })
 
     this.logger.log(`ReportCard updated: ${id}`)

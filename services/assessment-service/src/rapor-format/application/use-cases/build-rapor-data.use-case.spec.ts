@@ -8,6 +8,7 @@ import type { IHomeroomRecordRepository } from '../../../homeroom/domain/reposit
 import type { HomeroomAccessService } from '../../../homeroom/application/services/homeroom-access.service.js'
 import type { IRaporFormatRepository } from '../../domain/repositories/rapor-format.repository.js'
 import type { IProfileLookupPort } from '../../../platform/profile-lookup/profile-lookup.port.js'
+import type { PrismaService } from '../../../core/database/prisma.service.js'
 import {
   defaultRaporFormatSettings,
   GetRaporFormatSettingsUseCase,
@@ -85,7 +86,11 @@ function build(
       },
     ]),
     listAchievements: vi.fn().mockResolvedValue([]),
+    listExtracurricularRosters: vi.fn().mockResolvedValue([]),
+    listSemesters: vi.fn().mockResolvedValue([]),
+    findPassingScores: vi.fn().mockResolvedValue([]),
     listSubjectLayout: vi.fn().mockResolvedValue([]),
+    listSubjects: vi.fn().mockResolvedValue([]),
     findHomeroomSupervisor:
       options.supervisor === 'fail'
         ? vi.fn().mockRejectedValue(new Error('academic down'))
@@ -108,6 +113,7 @@ function build(
       ),
   } as unknown as IProfileLookupPort
   const enrollmentLookup = {
+    search: vi.fn().mockResolvedValue([]),
     listByClassroom: vi.fn().mockResolvedValue(
       enrollmentIds.map((id) => ({
         id,
@@ -143,6 +149,11 @@ function build(
     { ensure } as unknown as HomeroomAccessService,
     academic,
     {
+      reportCard: { findMany: vi.fn().mockResolvedValue([]) },
+      cocurricularActivity: { findMany: vi.fn().mockResolvedValue([]) },
+      extracurricularScore: { findMany: vi.fn().mockResolvedValue([]) },
+    } as unknown as PrismaService,
+    {
       findNumbers: vi.fn().mockResolvedValue({ nip: '1980', nuptk: null }),
     } as unknown as IEmployeeIdentityReadPort,
     enrollmentLookup,
@@ -151,6 +162,10 @@ function build(
     attendance,
     settingsUseCase,
     profiles,
+    {
+      findByStudentIds: vi.fn().mockResolvedValue([]),
+      findAddressesByUserIds: vi.fn().mockResolvedValue(new Map()),
+    },
   )
   return { useCase, ensure, academic, profiles }
 }

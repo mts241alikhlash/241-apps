@@ -1,4 +1,5 @@
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { ReportCardWithDetails } from '../../../domain/entities/report-card.entity.js'
 import { ReportCardRow } from './prisma-report-card.includes.js'
@@ -7,6 +8,7 @@ export async function decorateReportCards(
   rows: ReportCardRow[],
   enrollmentLookup: IEnrollmentLookupPort,
   academicLookup: IAcademicLookupPort,
+  profileLookup?: IProfileLookupPort,
 ): Promise<ReportCardWithDetails[]> {
   if (rows.length === 0) return []
 
@@ -14,6 +16,13 @@ export async function decorateReportCards(
     ...new Set(rows.map((row) => row.enrollmentId)),
   ])
   const enrollmentById = new Map(enrollments.map((row) => [row.id, row]))
+  const userIds = enrollments
+    .map((row) => row.studentUserId)
+    .filter((id): id is string => Boolean(id))
+  const profiles = profileLookup
+    ? await profileLookup.findByUserIds(userIds)
+    : []
+  const genderOf = new Map(profiles.map((p) => [p.userId, p.gender]))
 
   const [classrooms, semesters] = await Promise.all([
     academicLookup.listClassrooms([
@@ -41,7 +50,13 @@ export async function decorateReportCards(
         semesterId: enrollment.semesterId,
         student: {
           nis: enrollment.studentNis,
-          user: { profile: { name: enrollment.studentName } },
+          nisn: enrollment.studentNisn,
+          user: {
+            profile: {
+              name: enrollment.studentName,
+              gender: genderOf.get(enrollment.studentUserId ?? '') ?? null,
+            },
+          },
         },
         classroom: classroom
           ? {

@@ -390,7 +390,12 @@ function pinClass(column: Column<TData, unknown>, part: 'header' | 'cell') {
 
 function pinStyle(column: Column<TData, unknown>) {
   const side = column.getIsPinned()
-  if (!side) return undefined
+  if (!side) {
+    if (!(column.columnDef.meta as ColumnMetaAlign | undefined)?.fixed)
+      return undefined
+    const width = `${column.getSize()}px`
+    return { width, minWidth: width, maxWidth: width }
+  }
   const offset =
     side === 'left'
       ? { left: `${column.getStart('left')}px` }
@@ -686,7 +691,7 @@ defineExpose({ table })
               <button
                 v-if="!header.isPlaceholder && canSort(header.column)"
                 type="button"
-                class="-mr-1.5 flex w-[calc(100%+0.375rem)] items-center gap-2 font-inherit hover:text-foreground"
+                class="group -mx-1.5 flex w-[calc(100%+0.75rem)] items-center gap-2 px-1.5 py-0.5 font-inherit rounded-sm outline-none hover:text-foreground focus-visible:bg-foreground/10 focus-visible:text-foreground"
                 @click="toggleSort(header.column, $event)"
               >
                 <span
@@ -698,9 +703,11 @@ defineExpose({ table })
                     'text-right':
                       (header.column.columnDef.meta as ColumnMetaAlign)
                         ?.align === 'right',
-                    'text-left': !(
-                      header.column.columnDef.meta as ColumnMetaAlign
-                    )?.align,
+                    'text-left':
+                      !(header.column.columnDef.meta as ColumnMetaAlign)
+                        ?.align ||
+                      (header.column.columnDef.meta as ColumnMetaAlign)
+                        ?.align === 'left',
                   }"
                 >
                   <FlexRender

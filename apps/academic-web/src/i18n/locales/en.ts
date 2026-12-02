@@ -20,6 +20,7 @@ export default {
     parent: 'Parents',
     parentRelation: 'Parent Relations',
     passingScore: 'Minimum Passing Score',
+    schoolIdentity: 'School Identity',
     referenceList: {
       occupations: 'Occupations',
       educations: 'Education Levels',

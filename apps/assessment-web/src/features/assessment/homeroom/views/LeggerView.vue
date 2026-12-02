@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { Filter, Printer } from '@lucide/vue'
+import { toast } from 'vue-sonner'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -11,48 +12,50 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
+import {
+  EVERY_CLASSROOM,
+  EVERY_GRADE,
+} from '@/features/lookup/teaching-assignment'
 import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
 import { homeroomApi, type Legger } from '../api/homeroomApi'
 import HomeroomFilters from '../components/HomeroomFilters.vue'
 import HomeroomFilterDialog from '../components/HomeroomFilterDialog.vue'
 
 type LeggerStudent = Legger['students'][number]
-type LeggerRow = LeggerStudent & { no: number; classroomCode: string }
+type LeggerRow = LeggerStudent & { no: number }
 
-const leggers = ref<{ code: string; legger: Legger }[]>([])
+const legger = ref<Legger | null>(null)
 const loading = ref(false)
 const filterOpen = ref(false)
+const printing = ref(false)
 
 const {
   semesters,
   gradeOptions,
   classroomOptions,
-  targetClassrooms,
   selectedSemesterId,
   selectedGradeId,
   selectedClassroomId,
   loadSemesters,
 } = useHomeroomClassroom()
 
-const subjects = computed(() => {
-  const seen = new Map<string, Legger['subjects'][number]>()
-  for (const { legger } of leggers.value) {
-    for (const subject of legger.subjects) {
-      if (!seen.has(subject.subjectId)) seen.set(subject.subjectId, subject)
-    }
-  }
-  return [...seen.values()]
-})
-
-const rows = computed<LeggerRow[]>(() =>
-  leggers.value
-    .flatMap(({ code, legger }) =>
-      legger.students.map((student) => ({ ...student, classroomCode: code })),
-    )
-    .map((student, index) => ({ ...student, no: index + 1 })),
+const classroomId = computed(() =>
+  selectedClassroomId.value === EVERY_CLASSROOM
+    ? null
+    : selectedClassroomId.value,
 )
 
-const manyClassrooms = computed(() => leggers.value.length > 1)
+const subjects = computed(() => legger.value?.subjects ?? [])
+
+const rows = computed<LeggerRow[]>(() =>
+  (legger.value?.students ?? []).map((student, index) => ({
+    ...student,
+    no: index + 1,
+  })),
+)
+
+const decimal = (value: number | null | undefined) =>
+  value === null || value === undefined ? '-' : value.toFixed(2)
 
 const number = (
   id: string,
@@ -78,63 +81,82 @@ const columns = computed<ColumnDef<LeggerRow>[]>(() => [
     header: 'Nama',
     size: 220,
     meta: { align: 'left', strong: true, mobile: 'title' },
+    accessorFn: (row) => row.studentName ?? '',
     cell: ({ row }) => row.original.studentName ?? '-',
   },
-  ...(manyClassrooms.value
-    ? [number('classroom', 'Kelas', (row) => row.classroomCode)]
-    : []),
   ...subjects.value.map((subject) =>
-    number(
-      `subject-${subject.subjectId}`,
-      subject.name,
-      (row) => row.scores[subject.subjectId] ?? '-',
+    number(`subject-${subject.subjectId}`, subject.name, (row) =>
+      decimal(row.scores[subject.subjectId]),
     ),
   ),
-  number('total', 'Jumlah', (row) => row.total),
-  number('average', 'Rata-rata', (row) => row.average ?? '-'),
+  number('total', 'Jumlah', (row) => decimal(row.total)),
+  number('average', 'Rata-rata', (row) => decimal(row.average)),
   number('rank', 'Peringkat', (row) => row.rank ?? '-'),
   number('sick', 'S', (row) => row.absence.sickDays),
   number('excused', 'I', (row) => row.absence.excusedDays),
   number('absent', 'A', (row) => row.absence.absentDays),
 ])
 
-const emptyMessage = computed(() =>
-  targetClassrooms.value.length === 0
-    ? 'Tidak ada kelas untuk filter ini.'
-    : 'Belum ada nilai untuk kelas ini.',
-)
+const emptyMessage = computed(() => {
+  if (classroomOptions.value.length === 0) {
+    return 'Tidak ada kelas yang bisa Anda lihat di semester ini.'
+  }
+  if (!classroomId.value) return 'Pilih tingkat dan kelas terlebih dahulu.'
+  return 'Belum ada nilai untuk kelas ini.'
+})
 
 async function load() {
-  const targets = targetClassrooms.value
-  if (targets.length === 0) {
-    leggers.value = []
+  if (!classroomId.value) {
+    legger.value = null
     return
   }
   loading.value = true
   try {
-    leggers.value = await Promise.all(
-      targets.map(async (classroom) => ({
-        code: classroom.code,
-        legger: (
-          await homeroomApi.getLegger(
-            classroom.id,
-            selectedSemesterId.value || undefined,
-          )
-        ).data.data,
-      })),
-    )
+    legger.value = (
+      await homeroomApi.getLegger(
+        classroomId.value,
+        selectedSemesterId.value || undefined,
+      )
+    ).data.data
   } catch {
-    leggers.value = []
+    legger.value = null
   } finally {
     loading.value = false
   }
 }
 
-function print() {
-  window.print()
+async function print() {
+  if (!classroomId.value) return
+  printing.value = true
+  try {
+    const res = await homeroomApi.downloadLeggerPdf(
+      classroomId.value,
+      selectedSemesterId.value || undefined,
+    )
+    window.open(URL.createObjectURL(res.data), '_blank', 'noopener')
+  } catch {
+    toast.error('Gagal mencetak legger.')
+  } finally {
+    printing.value = false
+  }
 }
 
-watch(targetClassrooms, () => void load())
+watch(
+  classroomOptions,
+  (options) => {
+    if (
+      selectedClassroomId.value === EVERY_CLASSROOM &&
+      selectedGradeId.value === EVERY_GRADE &&
+      options.length === 1
+    ) {
+      selectedGradeId.value = options[0].gradeId ?? EVERY_GRADE
+      selectedClassroomId.value = options[0].id
+    }
+  },
+  { immediate: true },
+)
+
+watch([classroomId, selectedSemesterId], () => void load())
 
 onMounted(() => void loadSemesters())
 </script>
@@ -148,9 +170,8 @@ onMounted(() => void loadSemesters())
       <CardHeader standard>
         <CardTitle size="lg">Legger Kelas</CardTitle>
         <Button
-          variant="outline"
           class="shrink-0"
-          :disabled="rows.length === 0"
+          :disabled="rows.length === 0 || printing"
           @click="print"
         >
           <Printer />
@@ -168,6 +189,8 @@ onMounted(() => void loadSemesters())
           :is-loading="loading"
           :pinned-columns="{ left: ['no', 'name'] }"
           item-label="siswa"
+          filter-column="name"
+          filter-placeholder="Cari nama siswa"
           hide-pagination
         >
           <template #filters>
@@ -178,6 +201,7 @@ onMounted(() => void loadSemesters())
               :semesters="semesters"
               :grade-options="gradeOptions"
               :classrooms="classroomOptions"
+              without-all
             />
           </template>
           <template #mobile-filter>
@@ -206,6 +230,7 @@ onMounted(() => void loadSemesters())
       :semesters="semesters"
       :grade-options="gradeOptions"
       :classrooms="classroomOptions"
+      without-all
     />
   </div>
 </template>

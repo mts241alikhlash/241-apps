@@ -8,6 +8,7 @@ export interface RaporEnrollment {
     user: {
       profile: {
         name: string
+        gender?: 'MALE' | 'FEMALE' | null
       } | null
     }
   }
@@ -85,8 +86,6 @@ export interface RaporListMeta extends PaginationMeta {
 export interface GenerateRaporPayload {
   enrollmentId: string
   employeeNote?: string
-  rank?: number
-  isPublished?: boolean
 }
 
 export interface BulkGeneratePayload {
@@ -103,8 +102,6 @@ export interface BulkGenerateResult {
 
 export interface UpdateRaporPayload {
   employeeNote?: string
-  rank?: number
-  isPublished?: boolean
 }
 
 export interface RaporScoreRow {

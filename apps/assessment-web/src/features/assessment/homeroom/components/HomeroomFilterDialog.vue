@@ -22,6 +22,7 @@ defineProps<{
   semesters: Semester[]
   gradeOptions: FilterOption[]
   classrooms: HomeroomClassroom[]
+  withoutAll?: boolean
 }>()
 
 const open = defineModel<boolean>('open', { required: true })
@@ -52,8 +53,10 @@ function reset() {
           :semesters="semesters"
           :grade-options="gradeOptions"
           :classrooms="classrooms"
+          :without-all="withoutAll"
           full-width
         />
+        <slot />
       </DialogBody>
       <DialogFooter
         standard

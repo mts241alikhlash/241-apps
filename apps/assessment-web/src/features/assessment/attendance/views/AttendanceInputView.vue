@@ -427,7 +427,7 @@ onMounted(async () => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle class="font-semibold">Input Kehadiran</CardTitle>
+        <CardTitle size="lg">Input Kehadiran</CardTitle>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto pt-2 px-4 pb-4"
@@ -457,7 +457,7 @@ onMounted(async () => {
               :label="backLabel"
               @click="goBack"
             />
-            <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+            <CardTitle size="lg">{{ pageTitle }}</CardTitle>
           </div>
         </CardHeader>
 
@@ -524,7 +524,7 @@ onMounted(async () => {
               :label="backLabel"
               @click="goBack"
             />
-            <CardTitle class="font-semibold">{{ pageTitle }}</CardTitle>
+            <CardTitle size="lg">{{ pageTitle }}</CardTitle>
           </div>
         </CardHeader>
 

@@ -8,6 +8,7 @@ const row: ExamScore = {
   studentId: 'st1',
   studentName: 'Ahmad Fauzi',
   studentNis: '2024001',
+  studentGender: 'MALE',
   subjectId: 'math',
   gradeId: 'g7',
   classroomId: 'c1',
@@ -24,7 +25,6 @@ const row: ExamScore = {
 }
 
 const columns = buildScoreColumns({
-  gradeName: () => 'Kelas 7',
   nisn: (score) => (score.studentId === 'st1' ? '0091234567' : '-'),
 })
 
@@ -43,10 +43,22 @@ describe('buildScoreColumns', () => {
     expect(cell('nisn', { ...row, studentId: 'other' })).toBe('-')
   })
 
-  it('shows the grade and the classroom or a dash', () => {
-    expect(cell('grade', row)).toBe('Kelas 7')
-    expect(cell('classroom', row)).toBe('VII A')
-    expect(cell('classroom', { ...row, classroomName: null })).toBe('-')
+  it('shows L or P for the gender, else a dash', () => {
+    expect(cell('gender', row)).toBe('L')
+    expect(cell('gender', { ...row, studentGender: 'FEMALE' })).toBe('P')
+    expect(cell('gender', { ...row, studentGender: null })).toBe('-')
+  })
+
+  it('lists No, Nama Siswa, NIS, NISN, L/P, Poin and Nilai in order', () => {
+    expect(columns.map((column) => column.id)).toEqual([
+      'no',
+      'name',
+      'nis',
+      'nisn',
+      'gender',
+      'raw',
+      'score',
+    ])
   })
 
   it('shows the points and the percentage with at most two decimals', () => {

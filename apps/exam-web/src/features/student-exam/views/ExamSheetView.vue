@@ -413,7 +413,7 @@ function statusOf(question: PaperQuestion | null): string {
       />
       <span
         v-if="!wide && !loading && !finished"
-        class="text-[19px] font-bold tabular-nums"
+        class="text-[19px] font-bold"
         :class="
           remainingLabel <= '05:00' ? 'text-destructive' : 'text-foreground'
         "
@@ -542,7 +542,7 @@ function statusOf(question: PaperQuestion | null): string {
             :class="wide ? 'overflow-hidden' : 'shrink-0 overflow-visible'"
           >
             <CardHeader standard>
-              <CardTitle>Soal {{ index + 1 }}</CardTitle>
+              <CardTitle size="md">Soal {{ index + 1 }}</CardTitle>
               <span
                 v-if="wide"
                 class="text-control text-muted-foreground"

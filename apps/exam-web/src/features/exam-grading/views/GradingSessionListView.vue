@@ -99,7 +99,7 @@ function changePageSize(size: number) {
             :label="backLabel"
             @click="router.push(backHref)"
           />
-          <CardTitle class="font-semibold">{{ examTitle }}</CardTitle>
+          <CardTitle size="lg">{{ examTitle }}</CardTitle>
         </div>
       </CardHeader>
       <CardContent

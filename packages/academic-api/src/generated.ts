@@ -3248,6 +3248,8 @@ export interface components {
             defaultPassingScore: number;
             /** @example 550e8400-e29b-41d4-a716-446655440009 */
             id: string;
+            schoolAddress: string | null;
+            schoolName: string | null;
             /** Format: date-time */
             updatedAt: string;
             /**
@@ -3264,6 +3266,8 @@ export interface components {
              * @example 75
              */
             defaultPassingScore: Record<string, never> | null;
+            schoolAddress: string | null;
+            schoolName: string | null;
             /**
              * @description Weekday numbers the school does not teach on (0 = Sunday).
              * @example [
@@ -6207,6 +6211,10 @@ export interface components {
              * @example 75
              */
             defaultPassingScore?: number;
+            /** @description School address printed on documents, one line per row; null or blank clears it. */
+            schoolAddress?: string | null;
+            /** @description School name printed on documents; null or blank clears it. */
+            schoolName?: string | null;
             /**
              * @description Weekdays school does not run, 0 (Sunday) to 6 (Saturday). [0] is a six-day week, [0, 6] a five-day week, [5] a Friday closure. An empty array means school runs every day.
              * @example [

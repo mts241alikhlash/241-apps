@@ -20,6 +20,7 @@ export class FinalScoreStudentDto {
   @ApiProperty({ type: String, nullable: true }) studentNisn!: string | null
   @ApiProperty({ type: Number, nullable: true }) daily!: number | null
   @ApiProperty({ type: Number, nullable: true }) assignment!: number | null
+  @ApiProperty({ type: Number, nullable: true }) practical!: number | null
   @ApiProperty({ type: Number, nullable: true }) midterm!: number | null
   @ApiProperty({ type: Number, nullable: true }) final!: number | null
   @ApiProperty({ type: Number, nullable: true }) score!: number | null

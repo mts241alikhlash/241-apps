@@ -217,7 +217,7 @@ onMounted(load)
             label="Kembali ke Kegiatan"
             @click="router.push(`${sectionPrefix}/activities`)"
           />
-          <CardTitle class="font-semibold">
+          <CardTitle size="lg">
             {{ detail?.subjectName ?? 'Detail Kegiatan' }}
           </CardTitle>
         </div>

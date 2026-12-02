@@ -11,6 +11,8 @@ export interface ResolvedPassingScore extends PassingScoreQuery {
 export interface AcademicSettingSummary {
   defaultPassingScore: number | null
   weeklyHolidays: number[]
+  schoolName: string | null
+  schoolAddress: string | null
 }
 
 export interface SemesterSummary {
@@ -96,6 +98,11 @@ export interface StudentAchievement {
   rank: string | null
 }
 
+export interface SubjectNameRef {
+  id: string
+  name: string
+}
+
 export interface SubjectPlacementRef {
   subjectId: string
   parentLabel: string | null
@@ -165,6 +172,7 @@ export abstract class IAcademicLookupPort {
   abstract findClassroom(id: string): Promise<ClassroomSummary | null>
   abstract listClassrooms(ids: string[]): Promise<ClassroomSummary[]>
   abstract listSubjectLayout(gradeId: string): Promise<SubjectPlacementRef[]>
+  abstract listSubjects(ids: string[]): Promise<SubjectNameRef[]>
   abstract listAchievements(
     semesterId: string,
     enrollmentIds: string[],
