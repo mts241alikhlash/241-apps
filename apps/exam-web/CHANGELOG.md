@@ -1,5 +1,19 @@
 # exam-web
 
+## 0.10.3
+
+### Patch Changes
+
+- 65755c7: Table headers can be clicked to sort the rows (ascending, descending, back to the given order) for tables that hold all their rows; server-paged tables stay unsorted unless the page controls the sort. The exam grading lists sort by any column and show a Status column (Selesai, Sebagian, Belum dinilai). Tables that held their own page slices now hand every row to the table, and a lint rule rejects slicing a page in a component.
+- 65755c7: Group the grading subjects of a period by subject and start time so classes with an extended end time share one row. Makeup exams are graded in the same place as the regular exam: their sessions join its class list and a Susulan column replaces Keluar. Monitoring pages list the newest day first and hide days that have not started; the exam lists, schedule days and offline schedules now run from newest to oldest.
+- 65755c7: Show the subject of offline exams in the schedule list, list monitoring days newest first and hide days that have not started yet.
+- 65755c7: Rapor printing reads the school identity from the academic settings and prints the cover, identity, rekap and score pages; a published rapor keeps a frozen snapshot, and a whole class can be published or unpublished at once. Kokurikuler gets its own activities, scores and roles (Guru and Koordinator Kokurikuler) and prints between Kepribadian and Ekstrakurikuler, with the Kokurikuler and Ekstrakurikuler scores in words. The parent response field and the manual rank are gone from the homeroom data and the report card update. Assessment items carry an optional date, the exam score list returns the student gender, and the Daftar Tugas, Butir Penilaian, Impor/Ekspor Nilai, Nilai Ekstrakurikuler and Nilai Ujian pages are one page with chained filters instead of a drill-down.
+- Updated dependencies [65755c7]
+- Updated dependencies [65755c7]
+  - @mts241alikhlash/ui@0.5.0
+  - @mts241alikhlash/web-shared@0.3.1
+  - @mts241alikhlash/platform@0.2.10
+
 ## 0.10.2
 
 ### Patch Changes
