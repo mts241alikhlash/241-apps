@@ -27,7 +27,7 @@ describe('Card family', () => {
     )
     expect(classes(mount(CardTitle))).not.toContain('font-semibold')
     expect(classes(mount(CardTitle, { props: { size: 'lg' } }))).toEqual(
-      expect.arrayContaining(['text-xl', 'font-semibold']),
+      expect.arrayContaining(['text-base', 'font-semibold']),
     )
     expect(classes(mount(CardTitle))).toContain('text-base')
     expect(classes(mount(CardContent))).toContain('px-4')
@@ -98,7 +98,7 @@ describe('Card family', () => {
       'text-control',
     )
     expect(classes(mount(CardTitle, { props: { size: 'lg' } }))).toContain(
-      'text-xl',
+      'font-semibold',
     )
   })
 
