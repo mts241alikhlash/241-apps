@@ -1,5 +1,17 @@
 # portal-web
 
+## 0.1.15
+
+### Patch Changes
+
+- 65755c7: Table headers can be clicked to sort the rows (ascending, descending, back to the given order) for tables that hold all their rows; server-paged tables stay unsorted unless the page controls the sort. The exam grading lists sort by any column and show a Status column (Selesai, Sebagian, Belum dinilai). Tables that held their own page slices now hand every row to the table, and a lint rule rejects slicing a page in a component.
+- Updated dependencies [65755c7]
+- Updated dependencies [65755c7]
+  - @mts241alikhlash/ui@0.5.0
+  - @mts241alikhlash/web-shared@0.3.1
+  - @mts241alikhlash/platform@0.2.10
+  - @mts241alikhlash/reference-data@0.1.13
+
 ## 0.1.14
 
 ### Patch Changes

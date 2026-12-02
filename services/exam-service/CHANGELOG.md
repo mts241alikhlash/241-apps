@@ -1,5 +1,14 @@
 # exam-service
 
+## 0.11.1
+
+### Patch Changes
+
+- 65755c7: Group the grading subjects of a period by subject and start time so classes with an extended end time share one row. Makeup exams are graded in the same place as the regular exam: their sessions join its class list and a Susulan column replaces Keluar. Monitoring pages list the newest day first and hide days that have not started; the exam lists, schedule days and offline schedules now run from newest to oldest.
+- 65755c7: Show the subject of offline exams in the schedule list, list monitoring days newest first and hide days that have not started yet.
+- 65755c7: A makeup exam now keeps the exam period of the exam it replaces, so it is listed under that period in the schedule list instead of under "Tanpa periode".
+- @mts241alikhlash/nest-core@0.2.1
+
 ## 0.11.0
 
 ### Minor Changes
