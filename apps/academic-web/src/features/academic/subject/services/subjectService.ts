@@ -4,6 +4,7 @@ import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/err
 import { toast } from 'vue-sonner'
 import type { SubjectSavePayload, SubjectQueryParams } from '../types'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
+import { warnIfTruncated } from '@mts241alikhlash/web-shared/utils/all-rows'
 
 export const subjectService = {
   fetchSubjects: async (params?: SubjectQueryParams) => {
@@ -20,6 +21,7 @@ export const subjectService = {
       const res = await subjectApi.getSubjects(mergedParams)
       store.subjects = res.data.data ?? []
       store.totalSubjects = res.data.meta?.total ?? store.subjects.length
+      warnIfTruncated(store.totalSubjects, store.subjects.length)
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat data mata pelajaran.')
     } finally {

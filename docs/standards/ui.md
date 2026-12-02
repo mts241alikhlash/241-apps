@@ -92,6 +92,14 @@ Applies to every page and component in `apps/` and to `packages/ui`. The compone
 **Why.** Same table everywhere; the server owns paging (see [frontend](frontend.md)).
 **Check.** `packages/ui` table specs; review.
 
+**Rule.** A table holds its rows in one of two ways, and a page never mixes them. A list that is loaded whole (a few hundred rows at most) hands every row to `DataTable` and omits `:total-items`: the table pages, sorts and counts by itself. A list the server pages passes `:total-items` and the controlled `sort` prop (`@update:sort`, `meta.sortable: true` on the sortable columns), and the endpoint sorts. A page never slices rows itself and then passes `:total-items`, because the table sees one page and a header click would sort only that page.
+**Why.** Sorting and paging must act on the same rows; a header that reorders one page is wrong data.
+**Check.** `DataTable` sorting specs; review: no `.slice(start, start + pageSize)` feeding `:data`.
+
+**Rule.** Every column that holds a value sorts. Give a column `accessorKey` or `accessorFn` for the raw value (a number, a boolean, an ISO date) and format it in `cell`; a column written with `id` and `cell` sets `meta.sortValue(row)` (or `meta.mobileValue`) to the raw value. A date is sorted by its ISO value, never by its formatted text. A grade or classroom column sets `meta.sortKind: 'grade'`, so it sorts by grade level (VII before VIII before IX, read from the Roman or Arabic numeral), never by the letters of its name; a server list sorts these by the grade's `level`, never by its `name`. `no`, `select` and `actions` never sort, and the number column counts the displayed order, not the data order. A column that sorts is never switched off with `enableSorting: false` unless its value is not comparable (an image, a button).
+**Why.** One header behaves one way in every app, and a formatted string ("10 mapel", "24 November 2026") orders wrongly.
+**Check.** `DataTable` sorting specs; review.
+
 **Rule.** Phone lists use `DataTable mobile="cards"`: the `strong` column is the title, other columns are label and value rows (`meta.mobileLabel`, `meta.mobileValue(row)`, `meta.mobile: 'hide'`), `actions` sits at the right and a `select` cell at the left. No badges on cards, no hand-made `<ul class="md:hidden">`, no local pager; data that exists only in phone markup is a bug. The phone toolbar is Tambah, `mobile-filter` and rows per page, with `mobile-toolbar` holding the search.
 **Why.** One phone pattern.
 **Check.** review.

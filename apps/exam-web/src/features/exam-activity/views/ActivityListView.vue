@@ -189,7 +189,7 @@ const filtered = computed(() => {
     })
     .sort(
       (left, right) =>
-        left.startsAt.localeCompare(right.startsAt) ||
+        right.startsAt.localeCompare(left.startsAt) ||
         gradeNumber(left.gradeName) - gradeNumber(right.gradeName) ||
         (left.subjectName ?? '').localeCompare(right.subjectName ?? '', 'id'),
     )
@@ -244,6 +244,7 @@ const activityColumns = computed<ColumnDef<ExamActivityRecord>[]>(() => [
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: ExamActivityRecord) => gradeText(row.gradeName),
@@ -257,6 +258,7 @@ const activityColumns = computed<ColumnDef<ExamActivityRecord>[]>(() => [
       align: 'center',
       mobileLabel: 'Tanggal Mulai',
       mobileValue: (row: ExamActivityRecord) => dateOf(row.startsAt),
+      sortValue: (row: ExamActivityRecord) => row.startsAt,
     },
     cell: ({ row }) => dateOf(row.original.startsAt),
   },
@@ -267,6 +269,7 @@ const activityColumns = computed<ColumnDef<ExamActivityRecord>[]>(() => [
       align: 'center',
       mobileLabel: 'Tanggal Selesai',
       mobileValue: (row: ExamActivityRecord) => dateOf(row.endsAt),
+      sortValue: (row: ExamActivityRecord) => row.endsAt,
     },
     cell: ({ row }) => dateOf(row.original.endsAt),
   },
@@ -528,15 +531,6 @@ const columns = computed(
     >[],
 )
 
-const total = computed(() =>
-  level.value === 'period' ? periodRows.value.length : filtered.value.length,
-)
-
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return rows.value.slice(start, start + pageSize.value)
-})
-
 async function loadEvents(): Promise<void> {
   if (semesterId.value === '') return
   const result = await examEventService.loadEvents({
@@ -663,10 +657,9 @@ onMounted(load)
           v-else
           mobile="cards"
           :columns="columns"
-          :data="pagedRows"
+          :data="rows"
           :page="page"
           :page-size="pageSize"
-          :total-items="total"
           :is-loading="loading"
           :item-label="level === 'period' ? 'periode ujian' : 'kegiatan'"
           @row-click="openActivityRow"

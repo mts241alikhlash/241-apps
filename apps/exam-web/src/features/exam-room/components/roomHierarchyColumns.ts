@@ -83,6 +83,7 @@ export function buildMonitorSubjectColumns(options: {
       meta: {
         align: 'center',
         mobileValue: (row: SubjectGroup) => clock(row.startsAt),
+        sortValue: (row: SubjectGroup) => row.startsAt,
       },
       cell: ({ row }) => clock(row.original.startsAt),
     },
@@ -92,6 +93,7 @@ export function buildMonitorSubjectColumns(options: {
       meta: {
         align: 'center',
         mobileValue: (row: SubjectGroup) => clock(row.endsAt),
+        sortValue: (row: SubjectGroup) => row.endsAt,
       },
       cell: ({ row }) => clock(row.original.endsAt),
     },

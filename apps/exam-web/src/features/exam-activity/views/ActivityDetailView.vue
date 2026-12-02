@@ -107,6 +107,7 @@ const scheduleColumns: ColumnDef<ScheduleRow>[] = [
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: ScheduleRow) =>
@@ -118,6 +119,7 @@ const scheduleColumns: ColumnDef<ScheduleRow>[] = [
     id: 'classroom',
     header: 'Kelas',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobile: 'title',
       mobileValue: (row: ScheduleRow) => classOfClassroom(row.classroomName),
@@ -131,6 +133,7 @@ const scheduleColumns: ColumnDef<ScheduleRow>[] = [
       align: 'center',
       mobileLabel: 'Tanggal',
       mobileValue: (row: ScheduleRow) => dateOf(row.startsAt),
+      sortValue: (row: ScheduleRow) => row.startsAt,
     },
     cell: ({ row }) => dateOf(row.original.startsAt),
   },
@@ -141,6 +144,7 @@ const scheduleColumns: ColumnDef<ScheduleRow>[] = [
       align: 'center',
       mobileLabel: 'Jam Mulai',
       mobileValue: (row: ScheduleRow) => clock(row.startsAt),
+      sortValue: (row: ScheduleRow) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -151,6 +155,7 @@ const scheduleColumns: ColumnDef<ScheduleRow>[] = [
       align: 'center',
       mobileLabel: 'Jam Selesai',
       mobileValue: (row: ScheduleRow) => clock(row.endsAt),
+      sortValue: (row: ScheduleRow) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },

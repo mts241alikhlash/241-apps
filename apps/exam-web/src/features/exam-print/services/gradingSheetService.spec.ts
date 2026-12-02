@@ -55,6 +55,7 @@ const baseSchedule: GradingSchedule = {
   packageId: 'pkg-1',
   durationMinutes: 90,
   kind: 'REGULAR',
+  makeupOfId: null,
   startsAt: '2026-11-24T00:00:00.000Z',
   endsAt: '2026-11-24T01:30:00.000Z',
   sessions: 2,

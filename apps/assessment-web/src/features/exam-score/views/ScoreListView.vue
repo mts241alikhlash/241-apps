@@ -348,11 +348,6 @@ const levelRows = computed<DrillRow[]>(() => {
   return periodRows.value
 })
 
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const currentItemLabel = computed(() => {
   if (level.value === 'student') return 'nilai'
   if (level.value === 'classroom') return 'classroom'
@@ -620,7 +615,7 @@ const gradeColumns = computed<ColumnDef<GradeRow>[]>(() => [
   {
     accessorKey: 'name',
     header: 'Tingkat',
-    meta: { align: 'left', strong: true },
+    meta: { sortKind: 'grade', align: 'left', strong: true },
     cell: ({ row }) => row.original.name,
   },
   {
@@ -672,7 +667,7 @@ const classroomColumns = computed<ColumnDef<ClassroomRow>[]>(() => [
   {
     accessorKey: 'name',
     header: 'Kelas',
-    meta: { align: 'left', strong: true },
+    meta: { sortKind: 'grade', align: 'left', strong: true },
     cell: ({ row }) => row.original.name,
   },
   {
@@ -841,10 +836,9 @@ onMounted(() => {
           v-else
           mobile="cards"
           :columns="columns"
-          :data="level === 'student' ? levelRows : pagedRows"
+          :data="levelRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="levelRows.length"
           :hide-per-page="level === 'student'"
           :hide-pagination="level === 'student'"
           :is-loading="loading"

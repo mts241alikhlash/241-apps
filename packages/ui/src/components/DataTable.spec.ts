@@ -366,3 +366,84 @@ describe('DataTable footer and expanded rows', () => {
     expect(expandedCell.attributes('colspan')).toBe('2')
   })
 })
+
+describe('DataTable sorting', () => {
+  const rows = [
+    { id: '1', name: 'Budi', total: 5 },
+    { id: '2', name: 'Ahmad', total: 9 },
+    { id: '3', name: 'Citra', total: 1 },
+  ]
+  const sortColumns: ColumnDef<object, unknown>[] = [
+    { accessorKey: 'name', header: 'Nama' },
+    { accessorKey: 'total', header: 'Jumlah' },
+    { id: 'actions', header: 'Aksi', cell: () => 'a', enableSorting: false },
+  ]
+  const names = (w: ReturnType<typeof mount>) =>
+    w.findAll('tbody tr').map((tr) => tr.find('td').text())
+
+  it('sorts rows by a clicked header, then reverses, then restores the order', async () => {
+    const w = mount(DataTable, {
+      props: { columns: sortColumns, data: rows, pageSize: 10 },
+    })
+
+    await w.get('th button').trigger('click')
+    expect(names(w)).toEqual(['Ahmad', 'Budi', 'Citra'])
+    expect(w.findAll('th')[0]!.attributes('aria-sort')).toBe('ascending')
+
+    await w.get('th button').trigger('click')
+    expect(names(w)).toEqual(['Citra', 'Budi', 'Ahmad'])
+    expect(w.findAll('th')[0]!.attributes('aria-sort')).toBe('descending')
+
+    await w.get('th button').trigger('click')
+    expect(names(w)).toEqual(['Budi', 'Ahmad', 'Citra'])
+  })
+
+  it('gives no button to columns that opt out of sorting', () => {
+    const w = mount(DataTable, {
+      props: { columns: sortColumns, data: rows, pageSize: 10 },
+    })
+
+    expect(w.findAll('th button')).toHaveLength(2)
+  })
+
+  it('does not sort a page of a server-paged table by itself', () => {
+    const w = mount(DataTable, {
+      props: { columns: sortColumns, data: rows, totalItems: 30, pageSize: 10 },
+    })
+
+    expect(w.findAll('th button')).toHaveLength(0)
+  })
+
+  it('hands the sort to the parent when it controls it', async () => {
+    const controlled: ColumnDef<object, unknown>[] = [
+      {
+        id: 'total',
+        header: 'Jumlah',
+        cell: () => 'x',
+        meta: { sortable: true },
+      },
+      { id: 'plain', header: 'Biasa', cell: () => 'y' },
+    ]
+    const w = mount(DataTable, {
+      props: {
+        columns: controlled,
+        data: rows,
+        totalItems: 3,
+        sort: null,
+      },
+    })
+
+    expect(w.findAll('th button')).toHaveLength(1)
+    await w.get('th button').trigger('click')
+    expect(w.emitted('update:sort')![0]).toEqual([{ id: 'total', desc: false }])
+
+    await w.setProps({ sort: { id: 'total', desc: false } })
+    expect(w.findAll('th')[0]!.attributes('aria-sort')).toBe('ascending')
+    await w.get('th button').trigger('click')
+    expect(w.emitted('update:sort')![1]).toEqual([{ id: 'total', desc: true }])
+
+    await w.setProps({ sort: { id: 'total', desc: true } })
+    await w.get('th button').trigger('click')
+    expect(w.emitted('update:sort')![2]).toEqual([null])
+  })
+})

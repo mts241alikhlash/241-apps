@@ -63,10 +63,7 @@ export interface GradingEventOption {
 
 const EVENT_PAGE_LIMIT = 100
 
-export function useEventGradingSchedules(
-  page: Ref<number>,
-  pageSize: Ref<number>,
-) {
+export function useEventGradingSchedules() {
   const events = ref<GradingEventOption[]>([])
   const eventId = ref('')
   const all = ref<GradingSchedule[]>([])
@@ -80,10 +77,6 @@ export function useEventGradingSchedules(
       (item) =>
         item.startsAt >= event.startsAt && item.startsAt <= event.endsAt,
     )
-  })
-  const schedules = computed(() => {
-    const start = (page.value - 1) * pageSize.value
-    return inEvent.value.slice(start, start + pageSize.value)
   })
 
   async function refresh() {
@@ -120,25 +113,36 @@ export function useEventGradingSchedules(
     }
   }
 
-  watch(eventId, () => (page.value = 1))
-
   function schedulesOf(id: string): GradingSchedule[] {
     const event = events.value.find((item) => item.id === id)
     if (event === undefined) return []
-    return all.value.filter(
-      (item) =>
-        item.kind !== 'MAKEUP' &&
-        item.startsAt >= event.startsAt &&
-        item.startsAt <= event.endsAt,
-    )
+    const makeups = all.value.filter((item) => item.kind === 'MAKEUP')
+    return all.value
+      .filter(
+        (item) =>
+          item.kind !== 'MAKEUP' &&
+          item.startsAt >= event.startsAt &&
+          item.startsAt <= event.endsAt,
+      )
+      .map((item) => {
+        const own = makeups.filter((makeup) => makeup.makeupOfId === item.id)
+        if (own.length === 0) return item
+        const total = (key: 'sessions' | 'awaitingGrading' | 'graded') =>
+          own.reduce((sum, makeup) => sum + makeup[key], item[key])
+        return {
+          ...item,
+          sessions: total('sessions'),
+          awaitingGrading: total('awaitingGrading'),
+          graded: total('graded'),
+        }
+      })
   }
 
   return {
     schedulesOf,
     events,
     eventId,
-    schedules,
-    totalItems: computed(() => inEvent.value.length),
+    schedules: inEvent,
     loading,
     listError,
     refresh,
@@ -152,17 +156,10 @@ export { compareClassroom } from '@/features/exam-shared/classroomName'
 export function useSortedGradingSessions(
   scheduleId: Ref<string>,
   status: Ref<string>,
-  page: Ref<number>,
-  pageSize: Ref<number>,
 ) {
   const all = ref<GradingSessionRow[]>([])
   const loading = ref(false)
   const listError = ref<string | null>(null)
-
-  const sessions = computed(() => {
-    const start = (page.value - 1) * pageSize.value
-    return all.value.slice(start, start + pageSize.value)
-  })
 
   async function refresh() {
     if (scheduleId.value === '') return
@@ -195,8 +192,7 @@ export function useSortedGradingSessions(
   watch([scheduleId, status], () => void refresh(), { immediate: true })
 
   return {
-    sessions,
-    totalItems: computed(() => all.value.length),
+    sessions: all,
     loading,
     listError,
     refresh,

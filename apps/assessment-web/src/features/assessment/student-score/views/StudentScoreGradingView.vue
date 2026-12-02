@@ -64,6 +64,9 @@ const backQuery = computed(() => {
   if (typeof route.query.subject === 'string' && route.query.subject) {
     query.subject = route.query.subject
   }
+  if (typeof route.query.grade === 'string' && route.query.grade) {
+    query.grade = route.query.grade
+  }
   return query
 })
 const backLocation = computed(() => ({

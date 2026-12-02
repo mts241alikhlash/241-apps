@@ -59,6 +59,7 @@ import {
   compareAssessmentItems,
   gradeIdOf,
   gradeLabelOf,
+  gradeLevelOf,
   isAssessmentType,
   isTypeInCategory,
   summarizeGradingStatus,
@@ -85,7 +86,18 @@ interface SubjectNode {
   statusVariant: BadgeVariants['variant']
 }
 
-type DrillRow = TypeNode | SubjectNode | AssessmentItem
+interface GradeNode {
+  gradeId: string
+  gradeName: string
+  gradeLevel: number
+  classroomCount: number
+  itemCount: number
+  doneCount: number
+  statusLabel: string
+  statusVariant: BadgeVariants['variant']
+}
+
+type DrillRow = TypeNode | SubjectNode | GradeNode | AssessmentItem
 
 const route = useRoute()
 const router = useRouter()
@@ -150,9 +162,14 @@ const activeSubjectId = computed(() =>
   activeType.value ? queryValue('subject') : null,
 )
 
-const level = computed<'type' | 'subject' | 'item'>(() => {
+const activeGradeId = computed(() =>
+  activeSubjectId.value ? queryValue('grade') : null,
+)
+
+const level = computed<'type' | 'subject' | 'grade' | 'item'>(() => {
   if (!activeType.value) return 'type'
   if (!activeSubjectId.value) return 'subject'
+  if (!activeGradeId.value) return 'grade'
   return 'item'
 })
 
@@ -217,12 +234,15 @@ const classroomFilterOptions = computed<FilterOption[]>(() => {
       (c) =>
         allowed.has(c.id) &&
         (selectedGradeId.value === EVERY_GRADE ||
-          gradeIdOf(c) === selectedGradeId.value),
+          gradeIdOf(c) === selectedGradeId.value) &&
+        (!activeGradeId.value || gradeIdOf(c) === activeGradeId.value),
     )
     .map((c) => ({ value: c.id, label: c.code ?? '-' }))
 })
 
-const hasGradeChoice = computed(() => gradeFilterOptions.value.length > 1)
+const hasGradeChoice = computed(
+  () => !activeGradeId.value && gradeFilterOptions.value.length > 1,
+)
 const hasClassroomChoice = computed(
   () => classroomFilterOptions.value.length > 1,
 )
@@ -260,8 +280,19 @@ const activeSubjectName = computed(() => {
   return subjectById.value.get(activeSubjectId.value) ?? 'Mata Pelajaran'
 })
 
+const activeGradeName = computed(() => {
+  if (!activeGradeId.value) return ''
+  const classroom = classrooms.value.find(
+    (c) => gradeIdOf(c) === activeGradeId.value,
+  )
+  return classroom ? gradeLabelOf(classroom) : 'Tingkat'
+})
+
 const pageTitle = computed(() => {
-  if (level.value === 'item') return activeSubjectName.value
+  if (level.value === 'item') {
+    return `${activeSubjectName.value} · Tingkat ${activeGradeName.value}`
+  }
+  if (level.value === 'grade') return activeSubjectName.value
   if (level.value === 'subject') {
     return ASSESSMENT_TYPE_LABELS[activeType.value!]
   }
@@ -269,7 +300,11 @@ const pageTitle = computed(() => {
 })
 
 const backLabel = computed(() =>
-  level.value === 'item' ? 'Kembali ke daftar mapel' : 'Kembali ke daftar tipe',
+  level.value === 'item'
+    ? 'Kembali ke daftar tingkat'
+    : level.value === 'grade'
+      ? 'Kembali ke daftar mapel'
+      : 'Kembali ke daftar tipe',
 )
 
 useBreadcrumbs(() => [
@@ -287,8 +322,16 @@ useBreadcrumbs(() => [
       ]
     : []),
   ...(activeSubjectId.value
-    ? [{ title: activeSubjectName.value, href: '#' }]
+    ? [
+        {
+          title: activeSubjectName.value,
+          href: activeGradeId.value
+            ? `${baseHref.value}?type=${activeType.value}&subject=${activeSubjectId.value}`
+            : '#',
+        },
+      ]
     : []),
+  ...(activeGradeId.value ? [{ title: activeGradeName.value, href: '#' }] : []),
 ])
 
 const isFilterReady = computed(() => Boolean(selectedSemesterId.value))
@@ -381,13 +424,59 @@ const subjectRows = computed<SubjectNode[]>(() => {
     )
 })
 
-const itemRows = computed<AssessmentItem[]>(() => {
+const gradeRows = computed<GradeNode[]>(() => {
   if (!activeType.value || !activeSubjectId.value) return []
+  const grouped = new Map<string, AssessmentItem[]>()
+  for (const item of categoryItems.value) {
+    if (item.type !== activeType.value) continue
+    if (subjectIdOf(item) !== activeSubjectId.value) continue
+    const gid = gradeIdOf(classroomObjectById.value.get(classroomIdOf(item)))
+    if (!gid) continue
+    const list = grouped.get(gid) ?? []
+    list.push(item)
+    grouped.set(gid, list)
+  }
+  const keyword = search.value.trim().toLocaleLowerCase('id')
+  return [...grouped.entries()]
+    .map(([gradeId, list]) => {
+      const summary = summarizeGradingStatus(list)
+      return {
+        gradeId,
+        gradeName: gradeLabelOf(
+          classroomObjectById.value.get(classroomIdOf(list[0])),
+        ),
+        gradeLevel: gradeLevelOf(
+          classroomObjectById.value.get(classroomIdOf(list[0])),
+        ),
+        classroomCount: new Set(list.map(classroomIdOf).filter(Boolean)).size,
+        itemCount: list.length,
+        doneCount: summary.doneCount,
+        statusLabel: summary.label,
+        statusVariant: summary.variant,
+      }
+    })
+    .filter(
+      (row) =>
+        !keyword || row.gradeName.toLocaleLowerCase('id').includes(keyword),
+    )
+    .sort((a, b) => a.gradeLevel - b.gradeLevel)
+})
+
+const itemRows = computed<AssessmentItem[]>(() => {
+  if (!activeType.value || !activeSubjectId.value || !activeGradeId.value) {
+    return []
+  }
   const keyword = search.value.trim().toLocaleLowerCase('id')
   return categoryItems.value
     .filter((item) => {
       if (item.type !== activeType.value) return false
       if (subjectIdOf(item) !== activeSubjectId.value) return false
+      if (
+        gradeIdOf(classroomObjectById.value.get(classroomIdOf(item))) !==
+        activeGradeId.value
+      ) {
+        return false
+      }
       if (
         hasGradeChoice.value &&
         selectedGradeId.value !== EVERY_GRADE &&
@@ -421,27 +510,26 @@ const levelRows = computed<DrillRow[]>(() => {
   const rows: DrillRow[] =
     level.value === 'item'
       ? itemRows.value
-      : level.value === 'subject'
-        ? subjectRows.value
-        : typeRows.value
+      : level.value === 'grade'
+        ? gradeRows.value
+        : level.value === 'subject'
+          ? subjectRows.value
+          : typeRows.value
   if (statusFilter.value === EVERY_STATUS) return rows
   return rows.filter((row) => rowStatusLabel(row) === statusFilter.value)
-})
-
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
 })
 
 const currentItemLabel = computed(() => {
   if (level.value === 'type') return 'type'
   if (level.value === 'subject') return 'subject'
+  if (level.value === 'grade') return 'tingkat'
   return itemNoun.value
 })
 
 const searchLabel = computed(() => {
   if (level.value === 'type') return 'Cari tipe'
   if (level.value === 'subject') return 'Cari mata pelajaran'
+  if (level.value === 'grade') return 'Cari tingkat'
   return `Cari ${itemNoun.value} atau kelas`
 })
 
@@ -481,15 +569,24 @@ const canGrade = computed(() =>
   can('student-scores.manage', 'student-scores.manage-assigned'),
 )
 
-function goTo(tipe: AssessmentType | null, mapel: string | null = null) {
+function goTo(
+  tipe: AssessmentType | null,
+  mapel: string | null = null,
+  tingkat: string | null = null,
+) {
   const query: Record<string, string> = {}
   if (tipe) query.type = tipe
   if (tipe && mapel) query.subject = mapel
+  if (tipe && mapel && tingkat) query.grade = tingkat
   void router.push({ path: baseHref.value, query })
 }
 
 function goBack() {
   if (level.value === 'item') {
+    goTo(activeType.value, activeSubjectId.value)
+    return
+  }
+  if (level.value === 'grade') {
     goTo(activeType.value)
     return
   }
@@ -504,6 +601,7 @@ function openGrading(item: AssessmentItem) {
       ...(isExam.value ? { category: 'exam' } : {}),
       ...(activeType.value ? { type: activeType.value } : {}),
       ...(activeSubjectId.value ? { subject: activeSubjectId.value } : {}),
+      ...(activeGradeId.value ? { grade: activeGradeId.value } : {}),
     },
   })
 }
@@ -511,6 +609,10 @@ function openGrading(item: AssessmentItem) {
 function openDrillRow(row: DrillRow) {
   if ('itemCount' in row && 'type' in row) {
     goTo(row.type)
+    return
+  }
+  if ('gradeId' in row) {
+    goTo(activeType.value, activeSubjectId.value, row.gradeId)
     return
   }
   if ('subjectId' in row) {
@@ -693,11 +795,96 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
   },
 ])
 
+const gradeColumns = computed<ColumnDef<GradeNode>[]>(() => [
+  {
+    accessorKey: 'gradeName',
+    header: 'Tingkat',
+    meta: {
+      sortKind: 'grade',
+      align: 'left',
+      strong: true,
+      mobileLabel: 'Tingkat',
+    },
+    cell: ({ row }) => row.original.gradeName,
+  },
+  {
+    accessorKey: 'classroomCount',
+    header: 'Jumlah Kelas',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Jumlah Kelas',
+      mobileValue: (row: GradeNode) => `${row.classroomCount} kelas`,
+    },
+    cell: ({ row }) =>
+      h(
+        'span',
+        { class: 'tabular-nums' },
+        `${row.original.classroomCount} kelas`,
+      ),
+  },
+  {
+    accessorKey: 'itemCount',
+    header: isExam.value ? 'Jumlah Ujian' : 'Jumlah Tugas',
+    meta: {
+      align: 'center',
+      mobileLabel: isExam.value ? 'Jumlah Ujian' : 'Jumlah Tugas',
+      mobileValue: (row: GradeNode) => row.itemCount,
+    },
+    cell: ({ row }) =>
+      h('span', { class: 'tabular-nums' }, String(row.original.itemCount)),
+  },
+  {
+    id: 'progress',
+    header: 'Selesai Dinilai',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Selesai Dinilai',
+      mobileValue: (row: GradeNode) => `${row.doneCount}/${row.itemCount}`,
+    },
+    cell: ({ row }) =>
+      h(
+        'span',
+        { class: 'tabular-nums' },
+        `${row.original.doneCount}/${row.original.itemCount}`,
+      ),
+  },
+  {
+    id: 'status',
+    header: 'Status',
+    meta: {
+      align: 'center',
+      mobileLabel: 'Status',
+      mobileValue: (row: GradeNode) => row.statusLabel,
+    },
+    cell: ({ row }) =>
+      h(
+        Badge,
+        { variant: row.original.statusVariant },
+        () => row.original.statusLabel,
+      ),
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    enableSorting: false,
+    meta: { align: 'center' },
+    cell: ({ row }) =>
+      h(ActionCell, {
+        viewLabel: 'Buka',
+        hideEdit: true,
+        hideDelete: true,
+        onView: () =>
+          goTo(activeType.value, activeSubjectId.value, row.original.gradeId),
+      }),
+  },
+])
+
 const itemColumns = computed<ColumnDef<AssessmentItem>[]>(() => {
   const gradeColumn: ColumnDef<AssessmentItem> = {
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: AssessmentItem) =>
@@ -729,6 +916,9 @@ const itemColumns = computed<ColumnDef<AssessmentItem>[]>(() => {
 const columns = computed<ColumnDef<DrillRow>[]>(() => {
   if (level.value === 'item') {
     return itemColumns.value as ColumnDef<DrillRow>[]
+  }
+  if (level.value === 'grade') {
+    return gradeColumns.value as ColumnDef<DrillRow>[]
   }
   if (level.value === 'subject') {
     return subjectColumns.value as ColumnDef<DrillRow>[]
@@ -784,6 +974,7 @@ watch(
     selectedSemesterId,
     activeType,
     activeSubjectId,
+    activeGradeId,
   ],
   () => {
     page.value = 1
@@ -850,10 +1041,9 @@ onMounted(async () => {
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="pagedRows"
+          :data="levelRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="levelRows.length"
           :is-loading="relatedLoading || loading"
           :item-label="currentItemLabel"
           :row-clickable="() => level !== 'item' || canGrade"

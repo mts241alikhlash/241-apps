@@ -55,6 +55,8 @@ import {
 } from '../components/roomOverviewColumns'
 import {
   groupReports,
+  newestFirst,
+  startedDays,
   type DayGroup,
   type SubjectGroup,
 } from '../composables/useReportHierarchy'
@@ -107,7 +109,9 @@ const atEventList = computed(
   () => eventsAvailable.value && eventId.value === null,
 )
 
-const days = computed(() => groupReports(reports.value))
+const days = computed(() =>
+  newestFirst(startedDays(groupReports(reports.value))),
+)
 
 const activeDay = computed(
   () => days.value.find((day) => day.id === dayId.value) ?? null,
@@ -294,11 +298,6 @@ const levelRows = computed<TableRow[]>(() => {
   if (level.value === 'day') return filteredDays.value
   if (level.value === 'subject') return filteredSubjects.value
   return filteredRooms.value
-})
-
-const paginatedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
 })
 
 watch(
@@ -543,10 +542,9 @@ onMounted(loadEvents)
           <DataTable
             mobile="cards"
             :columns="columns"
-            :data="paginatedRows"
+            :data="levelRows"
             :page="page"
             :page-size="pageSize"
-            :total-items="levelRows.length"
             :is-loading="loading"
             :item-label="itemLabel"
             @row-click="openOverviewRow"

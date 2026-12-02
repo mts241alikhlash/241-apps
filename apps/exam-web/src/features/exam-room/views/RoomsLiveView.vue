@@ -71,6 +71,8 @@ import {
 } from '../composables/useAllRoomsMonitor'
 import {
   groupReports,
+  newestFirst,
+  startedDays,
   type DayGroup,
   type SubjectGroup,
 } from '../composables/useReportHierarchy'
@@ -125,7 +127,9 @@ const atEventList = computed(
   () => eventsAvailable.value && eventId.value === null,
 )
 
-const days = computed(() => groupReports(reports.value))
+const days = computed(() =>
+  newestFirst(startedDays(groupReports(reports.value))),
+)
 
 const activeDay = computed(
   () => days.value.find((day) => day.id === dayId.value) ?? null,
@@ -425,11 +429,6 @@ const drillRows = computed<DrillRow[]>(() => {
   if (level.value === 'day') return filteredDays.value
   if (level.value === 'subject') return filteredSubjects.value
   return []
-})
-
-const paginatedDrillRows = computed(() => {
-  const startIndex = (drillPage.value - 1) * drillPageSize.value
-  return drillRows.value.slice(startIndex, startIndex + drillPageSize.value)
 })
 
 function openDrillRow(row: DrillRow) {
@@ -880,10 +879,9 @@ const noteColumns = computed<ColumnDef<LiveNote>[]>(() => {
           v-else
           mobile="cards"
           :columns="drillColumns"
-          :data="paginatedDrillRows"
+          :data="drillRows"
           :page="drillPage"
           :page-size="drillPageSize"
-          :total-items="drillRows.length"
           :is-loading="drillLoading"
           :item-label="drillItemLabel"
           @row-click="openDrillRow"

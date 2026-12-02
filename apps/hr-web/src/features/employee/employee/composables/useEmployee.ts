@@ -20,17 +20,6 @@ export function useEmployee() {
     formError,
   } = storeToRefs(store)
 
-  const setPage = async (page: number) => {
-    store.currentPage = page
-    await employeeService.fetchEmployees()
-  }
-
-  const setPageSize = async (size: number) => {
-    store.pageSize = size
-    store.currentPage = 1
-    await employeeService.fetchEmployees()
-  }
-
   return {
     employees,
     positions,
@@ -54,7 +43,5 @@ export function useEmployee() {
     deleteEmployee: employeeService.deleteEmployee,
     toggleActive: employeeService.toggleActive,
     changePassword: employeeService.changePassword,
-    setPage,
-    setPageSize,
   }
 }

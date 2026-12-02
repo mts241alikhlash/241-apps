@@ -16,6 +16,7 @@ const schedule = (overrides: Partial<GradingSchedule>): GradingSchedule => ({
   packageId: 'p1',
   durationMinutes: 75,
   kind: 'REGULAR',
+  makeupOfId: null,
   subjectId: 'sub',
   classroomId: 'c1',
   classroomName: 'Kelas 7-A',
@@ -108,44 +109,157 @@ describe('GradingScheduleListView for Ujian', () => {
     params.value = {}
   })
 
-  it('starts with the list of exam periods, earliest first', async () => {
+  it('starts with the list of exam periods, newest first', async () => {
     const wrapper = mount(GradingScheduleListView, { global: { stubs } })
     await flushPromises()
 
     const rows = firstColumn(wrapper)
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toContain('UTS')
-    expect(rows[1]).toContain('UAS')
+    expect(rows[0]).toContain('UAS')
+    expect(rows[1]).toContain('UTS')
     wrapper.unmount()
   })
 
-  it('lists the subjects of the period by earliest time', async () => {
+  it('lists the subjects of the period by latest time', async () => {
     params.value = { eventId: 'e1' }
     const wrapper = mount(GradingScheduleListView, { global: { stubs } })
     await flushPromises()
 
     const rows = firstColumn(wrapper)
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toContain('Bahasa Arab')
-    expect(rows[1]).toContain('Fiqih')
+    expect(rows[0]).toContain('Fiqih')
+    expect(rows[1]).toContain('Bahasa Arab')
     wrapper.unmount()
   })
 
-  it('lists the classes of a subject from the lowest grade', async () => {
+  it('shows whether a subject is graded, partly graded or not started', async () => {
+    all.push(
+      schedule({
+        id: 'x',
+        title: 'Tauhid',
+        sessions: 10,
+        awaitingGrading: 0,
+        graded: 10,
+        startsAt: '2026-11-24T00:00:00.000Z',
+        endsAt: '2026-11-24T01:15:00.000Z',
+      }),
+      schedule({
+        id: 'y',
+        title: 'Nahwu',
+        sessions: 10,
+        awaitingGrading: 10,
+        graded: 0,
+        startsAt: '2026-11-25T00:00:00.000Z',
+        endsAt: '2026-11-25T01:15:00.000Z',
+      }),
+    )
+    params.value = { eventId: 'e1' }
+    const wrapper = mount(GradingScheduleListView, { global: { stubs } })
+    await flushPromises()
+
+    const rows = firstColumn(wrapper)
+    all.splice(all.length - 2, 2)
+    expect(rows.find((row) => row.includes('Tauhid'))).toContain('Selesai')
+    expect(rows.find((row) => row.includes('Nahwu'))).toContain('Belum dinilai')
+    expect(rows.find((row) => row.includes('Fiqih'))).toContain('Sebagian')
+    wrapper.unmount()
+  })
+
+  it('sorts the subjects by the clicked column and restores the order on the third click', async () => {
+    all.push(
+      schedule({
+        id: 'x',
+        title: 'Tauhid',
+        sessions: 10,
+        awaitingGrading: 0,
+        graded: 10,
+        startsAt: '2026-11-24T00:00:00.000Z',
+        endsAt: '2026-11-24T01:15:00.000Z',
+      }),
+      schedule({
+        id: 'y',
+        title: 'Nahwu',
+        sessions: 10,
+        awaitingGrading: 10,
+        graded: 0,
+        startsAt: '2026-11-25T00:00:00.000Z',
+        endsAt: '2026-11-25T01:15:00.000Z',
+      }),
+    )
+    params.value = { eventId: 'e1' }
+    const wrapper = mount(GradingScheduleListView, { global: { stubs } })
+    await flushPromises()
+    const names = () =>
+      wrapper.findAll('tbody tr').map((row) => row.find('td').text())
+    const awaiting = () =>
+      wrapper
+        .findAll('th button')
+        .find((b) => b.text().includes('Perlu Dinilai'))!
+
+    expect(names()).toEqual(['Nahwu', 'Tauhid', 'Fiqih', 'Bahasa Arab'])
+    await awaiting().trigger('click')
+    expect(names()[0]).toBe('Tauhid')
+    await awaiting().trigger('click')
+    expect(names()[0]).toBe('Nahwu')
+    await awaiting().trigger('click')
+    expect(names()).toEqual(['Nahwu', 'Tauhid', 'Fiqih', 'Bahasa Arab'])
+    all.splice(all.length - 2, 2)
+    wrapper.unmount()
+  })
+
+  it('merges classes of one subject that start together but end at different times', async () => {
+    all.push(
+      schedule({
+        id: 'f',
+        title: 'Fiqih',
+        classroomName: 'Kelas 9-B',
+        endsAt: '2026-11-23T03:05:00.000Z',
+      }),
+    )
+    params.value = { eventId: 'e1' }
+    const wrapper = mount(GradingScheduleListView, { global: { stubs } })
+    await flushPromises()
+
+    const rows = firstColumn(wrapper)
+    all.pop()
+    expect(rows).toHaveLength(2)
+    expect(rows[0]).toContain('Fiqih')
+    expect(rows[0]).toContain('08:30 - 10:05')
+    wrapper.unmount()
+  })
+
+  it('lists the grades of a subject from the lowest grade', async () => {
     params.value = {
       eventId: 'e1',
-      subjectId: '2026-11-23T01:30:00.000Z-2026-11-23T02:45:00.000Z-fiqih',
+      subjectId: '2026-11-23T01:30:00.000Z-fiqih',
     }
     const wrapper = mount(GradingScheduleListView, { global: { stubs } })
     await flushPromises()
 
     const rows = firstColumn(wrapper)
-    expect(rows).toHaveLength(4)
+    expect(rows).toHaveLength(3)
+    expect(rows.map((row) => /Tingkat [IVX]+/.exec(row)?.[0])).toEqual([
+      'Tingkat VII',
+      'Tingkat VIII',
+      'Tingkat IX',
+    ])
+    wrapper.unmount()
+  })
+
+  it('lists the classes of a grade in name order', async () => {
+    params.value = {
+      eventId: 'e1',
+      subjectId: '2026-11-23T01:30:00.000Z-fiqih',
+      gradeId: '7',
+    }
+    const wrapper = mount(GradingScheduleListView, { global: { stubs } })
+    await flushPromises()
+
+    const rows = firstColumn(wrapper)
+    expect(rows).toHaveLength(2)
     expect(rows.map((row) => /Kelas \d-[AB]/.exec(row)?.[0])).toEqual([
       'Kelas 7-A',
       'Kelas 7-B',
-      'Kelas 8-A',
-      'Kelas 9-A',
     ])
     wrapper.unmount()
   })

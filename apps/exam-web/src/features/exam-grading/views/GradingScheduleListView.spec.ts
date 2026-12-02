@@ -42,15 +42,6 @@ vi.mock('../composables/useGradingLists', () => ({
   compareClassroom: (left: string | null, right: string | null) =>
     (left ?? '').localeCompare(right ?? '', 'id', { numeric: true }),
 }))
-vi.mock('@/features/exam-schedule/components/MakeupDialog.vue', () => ({
-  default: defineComponent({
-    name: 'MakeupDialogStub',
-    props: { open: Boolean, schedule: Object },
-    emits: ['update:open', 'created'],
-    template:
-      '<div data-test="makeup-dialog" :data-package="schedule.packageId" :data-duration="schedule.durationMinutes" :data-title="schedule.packageTitle"><button data-test="made" @click="$emit(\'created\', \'m9\')" /></div>',
-  }),
-}))
 vi.mock(
   '@/features/exam-schedule/components/MakeupParticipantsDialog.vue',
   () => ({
@@ -77,6 +68,7 @@ const schedule = (
   packageId: 'p1',
   durationMinutes: 90,
   kind: 'REGULAR',
+  makeupOfId: null,
   subjectId: 'sub',
   classroomId: 'c1',
   classroomName: 'VII A',
@@ -116,27 +108,6 @@ describe('GradingScheduleListView', () => {
     listState.totalItems.value = 1
   })
 
-  it('opens the makeup dialog for the exam of the row, with its package and duration, and refreshes after it is made', async () => {
-    const wrapper = mount(GradingScheduleListView, { global: { stubs } })
-    await flushPromises()
-    expect(wrapper.find('[data-test="makeup-dialog"]').exists()).toBe(false)
-
-    const items = rowActionProps(wrapper, schedule()).items as unknown as {
-      label: string
-      onClick: () => void
-    }[]
-    items.find((item) => item.label === 'Susulan')!.onClick()
-    await flushPromises()
-
-    const dialog = wrapper.get('[data-test="makeup-dialog"]')
-    expect(dialog.attributes('data-package')).toBe('p1')
-    expect(dialog.attributes('data-duration')).toBe('90')
-    expect(dialog.attributes('data-title')).toBe('Matematika')
-    await wrapper.get('[data-test="made"]').trigger('click')
-    expect(refresh).toHaveBeenCalled()
-    wrapper.unmount()
-  })
-
   it('opens the participants of a makeup', async () => {
     const makeup = schedule({ id: 'm1', kind: 'MAKEUP' })
     listState.schedules.value = [makeup]
@@ -158,7 +129,7 @@ describe('GradingScheduleListView', () => {
     wrapper.unmount()
   })
 
-  it('offers Susulan on an exam to the exam committee and not to a teacher', async () => {
+  it('offers no Susulan on an exam, neither to the exam committee nor to a teacher', async () => {
     const exam = schedule({ id: 'e1', type: 'MIDTERM', category: 'EXAM' })
     listState.schedules.value = [exam]
     const teacherView = mount(GradingScheduleListView, { global: { stubs } })
@@ -171,7 +142,7 @@ describe('GradingScheduleListView', () => {
     permissions.add('exam-grading.read')
     const committeeView = mount(GradingScheduleListView, { global: { stubs } })
     await flushPromises()
-    expect(labelsOf(exam, committeeView)).toEqual(['Susulan'])
+    expect(labelsOf(exam, committeeView)).toEqual([])
     committeeView.unmount()
   })
 
@@ -184,7 +155,7 @@ describe('GradingScheduleListView', () => {
     wrapper.unmount()
   })
 
-  it('shows Peserta on makeup rows and hides Susulan for exam-grading.read-all without exam-grading.grade', async () => {
+  it('shows Peserta on makeup rows and no Susulan for exam-grading.read-all', async () => {
     permissions.clear()
     permissions.add('exam-grading.read-all')
     const makeup = schedule({ id: 'm1', kind: 'MAKEUP' })

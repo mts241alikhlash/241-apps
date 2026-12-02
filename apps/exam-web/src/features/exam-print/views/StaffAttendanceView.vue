@@ -208,12 +208,6 @@ const levelRows = computed<Row[]>(() => {
   return filteredDays.value
 })
 
-const paginatedRows = computed(() => {
-  if (activeEvent.value) return levelRows.value
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const pageTitle = computed(() =>
   activeEvent.value
     ? activeEvent.value.name
@@ -454,6 +448,7 @@ const dayColumns: ColumnDef<DayEntry>[] = [
     meta: {
       mobile: 'title',
       mobileValue: (row: DayEntry) => dateOf(row.startsAt),
+      sortValue: (row: DayEntry) => row.startsAt,
     },
     cell: ({ row }) => dateOf(row.original.startsAt),
   },
@@ -618,10 +613,9 @@ void loadEvents()
           <DataTable
             mobile="cards"
             :columns="columns"
-            :data="paginatedRows"
+            :data="levelRows"
             :page="page"
             :page-size="pageSize"
-            :total-items="levelRows.length"
             :is-loading="loading"
             :item-label="itemLabel"
             :hide-pagination="activeEvent !== null"

@@ -82,6 +82,7 @@ export const createAssessmentItemColumns = (
           id: 'grade',
           header: 'Tingkat',
           meta: {
+            sortKind: 'grade',
             align: 'center',
             mobileLabel: 'Tingkat',
             mobileValue: (row: AssessmentItem) =>
@@ -98,6 +99,7 @@ export const createAssessmentItemColumns = (
           id: 'classroom',
           header: 'Kelas',
           meta: {
+            sortKind: 'grade',
             align: 'center',
             mobileLabel: 'Kelas',
             mobileValue: (row: AssessmentItem) =>

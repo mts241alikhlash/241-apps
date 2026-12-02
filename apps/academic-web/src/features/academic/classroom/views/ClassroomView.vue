@@ -31,7 +31,6 @@ const router = useRouter()
 const {
   classrooms,
   academicYears,
-  totalClassrooms,
   loading,
   outage,
   currentFilters,
@@ -123,12 +122,8 @@ onMounted(async () => {
         <DataTable
           :columns="tableColumns"
           :data="classrooms"
-          :total-items="totalClassrooms"
-          :page="currentFilters.page"
           :is-loading="loading"
           item-label="kelas"
-          @update:page="(page) => fetchClassrooms({ page })"
-          @update:page-size="(limit) => fetchClassrooms({ limit, page: 1 })"
         >
           <template #filters>
             <Select

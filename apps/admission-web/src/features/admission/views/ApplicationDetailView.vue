@@ -295,7 +295,7 @@ const achievementColumns = computed<ColumnDef<AdmissionAchievement>[]>(() => [
   {
     id: 'level',
     header: 'Tingkat',
-    meta: { align: 'center' },
+    meta: { sortKind: 'grade', align: 'center' },
     cell: ({ row }) =>
       h('span', nameOf('competitionLevels', row.original.competitionLevelId)),
   },

@@ -87,6 +87,7 @@ const makeSchedule = (
   startsAt: '2026-11-24T00:00:00.000Z',
   endsAt: '2026-11-24T01:15:00.000Z',
   kind: 'REGULAR',
+  makeupOfId: null,
   durationMinutes: 75,
   sessions,
   awaitingGrading: 0,
@@ -106,6 +107,7 @@ const peopleSample: SessionPerson[] = [
     awaitingGrading: false,
     violationCount: 0,
     publication: null,
+    makeup: false,
     participantNumber: 'P-01',
   },
   {
@@ -120,6 +122,7 @@ const peopleSample: SessionPerson[] = [
     awaitingGrading: false,
     violationCount: 0,
     publication: null,
+    makeup: false,
     participantNumber: 'P-02',
   },
 ]

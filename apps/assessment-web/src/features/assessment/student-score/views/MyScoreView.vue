@@ -60,11 +60,6 @@ const filteredRows = computed(() => {
   })
 })
 
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredRows.value.slice(start, start + pageSize.value)
-})
-
 const typeText = (row: StudentScoreItem) => {
   const type = row.assessmentItem?.type
   return type ? assessmentTypeLabel(type) : '-'
@@ -181,10 +176,9 @@ onMounted(() => void load())
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="pagedRows"
+          :data="filteredRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="filteredRows.length"
           :is-loading="loading"
           item-label="nilai"
           @update:page="page = $event"

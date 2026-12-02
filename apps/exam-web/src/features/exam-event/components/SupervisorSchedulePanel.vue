@@ -163,6 +163,7 @@ const subjectColumns: ColumnDef<SubjectGroup>[] = [
     meta: {
       align: 'center',
       mobileValue: (row: SubjectGroup) => clock(row.startsAt),
+      sortValue: (row: SubjectGroup) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -172,6 +173,7 @@ const subjectColumns: ColumnDef<SubjectGroup>[] = [
     meta: {
       align: 'center',
       mobileValue: (row: SubjectGroup) => clock(row.endsAt),
+      sortValue: (row: SubjectGroup) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },
@@ -220,6 +222,7 @@ const roomColumns = computed<ColumnDef<RoomReportSummary>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: RoomReportSummary) => clock(row.startsAt),
+      sortValue: (row: RoomReportSummary) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -229,6 +232,7 @@ const roomColumns = computed<ColumnDef<RoomReportSummary>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: RoomReportSummary) => clock(row.endsAt),
+      sortValue: (row: RoomReportSummary) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },

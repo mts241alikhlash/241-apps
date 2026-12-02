@@ -47,6 +47,7 @@ export function createTodayLessonColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: MyDashboardLesson) =>
@@ -59,6 +60,7 @@ export function createTodayLessonColumns(
       accessorKey: 'classroomCode',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: (row: MyDashboardLesson) => row.classroomCode ?? '-',

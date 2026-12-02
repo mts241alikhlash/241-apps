@@ -97,11 +97,6 @@ const filtered = computed(() => {
   )
 })
 
-const paginated = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filtered.value.slice(start, start + pageSize.value)
-})
-
 const columns = computed(() =>
   buildPrintParticipantColumns({
     kind: props.kind,
@@ -164,10 +159,9 @@ function printOne() {
       class="print:hidden"
       mobile="cards"
       :columns="columns"
-      :data="paginated"
+      :data="filtered"
       :page="page"
       :page-size="pageSize"
-      :total-items="filtered.length"
       :item-label="unit"
       @update:page="page = $event"
       @update:page-size="changePageSize"

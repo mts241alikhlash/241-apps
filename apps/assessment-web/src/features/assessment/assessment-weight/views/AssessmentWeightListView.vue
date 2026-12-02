@@ -243,11 +243,6 @@ const levelRows = computed<DrillRow[]>(() => {
   return subjectRows.value
 })
 
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const currentItemLabel = computed(() => {
   if (level.value === 'classroom') return 'classroom'
   if (level.value === 'grade') return 'grade'
@@ -325,7 +320,7 @@ const gradeColumns = computed<ColumnDef<GradeRow>[]>(() => [
   {
     accessorKey: 'name',
     header: 'Tingkat',
-    meta: { align: 'left', strong: true },
+    meta: { sortKind: 'grade', align: 'left', strong: true },
     cell: ({ row }) => row.original.name,
   },
   {
@@ -510,10 +505,9 @@ onMounted(async () => {
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="level === 'classroom' ? levelRows : pagedRows"
+          :data="levelRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="levelRows.length"
           :hide-per-page="level === 'classroom'"
           :hide-pagination="level === 'classroom'"
           :is-loading="weightsLoading"

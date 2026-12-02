@@ -82,6 +82,7 @@ const original: ExamSchedule = {
   id: 's1',
   packageId: 'p1',
   packageTitle: 'UTS Matematika',
+  subjectId: null,
   classroomId: 'c1',
   classroomName: 'VII A',
   semesterId: 'sem',
@@ -141,6 +142,13 @@ describe('MakeupDialog', () => {
           name: 'Citra',
           nis: '3',
           eligible: false,
+          reason: 'IN_PROGRESS',
+        },
+        {
+          studentId: 'd',
+          name: 'Dewi',
+          nis: '4',
+          eligible: false,
           reason: 'ALREADY_SAT',
         },
       ],
@@ -152,7 +160,8 @@ describe('MakeupDialog', () => {
 
     expect(wrapper.text()).toContain('Ani')
     expect(wrapper.text()).toContain('Citra')
-    expect(wrapper.text()).toContain('Sudah mengikuti ujian')
+    expect(wrapper.text()).toContain('Sedang mengerjakan')
+    expect(wrapper.text()).not.toContain('Dewi')
     const boxes = wrapper.findAll('input[type="checkbox"]')
     expect(boxes[0].attributes('disabled')).toBeUndefined()
     expect(boxes[1].attributes('disabled')).toBeDefined()

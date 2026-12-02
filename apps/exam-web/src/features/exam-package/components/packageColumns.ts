@@ -56,6 +56,7 @@ export function buildPackageColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: ExamPackageSummary) =>

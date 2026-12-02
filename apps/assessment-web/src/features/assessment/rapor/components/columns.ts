@@ -46,6 +46,7 @@ export const columns: ColumnDef<RaporData>[] = [
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: RaporData) =>
@@ -57,6 +58,7 @@ export const columns: ColumnDef<RaporData>[] = [
     accessorKey: 'className',
     header: 'Kelas',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Kelas',
       mobileValue: classroomText,

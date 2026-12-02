@@ -16,6 +16,7 @@ const original: ExamSchedule = {
   id: 's1',
   packageId: 'p1',
   packageTitle: 'UTS Matematika',
+  subjectId: null,
   classroomId: 'c1',
   classroomName: 'VII A',
   semesterId: 'sem',
@@ -85,6 +86,12 @@ describe('useMakeupForm', () => {
     expect(form.packageId.value).toBe('p1')
     expect(form.selected.value.size).toBe(0)
     expect(form.problem.value).toBe('Pilih minimal satu siswa')
+  })
+
+  it('hides students who already sat the exam', async () => {
+    const form = await ready()
+
+    expect(form.absentees.value.map((row) => row.studentId)).toEqual(['a', 'b'])
   })
 
   it('lets only eligible students be chosen', async () => {

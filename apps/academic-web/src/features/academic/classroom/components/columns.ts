@@ -18,7 +18,7 @@ export const createClassroomColumns = (
   {
     id: 'level',
     header: 'Tingkat',
-    meta: { align: 'center' },
+    meta: { sortKind: 'grade', align: 'center' },
     cell: ({ row }) =>
       h(Badge, { variant: 'outline' }, () =>
         gradeText(

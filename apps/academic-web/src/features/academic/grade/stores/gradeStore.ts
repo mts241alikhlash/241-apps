@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import type { Grade, GradeQueryParams } from '../types'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 
 export const useGradeStore = defineStore('grade', () => {
   const items = ref<Grade[]>([])
@@ -10,7 +11,7 @@ export const useGradeStore = defineStore('grade', () => {
   const formError = ref<string | null>(null)
   const currentFilters = ref<GradeQueryParams>({
     page: 1,
-    limit: 10,
+    limit: PAGINATION.REFERENCE_LIMIT,
     search: '',
   })
 

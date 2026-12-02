@@ -17,7 +17,6 @@ beforeEach(() => {
 const state = vi.hoisted(() => ({
   waves: [] as unknown[],
   total: null as number | null,
-  page: null as { value: number } | null,
   error: null as string | null,
   deleteWave: vi.fn(),
   refresh: vi.fn(),
@@ -25,13 +24,7 @@ const state = vi.hoisted(() => ({
 vi.mock('../composables/useWaveList', async () => {
   const { computed, ref } = await import('vue')
   return {
-    useWaveList: (
-      _search: unknown,
-      _year: unknown,
-      _status: unknown,
-      page: { value: number },
-    ) => {
-      state.page = page
+    useWaveList: (_search: unknown, _year: unknown, _status: unknown) => {
       return {
         waves: computed(() => state.waves),
         listError: computed(() => state.error),
@@ -129,11 +122,10 @@ it('distinguishes empty waves from failed load', async () => {
   expect(state.refresh).toHaveBeenCalled()
 })
 
-it('shows the ten waves of the page with filters reachable from a dialog', async () => {
+it('shows the first ten of eleven waves with filters reachable from a dialog', async () => {
   state.error = null
   filtersPending.value = false
-  state.total = 11
-  state.waves = Array.from({ length: 10 }, (_, index) => ({
+  state.waves = Array.from({ length: 11 }, (_, index) => ({
     id: `w-${index}`,
     name: `Gelombang ${index}`,
     code: `G${index}`,
@@ -150,8 +142,7 @@ it('shows the ten waves of the page with filters reachable from a dialog', async
     wrapper.findAll('button').some((button) => button.text() === 'Filter'),
   ).toBe(true)
   await nextCardPage(wrapper).trigger('click')
-  expect(state.page?.value).toBe(2)
-  state.total = null
+  expect(cardRows(wrapper)).toHaveLength(1)
   wrapper.unmount()
 })
 

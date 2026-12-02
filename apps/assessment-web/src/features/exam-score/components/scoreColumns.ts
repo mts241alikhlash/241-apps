@@ -44,6 +44,7 @@ export function buildScoreColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: (row: ExamScore) => options.gradeName?.(row) ?? '-',
@@ -54,6 +55,7 @@ export function buildScoreColumns(
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: (row: ExamScore) => row.classroomName ?? '-',

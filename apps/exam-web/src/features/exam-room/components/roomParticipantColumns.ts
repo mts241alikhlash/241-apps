@@ -198,6 +198,7 @@ export function buildRoomParticipantColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         mobile: 'hide',
         align: 'center',
         mobileLabel: 'Tingkat',
@@ -211,6 +212,7 @@ export function buildRoomParticipantColumns(
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         mobile: 'hide',
         align: 'center',
         mobileLabel: 'Kelas',

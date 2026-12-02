@@ -302,7 +302,7 @@ const gradeColumns = computed<ColumnDef<GradeRow>[]>(() => [
   {
     accessorKey: 'name',
     header: 'Tingkat',
-    meta: { align: 'left', strong: true },
+    meta: { sortKind: 'grade', align: 'left', strong: true },
     cell: ({ row }) => row.original.name,
   },
   {
@@ -334,7 +334,7 @@ const classroomColumns = computed<ColumnDef<ClassroomRow>[]>(() => [
   {
     accessorKey: 'name',
     header: 'Kelas',
-    meta: { align: 'left', strong: true },
+    meta: { sortKind: 'grade', align: 'left', strong: true },
     cell: ({ row }) => row.original.name,
   },
   {

@@ -90,6 +90,12 @@ export const UI_RULES = {
       message:
         'Type this parameter with the value it really receives (for a Select: AcceptableValue from @mts241alikhlash/ui/select; for an Input: string | number). unknown is for catch, type guards and parsers (docs/standards/frontend.md).',
     },
+    {
+      selector:
+        "CallExpression[callee.property.name='slice'][arguments.length=2][arguments.1.type='BinaryExpression'][arguments.1.operator='+'][arguments.1.left.name=/^(start|offset|from|begin)$/]:has(> BinaryExpression > :matches(Identifier[name=/^(pageSize|limit)$/], MemberExpression > Identifier.property[name=/^(pageSize|limit)$/]))",
+      message:
+        'Do not slice a table page in the page component: hand every row to DataTable (it pages and sorts), or let the server page and sort (docs/standards/ui.md, Tables).',
+    },
   ],
 }
 

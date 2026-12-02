@@ -12,6 +12,7 @@ import type {
   Grade,
   ClassroomQueryParams,
 } from '../types'
+import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 
 export const useClassroomStore = defineStore('classroom', () => {
   const classrooms = ref<Classroom[]>([])
@@ -32,7 +33,7 @@ export const useClassroomStore = defineStore('classroom', () => {
   const supervisorFormError = ref<string | null>(null)
   const currentFilters = ref<ClassroomQueryParams>({
     page: 1,
-    limit: 10,
+    limit: PAGINATION.REFERENCE_LIMIT,
     search: '',
   })
 

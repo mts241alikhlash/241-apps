@@ -18,7 +18,7 @@ export function useOfflineSchedules() {
     listError.value = null
     schedules.value = [...result.data].sort(
       (left, right) =>
-        left.startsAt.localeCompare(right.startsAt) ||
+        right.startsAt.localeCompare(left.startsAt) ||
         (left.subjectName ?? '').localeCompare(right.subjectName ?? '', 'id') ||
         (left.classroomName ?? '').localeCompare(
           right.classroomName ?? '',

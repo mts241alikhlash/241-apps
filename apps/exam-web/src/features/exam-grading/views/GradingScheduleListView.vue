@@ -2,12 +2,12 @@
 import { computed, h, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
-import { categoryOf } from '@/features/exam-shared/examType'
 import {
-  canManageMakeup,
-  canReadMakeup,
-} from '@/features/exam-shared/makeupAccess'
+  gradeNumberOf,
+  gradeOfClassroom,
+} from '@/features/exam-shared/classroomName'
+import { useRouteCategory } from '@/features/exam-shared/useRouteCategory'
+import { canReadMakeup } from '@/features/exam-shared/makeupAccess'
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import {
   ActionCell,
@@ -26,11 +26,15 @@ import {
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
-import MakeupDialog from '@/features/exam-schedule/components/MakeupDialog.vue'
 import MakeupParticipantsDialog from '@/features/exam-schedule/components/MakeupParticipantsDialog.vue'
-import type { MakeupOrigin } from '@/features/exam-schedule/types'
 import type { GradingSchedule } from '../types'
 import { buildGradingScheduleColumns } from '../components/gradingColumns'
+import { gradingProgressColumn } from '../components/gradingProgressColumn'
+import {
+  gradingProgress,
+  progressRank,
+  withSortValues,
+} from '../utils/sortRows'
 import {
   useEventGradingSchedules,
   compareClassroom,
@@ -46,35 +50,32 @@ interface SubjectNode {
   classes: GradingSchedule[]
 }
 
-type Row = GradingEventOption | SubjectNode | GradingSchedule
+interface GradeNode {
+  id: string
+  grade: string
+  startsAt: string
+  endsAt: string
+  classes: GradingSchedule[]
+}
+
+type Row = GradingEventOption | SubjectNode | GradeNode | GradingSchedule
 
 const route = useRoute()
 const router = useRouter()
 const { hasPermission } = useAuthSession()
-const makeupTarget = ref<MakeupOrigin | null>(null)
 const participantsTarget = ref<GradingSchedule | null>(null)
 const { category, sectionPrefix } = useRouteCategory()
 const { subjectOf } = usePackageSubjects()
 const subjectName = (schedule: GradingSchedule) =>
   subjectOf(schedule.packageId, schedule.title)
 
-function originOf(schedule: GradingSchedule): MakeupOrigin {
-  return {
-    id: schedule.id,
-    packageId: schedule.packageId,
-    packageTitle: subjectName(schedule),
-    classroomName: schedule.classroomName,
-    durationMinutes: schedule.durationMinutes,
-    endsAt: schedule.endsAt,
-  }
-}
 const semesterId = ref('')
 const page = ref(1)
 const pageSize = ref(25)
 
 const isExam = computed(() => category.value !== 'NON_EXAM')
 const paged = useGradingSchedules(page, pageSize, category, semesterId)
-const byEvent = useEventGradingSchedules(page, pageSize)
+const byEvent = useEventGradingSchedules()
 if (isExam.value) void byEvent.refresh()
 
 const loading = computed(() =>
@@ -94,6 +95,7 @@ const paramValue = (name: string): string | null => {
 }
 const eventParam = computed(() => paramValue('eventId'))
 const subjectParam = computed(() => paramValue('subjectId'))
+const gradeParam = computed(() => paramValue('gradeId'))
 
 const activeEvent = computed(
   () =>
@@ -107,7 +109,7 @@ const subjectNodes = computed<SubjectNode[]>(() => {
   const groups = new Map<string, SubjectNode>()
   for (const schedule of byEvent.schedulesOf(activeEvent.value.id)) {
     const subject = subjectName(schedule)
-    const key = `${schedule.startsAt}-${schedule.endsAt}-${slug(subject)}`
+    const key = `${schedule.startsAt}-${slug(subject)}`
     const node = groups.get(key) ?? {
       id: key,
       subject,
@@ -115,12 +117,13 @@ const subjectNodes = computed<SubjectNode[]>(() => {
       endsAt: schedule.endsAt,
       classes: [],
     }
+    if (schedule.endsAt > node.endsAt) node.endsAt = schedule.endsAt
     node.classes.push(schedule)
     groups.set(key, node)
   }
   return [...groups.values()].sort(
     (left, right) =>
-      left.startsAt.localeCompare(right.startsAt) ||
+      right.startsAt.localeCompare(left.startsAt) ||
       left.subject.localeCompare(right.subject, 'id'),
   )
 })
@@ -130,38 +133,109 @@ const activeSubject = computed(
     subjectNodes.value.find((item) => item.id === subjectParam.value) ?? null,
 )
 
-const level = computed<'period' | 'subject' | 'class' | 'flat'>(() => {
-  if (!isExam.value) return 'flat'
-  if (activeSubject.value) return 'class'
-  if (activeEvent.value) return 'subject'
-  return 'period'
+const gradeNodes = computed<GradeNode[]>(() => {
+  const groups = new Map<string, GradeNode>()
+  for (const schedule of activeSubject.value?.classes ?? []) {
+    const key = String(gradeNumberOf(schedule.classroomName) ?? 0)
+    const node = groups.get(key) ?? {
+      id: key,
+      grade: gradeOfClassroom(schedule.classroomName),
+      startsAt: schedule.startsAt,
+      endsAt: schedule.endsAt,
+      classes: [],
+    }
+    node.classes.push(schedule)
+    groups.set(key, node)
+  }
+  return [...groups.values()].sort((left, right) =>
+    left.id.localeCompare(right.id, 'id', { numeric: true }),
+  )
 })
+
+const activeGrade = computed(
+  () => gradeNodes.value.find((item) => item.id === gradeParam.value) ?? null,
+)
+
+const level = computed<'period' | 'subject' | 'grade' | 'class' | 'flat'>(
+  () => {
+    if (!isExam.value) return 'flat'
+    if (activeGrade.value) return 'class'
+    if (activeSubject.value) return 'grade'
+    if (activeEvent.value) return 'subject'
+    return 'period'
+  },
+)
 
 const sumOf = (rows: GradingSchedule[], key: 'sessions' | 'awaitingGrading') =>
   rows.reduce((total, row) => total + row[key], 0)
 
+const progressOfRows = (rows: GradingSchedule[]) =>
+  gradingProgress(sumOf(rows, 'sessions'), sumOf(rows, 'awaitingGrading'))
+
+const periodKeys = {
+  name: (row: GradingEventOption) => row.name,
+  start: (row: GradingEventOption) => row.startsAt,
+  end: (row: GradingEventOption) => row.endsAt,
+  awaiting: (row: GradingEventOption) =>
+    sumOf(byEvent.schedulesOf(row.id), 'awaitingGrading'),
+  progress: (row: GradingEventOption) =>
+    progressRank(progressOfRows(byEvent.schedulesOf(row.id))),
+}
+
+const subjectKeys = {
+  subject: (row: SubjectNode) => row.subject,
+  date: (row: SubjectNode) => row.startsAt.slice(0, 10),
+  time: (row: SubjectNode) => row.startsAt,
+  classes: (row: SubjectNode) => row.classes.length,
+  sessions: (row: SubjectNode) => sumOf(row.classes, 'sessions'),
+  awaiting: (row: SubjectNode) => sumOf(row.classes, 'awaitingGrading'),
+  progress: (row: SubjectNode) => progressRank(progressOfRows(row.classes)),
+}
+
+const gradeKeys = {
+  grade: (row: GradeNode) => row.id,
+  classes: (row: GradeNode) => row.classes.length,
+  sessions: (row: GradeNode) => sumOf(row.classes, 'sessions'),
+  awaiting: (row: GradeNode) => sumOf(row.classes, 'awaitingGrading'),
+  progress: (row: GradeNode) => progressRank(progressOfRows(row.classes)),
+}
+
+const classKeys = {
+  type: (row: GradingSchedule) => row.type,
+  title: (row: GradingSchedule) => subjectName(row),
+  grade: (row: GradingSchedule) => row.classroomName ?? '',
+  classroom: (row: GradingSchedule) => row.classroomName ?? '',
+  date: (row: GradingSchedule) => row.startsAt.slice(0, 10),
+  start: (row: GradingSchedule) => row.startsAt,
+  end: (row: GradingSchedule) => row.endsAt,
+  sessions: (row: GradingSchedule) => row.sessions,
+  awaiting: (row: GradingSchedule) => row.awaitingGrading,
+  graded: (row: GradingSchedule) => row.graded,
+  progress: (row: GradingSchedule) => progressRank(progressOfRows([row])),
+}
+
 const levelRows = computed<Row[]>(() => {
   if (level.value === 'flat') return paged.schedules.value
   if (level.value === 'class') {
-    return [...(activeSubject.value?.classes ?? [])].sort((left, right) =>
-      compareClassroom(left.classroomName, right.classroomName),
+    const classes = [...(activeGrade.value?.classes ?? [])].sort(
+      (left, right) =>
+        compareClassroom(left.classroomName, right.classroomName),
     )
+    return classes
   }
-  if (level.value === 'subject') return subjectNodes.value
-  return [...byEvent.events.value].sort((left, right) =>
-    left.startsAt.localeCompare(right.startsAt),
+  if (level.value === 'grade') {
+    return gradeNodes.value
+  }
+  if (level.value === 'subject') {
+    return subjectNodes.value
+  }
+  const events = [...byEvent.events.value].sort((left, right) =>
+    right.startsAt.localeCompare(left.startsAt),
   )
+  return events
 })
 
-const totalItems = computed(() =>
-  level.value === 'flat' ? paged.totalItems.value : levelRows.value.length,
-)
-
-const pageRows = computed(() => {
-  if (level.value === 'flat') return paged.schedules.value
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
+const totalItems = computed(() => paged.totalItems.value)
 
 const dateText = (iso: string) =>
   new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(iso))
@@ -176,40 +250,55 @@ const clock = (iso: string) =>
 
 const baseHref = computed(() => `${sectionPrefix.value}/grading`)
 
-function goTo(eventId: string | null, subjectId: string | null = null) {
+function goTo(
+  eventId: string | null,
+  subjectId: string | null = null,
+  gradeId: string | null = null,
+) {
   if (eventId === null) {
     void router.push(baseHref.value)
     return
   }
-  const tail = subjectId === null ? '' : `/${subjectId}`
-  void router.push(`${baseHref.value}/period/${eventId}${tail}`)
+  const subjectTail = subjectId === null ? '' : `/${subjectId}`
+  const gradeTail = subjectId === null || gradeId === null ? '' : `/${gradeId}`
+  void router.push(
+    `${baseHref.value}/period/${eventId}${subjectTail}${gradeTail}`,
+  )
 }
 
 function goBack() {
-  if (level.value === 'class') goTo(eventParam.value)
+  if (level.value === 'class') goTo(eventParam.value, subjectParam.value)
+  else if (level.value === 'grade') goTo(eventParam.value)
   else goTo(null)
 }
 
 const pageTitle = computed(() => {
-  if (level.value === 'class') return activeSubject.value?.subject ?? ''
+  if (level.value === 'class') {
+    return `${activeSubject.value?.subject ?? ''} · ${activeGrade.value?.grade ?? ''}`
+  }
+  if (level.value === 'grade') return activeSubject.value?.subject ?? ''
   if (level.value === 'subject') return activeEvent.value?.name ?? ''
   return isExam.value ? 'Penilaian Ujian' : 'Penilaian Non-ujian'
 })
 
 const backLabel = computed(() =>
   level.value === 'class'
-    ? 'Kembali ke daftar mapel'
-    : 'Kembali ke semua periode',
+    ? 'Kembali ke daftar tingkat'
+    : level.value === 'grade'
+      ? 'Kembali ke daftar mapel'
+      : 'Kembali ke semua periode',
 )
 
 const itemLabel = computed(() =>
   level.value === 'class'
     ? 'kelas'
-    : level.value === 'subject'
-      ? 'mapel'
-      : level.value === 'period'
-        ? 'periode'
-        : 'ujian',
+    : level.value === 'grade'
+      ? 'tingkat'
+      : level.value === 'subject'
+        ? 'mapel'
+        : level.value === 'period'
+          ? 'periode'
+          : 'ujian',
 )
 
 useBreadcrumbs(() => [
@@ -227,6 +316,7 @@ useBreadcrumbs(() => [
   ...(activeSubject.value
     ? [{ title: activeSubject.value.subject, href: '#' }]
     : []),
+  ...(activeGrade.value ? [{ title: activeGrade.value.grade, href: '#' }] : []),
 ])
 
 function openGradingSchedule(schedule: GradingSchedule) {
@@ -240,11 +330,18 @@ function openGradingSchedule(schedule: GradingSchedule) {
       ...(isExam.value && subjectParam.value
         ? { mapel: subjectParam.value }
         : {}),
+      ...(isExam.value && gradeParam.value
+        ? { tingkat: gradeParam.value }
+        : {}),
     },
   })
 }
 
 function openGradingRow(row: Row) {
+  if ('classes' in row && 'grade' in row) {
+    goTo(eventParam.value, subjectParam.value, row.id)
+    return
+  }
   if ('classes' in row) {
     goTo(eventParam.value, row.id)
     return
@@ -256,20 +353,32 @@ function openGradingRow(row: Row) {
   goTo(row.id)
 }
 
+const withProgress = <T,>(
+  columns: ColumnDef<T>[],
+  progressOf: (row: T) => ReturnType<typeof gradingProgress>,
+): ColumnDef<T>[] => {
+  const at = columns.findIndex((column) => column.id === 'actions')
+  const next = [...columns]
+  next.splice(
+    at === -1 ? next.length : at,
+    0,
+    gradingProgressColumn(progressOf),
+  )
+  return next
+}
+
 const classColumns = computed(() =>
-  buildGradingScheduleColumns({
-    subjectName,
-    canMakeup: (schedule) =>
-      canManageMakeup(categoryOf(schedule.type), hasPermission),
-    canParticipants: canReadMakeup(hasPermission),
-    onMakeup: (schedule) => {
-      makeupTarget.value = originOf(schedule)
-    },
-    onParticipants: (schedule) => {
-      participantsTarget.value = schedule
-    },
-    onOpen: openGradingSchedule,
-  }),
+  withProgress(
+    buildGradingScheduleColumns({
+      subjectName,
+      canParticipants: canReadMakeup(hasPermission),
+      onParticipants: (schedule) => {
+        participantsTarget.value = schedule
+      },
+      onOpen: openGradingSchedule,
+    }),
+    (row) => progressOfRows([row]),
+  ),
 )
 
 const periodColumns = computed<ColumnDef<GradingEventOption>[]>(() => [
@@ -288,6 +397,7 @@ const periodColumns = computed<ColumnDef<GradingEventOption>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: GradingEventOption) => dateText(row.startsAt),
+      sortValue: (row: GradingEventOption) => row.startsAt,
     },
     cell: ({ row }) => dateText(row.original.startsAt),
   },
@@ -297,6 +407,7 @@ const periodColumns = computed<ColumnDef<GradingEventOption>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: GradingEventOption) => dateText(row.endsAt),
+      sortValue: (row: GradingEventOption) => row.endsAt,
     },
     cell: ({ row }) => dateText(row.original.endsAt),
   },
@@ -339,6 +450,7 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
     meta: {
       align: 'center',
       mobileValue: (row: SubjectNode) => dateText(row.startsAt),
+      sortValue: (row: SubjectNode) => row.startsAt,
     },
     cell: ({ row }) => dateText(row.original.startsAt),
   },
@@ -395,10 +507,82 @@ const subjectColumns = computed<ColumnDef<SubjectNode>[]>(() => [
   },
 ])
 
+const gradeColumns = computed<ColumnDef<GradeNode>[]>(() => [
+  {
+    id: 'grade',
+    header: 'Tingkat',
+    meta: {
+      sortKind: 'grade',
+      mobile: 'title',
+      mobileValue: (row: GradeNode) => row.grade,
+    },
+    cell: ({ row }) => row.original.grade,
+  },
+  {
+    id: 'classes',
+    header: 'Jumlah Kelas',
+    meta: {
+      align: 'center',
+      mobileValue: (row: GradeNode) => row.classes.length,
+    },
+    cell: ({ row }) => String(row.original.classes.length),
+  },
+  {
+    id: 'sessions',
+    header: 'Jumlah Siswa',
+    meta: {
+      align: 'center',
+      mobileValue: (row: GradeNode) => sumOf(row.classes, 'sessions'),
+    },
+    cell: ({ row }) => String(sumOf(row.original.classes, 'sessions')),
+  },
+  {
+    id: 'awaiting',
+    header: 'Perlu Dinilai',
+    meta: {
+      align: 'center',
+      mobileValue: (row: GradeNode) => sumOf(row.classes, 'awaitingGrading'),
+    },
+    cell: ({ row }) => String(sumOf(row.original.classes, 'awaitingGrading')),
+  },
+  {
+    id: 'actions',
+    header: 'Aksi',
+    enableSorting: false,
+    meta: { align: 'center' },
+    cell: ({ row }) =>
+      h(ActionCell, {
+        viewLabel: 'Buka',
+        hideEdit: true,
+        hideDelete: true,
+        onView: () =>
+          goTo(eventParam.value, subjectParam.value, row.original.id),
+      }),
+  },
+])
+
 const columns = computed(() => {
-  if (level.value === 'period') return periodColumns.value
-  if (level.value === 'subject') return subjectColumns.value
-  return classColumns.value
+  if (level.value === 'period') {
+    return withSortValues(
+      withProgress(periodColumns.value, (row) =>
+        progressOfRows(byEvent.schedulesOf(row.id)),
+      ),
+      periodKeys,
+    )
+  }
+  if (level.value === 'grade') {
+    return withSortValues(
+      withProgress(gradeColumns.value, (row) => progressOfRows(row.classes)),
+      gradeKeys,
+    )
+  }
+  if (level.value === 'subject') {
+    return withSortValues(
+      withProgress(subjectColumns.value, (row) => progressOfRows(row.classes)),
+      subjectKeys,
+    )
+  }
+  return withSortValues(classColumns.value, classKeys)
 })
 
 watch([eventParam, subjectParam], () => (page.value = 1))
@@ -447,10 +631,13 @@ function changePageSize(size: number) {
           v-else
           mobile="cards"
           :columns="columns as ColumnDef<Row>[]"
-          :data="pageRows"
+          :data="levelRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="totalItems"
+          :total-items="level === 'flat' ? totalItems : undefined"
+          :pinned-columns="
+            level === 'flat' ? undefined : { right: ['progress', 'actions'] }
+          "
           :is-loading="loading"
           :item-label="itemLabel"
           @row-click="openGradingRow"
@@ -472,14 +659,6 @@ function changePageSize(size: number) {
       </CardContent>
       <CardFooter plain />
     </Card>
-
-    <MakeupDialog
-      v-if="makeupTarget"
-      :open="true"
-      :schedule="makeupTarget"
-      @update:open="(value: boolean) => !value && (makeupTarget = null)"
-      @created="refresh()"
-    />
 
     <MakeupParticipantsDialog
       v-if="participantsTarget"

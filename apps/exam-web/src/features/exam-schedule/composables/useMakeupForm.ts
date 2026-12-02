@@ -32,7 +32,9 @@ export function useMakeupForm(original: MakeupOrigin) {
     const result = await examScheduleService.loadAbsentees(original.id)
     loading.value = false
     if (result.success) {
-      absentees.value = result.data
+      absentees.value = result.data.filter(
+        (row) => row.reason !== 'ALREADY_SAT',
+      )
       const reported = result.data.filter(
         (row) => row.eligible && row.reportedReason != null,
       )

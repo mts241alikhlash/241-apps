@@ -78,6 +78,7 @@ export function buildSessionColumns(
       id: 'grade',
       header: 'Tingkat',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Tingkat',
         mobileValue: () =>
@@ -89,6 +90,7 @@ export function buildSessionColumns(
       id: 'classroom',
       header: 'Kelas',
       meta: {
+        sortKind: 'grade',
         align: 'center',
         mobileLabel: 'Kelas',
         mobileValue: () => classOfClassroom(options.classroomName ?? null),

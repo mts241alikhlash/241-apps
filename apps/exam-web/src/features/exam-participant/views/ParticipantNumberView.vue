@@ -59,11 +59,6 @@ const filteredRows = computed(() => {
   )
 })
 
-const pagedRows = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredRows.value.slice(start, start + pageSize.value)
-})
-
 const skippedNames = computed(() => {
   const byId = new Map(candidates.value.map((row) => [row.studentId, row]))
   return (lastIssue.value?.skipped ?? []).map((id) => {
@@ -100,13 +95,13 @@ const columns: ColumnDef<Row>[] = [
   {
     id: 'grade',
     header: 'Tingkat',
-    meta: { align: 'center', mobileLabel: 'Tingkat' },
+    meta: { sortKind: 'grade', align: 'center', mobileLabel: 'Tingkat' },
     cell: ({ row }) => gradeText(row.original.gradeName),
   },
   {
     id: 'class',
     header: 'Kelas',
-    meta: { align: 'center', mobileLabel: 'Kelas' },
+    meta: { sortKind: 'grade', align: 'center', mobileLabel: 'Kelas' },
     cell: ({ row }) => row.original.className ?? '-',
   },
 ]
@@ -226,10 +221,9 @@ watch(search, () => {
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="pagedRows"
+          :data="filteredRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="filteredRows.length"
           :is-loading="loading"
           item-label="siswa"
           @update:page="page = $event"

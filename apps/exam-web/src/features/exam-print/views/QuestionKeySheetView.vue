@@ -151,12 +151,6 @@ const levelRows = computed<Row[]>(() => {
   return subjects.value.filter((group) => matches(group.subject))
 })
 
-const paginatedRows = computed(() => {
-  if (activeEvent.value) return levelRows.value
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const pageTitle = computed(() => {
   if (activeSubject.value) return activeSubject.value.subject
   if (activeEvent.value) return activeEvent.value.name
@@ -408,6 +402,7 @@ const eventColumns = computed<ColumnDef<ExamEvent>[]>(() => [
       align: 'center',
       mobileLabel: 'Tanggal Mulai',
       mobileValue: (row: ExamEvent) => formatEventDate(row.startsAt),
+      sortValue: (row: ExamEvent) => row.startsAt,
     },
     cell: ({ row }) => formatEventDate(row.original.startsAt),
   },
@@ -418,6 +413,7 @@ const eventColumns = computed<ColumnDef<ExamEvent>[]>(() => [
       align: 'center',
       mobileLabel: 'Tanggal Selesai',
       mobileValue: (row: ExamEvent) => formatEventDate(row.endsAt),
+      sortValue: (row: ExamEvent) => row.endsAt,
     },
     cell: ({ row }) => formatEventDate(row.original.endsAt),
   },
@@ -491,6 +487,7 @@ const gradeColumns = computed<ColumnDef<QuestionKeyTarget>[]>(() => [
     id: 'grade',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       strong: true,
       mobile: 'title',
       mobileValue: (row: QuestionKeyTarget) => gradeText(row.gradeName),
@@ -504,6 +501,7 @@ const gradeColumns = computed<ColumnDef<QuestionKeyTarget>[]>(() => [
       align: 'center',
       mobileLabel: 'Hari, Tanggal',
       mobileValue: (row: QuestionKeyTarget) => formatPrintDate(row.startsAt),
+      sortValue: (row: QuestionKeyTarget) => row.startsAt,
     },
     cell: ({ row }) => formatPrintDate(row.original.startsAt),
   },
@@ -514,6 +512,7 @@ const gradeColumns = computed<ColumnDef<QuestionKeyTarget>[]>(() => [
       align: 'center',
       mobileLabel: 'Jam Mulai',
       mobileValue: (row: QuestionKeyTarget) => formatPrintTime(row.startsAt),
+      sortValue: (row: QuestionKeyTarget) => row.startsAt,
     },
     cell: ({ row }) => formatPrintTime(row.original.startsAt),
   },
@@ -524,6 +523,7 @@ const gradeColumns = computed<ColumnDef<QuestionKeyTarget>[]>(() => [
       align: 'center',
       mobileLabel: 'Jam Selesai',
       mobileValue: (row: QuestionKeyTarget) => formatPrintTime(row.endsAt),
+      sortValue: (row: QuestionKeyTarget) => row.endsAt,
     },
     cell: ({ row }) => formatPrintTime(row.original.endsAt),
   },
@@ -604,10 +604,9 @@ void loadEvents()
         <DataTable
           mobile="cards"
           :columns="columns as ColumnDef<Row>[]"
-          :data="paginatedRows"
+          :data="levelRows"
           :page="page"
           :page-size="pageSize"
-          :total-items="levelRows.length"
           :is-loading="loading"
           :item-label="itemLabel"
           :hide-pagination="activeEvent !== null"

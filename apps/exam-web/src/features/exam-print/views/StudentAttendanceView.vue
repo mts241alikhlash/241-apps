@@ -174,12 +174,6 @@ const levelRows = computed<Row[]>(() => {
   return days.value
 })
 
-const paginatedRows = computed(() => {
-  if (activeEvent.value) return levelRows.value
-  const start = (page.value - 1) * pageSize.value
-  return levelRows.value.slice(start, start + pageSize.value)
-})
-
 const printTargets = computed<AttendanceRoom[]>(() => {
   if (activeSubject.value) return activeSubject.value.rooms
   if (activeDay.value) {
@@ -409,6 +403,7 @@ const dayColumns: ColumnDef<AttendanceDay>[] = [
     meta: {
       mobile: 'title',
       mobileValue: (row: AttendanceDay) => dateOf(row.startsAt),
+      sortValue: (row: AttendanceDay) => row.startsAt,
     },
     cell: ({ row }) => dateOf(row.original.startsAt),
   },
@@ -478,6 +473,7 @@ const subjectColumns: ColumnDef<AttendanceSubject>[] = [
     meta: {
       align: 'center',
       mobileValue: (row: AttendanceSubject) => clock(row.startsAt),
+      sortValue: (row: AttendanceSubject) => row.startsAt,
     },
     cell: ({ row }) => clock(row.original.startsAt),
   },
@@ -487,6 +483,7 @@ const subjectColumns: ColumnDef<AttendanceSubject>[] = [
     meta: {
       align: 'center',
       mobileValue: (row: AttendanceSubject) => clock(row.endsAt),
+      sortValue: (row: AttendanceSubject) => row.endsAt,
     },
     cell: ({ row }) => clock(row.original.endsAt),
   },
@@ -750,10 +747,9 @@ void loadEvents()
           <DataTable
             mobile="cards"
             :columns="columns"
-            :data="paginatedRows"
+            :data="levelRows"
             :page="page"
             :page-size="pageSize"
-            :total-items="levelRows.length"
             :is-loading="loading"
             :item-label="itemLabel"
             :hide-pagination="activeEvent !== null"

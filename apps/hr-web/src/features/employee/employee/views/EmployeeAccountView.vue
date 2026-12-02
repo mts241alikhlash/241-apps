@@ -40,9 +40,7 @@ const {
   filters,
   loading,
   employees,
-  totalEmployees,
   currentPage,
-  pageSize,
   fetchEmployees,
   toggleActive,
   deleteEmployee,
@@ -50,8 +48,6 @@ const {
   positionCategories,
   fetchPositions,
   fetchPositionCategories,
-  setPage,
-  setPageSize,
 } = useEmployee()
 
 const tableColumns = createAccountColumns({
@@ -223,12 +219,7 @@ onMounted(() => {
           :columns="tableColumns"
           :data="employees"
           :is-loading="loading"
-          :total-items="totalEmployees"
-          :page="currentPage"
-          :page-size="pageSize"
           item-label="akun guru"
-          @update:page="setPage"
-          @update:page-size="setPageSize"
         >
           <template #header-right>
             <SearchInput

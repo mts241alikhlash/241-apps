@@ -208,6 +208,7 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
     id: 'tingkat',
     header: 'Tingkat',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Tingkat',
       mobileValue: (row: ExtracurricularScore) => gradeText(row.gradeName),
@@ -218,6 +219,7 @@ const memberColumns = computed<ColumnDef<ExtracurricularScore>[]>(() => [
     id: 'classroom',
     header: 'Kelas',
     meta: {
+      sortKind: 'grade',
       align: 'center',
       mobileLabel: 'Kelas',
       mobileValue: (row: ExtracurricularScore) => row.classroomCode ?? '-',

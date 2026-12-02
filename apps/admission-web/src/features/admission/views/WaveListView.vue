@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onMounted, ref, useId, watch } from 'vue'
+import { computed, h, onMounted, ref, useId } from 'vue'
 import { DataTable, ActionCell, SearchInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card } from '@mts241alikhlash/ui/card'
@@ -46,12 +46,9 @@ const yearFilterId = useId()
 const mobileYearFilterId = useId()
 const mobileStatusFilterId = useId()
 const filterOpen = ref(false)
-const page = ref(1)
-const pageSize = ref(10)
 
 const {
   waves,
-  totalItems,
   listError,
   academicYears,
   loading,
@@ -61,26 +58,7 @@ const {
   fetchAcademicYears,
   saveWave,
   deleteWave,
-} = useWaveList(search, yearFilter, statusFilter, page, pageSize)
-watch(
-  [search, yearFilter, statusFilter],
-  () => {
-    page.value = 1
-  },
-  { flush: 'sync' },
-)
-watch([totalItems, loading, filtersPending], () => {
-  if (loading.value || filtersPending.value) return
-  const lastPage = Math.max(1, Math.ceil(totalItems.value / pageSize.value))
-  if (page.value > lastPage) page.value = lastPage
-})
-function goToPage(next: number) {
-  page.value = next
-}
-function changePageSize(size: number) {
-  pageSize.value = size
-  page.value = 1
-}
+} = useWaveList(search, yearFilter, statusFilter)
 function resetFilters() {
   statusFilter.value = 'ALL'
   yearFilter.value = 'ALL'
@@ -105,7 +83,7 @@ const columns = computed<ColumnDef<AdmissionWaveSummary>[]>(() => [
   {
     id: 'no',
     header: 'No',
-    cell: ({ row }) => (page.value - 1) * pageSize.value + row.index + 1,
+    cell: ({ row }) => row.index + 1,
     enableSorting: false,
   },
   {
@@ -237,13 +215,8 @@ function quotaLabel(wave: { filledCount: number; quota: number }) {
             mobile="cards"
             :columns="columns"
             :data="filtersPending ? [] : waves"
-            :page="page"
-            :page-size="pageSize"
-            :total-items="totalItems"
             :is-loading="loading || filtersPending"
             item-label="gelombang"
-            @update:page="goToPage"
-            @update:page-size="changePageSize"
           >
             <template #header-left>
               <Button

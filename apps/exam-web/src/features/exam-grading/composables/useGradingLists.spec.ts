@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
 import { useEventGradingSchedules } from './useGradingLists'
 import type { GradingSchedule } from '../types'
 
@@ -23,6 +22,7 @@ const makeSchedule = (
   packageId: 'p1',
   durationMinutes: 90,
   kind: 'REGULAR',
+  makeupOfId: null,
   subjectId: 'sub-1',
   classroomId: 'c1',
   classroomName: 'VII A',
@@ -74,7 +74,7 @@ describe('useEventGradingSchedules', () => {
       meta: { total: 2 },
     })
 
-    const state = useEventGradingSchedules(ref(1), ref(25))
+    const state = useEventGradingSchedules()
     await state.refresh()
 
     expect(loadEvents).toHaveBeenCalledWith({ limit: 200 })
@@ -88,13 +88,58 @@ describe('useEventGradingSchedules', () => {
     expect(state.schedules.value.map((s) => s.id)).toEqual(['s-in-event'])
   })
 
+  it('counts a makeup in the exam it replaces instead of listing it apart', async () => {
+    loadEvents.mockResolvedValue({
+      success: true,
+      data: [
+        {
+          id: 'ev',
+          name: 'ASAS',
+          status: 'ACTIVE',
+          startsAt: '2026-11-20T00:00:00.000Z',
+          endsAt: '2026-11-30T23:59:59.000Z',
+        },
+      ],
+    })
+    getSchedules.mockResolvedValue({
+      data: [
+        makeSchedule({
+          id: 'regular',
+          sessions: 20,
+          awaitingGrading: 4,
+          graded: 16,
+        }),
+        makeSchedule({
+          id: 'makeup',
+          kind: 'MAKEUP',
+          makeupOfId: 'regular',
+          sessions: 2,
+          awaitingGrading: 2,
+          graded: 0,
+        }),
+      ],
+      meta: { total: 2 },
+    })
+
+    const state = useEventGradingSchedules()
+    await state.refresh()
+
+    const rows = state.schedulesOf('ev')
+    expect(rows.map((s) => s.id)).toEqual(['regular'])
+    expect(rows[0]).toMatchObject({
+      sessions: 22,
+      awaitingGrading: 6,
+      graded: 16,
+    })
+  })
+
   it('sets listError when loading exam events fails', async () => {
     loadEvents.mockResolvedValue({
       success: false,
       error: 'Akses ditolak',
     })
 
-    const state = useEventGradingSchedules(ref(1), ref(25))
+    const state = useEventGradingSchedules()
     await state.refresh()
 
     expect(state.listError.value).toBe('Gagal memuat daftar ujian.')

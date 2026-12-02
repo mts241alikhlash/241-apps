@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, h, onMounted, ref, useId, watch } from 'vue'
+import { computed, h, onMounted, ref, useId } from 'vue'
 import { DataTable, ActionCell, SearchInput } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Card } from '@mts241alikhlash/ui/card'
@@ -46,13 +46,10 @@ const waveFilterId = useId()
 const mobileStatusFilterId = useId()
 const mobileWaveFilterId = useId()
 const filterOpen = ref(false)
-const page = ref(1)
-const pageSize = ref(10)
 
 const {
   announcements,
   waves,
-  totalItems,
   listError,
   loading,
   filtersPending,
@@ -62,26 +59,7 @@ const {
   saveAnnouncement,
   publishAnnouncement,
   deleteAnnouncement,
-} = useAnnouncementList(search, statusFilter, waveFilter, page, pageSize)
-watch(
-  [search, statusFilter, waveFilter],
-  () => {
-    page.value = 1
-  },
-  { flush: 'sync' },
-)
-watch([totalItems, loading, filtersPending], () => {
-  if (loading.value || filtersPending.value) return
-  const lastPage = Math.max(1, Math.ceil(totalItems.value / pageSize.value))
-  if (page.value > lastPage) page.value = lastPage
-})
-function goToPage(next: number) {
-  page.value = next
-}
-function changePageSize(size: number) {
-  pageSize.value = size
-  page.value = 1
-}
+} = useAnnouncementList(search, statusFilter, waveFilter)
 function resetFilters() {
   statusFilter.value = 'ALL'
   waveFilter.value = 'ALL'
@@ -97,7 +75,7 @@ const columns = computed<ColumnDef<AdmissionAnnouncement>[]>(() => [
   {
     id: 'no',
     header: 'No',
-    cell: ({ row }) => (page.value - 1) * pageSize.value + row.index + 1,
+    cell: ({ row }) => row.index + 1,
     enableSorting: false,
   },
   { accessorKey: 'title', header: 'Judul', meta: { strong: true } },
@@ -217,13 +195,8 @@ async function confirmPendingAction() {
             mobile="cards"
             :columns="columns"
             :data="filtersPending ? [] : announcements"
-            :page="page"
-            :page-size="pageSize"
-            :total-items="totalItems"
             :is-loading="loading || filtersPending"
             item-label="pengumuman"
-            @update:page="goToPage"
-            @update:page-size="changePageSize"
           >
             <template #header-left>
               <Button

@@ -327,11 +327,6 @@ const filteredItems = computed(() => {
   )
 })
 
-const pagedItems = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredItems.value.slice(start, start + pageSize.value)
-})
-
 const activeFiltersCount = computed(() => {
   let count = 0
   if (hasGradeChoice.value && selectedGradeId.value !== EVERY_GRADE) {
@@ -523,10 +518,9 @@ onMounted(async () => {
         <DataTable
           mobile="cards"
           :columns="columns"
-          :data="pagedItems"
+          :data="filteredItems"
           :page="page"
           :page-size="pageSize"
-          :total-items="filteredItems.length"
           :is-loading="relatedLoading || loading"
           :item-label="itemNoun"
           @update:page="page = $event"

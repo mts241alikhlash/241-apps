@@ -5,6 +5,7 @@ import { toast } from 'vue-sonner'
 import type { GradeSavePayload, GradeQueryParams } from '../types'
 import { useReferenceList } from '@mts241alikhlash/platform/reference-data'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
+import { warnIfTruncated } from '@mts241alikhlash/web-shared/utils/all-rows'
 
 export const gradeService = {
   fetchGrades: async (params?: GradeQueryParams) => {
@@ -21,6 +22,7 @@ export const gradeService = {
       const res = await gradeApi.getGrades(mergedParams)
       store.items = res.data.data
       store.totalItems = res.data.meta?.total ?? res.data.data.length
+      warnIfTruncated(store.totalItems, store.items.length)
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat data tingkat kelas.')
     } finally {

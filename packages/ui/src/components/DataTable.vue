@@ -5,6 +5,7 @@ import type {
   ColumnDef,
   ColumnFiltersState,
   ColumnPinningState,
+  SortingFn,
   SortingState,
   Row,
 } from '@tanstack/vue-table'
@@ -48,12 +49,16 @@ import {
   PaginationPrevious,
 } from '@mts241alikhlash/ui/pagination'
 import {
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  ChevronsUpDown,
+  ChevronUp,
 } from '@lucide/vue'
 import SearchInput from './SearchInput.vue'
+import { gradeSortKey } from './gradeSortKey'
 
 const props = withDefaults(
   defineProps<{
@@ -72,6 +77,7 @@ const props = withDefaults(
     mobile?: 'table' | 'cards'
     rowClickable?: (row: TData) => boolean
     rowExpanded?: (row: TData) => boolean
+    sort?: { id: string; desc: boolean } | null
   }>(),
   {
     page: 1,
@@ -85,6 +91,7 @@ const emit = defineEmits<{
   (e: 'update:page', page: number): void
   (e: 'update:page-size', pageSize: number): void
   (e: 'rowClick', row: TData): void
+  (e: 'update:sort', sort: { id: string; desc: boolean } | null): void
 }>()
 
 const instance = getCurrentInstance()
@@ -112,6 +119,56 @@ function handleRowClick(row: TData, event: MouseEvent): void {
 }
 
 const sorting = ref<SortingState>([])
+
+const sortControlled = computed(() => props.sort !== undefined)
+
+const holdsEveryRow = computed(
+  () =>
+    props.totalItems === undefined || props.totalItems === props.data.length,
+)
+
+function canSort(column: Column<TData, unknown>): boolean {
+  const sortable = (column.columnDef.meta as ColumnMetaAlign | undefined)
+    ?.sortable
+  if (sortable === false || ['no', 'select', 'actions'].includes(column.id)) {
+    return false
+  }
+  if (sortControlled.value) return sortable === true
+  return holdsEveryRow.value && column.getCanSort()
+}
+
+function sortState(column: Column<TData, unknown>): 'asc' | 'desc' | false {
+  if (sortControlled.value) {
+    if (props.sort?.id !== column.id) return false
+    return props.sort.desc ? 'desc' : 'asc'
+  }
+  return column.getIsSorted()
+}
+
+function ariaSort(
+  column: Column<TData, unknown>,
+): 'ascending' | 'descending' | 'none' | undefined {
+  if (!canSort(column)) return undefined
+  const state = sortState(column)
+  if (state === 'asc') return 'ascending'
+  return state === 'desc' ? 'descending' : 'none'
+}
+
+function toggleSort(column: Column<TData, unknown>, event: Event): void {
+  if (!sortControlled.value) {
+    column.getToggleSortingHandler()?.(event)
+    return
+  }
+  const state = sortState(column)
+  emit(
+    'update:sort',
+    state === false
+      ? { id: column.id, desc: false }
+      : state === 'asc'
+        ? { id: column.id, desc: true }
+        : null,
+  )
+}
 const columnFilters = ref<ColumnFiltersState>([])
 const rowSelection = ref({})
 const columnPinning = computed<ColumnPinningState>(
@@ -123,16 +180,134 @@ const pagination = ref({
   pageSize: props.pageSize,
 })
 
+const sortCollator = new Intl.Collator('id', { numeric: true })
+
+const NEVER_SORTED = ['no', 'select', 'actions']
+
+const ACTIONS_WIDTH = 56
+
+const MONTHS: Record<string, number> = {
+  jan: 0,
+  feb: 1,
+  mar: 2,
+  apr: 3,
+  mei: 4,
+  jun: 5,
+  jul: 6,
+  ag: 7,
+  sep: 8,
+  okt: 9,
+  nov: 10,
+  des: 11,
+}
+
+const WORDED_DATE = /(\d{1,2})\s+([A-Za-z]{3,})\.?\s+(\d{4})/
+const NUMERIC_DATE = /(\d{1,2})[/-](\d{1,2})[/-](\d{4})/
+
+function dateKeyOf(text: string): number | null {
+  const worded = WORDED_DATE.exec(text)
+  if (worded) {
+    const lower = worded[2].toLowerCase()
+    const month = MONTHS[lower.slice(0, 3)] ?? MONTHS[lower.slice(0, 2)]
+    if (month !== undefined) {
+      return Date.UTC(Number(worded[3]), month, Number(worded[1]))
+    }
+  }
+  const numeric = NUMERIC_DATE.exec(text)
+  if (numeric) {
+    return Date.UTC(
+      Number(numeric[3]),
+      Number(numeric[2]) - 1,
+      Number(numeric[1]),
+    )
+  }
+  return null
+}
+
+function compareSortText(left: string, right: string): number {
+  const leftDate = dateKeyOf(left)
+  const rightDate = dateKeyOf(right)
+  if (leftDate !== null && rightDate !== null && leftDate !== rightDate) {
+    return leftDate - rightDate
+  }
+  return sortCollator.compare(left, right)
+}
+
+function sortValueOf(column: ColumnDef<TData, unknown>) {
+  const meta = column.meta as
+    | {
+        sortValue?: (row: never) => string | number | null | undefined
+        mobileValue?: (row: never) => string | number | null | undefined
+      }
+    | undefined
+  return meta?.sortValue ?? meta?.mobileValue
+}
+
+const gradeSortingFn: SortingFn<TData> = (left, right, columnId) =>
+  sortCollator.compare(
+    gradeSortKey(String(left.getValue(columnId) ?? '')),
+    gradeSortKey(String(right.getValue(columnId) ?? '')),
+  )
+
+const textSortingFn: SortingFn<TData> = (left, right, columnId) =>
+  compareSortText(
+    String(left.getValue(columnId) ?? ''),
+    String(right.getValue(columnId) ?? ''),
+  )
+
+const tableColumns = computed<ColumnDef<TData, unknown>[]>(() =>
+  props.columns.map((source): ColumnDef<TData, unknown> => {
+    const column = source as ColumnDef<TData, unknown>
+    const key = (column as { id?: string }).id
+    if (key === 'actions') {
+      return column.size === undefined
+        ? ({ ...column, size: ACTIONS_WIDTH } as ColumnDef<TData, unknown>)
+        : column
+    }
+    if (
+      'columns' in column ||
+      (key !== undefined && NEVER_SORTED.includes(key))
+    ) {
+      return column
+    }
+    const grade =
+      (column.meta as ColumnMetaAlign | undefined)?.sortKind === 'grade'
+    if ('accessorKey' in column || 'accessorFn' in column) {
+      return grade
+        ? ({ ...column, sortingFn: gradeSortingFn } as ColumnDef<
+            TData,
+            unknown
+          >)
+        : column
+    }
+    const read = sortValueOf(column)
+    if (!read) return column
+    return {
+      ...column,
+      accessorFn: (row: TData) => read(row as never) ?? '',
+      sortingFn: grade ? gradeSortingFn : textSortingFn,
+    } as ColumnDef<TData, unknown>
+  }),
+)
+
+watch(
+  () => props.columns.map((column) => (column as { id?: string }).id).join('|'),
+  () => {
+    sorting.value = []
+  },
+)
+
 const table = useVueTable({
   get data() {
     return props.data
   },
   get columns() {
-    return props.columns
+    return tableColumns.value
   },
   getCoreRowModel: getCoreRowModel(),
   getPaginationRowModel: getPaginationRowModel(),
   getSortedRowModel: getSortedRowModel(),
+  sortDescFirst: false,
   getFilteredRowModel: getFilteredRowModel(),
   getRowId: (row: TData, index: number) =>
     (row as { id?: string }).id ?? String(index),
@@ -484,6 +659,7 @@ defineExpose({ table })
               :key="header.id"
               class="px-4"
               :style="pinStyle(header.column)"
+              :aria-sort="ariaSort(header.column)"
               :class="[
                 pinClass(header.column, 'header'),
                 {
@@ -507,8 +683,46 @@ defineExpose({ table })
                 },
               ]"
             >
+              <button
+                v-if="!header.isPlaceholder && canSort(header.column)"
+                type="button"
+                class="-mr-1.5 flex w-[calc(100%+0.375rem)] items-center gap-2 font-inherit hover:text-foreground"
+                @click="toggleSort(header.column, $event)"
+              >
+                <span
+                  class="min-w-0 flex-1"
+                  :class="{
+                    'text-center':
+                      (header.column.columnDef.meta as ColumnMetaAlign)
+                        ?.align === 'center',
+                    'text-right':
+                      (header.column.columnDef.meta as ColumnMetaAlign)
+                        ?.align === 'right',
+                    'text-left': !(
+                      header.column.columnDef.meta as ColumnMetaAlign
+                    )?.align,
+                  }"
+                >
+                  <FlexRender
+                    :render="header.column.columnDef.header"
+                    :props="header.getContext()"
+                  />
+                </span>
+                <ChevronUp
+                  v-if="sortState(header.column) === 'asc'"
+                  class="size-3 shrink-0"
+                />
+                <ChevronDown
+                  v-else-if="sortState(header.column) === 'desc'"
+                  class="size-3 shrink-0"
+                />
+                <ChevronsUpDown
+                  v-else
+                  class="size-3 shrink-0 opacity-40"
+                />
+              </button>
               <FlexRender
-                v-if="!header.isPlaceholder"
+                v-else-if="!header.isPlaceholder"
                 :render="header.column.columnDef.header"
                 :props="header.getContext()"
               />
@@ -588,7 +802,19 @@ defineExpose({ table })
                     ]"
                     :title="truncateTitle(cell)"
                   >
+                    <template
+                      v-if="
+                        cell.column.id === 'no' &&
+                        !sortControlled &&
+                        sorting.length > 0
+                      "
+                    >
+                      {{
+                        pagination.pageIndex * pagination.pageSize + index + 1
+                      }}
+                    </template>
                     <FlexRender
+                      v-else
                       :render="cell.column.columnDef.cell"
                       :props="cell.getContext()"
                     />
