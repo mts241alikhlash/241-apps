@@ -15,6 +15,7 @@ export const useStudentStore = defineStore('student', () => {
 
   const currentPage = ref(1)
   const pageSize = ref(10)
+  const sort = ref<{ id: string; desc: boolean } | null>(null)
 
   const filters = ref({
     gradeId: 'all',
@@ -32,6 +33,7 @@ export const useStudentStore = defineStore('student', () => {
     formError,
     currentPage,
     pageSize,
+    sort,
     filters,
   }
 })

@@ -15,6 +15,7 @@ import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/err
 import api from '@mts241alikhlash/web-shared/utils/api'
 import type { ApiPaginatedResponse } from '@mts241alikhlash/web-shared/types/api'
 import type { GradeOption } from '../types'
+import { STUDENT_SORT_BY } from '../components/columns'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export const studentService = {
@@ -25,6 +26,10 @@ export const studentService = {
       const params: StudentQueryParams = {
         page: store.currentPage,
         limit: store.pageSize,
+      }
+      if (store.sort) {
+        params.sortBy = STUDENT_SORT_BY[store.sort.id]
+        params.sortOrder = store.sort.desc ? 'desc' : 'asc'
       }
       if (store.filters.keyword.trim())
         params.search = store.filters.keyword.trim()

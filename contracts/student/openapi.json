@@ -1988,6 +1988,38 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "description": "Column to sort by; grade sorts by level",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "nis",
+                "nisn",
+                "name",
+                "identifier",
+                "gender",
+                "grade",
+                "classroom",
+                "status"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "asc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
           }
         ],
         "responses": {

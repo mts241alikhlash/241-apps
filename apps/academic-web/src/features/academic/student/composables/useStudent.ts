@@ -17,6 +17,12 @@ export function useStudent() {
     await studentService.fetchStudents()
   }
 
+  const setSort = async (sort: { id: string; desc: boolean } | null) => {
+    store.sort = sort
+    store.currentPage = 1
+    await studentService.fetchStudents()
+  }
+
   return {
     ...refs,
 
@@ -33,5 +39,6 @@ export function useStudent() {
     updateStudentCredentials: studentService.updateStudentCredentials,
     setPage,
     setPageSize,
+    setSort,
   }
 }

@@ -90,6 +90,8 @@ const {
   updateStudentCredentials,
   setPage,
   setPageSize,
+  setSort,
+  sort,
 } = useStudent()
 
 const isFilterDialogOpen = ref(false)
@@ -141,6 +143,7 @@ watchDebounced(
 )
 
 onMounted(async () => {
+  sort.value = null
   await Promise.all([fetchStudents(), fetchClassrooms(), fetchGrades()])
   window.addEventListener('reload-student-account-data', () => {
     void fetchStudents()
@@ -232,9 +235,11 @@ onMounted(async () => {
           :total-items="totalStudents"
           :page="currentPage"
           :page-size="pageSize"
+          :sort="sort"
           item-label="akun siswa"
           @update:page="setPage"
           @update:page-size="setPageSize"
+          @update:sort="setSort"
         >
           <template #header-right>
             <SearchInput

@@ -4297,6 +4297,9 @@ export interface operations {
                 search?: string;
                 /** @description Filter by semester ID — shows students enrolled in that semester */
                 semesterId?: string;
+                /** @description Column to sort by; grade sorts by level */
+                sortBy?: "nis" | "nisn" | "name" | "identifier" | "gender" | "grade" | "classroom" | "status";
+                sortOrder?: "asc" | "desc";
                 /** @description Filter by student status */
                 status?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
             };

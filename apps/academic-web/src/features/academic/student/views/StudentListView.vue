@@ -89,6 +89,8 @@ const {
   deleteStudent,
   setPage,
   setPageSize,
+  setSort,
+  sort,
 } = useStudent()
 
 const isBiodataOpen = ref(false)
@@ -172,6 +174,7 @@ watchDebounced(
 )
 
 onMounted(async () => {
+  sort.value = null
   await Promise.all([fetchStudents(), fetchClassrooms(), fetchGrades()])
 })
 </script>
@@ -315,9 +318,11 @@ onMounted(async () => {
           :total-items="totalStudents"
           :page="currentPage"
           :page-size="pageSize"
+          :sort="sort"
           item-label="siswa"
           @update:page="setPage"
           @update:page-size="setPageSize"
+          @update:sort="setSort"
         >
           <template #header-right>
             <SearchInput
