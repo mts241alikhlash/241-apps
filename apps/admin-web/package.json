@@ -1,7 +1,7 @@
 {
   "name": "admin-web",
   "private": true,
-  "version": "0.1.15",
+  "version": "0.1.16",
   "description": "241 Console: platform administration (users, roles, permissions, audit, files)",
   "type": "module",
   "scripts": {
