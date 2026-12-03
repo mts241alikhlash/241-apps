@@ -88,13 +88,20 @@ export class GradingScheduleListResponseDto {
 }
 
 export class GradingSessionRowDto {
-  @ApiProperty({ format: 'uuid' }) sessionId!: string
+  @ApiProperty({
+    type: String,
+    format: 'uuid',
+    nullable: true,
+    description: 'Null when the student has not sat this exam or its makeups',
+  })
+  sessionId!: string | null
   @ApiProperty({ format: 'uuid' }) studentId!: string
   @ApiProperty({ type: String, nullable: true }) studentName!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNis!: string | null
   @ApiProperty({ type: String, nullable: true })
   participantNumber!: string | null
-  @ApiProperty({ enum: SESSION_STATUSES }) status!: GradingSessionRow['status']
+  @ApiProperty({ enum: SESSION_STATUSES, nullable: true })
+  status!: GradingSessionRow['status']
   @ApiProperty({ type: String, format: 'date-time', nullable: true })
   submittedAt!: string | null
   @ApiProperty({ type: Number, nullable: true }) rawScore!: number | null

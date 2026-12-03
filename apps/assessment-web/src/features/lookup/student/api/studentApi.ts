@@ -5,6 +5,9 @@ export interface StudentRef {
   id: string
   nis: string
   nisn: string
+  user?: {
+    profile?: { name?: string | null; gender?: string | null } | null
+  } | null
 }
 
 export interface StudentRefQuery {

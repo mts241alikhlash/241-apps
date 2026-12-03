@@ -18,6 +18,7 @@ export interface ExamScore {
   maxScore: number
   score: number
   gradedAt: string
+  absent?: boolean
 }
 
 export interface ExamScoreQuery {

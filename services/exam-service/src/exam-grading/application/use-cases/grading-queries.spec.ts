@@ -1,6 +1,8 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
+import type { ActiveEnrollment } from '../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import {
   choiceSpec,
+  FakeEnrollment,
   FakeParticipantNumber,
   STUDENT_ID,
 } from '../../../exam-session/application/exam-session.test-support.js'
@@ -32,6 +34,7 @@ describe('grading queries', () => {
   const listSessions = (
     w: ReturnType<typeof build>,
     numbers?: Map<string, string>,
+    roster?: ActiveEnrollment[],
   ) =>
     new ListGradingSessionsUseCase(
       w.scope,
@@ -39,6 +42,7 @@ describe('grading queries', () => {
       w.sessions,
       w.students,
       new FakeParticipantNumber({ numbers: numbers ?? new Map() }),
+      new FakeEnrollment({ roster: roster ?? [] }),
     )
   const getSession = (
     w: ReturnType<typeof build>,
@@ -373,6 +377,88 @@ describe('grading queries', () => {
         ['ses-1', false],
         ['mk-1', true],
       ])
+    })
+  })
+
+  describe('class roster in the session list', () => {
+    const enrolled = (studentId: string): ActiveEnrollment => ({
+      id: `enr-${studentId}`,
+      studentId,
+      classroomId: CLASSROOM_7A.id,
+      semesterId: SEMESTER_ID,
+    })
+
+    it('lists enrolled students who have not sat, with no session, after those who did', async () => {
+      const w = build()
+      const { schedule, questionIds } = await paperWithManual(w)
+      submitted(w, schedule, { [questionIds[1]]: { text: 'jawab' } })
+
+      const page = await listSessions(w, undefined, [
+        enrolled(STUDENT_ID),
+        enrolled('absent'),
+      ]).execute(TEACHER, schedule.id, { page: 1, limit: 10 })
+
+      expect(page.total).toBe(2)
+      expect(page.data[0]).toMatchObject({ sessionId: 'ses-1' })
+      expect(page.data[1]).toMatchObject({
+        sessionId: null,
+        studentId: 'absent',
+        status: null,
+        rawScore: null,
+        awaitingGrading: false,
+        publication: null,
+        makeup: false,
+      })
+    })
+
+    it('marks an absent student who is on a makeup of the exam', async () => {
+      const w = build()
+      const { schedule } = await paperWithManual(w)
+      await w.schedules.createMakeup({
+        packageId: schedule.packageId!,
+        classroomId: schedule.classroomId,
+        semesterId: schedule.semesterId,
+        startsAt: new Date(schedule.endsAt.getTime() + 3_600_000),
+        endsAt: new Date(schedule.endsAt.getTime() + 7_200_000),
+        durationMinutes: 30,
+        type: schedule.type,
+        createdById: 'someone',
+        makeupOfId: schedule.id,
+        participants: [{ studentId: 'sick', reason: 'SICK', note: null }],
+      })
+
+      const page = await listSessions(w, undefined, [enrolled('sick')]).execute(
+        TEACHER,
+        schedule.id,
+        { page: 1, limit: 10 },
+      )
+
+      expect(page.data).toMatchObject([
+        { studentId: 'sick', sessionId: null, makeup: true },
+      ])
+    })
+
+    it('leaves absent students out of a status filter and pages over the whole class', async () => {
+      const w = build()
+      const { schedule, questionIds } = await paperWithManual(w)
+      submitted(w, schedule, { [questionIds[1]]: { text: 'jawab' } })
+      const roster = [enrolled(STUDENT_ID), enrolled('a'), enrolled('b')]
+
+      const filtered = await listSessions(w, undefined, roster).execute(
+        TEACHER,
+        schedule.id,
+        { page: 1, limit: 10, status: 'SUBMITTED' },
+      )
+      const second = await listSessions(w, undefined, roster).execute(
+        TEACHER,
+        schedule.id,
+        { page: 2, limit: 2 },
+      )
+
+      expect(filtered.total).toBe(1)
+      expect(second.total).toBe(3)
+      expect(second.data).toHaveLength(1)
+      expect(second.data[0].sessionId).toBeNull()
     })
   })
 

@@ -171,6 +171,32 @@ describe('grading columns', () => {
     expect(text('status', session())).toBe('Menunggu penilaian')
   })
 
+  it('lists a student who has not sat with a zero score and no grading action', () => {
+    const built = buildGradingSessionColumns({ onOpen: vi.fn() })
+    const text = (id: string, row: GradingSessionRow) =>
+      (
+        built.find((column) => column.id === id)!.meta as {
+          mobileValue: (value: GradingSessionRow) => string
+        }
+      ).mobileValue(row)
+    const absent = session({
+      sessionId: null,
+      status: null,
+      awaitingGrading: false,
+      rawScore: null,
+      maxScore: null,
+    })
+    const action = built.find((column) => column.id === 'actions')!
+      .cell as Cell<GradingSessionRow>
+
+    expect(text('score', absent)).toBe('0')
+    expect(text('status', absent)).toBe('Belum mengerjakan')
+    expect(text('status', { ...absent, makeup: true })).toBe(
+      'Belum ikut susulan',
+    )
+    expect(action({ row: { original: absent } })).toBe('-')
+  })
+
   it('marks the sessions of a makeup in a Susulan column instead of counting exits', () => {
     const built = buildGradingSessionColumns({ onOpen: vi.fn() })
     const text = (row: GradingSessionRow) =>

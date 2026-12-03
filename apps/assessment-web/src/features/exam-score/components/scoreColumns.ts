@@ -5,6 +5,9 @@ const rawText = (row: ExamScore) => `${row.rawScore} / ${row.maxScore}`
 const scoreText = (row: ExamScore) =>
   new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(row.score)
 
+const statusText = (row: ExamScore) =>
+  row.absent ? 'Belum ada nilai' : 'Terkirim'
+
 const genderText = (row: ExamScore) =>
   row.studentGender === 'MALE'
     ? 'L'
@@ -82,6 +85,17 @@ export function buildScoreColumns(
       accessorFn: (row) => row.score,
       meta: { align: 'center', mobileLabel: 'Nilai', mobileValue: scoreText },
       cell: ({ row }) => scoreText(row.original),
+    },
+    {
+      id: 'status',
+      header: 'Keterangan',
+      accessorFn: statusText,
+      meta: {
+        align: 'center',
+        mobileLabel: 'Keterangan',
+        mobileValue: statusText,
+      },
+      cell: ({ row }) => statusText(row.original),
     },
   ]
 }

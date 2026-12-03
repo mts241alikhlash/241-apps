@@ -13927,7 +13927,9 @@
         "properties": {
           "sessionId": {
             "type": "string",
-            "format": "uuid"
+            "nullable": true,
+            "format": "uuid",
+            "description": "Null when the student has not sat this exam or its makeups"
           },
           "studentId": {
             "type": "string",
@@ -13946,6 +13948,7 @@
             "nullable": true
           },
           "status": {
+            "nullable": true,
             "enum": [
               "IN_PROGRESS",
               "SUBMITTED",
