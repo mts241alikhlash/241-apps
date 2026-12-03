@@ -1,0 +1,254 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('../brand/fonts/DMSans-var.woff2') format('woff2');
+  font-weight: 100 1000;
+  font-style: normal;
+  font-display: block;
+}
+
+@page {
+  size: 120mm 213mm;
+  margin: 15mm 9mm 13mm;
+  @top-left {
+    content: '';
+    width: 30mm;
+    height: 8mm;
+    background: url('../brand/logo-name.png') no-repeat left bottom;
+    background-size: contain;
+    border-bottom: 0.8pt solid #a99d69;
+  }
+  @top-right {
+    content: 'Manual Penilaian';
+    font: 7pt 'DM Sans';
+    color: #6a7282;
+    text-align: right;
+    vertical-align: bottom;
+    padding-bottom: 1.6mm;
+    border-bottom: 0.8pt solid #a99d69;
+  }
+  @bottom-left {
+    content: 'MTs Persis 241 Al-Ikhlash · 2026/2027';
+    font: 6.5pt 'DM Sans';
+    color: #9aa1ac;
+    vertical-align: top;
+    padding-top: 2.5mm;
+  }
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font: 6.5pt 'DM Sans';
+    color: #9aa1ac;
+    vertical-align: top;
+    padding-top: 2.5mm;
+  }
+}
+@page :first {
+  margin: 0;
+  @top-left {
+    content: none;
+    border: none;
+  }
+  @top-right {
+    content: none;
+    border: none;
+  }
+  @bottom-left {
+    content: none;
+  }
+  @bottom-right {
+    content: none;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  font-family: 'DM Sans', 'Noto Sans', sans-serif;
+  font-size: 11pt;
+  line-height: 1.5;
+  color: #030712;
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  color: #1d3d76;
+  line-height: 1.25;
+  break-after: avoid;
+}
+h2 {
+  font-size: 14pt;
+  margin: 0 0 5pt;
+  padding-bottom: 3pt;
+  border-bottom: 1.2pt solid #a99d69;
+}
+h3 {
+  font-size: 12pt;
+  margin: 12pt 0 4pt;
+}
+p {
+  margin: 0 0 6pt;
+}
+ul,
+ol {
+  margin: 0 0 7pt;
+  padding-left: 14pt;
+}
+li {
+  margin-bottom: 3pt;
+}
+strong {
+  font-weight: 650;
+}
+.ui {
+  font-weight: 650;
+  color: #1d3d76;
+}
+
+.cover {
+  height: 213mm;
+  width: 120mm;
+  background: #1d3d76;
+  color: #f9fafb;
+  display: flex;
+  flex-direction: column;
+  break-after: page;
+  overflow: hidden;
+}
+.cover-band {
+  background: #fff;
+  padding: 7mm 9mm 6mm;
+}
+.cover-band img {
+  width: 46mm;
+  display: block;
+}
+.cover-kicker {
+  margin: 14mm 9mm 0;
+  font-size: 8pt;
+  letter-spacing: 2.4pt;
+  text-transform: uppercase;
+  color: #c9be8c;
+}
+.cover h1 {
+  font-size: 25pt;
+  line-height: 1.12;
+  font-weight: 700;
+  color: #fff;
+  margin: 4mm 9mm 0;
+}
+.cover-rule {
+  width: 22mm;
+  height: 2pt;
+  background: #a99d69;
+  margin: 7mm 9mm 0;
+}
+.cover-for {
+  margin: 7mm 9mm 0;
+  font-size: 10.5pt;
+  color: #d7deec;
+  line-height: 1.6;
+}
+.cover-for b {
+  color: #fff;
+  font-weight: 600;
+}
+.cover-meta {
+  margin: auto 9mm 0;
+  padding: 5mm 0 8mm;
+  border-top: 0.5pt solid rgba(255, 255, 255, 0.22);
+  font-size: 8pt;
+  color: #b9c3d6;
+  line-height: 1.55;
+}
+.cover-meta b {
+  display: block;
+  color: #fff;
+  font-weight: 600;
+  font-size: 9pt;
+}
+
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding-left: 0;
+  margin: 6pt 0 0;
+}
+.steps > li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 22pt;
+  margin-bottom: 11pt;
+}
+.steps > li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16pt;
+  height: 16pt;
+  border-radius: 50%;
+  background: #1d3d76;
+  color: #fff;
+  font-size: 9pt;
+  font-weight: 700;
+  text-align: center;
+  line-height: 16pt;
+}
+
+figure {
+  margin: 5pt 0 4pt;
+  break-inside: avoid;
+  text-align: center;
+}
+figure img {
+  max-width: 100%;
+  max-height: 92mm;
+  border: 0.5pt solid #d6dae1;
+  border-radius: 3pt;
+}
+figure.small img {
+  max-width: 78%;
+}
+figcaption {
+  font-size: 8.5pt;
+  color: #6a7282;
+  margin-top: 2pt;
+}
+
+.note,
+.warn {
+  border-left: 3pt solid #1d3d76;
+  background: #f4f6fa;
+  padding: 6pt 8pt;
+  margin: 7pt 0;
+  font-size: 10pt;
+  border-radius: 0 3pt 3pt 0;
+  break-inside: avoid;
+}
+.warn {
+  border-left-color: #a92321;
+  background: #fdf6f6;
+}
+.note strong {
+  color: #1d3d76;
+}
+.warn strong {
+  color: #a92321;
+}
+
+.trouble {
+  margin-top: 14pt;
+}
+.trouble dl {
+  margin: 6pt 0 0;
+}
+.trouble dt {
+  font-weight: 650;
+  color: #1d3d76;
+  margin-top: 8pt;
+  break-after: avoid;
+}
+.trouble dd {
+  margin: 2pt 0 0;
+}

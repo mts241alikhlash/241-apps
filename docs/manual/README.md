@@ -61,3 +61,36 @@ selama audionya.
 Butuh `google-chrome`, `ffmpeg`, `ffprobe`, dan `edge-tts` (`pip install --user edge-tts`).
 Narasi disimpan di `video-build/voice-NN.mp3`; setelah ada, render ulang tidak perlu jaringan.
 Teks narasi dan slide ada di daftar `SCENES` dalam `video.py`.
+
+## Manual Penilaian
+
+`penilaian/` berisi 12 manual aplikasi Penilaian untuk guru mata pelajaran, wali kelas,
+pembina ekstrakurikuler, dan guru kokurikuler. Satu proses per manual, satu HTML per manual,
+gaya bersama di `penilaian/manual.css`. Halaman 120 x 213 mm agar nyaman dibaca di ponsel.
+
+| Manual               | Untuk                           | Video |
+| -------------------- | ------------------------------- | ----- |
+| `daftar-tugas`       | Guru mata pelajaran             |       |
+| `input-nilai`        | Guru mata pelajaran             | ya    |
+| `impor-ekspor-nilai` | Guru mata pelajaran             |       |
+| `nilai-ujian`        | Guru mata pelajaran             |       |
+| `bobot-penilaian`    | Guru mata pelajaran             |       |
+| `nilai-akhir`        | Guru mata pelajaran             | ya    |
+| `input-kehadiran`    | Guru mata pelajaran, wali kelas |       |
+| `nilai-ekskul`       | Pembina ekstrakurikuler         |       |
+| `kokurikuler`        | Guru kokurikuler                |       |
+| `rapor-kelas`        | Wali kelas                      | ya    |
+| `leger`              | Wali kelas                      |       |
+| `cetak-rapor`        | Wali kelas                      | ya    |
+
+```bash
+python3 docs/manual/penilaian/build.py [slug ...]    # PDF, Chrome headless
+python3 docs/manual/penilaian/video.py [slug ...]    # MP4, adegan di penilaian/scenes.py
+```
+
+Gambar di `penilaian/img/<slug>/` diambil dari stack lokal (`node dev.mjs account assessment`)
+dengan `penilaian/capture.py <slug> [file ...]`; daftar layar dan langkahnya ada di
+`penilaian/shots.py`. Database lokal adalah salinan produksi, jadi `capture.py` mengganti nama,
+NIS, NISN, NIP, NUPTK, NIK, e-mail, telepon, alamat, nama orang tua, tanggal lahir, sekolah asal,
+dan catatan bebas di setiap respons API sebelum halaman tampil, lalu menolak memotret bila nilai
+asli masih terlihat. Teks bebas lain tidak dikenali otomatis: periksa setiap gambar sebelum commit.

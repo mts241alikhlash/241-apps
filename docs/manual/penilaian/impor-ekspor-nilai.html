@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Manual Penilaian: Impor dan Ekspor Nilai</title>
+    <link
+      rel="stylesheet"
+      href="manual.css"
+    />
+  </head>
+  <body>
+    <section class="cover">
+      <div class="cover-band">
+        <img
+          src="../brand/logo-name.png"
+          alt="MTs Persis 241 Al-Ikhlash"
+        />
+      </div>
+      <p class="cover-kicker">Manual Penilaian</p>
+      <h1>Impor dan Ekspor Nilai</h1>
+      <div class="cover-rule"></div>
+      <p class="cover-for">
+        Untuk <b>guru mata pelajaran</b>.<br />Dipakai saat nilai sudah direkap
+        di Excel, atau saat mengisi template RDM.
+      </p>
+      <div class="cover-meta">
+        <b>Aplikasi Penilaian</b>Masuk lewat 241 Akun · Tahun ajaran 2026/2027
+      </div>
+    </section>
+
+    <h2>Ringkasan</h2>
+    <p>
+      Halaman Impor/Ekspor Nilai punya tiga tab. Impor Nilai memasukkan nilai
+      harian dari file Excel. Ekspor Nilai mengunduh nilai yang sudah tersimpan.
+      Isi Template RDM mengisi file template dari RDM dengan nilai di aplikasi.
+    </p>
+    <h3>Sebelum mulai</h3>
+    <ul>
+      <li>Tugasnya sudah dibuat di Daftar Tugas.</li>
+      <li>
+        Untuk impor: pakai file dari tombol Unduh Template, bukan file buatan
+        sendiri.
+      </li>
+      <li>Untuk RDM: unduh dulu template .xlsx dari RDM.</li>
+    </ul>
+
+    <h2>Langkah</h2>
+    <ol class="steps">
+      <li>
+        Masuk di <span class="ui">241 Akun</span>, pilih aplikasi
+        <span class="ui">Penilaian</span>, lalu buka
+        <span class="ui">Penilaian Harian › Impor/Ekspor Nilai</span>. Pilih
+        <span class="ui">Tingkat</span>, <span class="ui">Kelas</span>, dan
+        <span class="ui">Mata Pelajaran</span>. Tahun ajaran dan semester sudah
+        terisi semester aktif. Bila Anda hanya mengajar satu kelas di tingkat
+        itu, kolom Kelas terisi sendiri.
+        <figure>
+          <img
+            src="img/impor-ekspor-nilai/01-impor.png"
+            alt="Tab Impor Nilai."
+          />
+          <figcaption>Tab Impor Nilai.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <strong>Impor.</strong> Tekan <span class="ui">Unduh Template</span>.
+        File berisi daftar siswa dan satu kolom per tugas. Isi nilainya di
+        Excel, simpan, lalu tarik file ke kotak unggah dan tekan
+        <span class="ui">Mulai Impor</span>.
+      </li>
+      <li>
+        <strong>Ekspor.</strong> Buka tab
+        <span class="ui">Ekspor Nilai</span> untuk mengunduh nilai harian kelas
+        ini sebagai .xlsx.
+        <figure>
+          <img
+            src="img/impor-ekspor-nilai/02-ekspor.png"
+            alt="Tab Ekspor Nilai."
+          />
+          <figcaption>Tab Ekspor Nilai.</figcaption>
+        </figure>
+      </li>
+      <li>
+        <strong>Template RDM.</strong> Buka tab
+        <span class="ui">Isi Template RDM</span>, unggah template dari RDM,
+        pilih penilaian yang dikirim, lalu tekan
+        <span class="ui">Isi Template</span>. Unggah file hasilnya kembali ke
+        RDM.
+        <figure>
+          <img
+            src="img/impor-ekspor-nilai/03-rdm.png"
+            alt="Tab Isi Template RDM."
+          />
+          <figcaption>Tab Isi Template RDM.</figcaption>
+        </figure>
+      </li>
+    </ol>
+    <div class="warn">
+      <strong>Nilai di file menimpa nilai yang sudah tersimpan.</strong>
+      Kosongkan sel untuk siswa yang nilainya tidak ingin diubah.
+    </div>
+    <section class="trouble">
+      <h2>Jika ada kendala</h2>
+      <dl>
+        <dt>Kelas atau mata pelajaran yang saya ajar tidak ada di pilihan.</dt>
+        <dd>
+          Pilihan diambil dari jadwal mengajar semester aktif. Minta bagian
+          kurikulum memeriksa jadwal mengajar Anda di aplikasi Akademik.
+        </dd>
+        <dt>Muncul "Tidak ada sheet berisi nilai yang dapat diimpor".</dt>
+        <dd>
+          File bukan dari Unduh Template, atau nama sheet dan kolomnya diubah.
+          Unduh template baru dan salin nilainya ke sana.
+        </dd>
+        <dt>Ada siswa yang tidak cocok setelah impor.</dt>
+        <dd>
+          Jangan mengubah kolom nama dan NIS di template. Siswa yang pindah
+          kelas tidak ikut diimpor.
+        </dd>
+        <dt>Upload SAS di RDM gagal.</dt>
+        <dd>
+          RDM hanya menerima upload SAS sekali per kelas dan mapel. Pastikan
+          nilai sudah final sebelum mengunggah.
+        </dd>
+      </dl>
+    </section>
+  </body>
+</html>
