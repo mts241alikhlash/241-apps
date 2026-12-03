@@ -1,5 +1,12 @@
 # @mts241alikhlash/reference-data
 
+## 0.1.15
+
+### Patch Changes
+
+- Updated dependencies [51394c9]
+  - @mts241alikhlash/ui@0.6.1
+
 ## 0.1.14
 
 ### Patch Changes

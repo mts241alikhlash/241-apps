@@ -1,5 +1,15 @@
 # portal-web
 
+## 0.1.17
+
+### Patch Changes
+
+- 51394c9: Fix findings from the assessment-web walkthrough. The student enrollment list returns each student's NIS, so Input Presensi shows it instead of "-". Final scores keep Nilai Akhir and Predikat pinned beside Ketuntasan on laptop widths. A table toolbar wraps the search box to its own line when the filters fill the row. Assessment filters and the homeroom student picker no longer clear when the selected option is picked again (`AppCombobox` gains `clearable`, on by default). Grades in Input Presensi sort by level, Legger shows decimals with a comma, the extracurricular page asks for an extracurricular before saying it has no members, attendance pages are titled Presensi like the menu, the weights page counts "mata pelajaran", "tingkat" and "kelas", the sidebar toggle reads "Ciutkan menu"/"Lebarkan menu", and the dashboard no longer repeats a class code as its name.
+- Updated dependencies [51394c9]
+  - @mts241alikhlash/ui@0.6.1
+  - @mts241alikhlash/platform@0.3.1
+  - @mts241alikhlash/reference-data@0.1.15
+
 ## 0.1.16
 
 ### Patch Changes
