@@ -1,4 +1,7 @@
+// @vitest-environment happy-dom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { flushPromises, mount } from '@vue/test-utils'
+import { defineComponent } from 'vue'
 import { createPinia, setActivePinia } from 'pinia'
 import { useExamBankStore } from '@/features/exam-bank/stores/examBankStore'
 import { usePackageCreate } from './usePackageCreate'
@@ -21,6 +24,19 @@ function seed(pairs: ReturnType<typeof pair>[], all = false) {
   store.scope = { all, employeeId: 'e1', pairs }
 }
 
+function setup() {
+  let form!: ReturnType<typeof usePackageCreate>
+  mount(
+    defineComponent({
+      setup() {
+        form = usePackageCreate()
+        return () => null
+      },
+    }),
+  )
+  return form
+}
+
 describe('usePackageCreate', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
@@ -29,57 +45,57 @@ describe('usePackageCreate', () => {
 
   it('names what is missing only after the first attempt', async () => {
     seed([pair('math', 'g7'), pair('math', 'g8'), pair('ipa', 'g8')])
-    const form = usePackageCreate()
+    const form = setup()
 
-    expect(form.errors.value.title).toBeNull()
+    expect(form.errors.value.title).toBeUndefined()
 
     await form.submit()
     expect(form.errors.value.title).toBe('Judul wajib diisi.')
-
-    form.title.value = 'UAS'
-    await form.submit()
     expect(form.errors.value.subjectId).toBe('Mata pelajaran wajib dipilih.')
-    expect(form.errors.value.title).toBeNull()
-
-    form.subjectId.value = 'math'
-    await form.submit()
     expect(form.errors.value.gradeId).toBe('Tingkat wajib dipilih.')
+    expect(create).not.toHaveBeenCalled()
+  })
 
-    create.mockResolvedValue({ success: true, data: { id: 'p1' } })
-    form.gradeId.value = 'g7'
-    await form.submit()
-    expect(form.errors.value.gradeId).toBeNull()
+  it('refuses a title longer than the server allows', async () => {
+    seed([pair('math', 'g7')])
+    const form = setup()
+    form.setFieldValue('title', 'a'.repeat(201))
+
+    expect(await form.submit()).toBeUndefined()
+    expect(form.errors.value.title).toBe('Judul maksimal 200 karakter.')
   })
 
   it('preselects the only subject and grade a teacher has', () => {
     seed([pair('math', 'g7')])
-    const form = usePackageCreate()
+    const form = setup()
 
-    expect(form.subjectId.value).toBe('math')
-    expect(form.gradeId.value).toBe('g7')
+    expect(form.values.subjectId).toBe('math')
+    expect(form.values.gradeId).toBe('g7')
   })
 
-  it('limits the grades to the chosen subject and clears one that no longer fits', () => {
+  it('limits the grades to the chosen subject and clears one that no longer fits', async () => {
     seed([pair('math', 'g7'), pair('math', 'g8'), pair('ipa', 'g8')])
-    const form = usePackageCreate()
+    const form = setup()
 
-    form.subjectId.value = 'math'
+    form.setFieldValue('subjectId', 'math')
+    await flushPromises()
     expect(form.gradeOptions.value.map((option) => option.id)).toEqual([
       'g7',
       'g8',
     ])
-    form.gradeId.value = 'g7'
-    form.subjectId.value = 'ipa'
+    form.setFieldValue('gradeId', 'g7')
+    form.setFieldValue('subjectId', 'ipa')
+    await flushPromises()
 
     expect(form.gradeOptions.value.map((option) => option.id)).toEqual(['g8'])
-    expect(form.gradeId.value).toBe('g8')
+    expect(form.values.gradeId).toBe('g8')
   })
 
   it('creates the package and returns its id', async () => {
     seed([pair('math', 'g7')])
     create.mockResolvedValue({ success: true, data: { id: 'p9' } })
-    const form = usePackageCreate()
-    form.title.value = '  UAS Matematika '
+    const form = setup()
+    form.setFieldValue('title', '  UAS Matematika ')
 
     expect(await form.submit()).toBe('p9')
     expect(create).toHaveBeenCalledWith({
@@ -95,19 +111,11 @@ describe('usePackageCreate', () => {
       success: false,
       error: 'Mapel bukan ampuan Anda',
     })
-    const form = usePackageCreate()
-    form.title.value = 'UAS'
+    const form = setup()
+    form.setFieldValue('title', 'UAS')
 
     expect(await form.submit()).toBeNull()
     expect(form.error.value).toBe('Mapel bukan ampuan Anda')
     expect(form.saving.value).toBe(false)
-  })
-
-  it('does not call the server while something is missing', async () => {
-    seed([pair('math', 'g7')])
-    const form = usePackageCreate()
-
-    expect(await form.submit()).toBeNull()
-    expect(create).not.toHaveBeenCalled()
   })
 })

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import {
@@ -134,7 +134,7 @@ const formSchema = toTypedSchema(
       packageId: z.string().optional(),
       deliveryMode: z.string(),
       offlineKind: z.string().optional(),
-      maxScore: z.number({ invalid_type_error: MAX_SCORE_MESSAGE }).optional(),
+      maxScore: z.number({ error: MAX_SCORE_MESSAGE }).optional(),
       autoStatus: z.boolean(),
       subjectId: z.string().min(1, 'Mata pelajaran wajib dipilih'),
       type: z.string().min(1, 'Jenis wajib dipilih'),
@@ -146,7 +146,7 @@ const formSchema = toTypedSchema(
       endDate: z.string().min(1, 'Tanggal selesai wajib diisi'),
       endTime: z.string().min(1, 'Jam selesai wajib diisi'),
       durationMinutes: z
-        .number({ invalid_type_error: 'Durasi minimal 1 menit' })
+        .number({ error: 'Durasi minimal 1 menit' })
         .int('Durasi minimal 1 menit')
         .min(1, 'Durasi minimal 1 menit')
         .max(1440, 'Durasi maksimal 1440 menit'),

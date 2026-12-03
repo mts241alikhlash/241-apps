@@ -1,4 +1,4 @@
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
 
 export const profileFormSchema = toTypedSchema(
@@ -9,7 +9,7 @@ export const profileFormSchema = toTypedSchema(
       .max(100, 'Nama tidak boleh lebih dari 100 karakter.'),
     nik: z.string().length(16, 'NIK harus tepat 16 digit'),
     gender: z.enum(['MALE', 'FEMALE'], {
-      required_error: 'Jenis kelamin wajib dipilih',
+      error: 'Jenis kelamin wajib dipilih',
     }),
     birthPlace: z
       .string()

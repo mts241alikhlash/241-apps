@@ -286,6 +286,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
           'schedules.read',
           'teaching-assignments.read',
           'report-cards.read',
+          'report-cards.create',
           'students.read',
           'subjects.read',
           'semesters.read',
@@ -321,6 +322,7 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       {
         codes: [
           'report-cards.read',
+          'report-cards.create',
           'report-cards.publish',
           'student-scores.read',
           'assessment-items.read',

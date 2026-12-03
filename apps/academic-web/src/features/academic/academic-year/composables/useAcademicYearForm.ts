@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { academicYearService } from '../services/academicYearService'
@@ -25,7 +25,7 @@ export function useAcademicYearForm(options?: {
         .min(1, 'Nama tahun ajaran wajib diisi.')
         .min(3, 'Nama tahun ajaran minimal 3 karakter.'),
       startYear: z
-        .number({ invalid_type_error: 'Tahun dimulai wajib diisi.' })
+        .number({ error: 'Tahun dimulai wajib diisi.' })
         .int('Tahun dimulai harus berupa bilangan bulat.')
         .min(1900, 'Tahun dimulai tidak boleh kurang dari 1900.')
         .max(2999, 'Tahun dimulai tidak boleh lebih dari 2999.'),

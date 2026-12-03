@@ -19,6 +19,11 @@ overrides:
   'fast-uri': '^3.1.8'
   'vue-tsc': '3.3.11'
   '@vue/language-core': '3.3.11'
+  'cross-spawn@7': '^7.1.0'
+  'terser@5': '^5.51.3'
+  'effect@3': '^3.22.1'
+  'glob@13': '^14.0.6'
+  'minimatch@10': '^11.0.8'
 
 catalog:
   '@aws-sdk/client-s3': '^3.1115.0'
@@ -69,7 +74,6 @@ catalog:
   '@types/supertest': '^7.2.1'
   '@unovis/ts': '^1.7.0'
   '@unovis/vue': '^1.7.0'
-  '@vee-validate/zod': '^4.15.1'
   '@vitejs/plugin-vue': '^6.0.8'
   '@vue/test-utils': '^2.5.1'
   '@vue/tsconfig': '^0.9.1'
@@ -129,7 +133,7 @@ catalog:
   'vue-router': '^5.1.0'
   'vue-sonner': '^2.0.9'
   'vue-tsc': '^3.3.10'
-  'zod': '^3.25.76'
+  'zod': '^4.6.7'
 
 allowBuilds:
   'esbuild': true

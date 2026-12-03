@@ -119,17 +119,19 @@ describe('SebSettingsView', () => {
     await wrapper.get('[data-test="seb-name"]').setValue('Ujian Akhir')
     await wrapper.get('[data-test="seb-key"]').setValue('k'.repeat(64))
     const file = new File(['x'], 'ujian.seb')
-    const input = wrapper.get('[data-test="seb-file"]')
+    const input = wrapper.get('[data-test="seb-file"] input')
     Object.defineProperty(input.element, 'files', { value: [file] })
     await input.trigger('change')
     await wrapper.get('[data-test="seb-submit"]').trigger('click')
     await flushPromises()
 
-    expect(create).toHaveBeenCalledWith({
-      name: 'Ujian Akhir',
-      configKey: 'k'.repeat(64),
-      file,
-    })
+    await vi.waitFor(() =>
+      expect(create).toHaveBeenCalledWith({
+        name: 'Ujian Akhir',
+        configKey: 'k'.repeat(64),
+        file,
+      }),
+    )
     wrapper.unmount()
   })
 
@@ -146,10 +148,12 @@ describe('SebSettingsView', () => {
     await wrapper.get('[data-test="seb-generate-submit"]').trigger('click')
     await flushPromises()
 
-    expect(generate).toHaveBeenCalledWith({
-      name: 'Ujian Web',
-      quitPassword: 'rahasia123',
-    })
+    await vi.waitFor(() =>
+      expect(generate).toHaveBeenCalledWith({
+        name: 'Ujian Web',
+        quitPassword: 'rahasia123',
+      }),
+    )
     expect(wrapper.text()).toContain('Ujian Web')
     wrapper.unmount()
   })
@@ -164,7 +168,27 @@ describe('SebSettingsView', () => {
     await wrapper.get('[data-test="seb-generate-submit"]').trigger('click')
     await flushPromises()
 
-    expect(generate).toHaveBeenCalledWith({ name: 'Ujian Web' })
+    await vi.waitFor(() =>
+      expect(generate).toHaveBeenCalledWith({ name: 'Ujian Web' }),
+    )
+    wrapper.unmount()
+  })
+
+  it('refuses a quit password shorter than six characters', async () => {
+    const wrapper = mount(SebSettingsView, { global: { stubs } })
+    await flushPromises()
+
+    await wrapper.get('[data-test="seb-generate"]').trigger('click')
+    await wrapper.get('[data-test="seb-generate-name"]').setValue('Ujian Web')
+    await wrapper.get('[data-test="seb-generate-password"]').setValue('abc')
+    await wrapper.get('[data-test="seb-generate-submit"]').trigger('click')
+
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain(
+        'Sandi keluar 6–100 karakter, atau kosongkan.',
+      ),
+    )
+    expect(generate).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 

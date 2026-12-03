@@ -36,7 +36,6 @@
     "@tiptap/starter-kit": "catalog:",
     "@tiptap/vue-3": "catalog:",
     "@unovis/ts": "catalog:",
-    "@vee-validate/zod": "catalog:",
     "axios": "catalog:",
     "pinia": "catalog:",
     "tailwindcss": "catalog:",

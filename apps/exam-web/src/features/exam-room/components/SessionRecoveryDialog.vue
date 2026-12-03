@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -79,7 +79,7 @@ const schema = computed(() =>
       minutes:
         props.action === 'extend-time'
           ? z
-              .number({ invalid_type_error: 'Tambahan menit wajib diisi' })
+              .number({ error: 'Tambahan menit wajib diisi' })
               .int('Tambahan menit harus bilangan bulat')
               .min(1, 'Tambahan menit minimal 1')
               .max(

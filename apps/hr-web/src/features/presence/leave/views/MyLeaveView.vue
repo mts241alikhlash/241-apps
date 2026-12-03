@@ -16,7 +16,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { Label } from '@mts241alikhlash/ui/label'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
 import {
   Select,
   SelectContent,
@@ -26,8 +30,9 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { Plus } from '@lucide/vue'
-import { computed, onMounted, ref } from 'vue'
-import { toast } from 'vue-sonner'
+import { computed, onMounted, ref, watch } from 'vue'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { createMyLeaveColumns } from '../components/myLeaveColumns'
 import {
   balances,
@@ -38,10 +43,31 @@ import {
 } from '../services/leaveService'
 
 const open = ref(false)
-const leaveTypeId = ref('')
-const startDate = ref('')
-const endDate = ref('')
-const reason = ref('')
+
+const { handleSubmit, resetForm, values, isSubmitting } = useForm({
+  validationSchema: toTypedSchema(
+    z
+      .object({
+        leaveTypeId: z.string().min(1, 'Pilih jenis izin / cuti.'),
+        startDate: z.string().min(1, 'Tanggal mulai wajib diisi.'),
+        endDate: z.string().min(1, 'Tanggal selesai wajib diisi.'),
+        reason: z
+          .string()
+          .trim()
+          .min(3, 'Alasan minimal 3 karakter.')
+          .max(1000, 'Alasan maksimal 1000 karakter.'),
+      })
+      .refine((form) => form.endDate >= form.startDate, {
+        message: 'Tanggal selesai tidak boleh sebelum tanggal mulai.',
+        path: ['endDate'],
+      }),
+  ),
+  initialValues: { leaveTypeId: '', startDate: '', endDate: '', reason: '' },
+})
+
+watch(open, (isOpen) => {
+  if (!isOpen) resetForm()
+})
 
 const tableColumns = createMyLeaveColumns((id: string) => {
   void leaveService.withdraw(id)
@@ -52,33 +78,13 @@ const employeeTypes = computed(() =>
 )
 
 const selectedType = computed(() =>
-  types.value.find((t) => t.id === leaveTypeId.value),
+  types.value.find((t) => t.id === values.leaveTypeId),
 )
 
-async function submit() {
-  if (
-    !leaveTypeId.value ||
-    !startDate.value ||
-    !endDate.value ||
-    !reason.value
-  ) {
-    toast.error('Lengkapi semua isian.')
-    return
-  }
-  const submitted = await leaveService.submit({
-    leaveTypeId: leaveTypeId.value,
-    startDate: startDate.value,
-    endDate: endDate.value,
-    reason: reason.value,
-  })
-  if (submitted) {
-    open.value = false
-    leaveTypeId.value = ''
-    startDate.value = ''
-    endDate.value = ''
-    reason.value = ''
-  }
-}
+const submit = handleSubmit(async (form) => {
+  const submitted = await leaveService.submit(form)
+  if (submitted) open.value = false
+})
 
 onMounted(() => {
   void leaveService.fetchTypes()
@@ -165,58 +171,99 @@ onMounted(() => {
               <DialogDescription />
             </DialogHeader>
 
-            <DialogBody class="space-y-4">
-              <div class="space-y-1">
-                <Label for="leave-type">
-                  Jenis <span class="text-destructive">*</span>
-                </Label>
-                <Select v-model="leaveTypeId">
-                  <SelectTrigger
-                    id="leave-type"
-                    class="w-full"
-                  >
-                    <SelectValue placeholder="Pilih jenis izin / cuti…" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      v-for="type in employeeTypes"
-                      :key="type.id"
-                      :value="type.id"
-                    >
-                      {{ type.name }}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-                <p
-                  v-if="selectedType?.requiresDocument"
-                  class="pt-1 text-xs font-medium text-warning"
+            <DialogBody>
+              <form
+                id="leave-request-form"
+                class="space-y-4"
+                @submit.prevent="submit"
+              >
+                <FloatingField
+                  v-slot="{ value, handleChange }"
+                  name="leaveTypeId"
+                  label="Jenis"
+                  required
                 >
-                  Jenis ini memerlukan surat pendukung.
-                </p>
-              </div>
+                  <div>
+                    <Select
+                      :model-value="value"
+                      @update:model-value="handleChange"
+                    >
+                      <FormControl>
+                        <SelectTrigger class="w-full">
+                          <SelectValue placeholder="Pilih jenis izin / cuti…" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        <SelectItem
+                          v-for="type in employeeTypes"
+                          :key="type.id"
+                          :value="type.id"
+                        >
+                          {{ type.name }}
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p
+                      v-if="selectedType?.requiresDocument"
+                      class="pt-1 text-xs font-medium text-warning"
+                    >
+                      Jenis ini memerlukan surat pendukung.
+                    </p>
+                  </div>
+                </FloatingField>
 
-              <div class="grid grid-cols-2 gap-3">
-                <div class="space-y-1">
-                  <Label>Mulai <span class="text-destructive">*</span></Label>
-                  <DatePicker v-model="startDate" />
+                <div class="grid grid-cols-2 gap-4">
+                  <FloatingField
+                    v-slot="{ value, handleChange }"
+                    name="startDate"
+                    label="Mulai"
+                    required
+                  >
+                    <div class="content-start">
+                      <FormControl>
+                        <DatePicker
+                          :model-value="value ?? ''"
+                          allow-future-dates
+                          @update:model-value="handleChange"
+                        />
+                      </FormControl>
+                    </div>
+                  </FloatingField>
+                  <FloatingField
+                    v-slot="{ value, handleChange }"
+                    name="endDate"
+                    label="Sampai"
+                    required
+                  >
+                    <div class="content-start">
+                      <FormControl>
+                        <DatePicker
+                          :model-value="value ?? ''"
+                          allow-future-dates
+                          @update:model-value="handleChange"
+                        />
+                      </FormControl>
+                    </div>
+                  </FloatingField>
                 </div>
-                <div class="space-y-1">
-                  <Label>Sampai <span class="text-destructive">*</span></Label>
-                  <DatePicker v-model="endDate" />
-                </div>
-              </div>
 
-              <div class="space-y-1">
-                <Label for="leave-reason">
-                  Alasan <span class="text-destructive">*</span>
-                </Label>
-                <Textarea
-                  id="leave-reason"
-                  v-model="reason"
-                  placeholder="Tuliskan alasan pengajuan..."
-                  rows="3"
-                />
-              </div>
+                <FloatingField
+                  v-slot="{ componentField }"
+                  name="reason"
+                  label="Alasan"
+                  required
+                >
+                  <div class="content-start">
+                    <FormControl>
+                      <Textarea
+                        v-bind="componentField"
+                        rows="3"
+                        class="resize-none"
+                      />
+                    </FormControl>
+                  </div>
+                </FloatingField>
+              </form>
             </DialogBody>
 
             <DialogFooter standard>
@@ -226,7 +273,13 @@ onMounted(() => {
               >
                 Batal
               </Button>
-              <Button @click="submit">Kirim</Button>
+              <Button
+                type="submit"
+                form="leave-request-form"
+                :disabled="isSubmitting"
+              >
+                Kirim
+              </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>

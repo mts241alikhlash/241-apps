@@ -24,3 +24,18 @@ it('connects the password label and validation state to the textbox', async () =
   await vi.waitFor(() => expect(input.attributes('aria-invalid')).toBe('true'))
   wrapper.unmount()
 })
+
+it('leaves Google out when asked to', () => {
+  const wrapper = mount(LoginForm, {
+    props: { google: false },
+    global: {
+      plugins: [
+        createPinia(),
+        createRouter({ history: createMemoryHistory(), routes: [] }),
+      ],
+    },
+  })
+  expect(wrapper.text()).not.toContain('Google')
+  expect(wrapper.text()).not.toContain('atau')
+  wrapper.unmount()
+})

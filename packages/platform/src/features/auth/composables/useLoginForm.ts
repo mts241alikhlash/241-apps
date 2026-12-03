@@ -1,12 +1,17 @@
 import { ref } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { useRouter } from 'vue-router'
 import { useAuthLogin } from './useAuthLogin'
 import { authConfig } from '../config'
 
-export function useLoginForm() {
+export type LoginSubmit = (credentials: {
+  identifier: string
+  password: string
+}) => Promise<void>
+
+export function useLoginForm(submit?: LoginSubmit) {
   const router = useRouter()
   const { loginUser } = useAuthLogin()
 
@@ -35,11 +40,16 @@ export function useLoginForm() {
     errorMessage.value = null
 
     try {
-      await loginUser({
+      const credentials = {
         identifier: values.identifier.trim(),
         password: values.password,
-      })
-      await router.push(authConfig.value.homeRoute)
+      }
+      if (submit) {
+        await submit(credentials)
+      } else {
+        await loginUser(credentials)
+        await router.push(authConfig.value.homeRoute)
+      }
     } catch (error) {
       errorMessage.value =
         error instanceof Error

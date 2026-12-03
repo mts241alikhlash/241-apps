@@ -63,17 +63,17 @@ function go(step: number) {
         :class="index === current ? 'opacity-100' : 'opacity-0'"
       />
       <div
-        class="absolute inset-0 bg-linear-to-t from-black/20 via-transparent to-transparent"
+        class="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent"
       />
 
       <div
-        class="absolute bottom-4 left-4 w-max max-w-[calc(100%-6rem)] rounded-2xl border border-(--hero-bg)/10 bg-(--hero-bg)/5 p-3 text-white backdrop-blur-sm"
+        class="absolute bottom-4 left-4 w-max max-w-[calc(100%-6rem)] rounded-2xl border border-white/15 bg-black/40 p-3 text-white backdrop-blur-md"
         aria-live="polite"
       >
-        <p class="text-xs font-medium text-white/80">
+        <p class="text-sm font-medium text-white">
           {{ slides[current].title }}
         </p>
-        <p class="mt-0.5 text-xs text-white/60">
+        <p class="mt-0.5 text-xs text-white/85">
           {{ slides[current].caption }}
         </p>
       </div>
@@ -83,7 +83,7 @@ function go(step: number) {
       <button
         type="button"
         aria-label="Foto sebelumnya"
-        class="relative z-10 flex size-10 items-center justify-center rounded-full bg-card text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        class="relative z-10 flex size-10 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         @click="go(-1)"
       >
         <ArrowLeft class="size-4" />
@@ -94,7 +94,7 @@ function go(step: number) {
       <button
         type="button"
         aria-label="Foto berikutnya"
-        class="relative z-10 flex size-10 items-center justify-center rounded-full bg-card text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+        class="relative z-10 flex size-10 items-center justify-center rounded-full bg-muted text-foreground transition-colors hover:bg-border focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         @click="go(1)"
       >
         <ArrowRight class="size-4" />
@@ -105,7 +105,7 @@ function go(step: number) {
 
 <style scoped>
 .hero {
-  --hero-bg: color-mix(in oklab, var(--muted) 50%, var(--background));
+  --hero-bg: var(--card);
   background: var(--hero-bg);
 }
 

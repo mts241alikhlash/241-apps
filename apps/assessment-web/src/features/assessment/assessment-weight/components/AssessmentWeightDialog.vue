@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
@@ -50,7 +50,7 @@ const {
 } = useAssessmentWeights()
 
 const weightRule = z
-  .number({ invalid_type_error: 'Bobot harus berupa angka.' })
+  .number({ error: 'Bobot harus berupa angka.' })
   .min(0, 'Bobot minimal 0%.')
   .max(100, 'Bobot maksimal 100%.')
 

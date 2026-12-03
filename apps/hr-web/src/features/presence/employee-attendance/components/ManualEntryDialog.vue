@@ -12,7 +12,11 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
 import {
   Select,
   SelectContent,
@@ -22,10 +26,11 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { employeeAttendanceService } from '../services/employeeAttendanceService'
 import { useEmployeeAttendanceStore } from '../stores/employeeAttendanceStore'
-import { DAY_STATUS_LABEL } from '../types'
+import { DAY_STATUS_LABEL, DAY_STATUSES } from '../types'
 import type { PresenceDayStatus } from '../types'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
@@ -33,16 +38,33 @@ const open = defineModel<boolean>('open', { required: true })
 
 const store = useEmployeeAttendanceStore()
 
-const userId = ref('')
-const selectedDate = ref('')
-const status = ref<PresenceDayStatus>('PRESENT')
-const checkInAt = ref('')
-const checkOutAt = ref('')
-const note = ref('')
-const reason = ref('')
-
 const loadingEmployees = ref(false)
 const employeeOptions = ref<{ label: string; value: string }[]>([])
+
+const { handleSubmit, resetForm, setFieldValue } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      userId: z.string().min(1, 'Pilih pegawai.'),
+      date: z.string().min(1, 'Tanggal wajib diisi.'),
+      status: z.enum(DAY_STATUSES),
+      checkInAt: z.string().optional(),
+      checkOutAt: z.string().optional(),
+      reason: z
+        .string()
+        .trim()
+        .min(3, 'Alasan minimal 3 karakter.')
+        .max(255, 'Alasan maksimal 255 karakter.'),
+    }),
+  ),
+  initialValues: {
+    userId: '',
+    date: '',
+    status: 'PRESENT' as PresenceDayStatus,
+    checkInAt: '',
+    checkOutAt: '',
+    reason: '',
+  },
+})
 
 async function loadEmployees() {
   if (employeeOptions.value.length > 0) return
@@ -62,48 +84,34 @@ async function loadEmployees() {
 
 watch(open, (isOpen) => {
   if (isOpen) {
-    selectedDate.value = store.selectedDate
+    setFieldValue('date', store.selectedDate)
     void loadEmployees()
   } else {
-    userId.value = ''
-    selectedDate.value = ''
-    status.value = 'PRESENT'
-    checkInAt.value = ''
-    checkOutAt.value = ''
-    note.value = ''
-    reason.value = ''
+    resetForm()
   }
 })
 
-function toInstant(time: string) {
-  return time
-    ? new Date(`${selectedDate.value}T${time}:00.000Z`).toISOString()
-    : undefined
+function toInstant(date: string, time?: string) {
+  return time ? new Date(`${date}T${time}:00.000Z`).toISOString() : undefined
 }
 
-async function submit() {
-  if (!userId.value) {
-    toast.error('Pilih pegawai.')
-    return
-  }
-  if (reason.value.trim().length < 3) {
-    toast.error('Alasan wajib diisi.')
-    return
-  }
-
+const submit = handleSubmit(async (values) => {
   const ok = await employeeAttendanceService.createManual({
-    userId: userId.value,
+    userId: values.userId,
     subjectType: 'EMPLOYEE',
-    date: selectedDate.value,
-    status: status.value,
-    reason: reason.value.trim(),
-    ...(checkInAt.value && { checkInAt: toInstant(checkInAt.value) }),
-    ...(checkOutAt.value && { checkOutAt: toInstant(checkOutAt.value) }),
-    ...(note.value && { note: note.value }),
+    date: values.date,
+    status: values.status,
+    reason: values.reason,
+    ...(values.checkInAt && {
+      checkInAt: toInstant(values.date, values.checkInAt),
+    }),
+    ...(values.checkOutAt && {
+      checkOutAt: toInstant(values.date, values.checkOutAt),
+    }),
   })
 
   if (ok) open.value = false
-}
+})
 </script>
 
 <template>
@@ -114,79 +122,132 @@ async function submit() {
         <DialogDescription />
       </DialogHeader>
 
-      <DialogBody class="space-y-4">
-        <div class="space-y-1">
-          <Label for="manual-user">
-            Pegawai <span class="text-destructive">*</span>
-          </Label>
-          <AppCombobox
-            v-model="userId"
-            :options="employeeOptions"
-            placeholder="Pilih Pegawai"
-            search-placeholder="Cari nama atau NIP pegawai..."
-            empty-text="Pegawai tidak ditemukan."
-            :disabled="loadingEmployees"
-          />
-        </div>
+      <DialogBody>
+        <form
+          id="manual-entry-form"
+          class="space-y-4"
+          @submit.prevent="submit"
+        >
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="userId"
+            label="Pegawai"
+            required
+            always-float
+          >
+            <div class="content-start">
+              <FormControl>
+                <AppCombobox
+                  :model-value="value"
+                  :options="employeeOptions"
+                  placeholder="Pilih Pegawai"
+                  search-placeholder="Cari nama atau NIP pegawai..."
+                  empty-text="Pegawai tidak ditemukan."
+                  :disabled="loadingEmployees"
+                  @update:model-value="handleChange"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <Label>Tanggal</Label>
-            <DatePicker v-model="selectedDate" />
-          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <FloatingField
+              v-slot="{ value, handleChange }"
+              name="date"
+              label="Tanggal"
+              required
+            >
+              <div class="content-start">
+                <FormControl>
+                  <DatePicker
+                    :model-value="value ?? ''"
+                    @update:model-value="handleChange"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
 
-          <div class="space-y-1">
-            <Label for="manual-status">Status</Label>
-            <Select v-model="status">
-              <SelectTrigger
-                id="manual-status"
-                class="w-full"
-              >
-                <SelectValue placeholder="Pilih status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="(label, value) in DAY_STATUS_LABEL"
-                  :key="value"
-                  :value="value"
+            <FloatingField
+              v-slot="{ value, handleChange }"
+              name="status"
+              label="Status"
+              required
+            >
+              <div>
+                <Select
+                  :model-value="value"
+                  @update:model-value="handleChange"
                 >
-                  {{ label }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+                  <FormControl>
+                    <SelectTrigger class="w-full">
+                      <SelectValue placeholder="Pilih status" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem
+                      v-for="(label, key) in DAY_STATUS_LABEL"
+                      :key="key"
+                      :value="key"
+                    >
+                      {{ label }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </FloatingField>
           </div>
-        </div>
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <Label for="manual-in">Jam masuk</Label>
-            <Input
-              id="manual-in"
-              v-model="checkInAt"
-              type="time"
-            />
-          </div>
-          <div class="space-y-1">
-            <Label for="manual-out">Jam pulang</Label>
-            <Input
-              id="manual-out"
-              v-model="checkOutAt"
-              type="time"
-            />
-          </div>
-        </div>
+          <div class="grid grid-cols-2 gap-4">
+            <FloatingField
+              v-slot="{ componentField }"
+              name="checkInAt"
+              label="Jam masuk"
+              always-float
+            >
+              <div class="content-start">
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    type="time"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
 
-        <div class="space-y-1">
-          <Label for="manual-reason">
-            Alasan <span class="text-destructive">*</span>
-          </Label>
-          <Textarea
-            id="manual-reason"
-            v-model="reason"
-            rows="2"
-            placeholder="Mis. kartu tertinggal, hadir sesuai jadwal"
-          />
-        </div>
+            <FloatingField
+              v-slot="{ componentField }"
+              name="checkOutAt"
+              label="Jam pulang"
+              always-float
+            >
+              <div class="content-start">
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    type="time"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
+          </div>
+
+          <FloatingField
+            v-slot="{ componentField }"
+            name="reason"
+            label="Alasan"
+            required
+          >
+            <div class="content-start">
+              <FormControl>
+                <Textarea
+                  v-bind="componentField"
+                  rows="2"
+                  class="resize-none"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
+        </form>
       </DialogBody>
 
       <DialogFooter standard>
@@ -197,8 +258,9 @@ async function submit() {
           Batal
         </Button>
         <Button
+          type="submit"
+          form="manual-entry-form"
           :disabled="store.isSaving"
-          @click="submit"
         >
           Simpan
         </Button>

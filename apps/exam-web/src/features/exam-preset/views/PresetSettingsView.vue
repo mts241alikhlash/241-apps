@@ -17,6 +17,25 @@ import {
   type ExamType,
 } from '@/features/exam-shared/examType'
 import { examPresetApi, type ExamPolicyPreset } from '../api/examPresetApi'
+import {
+  POLICY_NUMBER_FIELDS,
+  examPolicySchema,
+} from '@/features/exam-shared/examPolicyFields'
+
+const presetPolicySchema = examPolicySchema.omit({
+  autoOpenLeadMinutes: true,
+  autoCloseGraceMinutes: true,
+})
+
+function invalidPolicyMessage(
+  policy: ExamPolicyPreset['policy'],
+): string | null {
+  const result = presetPolicySchema.safeParse(policy)
+  if (result.success) return null
+  const issue = result.error.issues[0]
+  const field = POLICY_NUMBER_FIELDS.find((item) => item.key === issue.path[0])
+  return field ? `${field.label}: ${issue.message}` : issue.message
+}
 
 const presets = ref<ExamPolicyPreset[]>([])
 const loading = ref(false)
@@ -44,6 +63,11 @@ async function load(): Promise<void> {
 
 async function savePreset(preset: ExamPolicyPreset): Promise<void> {
   if (savingType.value !== null) return
+  const invalid = invalidPolicyMessage(preset.policy)
+  if (invalid !== null) {
+    toast.error(invalid)
+    return
+  }
   savingType.value = preset.type
   try {
     const policy = preset.policy

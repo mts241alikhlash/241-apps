@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import type { SchoolUnitAddress } from '../types'
@@ -28,7 +28,7 @@ const coordinate = (label: string, bound: number) =>
         ? null
         : Number(value),
     z
-      .number({ invalid_type_error: `${label} harus berupa angka.` })
+      .number({ error: `${label} harus berupa angka.` })
       .min(-bound, `${label} minimal -${bound}.`)
       .max(bound, `${label} maksimal ${bound}.`)
       .nullable(),

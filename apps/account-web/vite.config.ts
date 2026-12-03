@@ -9,9 +9,11 @@ import {
 } from './api-routes.config.ts'
 
 const IDENTITY_URL = process.env.IDENTITY_SERVICE_URL ?? 'http://localhost:3000'
+const PORTAL_URL = process.env.PORTAL_SERVICE_URL ?? 'http://localhost:3600'
 
 const SERVICE_URL = {
   identity: IDENTITY_URL,
+  portal: PORTAL_URL,
 } as const
 
 const proxyOptions = {

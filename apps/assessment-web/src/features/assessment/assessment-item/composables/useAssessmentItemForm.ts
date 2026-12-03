@@ -1,6 +1,6 @@
 import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment/types'
@@ -56,7 +56,7 @@ export function useAssessmentItemForm(options: {
         .max(500, 'Ringkasan materi maksimal 500 karakter.')
         .optional(),
       kktp: z
-        .number({ invalid_type_error: 'KKTP harus berupa angka.' })
+        .number({ error: 'KKTP harus berupa angka.' })
         .int('KKTP harus bilangan bulat.')
         .min(0, 'KKTP minimal 0.')
         .max(100, 'KKTP maksimal 100.')

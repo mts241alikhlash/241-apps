@@ -32,7 +32,6 @@
     "@tanstack/vue-query": "catalog:",
     "@tanstack/vue-table": "catalog:",
     "@unovis/ts": "catalog:",
-    "@vee-validate/zod": "catalog:",
     "@vueuse/core": "catalog:",
     "axios": "catalog:",
     "leaflet": "catalog:",

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, toRefs, ref, watch, onMounted } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { useTeachingAssignment } from '../composables/useTeachingAssignment'

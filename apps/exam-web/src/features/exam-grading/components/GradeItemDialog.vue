@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { toast } from 'vue-sonner'
@@ -41,10 +41,7 @@ const formSchema = toTypedSchema(
   z
     .object({
       score: z
-        .number({
-          required_error: 'Poin wajib diisi',
-          invalid_type_error: 'Poin wajib diisi',
-        })
+        .number({ error: 'Poin wajib diisi' })
         .int('Poin harus bilangan bulat')
         .min(0, 'Poin minimal 0'),
       note: z.string().max(500, 'Catatan maksimal 500 karakter'),

@@ -42,6 +42,4 @@ export const accountLoginService = {
     }
     await ssoService.startSignIn('/')
   },
-
-  googleUrl: (): string => `${API_BASE_URL}/sso/google`,
 }

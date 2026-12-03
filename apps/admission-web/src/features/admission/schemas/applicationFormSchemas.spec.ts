@@ -233,7 +233,7 @@ function issuesOf(
   schema: {
     safeParse: (value: unknown) => {
       success: boolean
-      error?: { issues: { path: (string | number)[] }[] }
+      error?: { issues: { path: PropertyKey[] }[] }
     }
   },
   value: unknown,

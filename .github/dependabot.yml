@@ -60,8 +60,6 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: '@prisma/client'
         update-types: ['version-update:semver-major']
-      - dependency-name: 'zod'
-        update-types: ['version-update:semver-major']
       - dependency-name: '@tanstack/vue-table'
         update-types: ['version-update:semver-major']
       - dependency-name: '@fullcalendar/core'

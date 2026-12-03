@@ -30,7 +30,6 @@
     "@tailwindcss/vite": "catalog:",
     "@tanstack/vue-query": "catalog:",
     "@unovis/ts": "catalog:",
-    "@vee-validate/zod": "catalog:",
     "axios": "catalog:",
     "pinia": "catalog:",
     "tailwindcss": "catalog:",

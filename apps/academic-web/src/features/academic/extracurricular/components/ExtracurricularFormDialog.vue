@@ -2,6 +2,8 @@
 import { ref, useId, watch } from 'vue'
 import { Loader2, Plus, Trash2 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
+import { useFieldArray, useForm } from 'vee-validate'
+import * as z from 'zod'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -12,7 +14,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
   Select,
@@ -27,7 +33,6 @@ import {
   DAY_LABELS,
   extracurricularApi,
   type Extracurricular,
-  type ExtracurricularSchedule,
 } from '../api/extracurricularApi'
 
 const props = defineProps<{
@@ -38,51 +43,79 @@ const open = defineModel<boolean>('open', { required: true })
 const emit = defineEmits<{ saved: [] }>()
 
 const NONE = 'none'
+const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 const id = useId()
-const name = ref('')
-const description = ref('')
-const supervisor = ref(NONE)
-const schedules = ref<ExtracurricularSchedule[]>([])
 const saving = ref(false)
-const nameError = ref<string | undefined>()
+
+const scheduleSchema = z
+  .object({
+    dayOfWeek: z.number().int().min(1).max(7),
+    startTime: z.string().regex(TIME, 'Jam mulai tidak valid.'),
+    endTime: z.string().regex(TIME, 'Jam selesai tidak valid.'),
+    place: z.string().trim().max(100, 'Tempat maksimal 100 karakter.'),
+  })
+  .refine((s) => s.endTime > s.startTime, {
+    message: 'Jam selesai harus setelah jam mulai.',
+    path: ['endTime'],
+  })
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      name: z
+        .string()
+        .trim()
+        .min(1, 'Nama ekstrakurikuler wajib diisi.')
+        .max(100, 'Nama maksimal 100 karakter.'),
+      supervisor: z.string(),
+      description: z
+        .string()
+        .trim()
+        .max(500, 'Deskripsi maksimal 500 karakter.'),
+      schedules: z.array(scheduleSchema).max(14, 'Jadwal latihan maksimal 14.'),
+    }),
+  ),
+})
+const scheduleArray = useFieldArray<z.input<typeof scheduleSchema>>('schedules')
+const schedules = scheduleArray.fields
 
 watch(open, (isOpen) => {
   if (!isOpen) return
-  name.value = props.item?.name ?? ''
-  description.value = props.item?.description ?? ''
-  supervisor.value = props.item?.supervisorEmployeeId ?? NONE
-  schedules.value = (props.item?.schedules ?? []).map((s) => ({
-    dayOfWeek: s.dayOfWeek,
-    startTime: s.startTime,
-    endTime: s.endTime,
-    place: s.place,
-  }))
-  nameError.value = undefined
+  resetForm({
+    values: {
+      name: props.item?.name ?? '',
+      description: props.item?.description ?? '',
+      supervisor: props.item?.supervisorEmployeeId ?? NONE,
+      schedules: (props.item?.schedules ?? []).map((s) => ({
+        dayOfWeek: s.dayOfWeek,
+        startTime: s.startTime,
+        endTime: s.endTime,
+        place: s.place ?? '',
+      })),
+    },
+  })
 })
 
 function addSchedule() {
-  schedules.value.push({
+  scheduleArray.push({
     dayOfWeek: 6,
     startTime: '14:00',
     endTime: '15:30',
-    place: null,
+    place: '',
   })
 }
 
-async function submit() {
-  if (!name.value.trim()) {
-    nameError.value = 'Nama ekstrakurikuler wajib diisi'
-    return
-  }
+const submit = handleSubmit(async (values) => {
   saving.value = true
   try {
     const payload = {
-      name: name.value.trim(),
-      description: description.value.trim() || null,
-      supervisorEmployeeId: supervisor.value === NONE ? null : supervisor.value,
-      schedules: schedules.value.map((s) => ({
+      name: values.name,
+      description: values.description || null,
+      supervisorEmployeeId:
+        values.supervisor === NONE ? null : values.supervisor,
+      schedules: values.schedules.map((s) => ({
         ...s,
-        place: s.place?.trim() || null,
+        place: s.place || null,
       })),
     }
     if (props.item) await extracurricularApi.update(props.item.id, payload)
@@ -93,7 +126,7 @@ async function submit() {
   } finally {
     saving.value = false
   }
-}
+})
 </script>
 
 <template>
@@ -117,56 +150,65 @@ async function submit() {
           @submit.prevent="submit"
         >
           <div class="grid gap-4 sm:grid-cols-2">
-            <FloatingLabelField
+            <FloatingField
+              v-slot="{ componentField }"
+              name="name"
               label="Nama ekstrakurikuler"
-              :for="`${id}-name`"
-              :error="nameError"
               required
-              floating
             >
-              <Input
-                :id="`${id}-name`"
-                v-model="name"
-                maxlength="100"
-              />
-            </FloatingLabelField>
-            <FloatingLabelField
+              <FormControl>
+                <Input
+                  v-bind="componentField"
+                  maxlength="100"
+                />
+              </FormControl>
+            </FloatingField>
+            <FloatingField
+              v-slot="{ value, handleChange }"
+              name="supervisor"
               label="Pembina"
-              :for="`${id}-supervisor`"
-              floating
+              always-float
             >
-              <Select v-model="supervisor">
-                <SelectTrigger
-                  :id="`${id}-supervisor`"
-                  class="w-full"
+              <div>
+                <Select
+                  :model-value="value"
+                  @update:model-value="handleChange"
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem :value="NONE">Belum ditentukan</SelectItem>
-                  <SelectItem
-                    v-for="e in employees"
-                    :key="e.id"
-                    :value="e.id"
-                  >
-                    {{ e.user?.profile?.name ?? e.nip ?? e.id }}
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </FloatingLabelField>
+                  <FormControl>
+                    <SelectTrigger class="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem :value="NONE">Belum ditentukan</SelectItem>
+                    <SelectItem
+                      v-for="e in employees"
+                      :key="e.id"
+                      :value="e.id"
+                    >
+                      {{ e.user?.profile?.name ?? e.nip ?? e.id }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </FloatingField>
           </div>
-          <FloatingLabelField
+          <FloatingField
+            v-slot="{ componentField }"
+            name="description"
             label="Deskripsi"
-            :for="`${id}-description`"
-            floating
           >
-            <Textarea
-              :id="`${id}-description`"
-              v-model="description"
-              rows="2"
-              maxlength="500"
-            />
-          </FloatingLabelField>
+            <div class="content-start">
+              <FormControl>
+                <Textarea
+                  v-bind="componentField"
+                  rows="2"
+                  maxlength="500"
+                  class="resize-none"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
 
           <section class="space-y-2">
             <h3 class="text-md font-medium">Jadwal Latihan</h3>
@@ -178,75 +220,82 @@ async function submit() {
             </p>
             <div
               v-for="(schedule, index) in schedules"
-              :key="index"
-              class="grid grid-cols-[8rem_6rem_6rem_1fr_auto] items-end gap-2"
+              :key="schedule.key"
+              class="grid grid-cols-[8rem_6rem_6rem_1fr_auto] items-start gap-2"
             >
-              <FloatingLabelField
+              <FloatingField
+                v-slot="{ value, handleChange }"
+                :name="`schedules[${index}].dayOfWeek`"
                 label="Hari"
-                :for="`${id}-day-${index}`"
-                floating
+                always-float
               >
-                <Select
-                  :model-value="String(schedule.dayOfWeek)"
-                  @update:model-value="(v) => (schedule.dayOfWeek = Number(v))"
-                >
-                  <SelectTrigger
-                    :id="`${id}-day-${index}`"
-                    class="w-full"
+                <div>
+                  <Select
+                    :model-value="String(value)"
+                    @update:model-value="(v) => handleChange(Number(v))"
                   >
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem
-                      v-for="day in 7"
-                      :key="day"
-                      :value="String(day)"
-                    >
-                      {{ DAY_LABELS[day] }}
-                    </SelectItem>
-                  </SelectContent>
-                </Select>
-              </FloatingLabelField>
-              <FloatingLabelField
+                    <FormControl>
+                      <SelectTrigger class="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem
+                        v-for="day in 7"
+                        :key="day"
+                        :value="String(day)"
+                      >
+                        {{ DAY_LABELS[day] }}
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </FloatingField>
+              <FloatingField
+                v-slot="{ componentField }"
+                :name="`schedules[${index}].startTime`"
                 label="Mulai"
-                :for="`${id}-start-${index}`"
-                floating
+                always-float
               >
-                <Input
-                  :id="`${id}-start-${index}`"
-                  v-model="schedule.startTime"
-                  type="time"
-                />
-              </FloatingLabelField>
-              <FloatingLabelField
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    type="time"
+                  />
+                </FormControl>
+              </FloatingField>
+              <FloatingField
+                v-slot="{ componentField }"
+                :name="`schedules[${index}].endTime`"
                 label="Selesai"
-                :for="`${id}-end-${index}`"
-                floating
+                always-float
               >
-                <Input
-                  :id="`${id}-end-${index}`"
-                  v-model="schedule.endTime"
-                  type="time"
-                />
-              </FloatingLabelField>
-              <FloatingLabelField
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    type="time"
+                  />
+                </FormControl>
+              </FloatingField>
+              <FloatingField
+                v-slot="{ componentField }"
+                :name="`schedules[${index}].place`"
                 label="Tempat"
-                :for="`${id}-place-${index}`"
-                floating
               >
-                <Input
-                  :id="`${id}-place-${index}`"
-                  :model-value="schedule.place ?? ''"
-                  maxlength="100"
-                  @update:model-value="(v) => (schedule.place = String(v))"
-                />
-              </FloatingLabelField>
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    maxlength="100"
+                  />
+                </FormControl>
+              </FloatingField>
               <Button
                 type="button"
                 variant="ghost"
                 size="icon"
+                class="mt-3"
                 :aria-label="`Hapus jadwal ${index + 1}`"
-                @click="schedules.splice(index, 1)"
+                @click="scheduleArray.remove(index)"
               >
                 <Trash2 />
               </Button>

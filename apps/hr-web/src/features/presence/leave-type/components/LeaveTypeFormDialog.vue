@@ -25,7 +25,7 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Switch } from '@mts241alikhlash/ui/switch'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import { computed, ref, watch } from 'vue'
 import * as z from 'zod'
@@ -106,7 +106,7 @@ watch(
 function toggleConsumesQuota(currentValue: boolean) {
   const nextValue = !currentValue
   if (!nextValue) {
-    if (values.annualQuota !== undefined) {
+    if (typeof values.annualQuota === 'number') {
       lastQuota.value = values.annualQuota
     }
     setFieldValue('annualQuota', undefined)

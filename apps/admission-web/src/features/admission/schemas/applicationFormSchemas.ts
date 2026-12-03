@@ -19,12 +19,10 @@ const requiredRtRw = (label: string) =>
   z
     .string()
     .trim()
-    .refine(
-      (v) => /^\d{1,3}$/.test(v),
-      (v) => ({
-        message: v ? `${label} harus 1–3 digit angka` : `${label} wajib diisi`,
-      }),
-    )
+    .refine((v) => /^\d{1,3}$/.test(v), {
+      error: (issue) =>
+        issue.input ? `${label} harus 1–3 digit angka` : `${label} wajib diisi`,
+    })
 
 const nikSchema = z
   .string()
@@ -71,12 +69,10 @@ export const personalSchema = z.object({
       (v) => v >= '2000-01-01' && v <= today(),
       'Tanggal lahir tidak valid',
     ),
-  nik: z.string().refine(
-    (v) => /^\d{16}$/.test(v),
-    (v) => ({
-      message: v ? 'NIK harus 16 digit angka' : 'NIK wajib diisi',
-    }),
-  ),
+  nik: z.string().refine((v) => /^\d{16}$/.test(v), {
+    error: (issue) =>
+      issue.input ? 'NIK harus 16 digit angka' : 'NIK wajib diisi',
+  }),
   nisn: z
     .string()
     .optional()
@@ -276,23 +272,27 @@ export const schoolSchema = z.object({
     .default('')
     .refine((v) => !v || /^\d{8}$/.test(v), 'NPSN harus 8 digit angka'),
   previousSchoolAddress: z.string().max(255).optional().default(''),
-  graduationYear: z.string().refine(
-    (v) =>
-      /^\d{4}$/.test(v) &&
-      Number(v) >= currentYear() - 5 &&
-      Number(v) <= currentYear(),
-    (v) => ({
-      message: v
-        ? `Tahun lulus harus antara ${currentYear() - 5} dan ${currentYear()}`
-        : 'Tahun lulus wajib diisi',
-    }),
-  ),
+  graduationYear: z
+    .string()
+    .refine(
+      (v) =>
+        /^\d{4}$/.test(v) &&
+        Number(v) >= currentYear() - 5 &&
+        Number(v) <= currentYear(),
+      {
+        error: (issue) =>
+          issue.input
+            ? `Tahun lulus harus antara ${currentYear() - 5} dan ${currentYear()}`
+            : 'Tahun lulus wajib diisi',
+      },
+    ),
 })
 
-const yearSchema = z.string().refine(
-  (v) => Number(v) >= 2015 && Number(v) <= currentYear(),
-  () => ({ message: `Tahun harus antara 2015 dan ${currentYear()}` }),
-)
+const yearSchema = z
+  .string()
+  .refine((v) => Number(v) >= 2015 && Number(v) <= currentYear(), {
+    error: () => `Tahun harus antara 2015 dan ${currentYear()}`,
+  })
 
 const achievementEntrySchema = z.object({
   year: yearSchema,

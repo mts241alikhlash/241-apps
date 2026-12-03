@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import api from '@mts241alikhlash/web-shared/utils/api'
@@ -58,7 +58,7 @@ const formSchema = toTypedSchema(
     name: z.string().min(1, 'Nama jabatan wajib diisi.'),
     categoryId: z
       .string({
-        required_error: 'Kategori jabatan wajib dipilih.',
+        error: 'Kategori jabatan wajib dipilih.',
       })
       .min(1, 'Kategori jabatan wajib dipilih.'),
     isActive: z.boolean().default(true),

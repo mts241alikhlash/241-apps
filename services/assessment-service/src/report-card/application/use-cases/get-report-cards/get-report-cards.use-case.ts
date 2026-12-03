@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
-import { BulkGenerateReportCardsUseCase } from '../bulk-generate-report-cards/bulk-generate-report-cards.use-case.js'
 import type {
   GetReportCardsInput,
   SelfServiceScope,
@@ -8,18 +7,9 @@ import type {
 
 @Injectable()
 export class GetReportCardsUseCase {
-  constructor(
-    private readonly reportCardRepository: IReportCardRepository,
-    private readonly bulkGenerate: BulkGenerateReportCardsUseCase,
-  ) {}
+  constructor(private readonly reportCardRepository: IReportCardRepository) {}
 
   async execute(query: GetReportCardsInput, scope?: SelfServiceScope) {
-    if (!scope && query.classroomId && query.semesterId) {
-      await this.bulkGenerate.execute({
-        classroomId: query.classroomId,
-        semesterId: query.semesterId,
-      })
-    }
     return this.reportCardRepository.findAll({
       page: query.page,
       limit: query.limit,

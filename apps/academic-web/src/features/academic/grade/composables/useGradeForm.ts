@@ -1,6 +1,6 @@
 import { computed, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { gradeService } from '../services/gradeService'
@@ -17,7 +17,7 @@ export function useGradeForm(options?: {
   const formSchema = toTypedSchema(
     z.object({
       level: z
-        .number({ invalid_type_error: 'Tingkat wajib diisi' })
+        .number({ error: 'Tingkat wajib diisi' })
         .min(1, 'Tingkat harus antara 1 dan 15')
         .max(15, 'Tingkat harus antara 1 dan 15'),
       name: z.string().min(1, 'Nama tingkat wajib diisi'),

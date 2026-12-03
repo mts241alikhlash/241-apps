@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import type {
@@ -55,7 +55,7 @@ const schema = isEdit.value
         .or(z.literal('')),
       purchaseDate: z.string().min(1, 'Mohon tentukan tanggal pembelian.'),
       purchasePrice: z
-        .number({ invalid_type_error: 'Nilai pembelian harus berupa angka.' })
+        .number({ error: 'Nilai pembelian harus berupa angka.' })
         .min(0, 'Nilai pembelian tidak boleh kurang dari 0.'),
       fundingSourceId: z.string().optional().or(z.literal('none')),
       quantity: z.number().optional(),
@@ -82,11 +82,11 @@ const schema = isEdit.value
         .or(z.literal('')),
       purchaseDate: z.string().min(1, 'Mohon tentukan tanggal pembelian.'),
       purchasePrice: z
-        .number({ invalid_type_error: 'Nilai pembelian harus berupa angka.' })
+        .number({ error: 'Nilai pembelian harus berupa angka.' })
         .min(0, 'Nilai pembelian tidak boleh kurang dari 0.'),
       fundingSourceId: z.string().optional().or(z.literal('none')),
       quantity: z
-        .number({ invalid_type_error: 'Jumlah harus berupa angka.' })
+        .number({ error: 'Jumlah harus berupa angka.' })
         .int('Jumlah harus bilangan bulat.')
         .min(1, 'Jumlah minimal 1.'),
       locationId: z.string().min(1, 'Silakan pilih lokasi penempatan.'),

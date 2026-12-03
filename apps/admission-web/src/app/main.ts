@@ -31,7 +31,7 @@ void Promise.all([
   authService.restoreSession(),
   setLocale(initialLocale(), false),
 ]).finally(() => {
-  z.setErrorMap(indonesianErrorMap)
+  z.config({ customError: indonesianErrorMap })
   const app = createApp(App as Component)
     .use(store)
     .use(VueQueryPlugin, { queryClient })
