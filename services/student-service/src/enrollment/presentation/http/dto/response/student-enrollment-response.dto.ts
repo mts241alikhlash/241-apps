@@ -349,6 +349,9 @@ export class StudentEnrollmentListItemResponseStudentDto {
   @ApiProperty({ type: String })
   userId!: string
 
+  @ApiPropertyOptional({ type: String })
+  nis?: string
+
   @ApiPropertyOptional({
     type: () => StudentEnrollmentListItemResponseStudentUserDto,
   })
@@ -360,6 +363,7 @@ export class StudentEnrollmentListItemResponseStudentDto {
     const dto = new StudentEnrollmentListItemResponseStudentDto()
     dto.id = domain.id
     dto.userId = domain.userId
+    if (domain.nis !== undefined) dto.nis = domain.nis
     if (domain.user !== undefined)
       dto.user =
         domain.user == null

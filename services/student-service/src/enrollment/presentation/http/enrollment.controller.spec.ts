@@ -77,6 +77,19 @@ describe('EnrollmentController', () => {
       expect(mockGetAll.execute).toHaveBeenCalledWith(query)
       expect(result).toEqual({ data: [] })
     })
+
+    it('returns the student NIS on each row', async () => {
+      mockGetAll.execute.mockResolvedValue({
+        data: [
+          {
+            ...enrollment,
+            student: { id: 'stu-1', userId: 'usr-1', nis: '252600115' },
+          },
+        ],
+      })
+      const result = await controller.findAll({ page: 1, limit: 10 })
+      expect(result.data[0].student?.nis).toBe('252600115')
+    })
   })
 
   describe('findOne', () => {
