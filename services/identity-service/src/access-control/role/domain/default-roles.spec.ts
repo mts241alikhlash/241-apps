@@ -325,6 +325,16 @@ describe('default roles', () => {
     expect(operationalExam).toEqual([])
   })
 
+  it('keeps the report-card list and rapor format settings away from teachers and homeroom teachers', () => {
+    for (const role of ['TEACHER', 'HOMEROOM_TEACHER']) {
+      expect(
+        [...codesOf(role)].filter((code) => code.startsWith('report-cards.')),
+      ).toEqual([])
+      expect(codesOf(role)).not.toContain('assessment-settings.read')
+    }
+    expect(codesOf('HOMEROOM_TEACHER')).toContain('homeroom-records.read')
+  })
+
   it('grants RDM settings and bridge permissions to assessment admins and teachers appropriately', () => {
     for (const role of ['ACADEMIC_ADMIN', 'OPERATOR']) {
       expect(codesOf(role)).toContain('assessment-settings.read')
