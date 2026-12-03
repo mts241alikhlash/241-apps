@@ -2,7 +2,7 @@
 import { computed, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Textarea } from '@mts241alikhlash/ui/textarea'

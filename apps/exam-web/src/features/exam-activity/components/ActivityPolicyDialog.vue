@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
-import * as z from 'zod'
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -20,6 +19,12 @@ import { Switch } from '@mts241alikhlash/ui/switch'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { examActivityApi } from '../api/examActivityApi'
 import type { ExamPolicy } from '../types'
+import {
+  POLICY_NUMBER_FIELDS as NUMBER_FIELDS,
+  POLICY_SWITCH_FIELDS as SWITCH_FIELDS,
+  examPolicySchema,
+  type PolicyNumberKey as NumberKey,
+} from '@/features/exam-shared/examPolicyFields'
 
 const props = defineProps<{
   open: boolean
@@ -32,144 +37,7 @@ const emit = defineEmits<{
   saved: [policy: ExamPolicy]
 }>()
 
-type NumberKey =
-  | 'violationLimit'
-  | 'focusThresholdMs'
-  | 'heartbeatIntervalMs'
-  | 'gapRecordedMs'
-  | 'gapTokenMs'
-  | 'gapViolationFrom'
-  | 'tokenSlotSeconds'
-  | 'lateToleranceMinutes'
-  | 'minSubmitMinutes'
-  | 'autoOpenLeadMinutes'
-  | 'autoCloseGraceMinutes'
-
-type SwitchKey = 'shuffleQuestions' | 'shuffleChoices' | 'allowWeb'
-
-interface NumberField {
-  key: NumberKey
-  label: string
-  suffix: string
-  min: number
-  max: number
-  fallback: number
-}
-
-const NUMBER_FIELDS: NumberField[] = [
-  {
-    key: 'violationLimit',
-    label: 'Batas pelanggaran',
-    suffix: '',
-    min: 1,
-    max: 10,
-    fallback: 3,
-  },
-  {
-    key: 'focusThresholdMs',
-    label: 'Ambang hilang fokus',
-    suffix: ' ms',
-    min: 3000,
-    max: 60000,
-    fallback: 15000,
-  },
-  {
-    key: 'heartbeatIntervalMs',
-    label: 'Interval detak sesi',
-    suffix: ' ms',
-    min: 10000,
-    max: 120000,
-    fallback: 30000,
-  },
-  {
-    key: 'gapRecordedMs',
-    label: 'Jeda tercatat putus',
-    suffix: ' ms',
-    min: 30000,
-    max: 600000,
-    fallback: 60000,
-  },
-  {
-    key: 'gapTokenMs',
-    label: 'Jeda wajib token ulang',
-    suffix: ' ms',
-    min: 30000,
-    max: 3600000,
-    fallback: 300000,
-  },
-  {
-    key: 'gapViolationFrom',
-    label: 'Putus ke-berapa jadi pelanggaran',
-    suffix: '',
-    min: 1,
-    max: 5,
-    fallback: 2,
-  },
-  {
-    key: 'tokenSlotSeconds',
-    label: 'Masa berlaku slot token',
-    suffix: ' detik',
-    min: 300,
-    max: 3600,
-    fallback: 900,
-  },
-  {
-    key: 'lateToleranceMinutes',
-    label: 'Toleransi terlambat',
-    suffix: ' menit',
-    min: 0,
-    max: 120,
-    fallback: 15,
-  },
-  {
-    key: 'minSubmitMinutes',
-    label: 'Minimal sebelum kumpul',
-    suffix: ' menit',
-    min: 0,
-    max: 180,
-    fallback: 0,
-  },
-  {
-    key: 'autoOpenLeadMinutes',
-    label: 'Dibuka otomatis sebelum mulai',
-    suffix: ' menit',
-    min: 0,
-    max: 60,
-    fallback: 5,
-  },
-  {
-    key: 'autoCloseGraceMinutes',
-    label: 'Ditutup otomatis setelah selesai',
-    suffix: ' menit',
-    min: 0,
-    max: 240,
-    fallback: 15,
-  },
-]
-
-const SWITCH_FIELDS: { key: SwitchKey; label: string }[] = [
-  { key: 'shuffleQuestions', label: 'Acak urutan soal' },
-  { key: 'shuffleChoices', label: 'Acak urutan pilihan' },
-  { key: 'allowWeb', label: 'Izinkan lewat web (SEB)' },
-]
-
-const rangeOf = (field: NumberField) =>
-  z.coerce
-    .number({ invalid_type_error: `${field.label} wajib diisi` })
-    .int(`${field.label} harus bilangan bulat`)
-    .min(field.min, `Minimal ${field.min}`)
-    .max(field.max, `Maksimal ${field.max}`)
-
-const formSchema = toTypedSchema(
-  z.object({
-    ...(Object.fromEntries(
-      NUMBER_FIELDS.map((field) => [field.key, rangeOf(field)]),
-    ) as Record<NumberKey, ReturnType<typeof rangeOf>>),
-    shuffleQuestions: z.boolean(),
-    shuffleChoices: z.boolean(),
-    allowWeb: z.boolean(),
-  }),
-)
+const formSchema = toTypedSchema(examPolicySchema)
 
 function initialValues(policy: ExamPolicy) {
   const numbers = Object.fromEntries(

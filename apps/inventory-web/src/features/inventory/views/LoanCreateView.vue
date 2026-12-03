@@ -11,6 +11,13 @@ import {
 import { Button, BackButton } from '@mts241alikhlash/ui'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { DataTable, Badge, DatePicker } from '@mts241alikhlash/ui'
 import { toast } from 'vue-sonner'
 import type { InventoryAssetUnit } from '../types'
@@ -32,9 +39,16 @@ const loadingUnits = ref(false)
 const availableUnits = ref<LoanUnitRow[]>([])
 const selectedUnits = ref<LoanUnitRow[]>([])
 
-const createForm = ref({
-  purpose: '',
-  expectedReturnDate: '',
+const { handleSubmit } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      purpose: z.string().trim().min(1, 'Tujuan peminjaman wajib diisi.'),
+      expectedReturnDate: z
+        .string()
+        .min(1, 'Rencana tanggal pengembalian wajib diisi.'),
+    }),
+  ),
+  initialValues: { purpose: '', expectedReturnDate: '' },
 })
 
 const selectColumn: ColumnDef<LoanUnitRow> = {
@@ -128,7 +142,7 @@ function handleSelectionChange(rows: LoanUnitRow[]) {
   selectedUnits.value = rows
 }
 
-async function handleCreateLoan() {
+const handleCreateLoan = handleSubmit(async (form) => {
   if (selectedUnits.value.length === 0) {
     toast.error('Pilih minimal satu unit untuk dipinjam.')
     return
@@ -137,8 +151,7 @@ async function handleCreateLoan() {
   isSubmitting.value = true
   try {
     const created = await loanService.create({
-      purpose: createForm.value.purpose,
-      expectedReturnDate: createForm.value.expectedReturnDate,
+      ...form,
       unitIds: selectedUnits.value.map((u) => u.id),
     })
     if (created) void router.push({ name: 'inventory-loans' })
@@ -147,7 +160,7 @@ async function handleCreateLoan() {
   } finally {
     isSubmitting.value = false
   }
-}
+})
 
 function handleCancel() {
   void router.push({ name: 'inventory-loans' })
@@ -180,35 +193,37 @@ function handleCancel() {
           @submit.prevent="handleCreateLoan"
         >
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-            <div class="space-y-1">
-              <Label for="purpose"
-                >Tujuan Peminjaman
-                <span class="text-destructive">*</span></Label
-              >
-              <Input
-                id="purpose"
-                v-model="createForm.purpose"
-                required
-                placeholder="Contoh: Kegiatan Ujian Akhir Sekolah di Lab"
-                :disabled="isSubmitting"
-              />
-            </div>
+            <FloatingField
+              v-slot="{ componentField }"
+              name="purpose"
+              label="Tujuan Peminjaman"
+              required
+            >
+              <FormControl>
+                <Input
+                  v-bind="componentField"
+                  :disabled="isSubmitting"
+                />
+              </FormControl>
+            </FloatingField>
 
-            <div class="space-y-1 flex flex-col">
-              <Label
-                class="mb-1"
-                for="expectedReturnDate"
-                >Rencana Tanggal Pengembalian
-                <span class="text-destructive">*</span></Label
-              >
-              <DatePicker
-                id="expectedReturnDate"
-                :model-value="createForm.expectedReturnDate"
-                :allow-future-dates="true"
-                :disabled="isSubmitting"
-                @update:model-value="createForm.expectedReturnDate = $event"
-              />
-            </div>
+            <FloatingField
+              v-slot="{ value, handleChange }"
+              name="expectedReturnDate"
+              label="Rencana Tanggal Pengembalian"
+              required
+            >
+              <div class="content-start">
+                <FormControl>
+                  <DatePicker
+                    :model-value="value ?? ''"
+                    :allow-future-dates="true"
+                    :disabled="isSubmitting"
+                    @update:model-value="handleChange"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
           </div>
 
           <div class="space-y-3">

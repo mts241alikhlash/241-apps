@@ -10,7 +10,12 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
+import {
+  FloatingField,
+  FloatingLabelField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
 import {
   Select,
   SelectContent,
@@ -19,71 +24,77 @@ import {
   SelectValue,
 } from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
-import { ref, watch } from 'vue'
-import { toast } from 'vue-sonner'
+import { watch } from 'vue'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { employeeAttendanceService } from '../services/employeeAttendanceService'
 import { useEmployeeAttendanceStore } from '../stores/employeeAttendanceStore'
-import { DAY_STATUS_LABEL } from '../types'
-import type { DailyPresence, PresenceDayStatus } from '../types'
+import { DAY_STATUS_LABEL, DAY_STATUSES } from '../types'
+import type { DailyPresence } from '../types'
 
 const props = defineProps<{ record: DailyPresence | null }>()
 const open = defineModel<boolean>('open', { required: true })
 
 const store = useEmployeeAttendanceStore()
 
-const status = ref<PresenceDayStatus | ''>('')
-const checkInAt = ref('')
-const checkOutAt = ref('')
-const note = ref('')
-const reason = ref('')
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      status: z.enum(DAY_STATUSES, { error: 'Pilih status.' }),
+      checkInAt: z.string().optional(),
+      checkOutAt: z.string().optional(),
+      note: z.string().max(500, 'Catatan maksimal 500 karakter.').optional(),
+      reason: z
+        .string()
+        .trim()
+        .min(3, 'Alasan koreksi minimal 3 karakter.')
+        .max(255, 'Alasan koreksi maksimal 255 karakter.'),
+    }),
+  ),
+})
 
 function toTimeInput(value: string | null) {
   return value ? new Date(value).toISOString().slice(11, 16) : ''
 }
 
-function toInstant(time: string, date: string) {
+function toInstant(time: string | undefined, date: string) {
   return time ? new Date(`${date}T${time}:00.000Z`).toISOString() : null
 }
 
 watch(
   () => props.record,
   (record) => {
-    status.value = record?.status ?? ''
-    checkInAt.value = toTimeInput(record?.checkInAt ?? null)
-    checkOutAt.value = toTimeInput(record?.checkOutAt ?? null)
-    note.value = record?.note ?? ''
-    reason.value = ''
+    resetForm({
+      values: {
+        status: record?.status,
+        checkInAt: toTimeInput(record?.checkInAt ?? null),
+        checkOutAt: toTimeInput(record?.checkOutAt ?? null),
+        note: record?.note ?? '',
+        reason: '',
+      },
+    })
   },
   { immediate: true },
 )
 
-async function submit() {
-  if (!props.record) return
+const submit = handleSubmit(async (values) => {
+  const record = props.record
+  if (!record) return
 
-  if (reason.value.trim().length < 3) {
-    toast.error('Alasan koreksi wajib diisi.')
-    return
-  }
-
-  const date = props.record.date.slice(0, 10)
-  const ok = await employeeAttendanceService.correct(props.record.id, {
-    reason: reason.value.trim(),
-    ...(status.value !== props.record.status && {
-      status: status.value as PresenceDayStatus,
-    }),
-    ...(toInstant(checkInAt.value, date) !== props.record.checkInAt && {
-      checkInAt: toInstant(checkInAt.value, date),
-    }),
-    ...(toInstant(checkOutAt.value, date) !== props.record.checkOutAt && {
-      checkOutAt: toInstant(checkOutAt.value, date),
-    }),
-    ...(note.value !== (props.record.note ?? '') && {
-      note: note.value || null,
-    }),
+  const date = record.date.slice(0, 10)
+  const checkInAt = toInstant(values.checkInAt, date)
+  const checkOutAt = toInstant(values.checkOutAt, date)
+  const note = values.note ?? ''
+  const ok = await employeeAttendanceService.correct(record.id, {
+    reason: values.reason,
+    ...(values.status !== record.status && { status: values.status }),
+    ...(checkInAt !== record.checkInAt && { checkInAt }),
+    ...(checkOutAt !== record.checkOutAt && { checkOutAt }),
+    ...(note !== (record.note ?? '') && { note: note || null }),
   })
 
   if (ok) open.value = false
-}
+})
 </script>
 
 <template>
@@ -94,73 +105,112 @@ async function submit() {
         <DialogDescription />
       </DialogHeader>
 
-      <DialogBody class="space-y-4">
-        <div class="space-y-1">
-          <Label>Pegawai</Label>
-          <Input
-            :model-value="record?.holder.displayName ?? '-'"
-            disabled
-          />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div class="space-y-1">
-            <Label for="correction-in">Jam masuk</Label>
+      <DialogBody>
+        <form
+          id="correction-form"
+          class="space-y-4"
+          @submit.prevent="submit"
+        >
+          <FloatingLabelField
+            label="Pegawai"
+            floating
+          >
             <Input
-              id="correction-in"
-              v-model="checkInAt"
-              type="time"
+              :model-value="record?.holder.displayName ?? '-'"
+              disabled
             />
-          </div>
-          <div class="space-y-1">
-            <Label for="correction-out">Jam pulang</Label>
-            <Input
-              id="correction-out"
-              v-model="checkOutAt"
-              type="time"
-            />
-          </div>
-        </div>
+          </FloatingLabelField>
 
-        <div class="space-y-1">
-          <Label for="correction-status">Status</Label>
-          <Select v-model="status">
-            <SelectTrigger
-              id="correction-status"
-              class="w-full"
+          <div class="grid grid-cols-2 gap-4">
+            <FloatingField
+              v-slot="{ componentField }"
+              name="checkInAt"
+              label="Jam masuk"
+              always-float
             >
-              <SelectValue placeholder="Pilih status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="(label, value) in DAY_STATUS_LABEL"
-                :key="value"
-                :value="value"
+              <div class="content-start">
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    type="time"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
+
+            <FloatingField
+              v-slot="{ componentField }"
+              name="checkOutAt"
+              label="Jam pulang"
+              always-float
+            >
+              <div class="content-start">
+                <FormControl>
+                  <Input
+                    v-bind="componentField"
+                    type="time"
+                  />
+                </FormControl>
+              </div>
+            </FloatingField>
+          </div>
+
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="status"
+            label="Status"
+            required
+          >
+            <div>
+              <Select
+                :model-value="value"
+                @update:model-value="handleChange"
               >
-                {{ label }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+                <FormControl>
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Pilih status" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem
+                    v-for="(label, key) in DAY_STATUS_LABEL"
+                    :key="key"
+                    :value="key"
+                  >
+                    {{ label }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </FloatingField>
 
-        <div class="space-y-1">
-          <Label for="correction-note">Catatan</Label>
-          <Input
-            id="correction-note"
-            v-model="note"
-          />
-        </div>
+          <FloatingField
+            v-slot="{ componentField }"
+            name="note"
+            label="Catatan"
+          >
+            <FormControl>
+              <Input v-bind="componentField" />
+            </FormControl>
+          </FloatingField>
 
-        <div class="space-y-1">
-          <Label for="correction-reason">
-            Alasan koreksi <span class="text-destructive">*</span>
-          </Label>
-          <Textarea
-            id="correction-reason"
-            v-model="reason"
-            rows="2"
-            placeholder="Mis. lupa tap kartu, hadir sesuai jadwal piket"
-          />
-        </div>
+          <FloatingField
+            v-slot="{ componentField }"
+            name="reason"
+            label="Alasan koreksi"
+            required
+          >
+            <div class="content-start">
+              <FormControl>
+                <Textarea
+                  v-bind="componentField"
+                  rows="2"
+                  class="resize-none"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
+        </form>
       </DialogBody>
 
       <DialogFooter standard>
@@ -171,8 +221,9 @@ async function submit() {
           Batal
         </Button>
         <Button
+          type="submit"
+          form="correction-form"
           :disabled="store.isSaving"
-          @click="submit"
         >
           Simpan
         </Button>

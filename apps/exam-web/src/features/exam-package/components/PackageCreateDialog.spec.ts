@@ -28,22 +28,11 @@ const button = defineComponent({
   props: { variant: String, disabled: Boolean },
   template: '<button :disabled="disabled" type="button"><slot /></button>',
 })
-const field = defineComponent({
-  props: { label: String, for: String, floating: Boolean, error: String },
-  template:
-    '<div><label :for="$props.for">{{ label }}</label><span>{{ error }}</span><slot /></div>',
-})
 const select = defineComponent({
   name: 'SelectStub',
   props: { modelValue: String },
   emits: ['update:modelValue'],
   template: '<div><slot /></div>',
-})
-const textInput = defineComponent({
-  props: { modelValue: String, id: String },
-  emits: ['update:modelValue'],
-  template:
-    '<input :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
 })
 const stubs = {
   Dialog: dialog,
@@ -54,13 +43,11 @@ const stubs = {
   DialogBody: passthrough,
   DialogFooter: passthrough,
   Button: button,
-  FloatingLabelField: field,
   Select: select,
   SelectContent: passthrough,
   SelectItem: passthrough,
   SelectTrigger: passthrough,
   SelectValue: passthrough,
-  Input: textInput,
 }
 
 const buttonByText = (host: Wrapper, text: string) =>
@@ -113,9 +100,10 @@ describe('PackageCreateDialog', () => {
     ).toBeUndefined()
 
     await wrapper.get('form').trigger('submit')
-    await flushPromises()
 
-    expect(wrapper.text()).toContain('Judul wajib diisi.')
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain('Judul wajib diisi.'),
+    )
     expect(create).not.toHaveBeenCalled()
     wrapper.unmount()
   })
@@ -127,9 +115,8 @@ describe('PackageCreateDialog', () => {
     await wrapper.find('input').setValue('UAS')
 
     await wrapper.get('form').trigger('submit')
-    await flushPromises()
 
-    expect(wrapper.emitted('created')).toEqual([['p9']])
+    await vi.waitFor(() => expect(wrapper.emitted('created')).toEqual([['p9']]))
     expect(wrapper.emitted('update:open')?.at(-1)).toEqual([false])
     wrapper.unmount()
   })
@@ -144,9 +131,10 @@ describe('PackageCreateDialog', () => {
     await wrapper.find('input').setValue('UAS')
 
     await wrapper.get('form').trigger('submit')
-    await flushPromises()
 
-    expect(wrapper.text()).toContain('Mapel bukan ampuan Anda')
+    await vi.waitFor(() =>
+      expect(wrapper.text()).toContain('Mapel bukan ampuan Anda'),
+    )
     expect(wrapper.emitted('created')).toBeUndefined()
     wrapper.unmount()
   })

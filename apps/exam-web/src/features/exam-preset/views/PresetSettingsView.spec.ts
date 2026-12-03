@@ -11,6 +11,11 @@ const { listPresets, updatePreset } = vi.hoisted(() => ({
   updatePreset: vi.fn(),
 }))
 
+const { toastError } = vi.hoisted(() => ({ toastError: vi.fn() }))
+vi.mock('vue-sonner', () => ({
+  toast: { error: toastError, success: vi.fn() },
+}))
+
 vi.mock('../api/examPresetApi', () => ({
   examPresetApi: {
     list: listPresets,
@@ -166,6 +171,22 @@ describe('PresetSettingsView', () => {
     const router = createRouter({ history: createMemoryHistory(), routes })
     const resolved = router.resolve('/settings/presets')
     expect(resolved.meta.requiredPermission).toBe('exam-settings.manage')
+  })
+
+  it('refuses a value outside the allowed range without calling the server', async () => {
+    listPresets.mockResolvedValue(structuredClone(samplePresets))
+    const wrapper = mount(PresetSettingsView, { global: { stubs } })
+    await flushPromises()
+
+    await wrapper
+      .get('input[aria-label="Batas pelanggaran UTS"]')
+      .setValue('11')
+    await wrapper.get('[data-test="save-preset-MIDTERM"]').trigger('click')
+    await flushPromises()
+
+    expect(updatePreset).not.toHaveBeenCalled()
+    expect(toastError).toHaveBeenCalledWith('Batas pelanggaran: Maksimal 10')
+    wrapper.unmount()
   })
 
   it('puts the saved value back when saving fails', async () => {

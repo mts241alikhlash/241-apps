@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { z } from 'zod'
 import { indonesianErrorMap } from './zodErrorMap'
 
-const message = (schema: z.ZodTypeAny, value: unknown) => {
-  const result = schema.safeParse(value, { errorMap: indonesianErrorMap })
+const message = (schema: z.ZodType, value: unknown) => {
+  const result = schema.safeParse(value, { error: indonesianErrorMap })
   return result.success ? null : result.error.issues[0].message
 }
 
@@ -23,7 +23,11 @@ describe('indonesianErrorMap', () => {
 
   it('rejects a wrong type and a bad email', () => {
     expect(message(z.number(), 'x')).toBe('Isian tidak valid')
-    expect(message(z.string().email(), 'x')).toBe('Format email tidak valid')
+    expect(message(z.email(), 'x')).toBe('Format email tidak valid')
+  })
+
+  it('rejects a value outside the choices', () => {
+    expect(message(z.enum(['A', 'B']), 'C')).toBe('Pilihan tidak valid')
   })
 
   it('keeps a message the schema sets itself', () => {

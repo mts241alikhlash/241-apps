@@ -12,12 +12,12 @@ const loginUser = vi.fn()
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
 vi.mock('./useAuthLogin', () => ({ useAuthLogin: () => ({ loginUser }) }))
 
-function submit() {
+function submit(custom?: Parameters<typeof useLoginForm>[0]) {
   let api!: ReturnType<typeof useLoginForm>
   mount(
     defineComponent({
       setup() {
-        api = useLoginForm()
+        api = useLoginForm(custom)
         return () => null
       },
     }),
@@ -47,5 +47,30 @@ describe('useLoginForm', () => {
     await api.onSubmit()
     await flushPromises()
     expect(push).toHaveBeenCalledWith('/')
+  })
+
+  it('hands the trimmed credentials to a custom sign-in instead of the app login', async () => {
+    const custom = vi.fn().mockResolvedValue(undefined)
+    const api = submit(custom)
+    api.form.setValues({ identifier: ' admin ', password: 'secret' })
+    await api.onSubmit()
+    await flushPromises()
+    expect(custom).toHaveBeenCalledWith({
+      identifier: 'admin',
+      password: 'secret',
+    })
+    expect(loginUser).not.toHaveBeenCalled()
+    expect(push).not.toHaveBeenCalled()
+  })
+
+  it('shows the message a custom sign-in fails with', async () => {
+    const api = submit(
+      vi
+        .fn()
+        .mockRejectedValue(new Error('Nama pengguna atau kata sandi salah.')),
+    )
+    await api.onSubmit()
+    await flushPromises()
+    expect(api.errorMessage.value).toBe('Nama pengguna atau kata sandi salah.')
   })
 })

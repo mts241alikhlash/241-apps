@@ -3,7 +3,7 @@ import { computed, h, nextTick, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { toast } from 'vue-sonner'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { FileText, Plus, XCircle } from '@lucide/vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {

@@ -15,6 +15,11 @@ import {
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
 import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -24,6 +29,8 @@ import {
 import { AlertTriangle, Check, Copy } from '@lucide/vue'
 import { computed, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { credentialService } from '../services/credentialService'
 import { useCredentialStore } from '../stores/credentialStore'
 import type { PersonOption, PresenceSubjectType } from '../types'
@@ -32,8 +39,16 @@ import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 const open = defineModel<boolean>('open', { required: true })
 
 const store = useCredentialStore()
-const userId = ref('')
-const subjectType = ref<PresenceSubjectType>('STUDENT')
+const { handleSubmit, resetForm, setFieldValue, values } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      subjectType: z.enum(['STUDENT', 'EMPLOYEE']),
+      userId: z.string().min(1, 'Pilih pemegang kartu.'),
+    }),
+  ),
+  initialValues: { subjectType: 'STUDENT' as PresenceSubjectType, userId: '' },
+})
+const subjectType = computed(() => values.subjectType ?? 'STUDENT')
 const copied = ref(false)
 const personOptions = ref<PersonOption[]>([])
 const loadingPersons = ref(false)
@@ -61,7 +76,7 @@ async function loadPersons() {
 }
 
 watch(subjectType, () => {
-  userId.value = ''
+  setFieldValue('userId', '')
   if (open.value) {
     void loadPersons()
   }
@@ -71,23 +86,18 @@ watch(open, (isOpen) => {
   if (isOpen) {
     void loadPersons()
   } else {
-    userId.value = ''
-    subjectType.value = 'STUDENT'
+    resetForm()
     copied.value = false
     store.clearIssued()
   }
 })
 
-async function submit() {
-  if (!userId.value) {
-    toast.error('Pilih orang yang akan diberi kartu.')
-    return
-  }
+const submit = handleSubmit(async (form) => {
   await credentialService.issue({
-    userId: userId.value,
-    subjectType: subjectType.value,
+    userId: form.userId,
+    subjectType: form.subjectType,
   })
-}
+})
 
 async function copyCode() {
   if (!store.lastIssued) return
@@ -145,45 +155,68 @@ async function copyCode() {
           </div>
         </div>
 
-        <div
+        <form
           v-else
+          id="issue-credential-form"
           class="space-y-4"
+          @submit.prevent="submit"
         >
-          <div class="space-y-1.5">
-            <Label>Jenis Pemegang Kartu</Label>
-            <Select v-model="subjectType">
-              <SelectTrigger class="w-full">
-                <SelectValue placeholder="Pilih jenis" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="STUDENT">Siswa</SelectItem>
-                <SelectItem value="EMPLOYEE">Pegawai</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="subjectType"
+            label="Jenis Pemegang Kartu"
+            required
+          >
+            <div>
+              <Select
+                :model-value="value"
+                @update:model-value="handleChange"
+              >
+                <FormControl>
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Pilih jenis" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem value="STUDENT">Siswa</SelectItem>
+                  <SelectItem value="EMPLOYEE">Pegawai</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </FloatingField>
 
-          <div class="space-y-1.5">
-            <Label>Pemegang Kartu</Label>
-            <AppCombobox
-              v-model="userId"
-              :options="comboboxOptions"
-              :placeholder="
-                loadingPersons
-                  ? 'Memuat data...'
-                  : subjectType === 'STUDENT'
-                    ? 'Pilih siswa'
-                    : 'Pilih pegawai'
-              "
-              :search-placeholder="
-                subjectType === 'STUDENT'
-                  ? 'Cari nama siswa...'
-                  : 'Cari nama pegawai...'
-              "
-              empty-text="Data tidak ditemukan."
-              :disabled="loadingPersons"
-            />
-          </div>
-        </div>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="userId"
+            label="Pemegang Kartu"
+            required
+            always-float
+          >
+            <div class="content-start">
+              <FormControl>
+                <AppCombobox
+                  :model-value="value"
+                  :options="comboboxOptions"
+                  :placeholder="
+                    loadingPersons
+                      ? 'Memuat data...'
+                      : subjectType === 'STUDENT'
+                        ? 'Pilih siswa'
+                        : 'Pilih pegawai'
+                  "
+                  :search-placeholder="
+                    subjectType === 'STUDENT'
+                      ? 'Cari nama siswa...'
+                      : 'Cari nama pegawai...'
+                  "
+                  empty-text="Data tidak ditemukan."
+                  :disabled="loadingPersons"
+                  @update:model-value="handleChange"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
+        </form>
       </DialogBody>
 
       <DialogFooter standard>
@@ -195,8 +228,9 @@ async function copyCode() {
         </Button>
         <Button
           v-if="!store.lastIssued"
-          :disabled="store.isSaving || !userId || loadingPersons"
-          @click="submit"
+          type="submit"
+          form="issue-credential-form"
+          :disabled="store.isSaving || loadingPersons"
         >
           Terbitkan
         </Button>

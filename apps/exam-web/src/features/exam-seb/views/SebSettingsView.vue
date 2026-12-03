@@ -10,15 +10,6 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import {
-  Dialog,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
-import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -32,6 +23,8 @@ import { Switch } from '@mts241alikhlash/ui/switch'
 import { messageOf } from '@/features/exam-package/utils/messageOf'
 import { isInSeb, readSebProof, SebOutdatedError } from '@/shared/seb'
 import { examSebApi, sebFileUrl, type SebConfig } from '../api/examSebApi'
+import SebAddDialog from '../components/SebAddDialog.vue'
+import SebGenerateDialog from '../components/SebGenerateDialog.vue'
 
 const OUTSIDE_SEB = 'Buka halaman ini dari Safe Exam Browser.'
 const NO_MATCH = 'Tidak cocok dengan konfigurasi aktif mana pun.'
@@ -42,17 +35,7 @@ const loading = ref(false)
 const error = ref<string | null>(null)
 
 const addOpen = ref(false)
-const saving = ref(false)
-const formName = ref('')
-const formKey = ref('')
-const formFile = ref<File | null>(null)
-const formError = ref<string | null>(null)
-
 const generateOpen = ref(false)
-const generating = ref(false)
-const generateName = ref('')
-const generatePassword = ref('')
-const generateError = ref<string | null>(null)
 
 const deleteTarget = ref<SebConfig | null>(null)
 const deleting = ref(false)
@@ -72,75 +55,8 @@ async function load(): Promise<void> {
   }
 }
 
-function openAdd(): void {
-  formName.value = ''
-  formKey.value = ''
-  formFile.value = null
-  formError.value = null
-  addOpen.value = true
-}
-
-function onFileChange(event: Event): void {
-  formFile.value = (event.target as HTMLInputElement).files?.[0] ?? null
-}
-
-async function submitAdd(): Promise<void> {
-  if (saving.value) return
-  if (!formName.value.trim() || !formKey.value.trim() || !formFile.value) {
-    formError.value = 'Isi nama, kunci konfigurasi, dan berkas .seb.'
-    return
-  }
-  saving.value = true
-  formError.value = null
-  try {
-    const created = await examSebApi.create({
-      name: formName.value.trim(),
-      configKey: formKey.value.trim(),
-      file: formFile.value,
-    })
-    configs.value = [...configs.value, created]
-    addOpen.value = false
-    toast.success(`Konfigurasi ${created.name} disimpan.`)
-  } catch (err: unknown) {
-    formError.value = messageOf(err, 'Konfigurasi gagal disimpan.')
-  } finally {
-    saving.value = false
-  }
-}
-
-function openGenerate(): void {
-  generateName.value = ''
-  generatePassword.value = ''
-  generateError.value = null
-  generateOpen.value = true
-}
-
-async function submitGenerate(): Promise<void> {
-  if (generating.value) return
-  const name = generateName.value.trim()
-  const quitPassword = generatePassword.value
-  if (!name) {
-    generateError.value = 'Isi nama konfigurasi.'
-    return
-  }
-  if (quitPassword && quitPassword.length < 6) {
-    generateError.value = 'Sandi keluar minimal 6 karakter, atau kosongkan.'
-    return
-  }
-  generating.value = true
-  generateError.value = null
-  try {
-    const created = await examSebApi.generate(
-      quitPassword ? { name, quitPassword } : { name },
-    )
-    configs.value = [...configs.value, created]
-    generateOpen.value = false
-    toast.success(`Konfigurasi ${created.name} dibuat.`)
-  } catch (err: unknown) {
-    generateError.value = messageOf(err, 'Konfigurasi gagal dibuat.')
-  } finally {
-    generating.value = false
-  }
+function onSaved(created: SebConfig): void {
+  configs.value = [...configs.value, created]
 }
 
 async function toggleActive(item: SebConfig, active: boolean): Promise<void> {
@@ -222,7 +138,7 @@ onMounted(load)
           <Button
             size="sm"
             data-test="seb-generate"
-            @click="openGenerate"
+            @click="generateOpen = true"
           >
             <Wand2 aria-hidden="true" />
             Buat konfigurasi
@@ -231,7 +147,7 @@ onMounted(load)
             size="sm"
             variant="outline"
             data-test="seb-add"
-            @click="openAdd"
+            @click="addOpen = true"
           >
             <Plus aria-hidden="true" />
             Unggah .seb
@@ -339,158 +255,15 @@ onMounted(load)
       </CardContent>
     </Card>
 
-    <Dialog
-      :open="addOpen"
-      @update:open="(value: boolean) => (addOpen = value)"
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Tambah konfigurasi</DialogTitle>
-          <DialogDescription>
-            Kunci konfigurasi ada di SEB Config Tool pada bagian Config Key.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody class="space-y-4">
-          <div class="space-y-1">
-            <label
-              for="seb-name"
-              class="text-sm font-medium"
-              >Nama konfigurasi</label
-            >
-            <input
-              id="seb-name"
-              v-model="formName"
-              data-test="seb-name"
-              type="text"
-              class="w-full rounded-md border px-3 py-2 text-sm"
-            />
-          </div>
-          <div class="space-y-1">
-            <label
-              for="seb-key"
-              class="text-sm font-medium"
-              >Kunci konfigurasi (Config Key)</label
-            >
-            <input
-              id="seb-key"
-              v-model="formKey"
-              data-test="seb-key"
-              type="text"
-              autocomplete="off"
-              class="w-full rounded-md border px-3 py-2 text-sm"
-            />
-          </div>
-          <div class="space-y-1">
-            <label
-              for="seb-file"
-              class="text-sm font-medium"
-              >Berkas .seb</label
-            >
-            <input
-              id="seb-file"
-              data-test="seb-file"
-              type="file"
-              accept=".seb"
-              class="w-full text-sm"
-              @change="onFileChange"
-            />
-          </div>
-          <p
-            v-if="formError !== null"
-            role="alert"
-            class="text-sm"
-          >
-            {{ formError }}
-          </p>
-        </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            @click="addOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            :disabled="saving"
-            data-test="seb-submit"
-            @click="submitAdd"
-          >
-            Simpan
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <SebAddDialog
+      v-model:open="addOpen"
+      @saved="onSaved"
+    />
 
-    <Dialog
-      :open="generateOpen"
-      @update:open="(value: boolean) => (generateOpen = value)"
-    >
-      <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Buat konfigurasi</DialogTitle>
-          <DialogDescription>
-            Server membuat berkas .seb yang membuka daftar ujian siswa dan
-            mencatat kuncinya. Tidak perlu SEB Config Tool.
-          </DialogDescription>
-        </DialogHeader>
-        <DialogBody class="space-y-4">
-          <div class="space-y-1">
-            <label
-              for="seb-generate-name"
-              class="text-sm font-medium"
-              >Nama konfigurasi</label
-            >
-            <input
-              id="seb-generate-name"
-              v-model="generateName"
-              data-test="seb-generate-name"
-              type="text"
-              class="w-full rounded-md border px-3 py-2 text-sm"
-            />
-          </div>
-          <div class="space-y-1">
-            <label
-              for="seb-generate-password"
-              class="text-sm font-medium"
-              >Sandi keluar (opsional, minimal 6 karakter)</label
-            >
-            <input
-              id="seb-generate-password"
-              v-model="generatePassword"
-              data-test="seb-generate-password"
-              type="password"
-              autocomplete="new-password"
-              class="w-full rounded-md border px-3 py-2 text-sm"
-            />
-            <p class="text-xs text-muted-foreground">
-              Kosongkan agar siswa bisa keluar dari SEB setelah selesai.
-            </p>
-          </div>
-          <p
-            v-if="generateError !== null"
-            role="alert"
-            class="text-sm"
-          >
-            {{ generateError }}
-          </p>
-        </DialogBody>
-        <DialogFooter>
-          <Button
-            variant="outline"
-            @click="generateOpen = false"
-          >
-            Batal
-          </Button>
-          <Button
-            :disabled="generating"
-            data-test="seb-generate-submit"
-            @click="submitGenerate"
-          >
-            Buat
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <SebGenerateDialog
+      v-model:open="generateOpen"
+      @saved="onSaved"
+    />
 
     <AlertDialog
       :open="deleteTarget !== null"

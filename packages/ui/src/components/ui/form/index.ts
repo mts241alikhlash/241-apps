@@ -11,3 +11,5 @@ export {
   Field as FormField,
   FieldArray as FormFieldArray,
 } from 'vee-validate'
+export { toTypedSchema } from './toTypedSchema'
+export type { StandardSchema } from './toTypedSchema'

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { toast } from 'vue-sonner'
@@ -54,7 +54,7 @@ const formSchema = toTypedSchema(
       endDate: z.string().min(1, 'Tanggal selesai wajib diisi'),
       endTime: z.string().min(1, 'Jam selesai wajib diisi'),
       durationMinutes: z
-        .number({ invalid_type_error: 'Durasi minimal 1 menit' })
+        .number({ error: 'Durasi minimal 1 menit' })
         .int('Durasi minimal 1 menit')
         .min(1, 'Durasi minimal 1 menit')
         .max(1440, 'Durasi maksimal 1440 menit'),

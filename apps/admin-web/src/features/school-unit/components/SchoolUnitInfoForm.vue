@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { watch, ref, onMounted } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { statusOptions } from '../constants'
@@ -51,7 +51,7 @@ const formSchema = toTypedSchema(
     nsm: z.string().min(1, 'NSM wajib diisi.'),
     npsn: z.string().min(1, 'NPSN wajib diisi.'),
     status: z.enum(['PUBLIC', 'PRIVATE'], {
-      required_error: 'Status wajib dipilih.',
+      error: 'Status wajib dipilih.',
     }),
     typeId: z.string().min(1, 'Tipe wajib dipilih.'),
     npwp: z.string().min(1, 'NPWP wajib diisi.'),

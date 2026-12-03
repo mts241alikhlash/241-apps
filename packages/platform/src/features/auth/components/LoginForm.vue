@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useLoginForm } from '../composables/useLoginForm'
+import { useLoginForm, type LoginSubmit } from '../composables/useLoginForm'
 import { cn } from '@mts241alikhlash/web-shared/utils/utils'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
@@ -10,11 +10,16 @@ import { Eye, EyeOff } from '@lucide/vue'
 import { authConfig } from '../config'
 import { authApi } from '../api/authApi'
 
-const props = defineProps<{
-  class?: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    class?: string
+    google?: boolean
+    submit?: LoginSubmit
+  }>(),
+  { class: undefined, google: true, submit: undefined },
+)
 
-const { isSubmitting, errorMessage, onSubmit } = useLoginForm()
+const { isSubmitting, errorMessage, onSubmit } = useLoginForm(props.submit)
 
 const showPassword = ref(false)
 
@@ -39,7 +44,10 @@ function startGoogleSignIn() {
         {{ loginSubtitle }}
       </p>
     </div>
-    <div class="flex flex-col gap-3">
+    <div
+      v-if="google"
+      class="flex flex-col gap-3"
+    >
       <Button
         type="button"
         variant="outline"
@@ -73,12 +81,15 @@ function startGoogleSignIn() {
         Lanjutkan dengan Google
       </Button>
     </div>
-    <div class="mt-1 flex items-center gap-3">
+    <div
+      v-if="google"
+      class="mt-1 flex items-center gap-3"
+    >
       <span class="h-px flex-1 bg-border" />
       <span class="text-xs text-muted-foreground">atau</span>
       <span class="h-px flex-1 bg-border" />
     </div>
-    <div class="-mt-4 flex flex-col gap-2">
+    <div :class="cn('flex flex-col gap-2', google && '-mt-4')">
       <FloatingField
         v-slot="{ componentField }"
         name="identifier"

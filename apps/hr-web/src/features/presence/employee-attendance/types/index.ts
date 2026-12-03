@@ -1,5 +1,13 @@
-export type PresenceDayStatus =
-  'PRESENT' | 'LATE' | 'ABSENT' | 'ON_LEAVE' | 'OFFICIAL_DUTY' | 'NOT_EXPECTED'
+export const DAY_STATUSES = [
+  'PRESENT',
+  'LATE',
+  'ABSENT',
+  'ON_LEAVE',
+  'OFFICIAL_DUTY',
+  'NOT_EXPECTED',
+] as const
+
+export type PresenceDayStatus = (typeof DAY_STATUSES)[number]
 
 export type PresenceValueSource = 'SCAN' | 'MANUAL'
 

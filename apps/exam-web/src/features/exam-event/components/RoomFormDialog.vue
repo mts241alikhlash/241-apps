@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { toast } from 'vue-sonner'
@@ -44,7 +44,7 @@ const formSchema = toTypedSchema(
     code: z.string().trim().min(1, 'Kode ruangan wajib diisi'),
     building: z.string(),
     capacity: z
-      .number({ invalid_type_error: 'Kapasitas minimal 1 kursi' })
+      .number({ error: 'Kapasitas minimal 1 kursi' })
       .int('Kapasitas minimal 1 kursi')
       .min(1, 'Kapasitas minimal 1 kursi'),
     technicianUserId: z.string(),

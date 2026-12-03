@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
-import { computed, nextTick, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import {
   Card,
@@ -19,6 +19,7 @@ import type {
 } from '../types'
 import AssetForm from '../components/AssetForm.vue'
 import UnitLabelSheet from '../components/UnitLabelSheet.vue'
+import UnitEditDialog from '../components/UnitEditDialog.vue'
 import {
   DEFAULT_PAPER_ID,
   PAPER_SIZES,
@@ -26,9 +27,6 @@ import {
 } from '../logic/labelSheetLayout'
 import { createUnitColumns } from '../components/unitColumns'
 import { Button } from '@mts241alikhlash/ui'
-import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
-import { Textarea } from '@mts241alikhlash/ui/textarea'
 import {
   Select,
   SelectContent,
@@ -36,14 +34,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@mts241alikhlash/ui/dialog'
 import { Plus, Printer } from '@lucide/vue'
 import { inventoryReferenceService } from '../services/inventoryReferenceService'
 import { assetService } from '../services/assetService'
@@ -134,39 +124,11 @@ async function removeUnit(unitId: string) {
 }
 
 const isUnitEditOpen = ref(false)
-const editingUnitId = ref<string | null>(null)
-const unitForm = reactive({
-  conditionId: '',
-  statusId: '',
-  locationId: '',
-  barcode: '',
-  notes: '',
-})
+const editingUnit = ref<InventoryAssetUnit | null>(null)
 
 function openEditUnit(u: InventoryAssetUnit) {
-  editingUnitId.value = u.id
-  unitForm.conditionId = u.conditionId
-  unitForm.statusId = u.statusId
-  unitForm.locationId = u.locationId
-  unitForm.barcode = u.barcode ?? ''
-  unitForm.notes = u.notes ?? ''
+  editingUnit.value = u
   isUnitEditOpen.value = true
-}
-
-async function saveUnit() {
-  if (!editingUnitId.value) return
-  isUnitSaving.value = true
-  const saved = await assetService.updateUnit(editingUnitId.value, {
-    conditionId: unitForm.conditionId,
-    statusId: unitForm.statusId,
-    locationId: unitForm.locationId,
-    barcode: unitForm.barcode || undefined,
-    notes: unitForm.notes || undefined,
-  })
-  isUnitSaving.value = false
-  if (!saved) return
-  isUnitEditOpen.value = false
-  await reloadAsset()
 }
 
 const labelSheetRef = ref<{ print: () => Promise<void> } | null>(null)
@@ -328,106 +290,12 @@ useBreadcrumbs(() => {
     </Card>
   </div>
 
-  <Dialog v-model:open="isUnitEditOpen">
-    <DialogContent class="sm:max-w-md">
-      <DialogHeader>
-        <DialogTitle>Edit Unit</DialogTitle>
-        <DialogDescription>
-          Perbarui kondisi, status, lokasi, dan detail unit ini.
-        </DialogDescription>
-      </DialogHeader>
-
-      <div class="space-y-4 py-2">
-        <div class="space-y-1.5">
-          <Label>Kondisi</Label>
-          <Select v-model="unitForm.conditionId">
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Pilih kondisi" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="c in metadata.conditions"
-                :key="c.id"
-                :value="c.id"
-              >
-                {{ c.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="space-y-1.5">
-          <Label>Status</Label>
-          <Select v-model="unitForm.statusId">
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Pilih status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="s in metadata.statuses"
-                :key="s.id"
-                :value="s.id"
-              >
-                {{ s.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="space-y-1.5">
-          <Label>Lokasi</Label>
-          <Select v-model="unitForm.locationId">
-            <SelectTrigger class="w-full">
-              <SelectValue placeholder="Pilih lokasi" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem
-                v-for="l in metadata.locations"
-                :key="l.id"
-                :value="l.id"
-              >
-                {{ l.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div class="space-y-1.5">
-          <Label>Barcode</Label>
-          <Input
-            v-model="unitForm.barcode"
-            placeholder="Opsional"
-          />
-        </div>
-
-        <div class="space-y-1.5">
-          <Label>Catatan</Label>
-          <Textarea
-            v-model="unitForm.notes"
-            placeholder="Catatan unit (opsional)"
-          />
-        </div>
-      </div>
-
-      <DialogFooter class="gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="isUnitSaving"
-          @click="isUnitEditOpen = false"
-        >
-          Batal
-        </Button>
-        <Button
-          type="button"
-          :disabled="isUnitSaving"
-          @click="saveUnit"
-        >
-          {{ isUnitSaving ? 'Menyimpan...' : 'Simpan' }}
-        </Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
+  <UnitEditDialog
+    v-model:open="isUnitEditOpen"
+    :unit="editingUnit"
+    :metadata="metadata"
+    @saved="reloadAsset"
+  />
 
   <UnitLabelSheet
     ref="labelSheetRef"

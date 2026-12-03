@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
-import { BulkGenerateReportCardsUseCase } from '../bulk-generate-report-cards/bulk-generate-report-cards.use-case.js'
 import { GetReportCardsUseCase } from './get-report-cards.use-case.js'
 import type { GetReportCardsInput } from './get-report-cards.input.js'
 
@@ -8,14 +7,12 @@ describe('GetReportCardsUseCase', () => {
   let useCase: GetReportCardsUseCase
 
   const mockRepo = { findAll: vi.fn() }
-  const mockBulk = { execute: vi.fn() }
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         GetReportCardsUseCase,
         { provide: IReportCardRepository, useValue: mockRepo },
-        { provide: BulkGenerateReportCardsUseCase, useValue: mockBulk },
       ],
     }).compile()
 

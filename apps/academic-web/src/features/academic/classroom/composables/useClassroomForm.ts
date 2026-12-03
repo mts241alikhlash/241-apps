@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { classroomService } from '../services/classroomService'
@@ -31,7 +31,7 @@ export function useClassroomForm(options?: {
         .optional()
         .nullable(),
       capacity: z
-        .number({ invalid_type_error: 'Kapasitas harus berupa angka' })
+        .number({ error: 'Kapasitas harus berupa angka' })
         .min(1, 'Kapasitas minimal 1.')
         .max(100, 'Kapasitas tidak boleh lebih dari 100 siswa.'),
       isActive: z.boolean().default(true),

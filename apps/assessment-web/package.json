@@ -37,7 +37,6 @@
     "@tanstack/vue-table": "catalog:",
     "@unovis/ts": "catalog:",
     "@unovis/vue": "catalog:",
-    "@vee-validate/zod": "catalog:",
     "axios": "catalog:",
     "pinia": "catalog:",
     "tailwindcss": "catalog:",

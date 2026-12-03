@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, useId } from 'vue'
+import { onMounted } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
   Dialog,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import {
   Select,
@@ -30,13 +30,12 @@ const emit = defineEmits<{
 }>()
 
 const form = usePackageCreate()
-const fieldId = useId()
 
 onMounted(() => examBankService.loadReferences())
 
 async function save() {
   const id = await form.submit()
-  if (id !== null) {
+  if (id) {
     emit('created', id)
     emit('update:open', false)
   }
@@ -68,69 +67,75 @@ async function save() {
           >
             {{ form.error.value }}
           </div>
-          <FloatingLabelField
+          <FloatingField
+            v-slot="{ componentField }"
+            name="title"
             label="Judul"
-            :for="`${fieldId}-title`"
-            :error="form.errors.value.title ?? ''"
             required
-            floating
           >
-            <Input
-              :id="`${fieldId}-title`"
-              v-model="form.title.value"
-              maxlength="200"
-            />
-          </FloatingLabelField>
-          <FloatingLabelField
+            <FormControl>
+              <Input
+                v-bind="componentField"
+                maxlength="200"
+              />
+            </FormControl>
+          </FloatingField>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="subjectId"
             label="Mata Pelajaran"
-            :for="`${fieldId}-subject`"
-            :error="form.errors.value.subjectId ?? ''"
             required
-            floating
           >
-            <Select v-model="form.subjectId.value">
-              <SelectTrigger
-                :id="`${fieldId}-subject`"
-                class="w-full"
+            <div>
+              <Select
+                :model-value="value"
+                @update:model-value="handleChange"
               >
-                <SelectValue placeholder="Pilih mapel" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="option in form.subjectOptions.value"
-                  :key="option.id"
-                  :value="option.id"
-                >
-                  {{ option.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
-          <FloatingLabelField
+                <FormControl>
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Pilih mapel" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in form.subjectOptions.value"
+                    :key="option.id"
+                    :value="option.id"
+                  >
+                    {{ option.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </FloatingField>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="gradeId"
             label="Tingkat"
-            :for="`${fieldId}-grade`"
-            :error="form.errors.value.gradeId ?? ''"
             required
-            floating
           >
-            <Select v-model="form.gradeId.value">
-              <SelectTrigger
-                :id="`${fieldId}-grade`"
-                class="w-full"
+            <div>
+              <Select
+                :model-value="value"
+                @update:model-value="handleChange"
               >
-                <SelectValue placeholder="Pilih tingkat" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="option in form.gradeOptions.value"
-                  :key="option.id"
-                  :value="option.id"
-                >
-                  {{ option.name }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
-          </FloatingLabelField>
+                <FormControl>
+                  <SelectTrigger class="w-full">
+                    <SelectValue placeholder="Pilih tingkat" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  <SelectItem
+                    v-for="option in form.gradeOptions.value"
+                    :key="option.id"
+                    :value="option.id"
+                  >
+                    {{ option.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </FloatingField>
         </form>
       </DialogBody>
       <DialogFooter standard>

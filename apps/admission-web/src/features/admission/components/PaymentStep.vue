@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { toast } from 'vue-sonner'
 import { Copy, FileText, TriangleAlert } from '@lucide/vue'
 import { DatePicker, FileDropzone } from '@mts241alikhlash/ui'

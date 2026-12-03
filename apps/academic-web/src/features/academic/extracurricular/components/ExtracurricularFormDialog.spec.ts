@@ -39,8 +39,10 @@ describe('ExtracurricularFormDialog', () => {
   it('refuses an empty name without calling the api', async () => {
     await open(null)
     await submit()
-    expect(document.body.textContent).toContain(
-      'Nama ekstrakurikuler wajib diisi',
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'Nama ekstrakurikuler wajib diisi',
+      ),
     )
     expect(api.create).not.toHaveBeenCalled()
   })
@@ -51,12 +53,14 @@ describe('ExtracurricularFormDialog', () => {
     nameInput().dispatchEvent(new Event('input'))
     await flushPromises()
     await submit()
-    expect(api.create).toHaveBeenCalledWith({
-      name: 'Pramuka',
-      description: null,
-      supervisorEmployeeId: null,
-      schedules: [],
-    })
+    await vi.waitFor(() =>
+      expect(api.create).toHaveBeenCalledWith({
+        name: 'Pramuka',
+        description: null,
+        supervisorEmployeeId: null,
+        schedules: [],
+      }),
+    )
     expect(w.emitted('saved')).toHaveLength(1)
   })
 
@@ -76,18 +80,39 @@ describe('ExtracurricularFormDialog', () => {
       ],
     })
     await submit()
-    expect(api.update).toHaveBeenCalledWith('ex-1', {
+    await vi.waitFor(() =>
+      expect(api.update).toHaveBeenCalledWith('ex-1', {
+        name: 'Pramuka',
+        description: null,
+        supervisorEmployeeId: 'emp-1',
+        schedules: [
+          {
+            dayOfWeek: 6,
+            startTime: '14:00',
+            endTime: '15:30',
+            place: 'Lapangan',
+          },
+        ],
+      }),
+    )
+  })
+
+  it('refuses a practice that ends before it starts', async () => {
+    await open({
+      id: 'ex-1',
       name: 'Pramuka',
       description: null,
-      supervisorEmployeeId: 'emp-1',
+      supervisorEmployeeId: null,
       schedules: [
-        {
-          dayOfWeek: 6,
-          startTime: '14:00',
-          endTime: '15:30',
-          place: 'Lapangan',
-        },
+        { dayOfWeek: 6, startTime: '15:30', endTime: '14:00', place: null },
       ],
     })
+    await submit()
+    await vi.waitFor(() =>
+      expect(document.body.textContent).toContain(
+        'Jam selesai harus setelah jam mulai.',
+      ),
+    )
+    expect(api.update).not.toHaveBeenCalled()
   })
 })

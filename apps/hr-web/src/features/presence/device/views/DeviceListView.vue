@@ -17,10 +17,16 @@ import {
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
+import {
+  FloatingField,
+  FormControl,
+  toTypedSchema,
+} from '@mts241alikhlash/ui/form'
 import { AlertTriangle, Check, Copy, Plus } from '@lucide/vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { toast } from 'vue-sonner'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { createDeviceColumns } from '../components/deviceColumns'
 import {
   deviceService,
@@ -31,25 +37,37 @@ import {
 import type { GateDevice } from '../types'
 
 const showForm = ref(false)
-const name = ref('')
-const location = ref('')
 const copied = ref(false)
 
-async function submit() {
-  if (!name.value.trim()) {
-    toast.error('Nama gerbang wajib diisi.')
-    return
-  }
+const { handleSubmit, resetForm, isSubmitting } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      name: z
+        .string()
+        .trim()
+        .min(2, 'Nama gerbang minimal 2 karakter.')
+        .max(100, 'Nama gerbang maksimal 100 karakter.'),
+      location: z
+        .string()
+        .trim()
+        .max(150, 'Lokasi maksimal 150 karakter.')
+        .optional(),
+    }),
+  ),
+  initialValues: { name: '', location: '' },
+})
+
+watch(showForm, (open) => {
+  if (!open) resetForm()
+})
+
+const submit = handleSubmit(async (values) => {
   const registered = await deviceService.register({
-    name: name.value.trim(),
-    location: location.value.trim() || undefined,
+    name: values.name,
+    location: values.location || undefined,
   })
-  if (registered) {
-    name.value = ''
-    location.value = ''
-    showForm.value = false
-  }
-}
+  if (registered) showForm.value = false
+})
 
 async function copyToken() {
   if (!lastIssued.value) return
@@ -154,24 +172,33 @@ onMounted(() => void deviceService.fetch())
         <DialogDescription />
       </DialogHeader>
 
-      <DialogBody class="space-y-4">
-        <div class="space-y-1.5">
-          <Label for="device-name">Nama Gerbang</Label>
-          <Input
-            id="device-name"
-            v-model="name"
-            placeholder="Contoh: Gerbang Utama"
-          />
-        </div>
+      <DialogBody>
+        <form
+          id="device-form"
+          class="space-y-4"
+          @submit.prevent="submit"
+        >
+          <FloatingField
+            v-slot="{ componentField }"
+            name="name"
+            label="Nama Gerbang"
+            required
+          >
+            <FormControl>
+              <Input v-bind="componentField" />
+            </FormControl>
+          </FloatingField>
 
-        <div class="space-y-1.5">
-          <Label for="device-location">Lokasi</Label>
-          <Input
-            id="device-location"
-            v-model="location"
-            placeholder="Contoh: Depan, dekat pos satpam"
-          />
-        </div>
+          <FloatingField
+            v-slot="{ componentField }"
+            name="location"
+            label="Lokasi"
+          >
+            <FormControl>
+              <Input v-bind="componentField" />
+            </FormControl>
+          </FloatingField>
+        </form>
       </DialogBody>
 
       <DialogFooter standard>
@@ -182,8 +209,9 @@ onMounted(() => void deviceService.fetch())
           Batal
         </Button>
         <Button
-          :disabled="!name.trim()"
-          @click="submit"
+          type="submit"
+          form="device-form"
+          :disabled="isSubmitting"
         >
           Simpan
         </Button>

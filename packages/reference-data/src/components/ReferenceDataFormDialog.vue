@@ -1,6 +1,6 @@
 <script setup lang="ts" generic="T extends ReferenceDataEntity">
-import { toTypedSchema } from '@vee-validate/zod'
-import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
+import { useForm, type GenericObject } from 'vee-validate'
 import { computed, watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
 import { ScrollArea } from '@mts241alikhlash/ui/scroll-area'
@@ -47,7 +47,7 @@ const isEditing = computed(() => !!props.initialData)
 const formSchema = computed(() => toTypedSchema(buildFieldSchema(props.fields)))
 const initialValues = computed(() => buildInitialValues(props.fields))
 
-const { handleSubmit, setValues, resetForm } = useForm({
+const { handleSubmit, setValues, resetForm } = useForm<GenericObject>({
   validationSchema: formSchema,
   initialValues,
 })

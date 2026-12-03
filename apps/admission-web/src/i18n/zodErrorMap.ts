@@ -1,40 +1,34 @@
-import { z } from 'zod'
+import type { z } from 'zod'
 
 const REQUIRED = 'Wajib diisi'
 
-export const indonesianErrorMap: z.ZodErrorMap = (issue, ctx) => {
+export const indonesianErrorMap: z.core.$ZodErrorMap = (issue) => {
   switch (issue.code) {
-    case z.ZodIssueCode.invalid_type:
-      return {
-        message:
-          issue.received === 'undefined' || issue.received === 'null'
-            ? REQUIRED
-            : 'Isian tidak valid',
+    case 'invalid_type':
+      return issue.input === undefined || issue.input === null
+        ? REQUIRED
+        : 'Isian tidak valid'
+    case 'too_small':
+      if (issue.origin === 'string') {
+        return Number(issue.minimum) <= 1
+          ? REQUIRED
+          : `Minimal ${String(issue.minimum)} karakter`
       }
-    case z.ZodIssueCode.too_small:
-      if (issue.type === 'string') {
-        return {
-          message:
-            Number(issue.minimum) <= 1
-              ? REQUIRED
-              : `Minimal ${String(issue.minimum)} karakter`,
-        }
+      if (issue.origin === 'array' && Number(issue.minimum) <= 1) {
+        return REQUIRED
       }
-      if (issue.type === 'array' && Number(issue.minimum) <= 1) {
-        return { message: REQUIRED }
-      }
-      return { message: `Minimal ${String(issue.minimum)}` }
-    case z.ZodIssueCode.too_big:
-      return issue.type === 'string'
-        ? { message: `Maksimal ${String(issue.maximum)} karakter` }
-        : { message: `Maksimal ${String(issue.maximum)}` }
-    case z.ZodIssueCode.invalid_string:
-      return issue.validation === 'email'
-        ? { message: 'Format email tidak valid' }
-        : { message: 'Isian tidak valid' }
-    case z.ZodIssueCode.invalid_enum_value:
-      return { message: 'Pilihan tidak valid' }
+      return `Minimal ${String(issue.minimum)}`
+    case 'too_big':
+      return issue.origin === 'string'
+        ? `Maksimal ${String(issue.maximum)} karakter`
+        : `Maksimal ${String(issue.maximum)}`
+    case 'invalid_format':
+      return issue.format === 'email'
+        ? 'Format email tidak valid'
+        : 'Isian tidak valid'
+    case 'invalid_value':
+      return 'Pilihan tidak valid'
     default:
-      return { message: ctx.defaultError }
+      return undefined
   }
 }

@@ -2,7 +2,7 @@
 import { FormattedNumberInput } from '@mts241alikhlash/ui'
 import { computed, watch } from 'vue'
 import { useForm } from 'vee-validate'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { Button } from '@mts241alikhlash/ui/button'
 import { Input } from '@mts241alikhlash/ui/input'
 import { FormControl } from '@mts241alikhlash/ui/form'

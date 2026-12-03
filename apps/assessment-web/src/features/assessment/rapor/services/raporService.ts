@@ -12,6 +12,7 @@ import type {
 import { studentScoreApi } from '@/features/assessment/student-score'
 import type { StudentScoreItem } from '@/features/assessment/student-score/types'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
+import { useAuthSession } from '@mts241alikhlash/platform/auth'
 
 export const raporService = {
   fetchMine: async () => {
@@ -56,6 +57,15 @@ export const raporService = {
           : store.selectedClassroomIds
             ? { classroomIds: store.selectedClassroomIds.join(',') }
             : {}),
+      }
+      if (
+        store.selectedClassroomId &&
+        useAuthSession().hasPermission('report-cards.create')
+      ) {
+        await raporApi.bulkGenerateRapor({
+          classroomId: store.selectedClassroomId,
+          semesterId: store.selectedSemesterId,
+        })
       }
       const res = await raporApi.getRapors(params)
       store.rapors = res.data?.data ?? []

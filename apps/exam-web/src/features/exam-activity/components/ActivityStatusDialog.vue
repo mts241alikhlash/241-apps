@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { toTypedSchema } from '@vee-validate/zod'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import { useForm } from 'vee-validate'
 import * as z from 'zod'
 import { toast } from 'vue-sonner'
@@ -45,7 +45,7 @@ const PACKAGE_REQUIRED: ActivityStatus[] = ['ACTIVE']
 const formSchema = toTypedSchema(
   z.object({
     status: z.enum(ACTIVITY_STATUSES, {
-      errorMap: () => ({ message: 'Status wajib dipilih' }),
+      error: 'Status wajib dipilih',
     }),
   }),
 )
