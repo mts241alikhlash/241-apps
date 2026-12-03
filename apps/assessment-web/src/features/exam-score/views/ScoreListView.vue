@@ -42,10 +42,11 @@ import {
   gradeLevelOf,
 } from '@/features/lookup/classroom'
 import type { Classroom } from '@/features/lookup/classroom'
-import { studentApi } from '@/features/lookup/student'
+import { studentApi, type StudentRef } from '@/features/lookup/student'
 import { subjectApi } from '@/features/lookup/subject'
 import { buildScoreColumns } from '../components/scoreColumns'
 import { useScoreList } from '../composables/useScoreList'
+import { withAbsentStudents } from '../composables/withAbsentStudents'
 import type { ExamScore } from '../types'
 
 interface Option {
@@ -72,7 +73,7 @@ const search = ref('')
 const filterOpen = ref(false)
 const classrooms = ref<Classroom[]>([])
 const subjects = ref<{ id: string; name: string }[]>([])
-const nisnByStudent = ref(new Map<string, string>())
+const roster = ref<StudentRef[]>([])
 
 const { scores, loading, listError, refresh } = useScoreList({ semesterId })
 
@@ -181,13 +182,15 @@ const isSelectionComplete = computed(
 const rows = computed<ExamScore[]>(() => {
   if (!isSelectionComplete.value) return []
   const keyword = search.value.trim().toLocaleLowerCase('id')
-  return inClassroom.value
+  return withAbsentStudents(
+    inClassroom.value.filter((row) => row.subjectId === subjectId.value),
+    roster.value,
+  )
     .filter(
       (row) =>
-        row.subjectId === subjectId.value &&
-        (!keyword ||
-          (row.studentName ?? '').toLocaleLowerCase('id').includes(keyword) ||
-          (row.studentNis ?? '').toLocaleLowerCase('id').includes(keyword)),
+        !keyword ||
+        (row.studentName ?? '').toLocaleLowerCase('id').includes(keyword) ||
+        (row.studentNis ?? '').toLocaleLowerCase('id').includes(keyword),
     )
     .sort((a, b) =>
       (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id', {
@@ -196,7 +199,10 @@ const rows = computed<ExamScore[]>(() => {
     )
 })
 
-const nisnOf = (row: ExamScore) => nisnByStudent.value.get(row.studentId) ?? '-'
+const nisnByStudent = computed(
+  () => new Map(roster.value.map((student) => [student.id, student.nisn])),
+)
+const nisnOf = (row: ExamScore) => nisnByStudent.value.get(row.studentId) || '-'
 const columns = computed(() => buildScoreColumns({ nisn: nisnOf }))
 
 const emptyMessage = computed(() => {
@@ -245,10 +251,10 @@ watch([semesterId, search, periodKey, gradeId, classroomId, subjectId], () => {
   page.value = 1
 })
 
-async function loadNisn() {
-  const termId = semesterId.value || rows.value[0]?.semesterId
-  if (!termId || !classroomId.value || rows.value.length === 0) {
-    nisnByStudent.value = new Map()
+async function loadRoster() {
+  const termId = semesterId.value || inClassroom.value[0]?.semesterId
+  if (!termId || !classroomId.value) {
+    roster.value = []
     return
   }
   const res = await studentApi.getStudents({
@@ -256,14 +262,10 @@ async function loadNisn() {
     semesterId: termId,
     limit: PAGINATION.REFERENCE_LIMIT,
   })
-  const map = new Map<string, string>()
-  for (const student of res.data?.data ?? []) {
-    if (student.nisn) map.set(student.id, student.nisn)
-  }
-  nisnByStudent.value = map
+  roster.value = res.data?.data ?? []
 }
 
-watch([classroomId, isSelectionComplete, scores], () => void loadNisn())
+watch([classroomId, semesterId], () => void loadRoster())
 
 const { apps: ssoApps, load: loadSsoApps } = useSsoApps()
 

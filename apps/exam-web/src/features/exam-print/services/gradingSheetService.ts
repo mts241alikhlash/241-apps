@@ -19,7 +19,12 @@ export interface LoadedSheet {
   students: GradingSheetStudent[]
 }
 
-export interface SessionPerson extends GradingSessionRow {
+type SatRow = GradingSessionRow & {
+  sessionId: string
+  status: NonNullable<GradingSessionRow['status']>
+}
+
+export interface SessionPerson extends SatRow {
   participantNumber: string | null
 }
 
@@ -123,7 +128,12 @@ export const gradingSheetService = {
       await loadAll((page) =>
         examGradingApi.getSessions(schedule.id, { page, limit: PAGE_LIMIT }),
       )
-    ).filter((row) => row.status !== 'IN_PROGRESS')
+    ).filter(
+      (row): row is SatRow =>
+        row.sessionId !== null &&
+        row.status !== null &&
+        row.status !== 'IN_PROGRESS',
+    )
     const numbers = await numbersOf(
       schedule.semesterId,
       rows.map((row) => row.studentId),

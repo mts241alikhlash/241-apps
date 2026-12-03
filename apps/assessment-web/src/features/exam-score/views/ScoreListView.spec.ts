@@ -152,6 +152,6 @@ describe('ScoreListView', () => {
     const text = w.find('tbody').text()
     expect(text).toContain('Siswa 2')
     expect(text).toContain('Siswa 3')
-    expect(firstCells(w)[0]).toHaveLength(7)
+    expect(firstCells(w)[0]).toHaveLength(8)
   })
 })

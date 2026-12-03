@@ -164,13 +164,21 @@ export function buildGradingScheduleColumns(options: {
   ]
 }
 
+const statusText = (row: GradingSessionRow) =>
+  row.status === null
+    ? row.makeup
+      ? 'Belum ikut susulan'
+      : 'Belum mengerjakan'
+    : sessionStatusLabel(row.status)
 const studentText = (row: GradingSessionRow) =>
   row.studentName ?? 'Siswa tidak ditemukan'
 const numberText = (row: GradingSessionRow) => row.participantNumber ?? '-'
 const scoreText = (row: GradingSessionRow) =>
-  row.rawScore === null || row.maxScore === null
-    ? '-'
-    : `${formatScore(row.rawScore)} / ${formatScore(row.maxScore)}`
+  row.sessionId === null
+    ? '0'
+    : row.rawScore === null || row.maxScore === null
+      ? '-'
+      : `${formatScore(row.rawScore)} / ${formatScore(row.maxScore)}`
 
 export function buildGradingSessionColumns(options: {
   onOpen: (session: GradingSessionRow) => void
@@ -226,13 +234,19 @@ export function buildGradingSessionColumns(options: {
       meta: {
         align: 'center',
         mobileLabel: 'Status',
-        mobileValue: (row: GradingSessionRow) => sessionStatusLabel(row.status),
+        mobileValue: statusText,
       },
       cell: ({ row }) =>
         h(
           Badge,
-          { variant: row.original.awaitingGrading ? 'destructive' : 'outline' },
-          () => sessionStatusLabel(row.original.status),
+          {
+            variant: row.original.awaitingGrading
+              ? 'destructive'
+              : row.original.sessionId === null
+                ? 'secondary'
+                : 'outline',
+          },
+          () => statusText(row.original),
         ),
     },
     {
@@ -241,12 +255,14 @@ export function buildGradingSessionColumns(options: {
       enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) =>
-        h(ActionCell, {
-          viewLabel: row.original.awaitingGrading ? 'Nilai' : 'Lihat',
-          hideEdit: true,
-          hideDelete: true,
-          onView: () => options.onOpen(row.original),
-        }),
+        row.original.sessionId === null
+          ? '-'
+          : h(ActionCell, {
+              viewLabel: row.original.awaitingGrading ? 'Nilai' : 'Lihat',
+              hideEdit: true,
+              hideDelete: true,
+              onView: () => options.onOpen(row.original),
+            }),
     },
   ]
 }

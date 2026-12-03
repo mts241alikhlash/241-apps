@@ -5,6 +5,7 @@ import type {
   ExamSessionStatus,
 } from '../../../../exam-session/domain/entities/exam-session.entity.js'
 import { IExamSessionRepository } from '../../../../exam-session/domain/repositories/exam-session.repository.js'
+import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IParticipantNumberPort } from '../../../../platform/participant-number/participant-number.port.js'
 import { IStudentDirectoryPort } from '../../../../platform/student-directory/student-directory.port.js'
 import type { PaginatedResult } from '@mts241alikhlash/nest-core/domain'
@@ -14,12 +15,12 @@ import {
 } from '../../grading-scope.service.js'
 
 export interface GradingSessionRow {
-  sessionId: string
+  sessionId: string | null
   studentId: string
   studentName: string | null
   studentNis: string | null
   participantNumber: string | null
-  status: ExamSession['status']
+  status: ExamSession['status'] | null
   submittedAt: Date | null
   rawScore: number | null
   maxScore: number | null
@@ -29,6 +30,8 @@ export interface GradingSessionRow {
   makeup: boolean
 }
 
+const ROSTER_LIMIT = 1000
+
 @Injectable()
 export class ListGradingSessionsUseCase {
   constructor(
@@ -37,6 +40,7 @@ export class ListGradingSessionsUseCase {
     private readonly sessions: IExamSessionRepository,
     private readonly students: IStudentDirectoryPort,
     private readonly participantNumbers: IParticipantNumberPort,
+    private readonly enrollments: IEnrollmentLookupPort,
   ) {}
 
   async execute(
@@ -61,37 +65,119 @@ export class ListGradingSessionsUseCase {
       schedule.kind === 'REGULAR'
         ? await this.schedules.findMakeupsOf(scheduleId)
         : []
-    const page = await this.sessions.findPageBySchedules(
-      [scheduleId, ...makeups.map((makeup) => makeup.id)],
-      query.page,
-      query.limit,
-      query.status,
+    const scheduleIds = [scheduleId, ...makeups.map((makeup) => makeup.id)]
+    if (query.status !== undefined || schedule.kind !== 'REGULAR') {
+      const page = await this.sessions.findPageBySchedules(
+        scheduleIds,
+        query.page,
+        query.limit,
+        query.status,
+      )
+      return {
+        ...page,
+        data: await this.toRows(
+          page.data.map((session) => ({
+            studentId: session.studentId,
+            session,
+            makeup: session.scheduleId !== scheduleId,
+          })),
+          schedule.semesterId,
+        ),
+      }
+    }
+
+    const sessions = await this.sessions.findPageBySchedules(
+      scheduleIds,
+      1,
+      ROSTER_LIMIT,
     )
-    const studentIds = page.data.map((row) => row.studentId)
+    const sat = new Set(sessions.data.map((session) => session.studentId))
+    const onMakeup = new Set<string>()
+    for (const makeup of makeups) {
+      for (const row of await this.schedules.listParticipants(makeup.id)) {
+        onMakeup.add(row.studentId)
+      }
+    }
+    const absent = (
+      await this.rosterOf(schedule.classroomId, schedule.semesterId)
+    ).filter((studentId) => !sat.has(studentId))
+    const rows = await this.toRows(
+      [
+        ...sessions.data.map((session) => ({
+          studentId: session.studentId,
+          session,
+          makeup: session.scheduleId !== scheduleId,
+        })),
+        ...absent.map((studentId) => ({
+          studentId,
+          session: null,
+          makeup: onMakeup.has(studentId),
+        })),
+      ],
+      schedule.semesterId,
+    )
+    const sessionRows = rows.slice(0, sessions.data.length)
+    const absentRows = rows
+      .slice(sessions.data.length)
+      .sort((a, b) =>
+        (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id'),
+      )
+    const all = [...sessionRows, ...absentRows]
+    const start = (query.page - 1) * query.limit
+    return {
+      data: all.slice(start, start + query.limit),
+      total: all.length,
+      page: query.page,
+      limit: query.limit,
+    }
+  }
+
+  private async toRows(
+    entries: {
+      studentId: string
+      session: ExamSession | null
+      makeup: boolean
+    }[],
+    semesterId: string,
+  ): Promise<GradingSessionRow[]> {
+    const studentIds = entries.map((entry) => entry.studentId)
+    const sessionIds = entries.flatMap((entry) =>
+      entry.session ? [entry.session.id] : [],
+    )
     const [refs, publications, numbers] = await Promise.all([
       this.students.refsByIds(studentIds),
-      this.sessions.publicationStatuses(page.data.map((row) => row.id)),
-      this.numbersOf(studentIds, schedule.semesterId),
+      this.sessions.publicationStatuses(sessionIds),
+      this.numbersOf(studentIds, semesterId),
     ])
     const refOf = new Map(refs.map((ref) => [ref.id, ref]))
+    return entries.map(({ studentId, session, makeup }) => ({
+      sessionId: session?.id ?? null,
+      studentId,
+      studentName: refOf.get(studentId)?.name ?? null,
+      studentNis: refOf.get(studentId)?.nis ?? null,
+      participantNumber: numbers.get(studentId) ?? null,
+      status: session?.status ?? null,
+      submittedAt: session?.submittedAt ?? null,
+      rawScore: session?.rawScore ?? null,
+      maxScore: session?.maxScore ?? null,
+      awaitingGrading:
+        session?.status === 'SUBMITTED' || session?.status === 'EXPIRED',
+      violationCount: session?.violationCount ?? 0,
+      publication: session ? (publications.get(session.id) ?? null) : null,
+      makeup,
+    }))
+  }
 
-    return {
-      ...page,
-      data: page.data.map((row) => ({
-        sessionId: row.id,
-        studentId: row.studentId,
-        studentName: refOf.get(row.studentId)?.name ?? null,
-        studentNis: refOf.get(row.studentId)?.nis ?? null,
-        participantNumber: numbers.get(row.studentId) ?? null,
-        status: row.status,
-        submittedAt: row.submittedAt,
-        rawScore: row.rawScore,
-        maxScore: row.maxScore,
-        awaitingGrading: row.status === 'SUBMITTED' || row.status === 'EXPIRED',
-        violationCount: row.violationCount,
-        publication: publications.get(row.id) ?? null,
-        makeup: row.scheduleId !== scheduleId,
-      })),
+  private async rosterOf(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<string[]> {
+    try {
+      return (
+        await this.enrollments.listActiveByClassroom(classroomId, semesterId)
+      ).map((enrollment) => enrollment.studentId)
+    } catch {
+      return []
     }
   }
 

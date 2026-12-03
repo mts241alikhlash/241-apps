@@ -2575,10 +2575,13 @@ export interface components {
             /** @enum {string|null} */
             publication: "PENDING" | "SENT" | null;
             rawScore: number | null;
-            /** Format: uuid */
-            sessionId: string;
-            /** @enum {string} */
-            status: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | "GRADED";
+            /**
+             * Format: uuid
+             * @description Null when the student has not sat this exam or its makeups
+             */
+            sessionId: string | null;
+            /** @enum {string|null} */
+            status: "IN_PROGRESS" | "SUBMITTED" | "EXPIRED" | "GRADED" | null;
             /** Format: uuid */
             studentId: string;
             studentName: string | null;

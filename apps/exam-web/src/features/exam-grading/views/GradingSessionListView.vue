@@ -69,11 +69,13 @@ const { sessions, loading, listError, refresh } = useSortedGradingSessions(
 
 watch(status, () => (page.value = 1), { flush: 'sync' })
 
-const openSession = (session: { sessionId: string }) =>
+function openSession(session: { sessionId: string | null }) {
+  if (session.sessionId === null) return
   void router.push({
     path: `${gradingBaseHref.value}/${scheduleId.value}/${session.sessionId}`,
     query: route.query,
   })
+}
 
 const columns = computed(() =>
   buildGradingSessionColumns({

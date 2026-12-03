@@ -49,7 +49,7 @@ describe('buildScoreColumns', () => {
     expect(cell('gender', { ...row, studentGender: null })).toBe('-')
   })
 
-  it('lists No, Nama Siswa, NIS, NISN, L/P, Poin and Nilai in order', () => {
+  it('lists No, Nama Siswa, NIS, NISN, L/P, Poin, Nilai and Keterangan in order', () => {
     expect(columns.map((column) => column.id)).toEqual([
       'no',
       'name',
@@ -58,6 +58,7 @@ describe('buildScoreColumns', () => {
       'gender',
       'raw',
       'score',
+      'status',
     ])
   })
 
@@ -65,5 +66,10 @@ describe('buildScoreColumns', () => {
     expect(cell('raw', row)).toBe('8 / 10.5')
     expect(cell('score', row)).toBe('76,19')
     expect(cell('score', { ...row, score: 80 })).toBe('80')
+  })
+
+  it('tells a sent score from a student who has none yet', () => {
+    expect(cell('status', row)).toBe('Terkirim')
+    expect(cell('status', { ...row, absent: true })).toBe('Belum ada nilai')
   })
 })
