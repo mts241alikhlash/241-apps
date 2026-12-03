@@ -29,6 +29,7 @@ function select(value: string | null) {
     floating
   >
     <AppCombobox
+      :clearable="false"
       :model-value="subjectId"
       :options="options"
       :disabled="disabled"

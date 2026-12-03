@@ -229,7 +229,10 @@ const studentColumns = computed<ColumnDef<StudentRow>[]>(() => [
       })
     },
   },
-  center('predicate', 'Predikat', (row) => row.predicate ?? '-'),
+  {
+    ...center('predicate', 'Predikat', (row) => row.predicate ?? '-'),
+    size: 88,
+  },
   {
     id: 'complete',
     header: 'Ketuntasan',
@@ -353,7 +356,7 @@ onMounted(() => void loadSemesters())
           :is-loading="loading"
           :pinned-columns="{
             left: ['no', 'name'],
-            right: ['complete', 'actions'],
+            right: ['score', 'predicate', 'complete', 'actions'],
           }"
           item-label="siswa"
           filter-column="name"

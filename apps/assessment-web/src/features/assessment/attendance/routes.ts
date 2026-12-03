@@ -8,10 +8,10 @@ export const attendanceRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'attendances.read-own',
-      title: 'Kehadiran Saya',
+      title: 'Presensi Saya',
       breadcrumbs: [
         { title: 'Akademik Saya', href: '#' },
-        { title: 'Kehadiran' },
+        { title: 'Presensi' },
       ],
     },
   },
@@ -27,10 +27,10 @@ export const attendanceRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'attendances.manage',
-      title: 'Input Kehadiran',
+      title: 'Input Presensi',
       breadcrumbs: [
-        { title: 'Kehadiran', href: '#' },
-        { title: 'Input Kehadiran', href: '/attendance/input' },
+        { title: 'Presensi', href: '#' },
+        { title: 'Input Presensi', href: '/attendance/input' },
       ],
     },
   },
@@ -41,9 +41,9 @@ export const attendanceRoutes: RouteRecordRaw[] = [
     meta: {
       requiresAuth: true,
       requiredPermission: 'attendances.read',
-      title: 'Rekapitulasi Kehadiran',
+      title: 'Rekapitulasi Presensi',
       breadcrumbs: [
-        { title: 'Kehadiran', href: '#' },
+        { title: 'Presensi', href: '#' },
         { title: 'Rekapitulasi', href: '/attendance/recap' },
       ],
     },

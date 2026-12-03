@@ -537,6 +537,7 @@ onMounted(async () => {
             >
               <AppCombobox
                 v-model="subjectModel"
+                :clearable="false"
                 :disabled="taskClassroomId === EVERY_CLASSROOM"
                 :options="subjectFilterOptions"
                 placeholder="Pilih mapel"
@@ -660,6 +661,7 @@ onMounted(async () => {
           >
             <AppCombobox
               v-model="subjectModel"
+              :clearable="false"
               :disabled="taskClassroomId === EVERY_CLASSROOM"
               :options="subjectFilterOptions"
               placeholder="Pilih mapel"

@@ -7,6 +7,7 @@ import {
   filterClassroomsByGrade,
   gradeIdOf,
   gradeLabelOf,
+  gradeLevelOf,
 } from '@/features/lookup/classroom'
 import type { Classroom } from '@/features/lookup/classroom'
 import { studentApi } from '@/features/lookup/student'
@@ -140,10 +141,11 @@ const gradeRows = computed<GradeRow[]>(() => {
       return {
         id,
         name: classroom ? gradeLabelOf(classroom) : '-',
+        level: gradeLevelOf(classroom),
         classroomCount: classroomIds.size,
       }
     })
-    .sort((a, b) => a.name.localeCompare(b.name, 'id', { numeric: true }))
+    .sort((a, b) => a.level - b.level)
 })
 
 const studentCounts = ref(new Map<string, number>())
@@ -202,7 +204,7 @@ const classroomName = computed(() => {
 const pageTitle = computed(() => {
   if (level.value === 'student') return `Kelas ${classroomName.value}`
   if (level.value === 'classroom') return `Tingkat ${gradeName.value}`
-  return 'Input Kehadiran'
+  return 'Input Presensi'
 })
 
 const backLabel = computed(() =>
@@ -389,11 +391,11 @@ function openRow(row: DrillRow) {
 }
 
 useBreadcrumbs(() => [
-  { title: 'Kehadiran', href: '#' },
+  { title: 'Presensi', href: '#' },
   ...(level.value === 'grade'
-    ? [{ title: 'Input Kehadiran', href: '/attendance/input' }]
+    ? [{ title: 'Input Presensi', href: '/attendance/input' }]
     : [
-        { title: 'Input Kehadiran', href: '/attendance/input' },
+        { title: 'Input Presensi', href: '/attendance/input' },
         ...(activeGradeId.value
           ? [{ title: `Tingkat ${gradeName.value}`, href: '#' }]
           : []),
@@ -427,7 +429,7 @@ onMounted(async () => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Input Kehadiran</CardTitle>
+        <CardTitle size="lg">Input Presensi</CardTitle>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto pt-2 px-4 pb-4"

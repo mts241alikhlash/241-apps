@@ -30,6 +30,7 @@ const props = withDefaults(
     emptyText?: string
     class?: string
     disabled?: boolean
+    clearable?: boolean
   }>(),
   {
     placeholder: 'Pilih opsi...',
@@ -37,6 +38,7 @@ const props = withDefaults(
     emptyText: 'Tidak ditemukan.',
     class: '',
     disabled: false,
+    clearable: true,
   },
 )
 
@@ -51,7 +53,7 @@ const selectedLabel = computed(() => {
 })
 
 function onSelect(val: string) {
-  modelValue.value = val === modelValue.value ? '' : val
+  modelValue.value = props.clearable && val === modelValue.value ? '' : val
   open.value = false
 }
 </script>

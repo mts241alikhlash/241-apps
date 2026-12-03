@@ -10,14 +10,14 @@ const render = (defaultOpen: boolean) =>
 describe('SidebarToggle', () => {
   it('offers to collapse an open sidebar and expand a collapsed one', async () => {
     const open = render(true)
-    expect(open.text()).toBe('Collapse sidebar')
+    expect(open.text()).toBe('Ciutkan menu')
     const closed = render(false)
-    expect(closed.text()).toBe('Expand sidebar')
+    expect(closed.text()).toBe('Lebarkan menu')
   })
 
   it('flips the label when clicked', async () => {
     const w = render(true)
     await w.find('button').trigger('click')
-    expect(w.text()).toBe('Expand sidebar')
+    expect(w.text()).toBe('Lebarkan menu')
   })
 })

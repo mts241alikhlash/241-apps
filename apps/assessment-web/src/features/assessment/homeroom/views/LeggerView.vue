@@ -55,7 +55,12 @@ const rows = computed<LeggerRow[]>(() =>
 )
 
 const decimal = (value: number | null | undefined) =>
-  value === null || value === undefined ? '-' : value.toFixed(2)
+  value === null || value === undefined
+    ? '-'
+    : new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      }).format(value)
 
 const number = (
   id: string,

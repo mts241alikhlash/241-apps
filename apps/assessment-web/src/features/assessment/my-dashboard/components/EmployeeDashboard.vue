@@ -211,7 +211,7 @@ const hiddenUngraded = computed(
                   {{ classroom.code }}
                 </p>
                 <p
-                  v-if="classroom.name"
+                  v-if="classroom.name && classroom.name !== classroom.code"
                   class="truncate text-xs text-muted-foreground"
                 >
                   {{ classroom.name }}

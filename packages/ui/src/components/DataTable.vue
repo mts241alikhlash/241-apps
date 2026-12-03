@@ -549,7 +549,7 @@ defineExpose({ table })
         $slots.filters
       "
       :class="[
-        'w-full flex-col gap-3 sm:flex-row sm:items-end sm:justify-between',
+        'w-full flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between',
         mobile === 'cards' ? 'hidden md:flex' : 'flex',
       ]"
     >
