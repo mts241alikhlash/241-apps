@@ -2166,6 +2166,7 @@ export interface components {
         };
         StudentEnrollmentListItemResponseStudentDto: {
             id: string;
+            nis?: string;
             user?: components["schemas"]["StudentEnrollmentListItemResponseStudentUserDto"];
             userId: string;
         };

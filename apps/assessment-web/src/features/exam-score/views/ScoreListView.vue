@@ -454,6 +454,7 @@ onMounted(() => {
                 >
                   <AppCombobox
                     v-model="subjectId"
+                    :clearable="false"
                     :options="subjectOptions"
                     :disabled="classroomId === ''"
                     placeholder="Pilih mapel"
@@ -602,6 +603,7 @@ onMounted(() => {
           >
             <AppCombobox
               v-model="subjectId"
+              :clearable="false"
               :options="subjectOptions"
               :disabled="classroomId === ''"
               placeholder="Pilih mapel"

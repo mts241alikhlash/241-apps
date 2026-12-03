@@ -256,6 +256,7 @@ onMounted(async () => {
           >
             <AppCombobox
               v-model="subjectId"
+              :clearable="false"
               :options="subjectOptions"
               :disabled="classroomId === ''"
               placeholder="Pilih mapel"

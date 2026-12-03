@@ -32,7 +32,7 @@ export interface EnrollmentSemesterRef {
 }
 
 export interface EnrollmentWithDetails extends StudentEnrollmentEntity {
-  student?: PersonRef
+  student?: PersonRef & { nis?: string }
   classroom?: EnrollmentClassroomRef
   semester?: EnrollmentSemesterRef
 }

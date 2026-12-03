@@ -193,7 +193,7 @@ onMounted(async () => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Rekapitulasi Kehadiran</CardTitle>
+        <CardTitle size="lg">Rekapitulasi Presensi</CardTitle>
       </CardHeader>
 
       <CardContent

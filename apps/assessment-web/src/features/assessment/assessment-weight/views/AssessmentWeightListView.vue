@@ -244,9 +244,9 @@ const levelRows = computed<DrillRow[]>(() => {
 })
 
 const currentItemLabel = computed(() => {
-  if (level.value === 'classroom') return 'classroom'
-  if (level.value === 'grade') return 'grade'
-  return 'subject'
+  if (level.value === 'classroom') return 'kelas'
+  if (level.value === 'grade') return 'tingkat'
+  return 'mata pelajaran'
 })
 
 const searchLabel = computed(() => {

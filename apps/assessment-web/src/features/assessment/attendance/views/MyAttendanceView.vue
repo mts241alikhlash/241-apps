@@ -314,7 +314,7 @@ onMounted(() => void load())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Kehadiran Saya</CardTitle>
+        <CardTitle size="lg">Presensi Saya</CardTitle>
       </CardHeader>
 
       <CardContent

@@ -417,6 +417,7 @@ onMounted(() => void loadSemesters())
             <ChevronLeft />
           </Button>
           <AppCombobox
+            :clearable="false"
             class="w-56"
             :model-value="editing.enrollmentId"
             :options="studentOptions"

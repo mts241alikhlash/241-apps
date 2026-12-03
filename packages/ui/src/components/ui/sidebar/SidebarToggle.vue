@@ -14,8 +14,8 @@ const props = withDefaults(
     class?: HTMLAttributes['class']
   }>(),
   {
-    collapseLabel: 'Collapse sidebar',
-    expandLabel: 'Expand sidebar',
+    collapseLabel: 'Ciutkan menu',
+    expandLabel: 'Lebarkan menu',
   },
 )
 

@@ -354,9 +354,11 @@ onMounted(async () => {
           <template #empty>
             <DataTableEmpty
               :message="
-                items.length
-                  ? 'Belum ada anggota. Anggota diatur di aplikasi Akademik.'
-                  : 'Belum ada ekstrakurikuler. Ekstrakurikuler diatur di aplikasi Akademik.'
+                !items.length
+                  ? 'Belum ada ekstrakurikuler. Ekstrakurikuler diatur di aplikasi Akademik.'
+                  : selectedId
+                    ? 'Belum ada anggota. Anggota diatur di aplikasi Akademik.'
+                    : 'Pilih ekstrakurikuler untuk menampilkan anggotanya.'
               "
             />
           </template>

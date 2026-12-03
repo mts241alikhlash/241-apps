@@ -4264,6 +4264,9 @@
           "userId": {
             "type": "string"
           },
+          "nis": {
+            "type": "string"
+          },
           "user": {
             "$ref": "#/components/schemas/StudentEnrollmentListItemResponseStudentUserDto"
           }
