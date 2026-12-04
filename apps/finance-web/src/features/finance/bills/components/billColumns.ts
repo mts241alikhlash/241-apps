@@ -1,6 +1,6 @@
 import { h } from 'vue'
-import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
 import {
   Tooltip,
   TooltipContent,
@@ -171,13 +171,17 @@ export function createBillColumns(options: {
       enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) =>
-        h(ActionCell, {
-          'data-bill-id': row.original.id,
-          viewLabel: 'Detail',
-          hideEdit: true,
-          hideDelete: true,
-          onView: () => options.onView(row.original),
-        }),
+        h(
+          Button,
+          {
+            type: 'button',
+            variant: 'ghost',
+            size: 'sm',
+            'data-testid': `bill-detail-button-${row.original.id}`,
+            onClick: () => options.onView(row.original),
+          },
+          () => 'Detail',
+        ),
     },
   ]
 }

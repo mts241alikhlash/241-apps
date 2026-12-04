@@ -216,6 +216,21 @@ const columns = computed(() =>
         />
       </template>
 
+      <template #mobile-chips>
+        <div
+          v-if="activeFiltersCount"
+          class="flex flex-wrap gap-2"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            @click="resetFilters"
+          >
+            Atur Ulang Filter ({{ activeFiltersCount }})
+          </Button>
+        </div>
+      </template>
+
       <template #empty>
         <DataTableEmpty
           :message="

@@ -324,29 +324,38 @@ const adjustmentColumns = computed<TableColumn<BillAdjustmentItem>[]>(() => [
 
       <div
         v-if="bill"
-        class="flex flex-wrap items-center gap-2"
+        class="flex flex-col items-start gap-1 sm:items-end"
       >
-        <Button
-          v-if="canShowAdjustAction"
-          type="button"
-          variant="outline"
-          data-testid="open-adjust-bill-button"
-          @click="openAdjust()"
+        <div class="flex flex-wrap items-center gap-2">
+          <Button
+            v-if="canShowAdjustAction"
+            type="button"
+            variant="outline"
+            data-testid="open-adjust-bill-button"
+            @click="openAdjust()"
+          >
+            <SlidersHorizontal aria-hidden="true" />
+            Koreksi (Potongan / Hapus Buku)
+          </Button>
+          <Button
+            v-if="canVoid && bill.status !== 'VOIDED'"
+            type="button"
+            variant="destructive"
+            :disabled="!canVoidBill"
+            data-testid="open-void-bill-button"
+            @click="openVoid"
+          >
+            <XCircle aria-hidden="true" />
+            Batalkan Tagihan
+          </Button>
+        </div>
+        <p
+          v-if="canVoid && bill.status !== 'VOIDED' && bill.paidAmount > 0"
+          class="text-control text-muted-foreground"
+          data-testid="void-bill-blocked-hint"
         >
-          <SlidersHorizontal aria-hidden="true" />
-          Koreksi (Potongan / Hapus Buku)
-        </Button>
-        <Button
-          v-if="canVoid && bill.status !== 'VOIDED'"
-          type="button"
-          variant="destructive"
-          :disabled="!canVoidBill"
-          data-testid="open-void-bill-button"
-          @click="openVoid"
-        >
-          <XCircle aria-hidden="true" />
-          Batalkan Tagihan
-        </Button>
+          Tagihan tidak dapat dibatalkan karena sudah memiliki pembayaran.
+        </p>
       </div>
     </div>
 

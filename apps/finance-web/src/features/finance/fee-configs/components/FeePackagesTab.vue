@@ -34,6 +34,15 @@ const search = ref('')
 const statusId = useId()
 const mobileStatusId = useId()
 
+const activeFiltersCount = computed(() =>
+  statusFilter.value !== 'ALL' ? 1 : 0,
+)
+
+function resetFilters() {
+  statusFilter.value = 'ALL'
+  search.value = ''
+}
+
 const filteredPackages = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')
   return props.feePackages.filter((pkg) => {
@@ -159,10 +168,38 @@ const columns = computed(() =>
         />
       </template>
 
+      <template #mobile-chips>
+        <div
+          v-if="activeFiltersCount"
+          class="flex flex-wrap gap-2"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            @click="resetFilters"
+          >
+            Atur Ulang Filter ({{ activeFiltersCount }})
+          </Button>
+        </div>
+      </template>
+
       <template #empty>
         <DataTableEmpty
-          message="Belum ada paket biaya PPDB yang terdaftar atau cocok dengan pencarian."
-        />
+          :message="
+            activeFiltersCount || search
+              ? 'Tidak ada paket biaya PPDB yang sesuai dengan filter.'
+              : 'Belum ada paket biaya PPDB yang terdaftar atau cocok dengan pencarian.'
+          "
+        >
+          <Button
+            v-if="activeFiltersCount || search"
+            type="button"
+            variant="outline"
+            @click="resetFilters"
+          >
+            Atur Ulang Filter
+          </Button>
+        </DataTableEmpty>
       </template>
     </DataTable>
   </div>

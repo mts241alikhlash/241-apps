@@ -21,6 +21,7 @@ import {
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Label } from '@mts241alikhlash/ui/label'
 import {
+  type AcceptableValue,
   Select,
   SelectContent,
   SelectItem,
@@ -169,35 +170,37 @@ watch(
   { immediate: true },
 )
 
-watch(
-  () => values.feeTypeId,
-  (nextFeeTypeId) => {
-    if (!nextFeeTypeId) return
-    const ft = feeTypeById.value.get(nextFeeTypeId)
-    if (!ft) return
-    setFieldValue('amount', ft.defaultAmount)
-    if (ft.billingCycle === 'MONTHLY' && values.periodMonth === 'NONE') {
+function handleFeeTypeChange(nextValue: string | null | undefined) {
+  const nextFeeTypeId = nextValue ?? ''
+  setFieldValue('feeTypeId', nextFeeTypeId)
+  if (!nextFeeTypeId) return
+  const ft = feeTypeById.value.get(nextFeeTypeId)
+  if (!ft) return
+  setFieldValue('amount', ft.defaultAmount)
+  if (ft.billingCycle === 'MONTHLY') {
+    if (values.periodMonth === 'NONE') {
       const today = todayIsoDate()
       setFieldValue('periodMonth', String(Number(today.slice(5, 7))))
       setFieldValue('periodYear', Number(today.slice(0, 4)))
     }
-  },
-)
+  } else {
+    setFieldValue('periodMonth', 'NONE')
+  }
+}
 
-watch(
-  () => values.academicYearId,
-  (nextYearId) => {
-    if (
-      values.semesterId &&
-      !props.semesters.some(
-        (sem) =>
-          sem.id === values.semesterId && sem.academicYearId === nextYearId,
-      )
-    ) {
-      setFieldValue('semesterId', '')
-    }
-  },
-)
+function handleAcademicYearChange(nextValue: AcceptableValue) {
+  const nextYearId = typeof nextValue === 'string' ? nextValue : ''
+  setFieldValue('academicYearId', nextYearId)
+  if (
+    values.semesterId &&
+    !props.semesters.some(
+      (sem) =>
+        sem.id === values.semesterId && sem.academicYearId === nextYearId,
+    )
+  ) {
+    setFieldValue('semesterId', '')
+  }
+}
 
 function selectPayerKind(kind: StudentBillItem['payerKind']) {
   if (values.payerKind === kind) return
@@ -213,14 +216,17 @@ function selectMode(mode: 'FEE_TYPE' | 'FEE_PACKAGE') {
   } else {
     setFieldValue('feeTypeId', '')
     setFieldValue('amount', 0)
+    setFieldValue('periodMonth', 'NONE')
   }
 }
 
 const onSubmit = handleSubmit((form) => {
-  const hasPeriod = form.periodMonth !== 'NONE'
   const selectedFt = form.feeTypeId
     ? feeTypeById.value.get(form.feeTypeId)
     : undefined
+  const supportsPeriod =
+    form.mode === 'FEE_TYPE' && selectedFt?.billingCycle !== 'ONE_TIME'
+  const hasPeriod = supportsPeriod && form.periodMonth !== 'NONE'
   const includeAmountOverride =
     form.mode === 'FEE_TYPE' &&
     Number(form.amount) !== selectedFt?.defaultAmount
@@ -358,7 +364,7 @@ const onSubmit = handleSubmit((form) => {
 
           <FloatingField
             v-if="values.mode === 'FEE_TYPE'"
-            v-slot="{ value, handleChange }"
+            v-slot="{ value }"
             name="feeTypeId"
             label="Jenis Biaya"
             required
@@ -371,7 +377,7 @@ const onSubmit = handleSubmit((form) => {
                 :disabled="submitting"
                 placeholder="Pilih jenis biaya"
                 data-testid="issue-fee-type-select"
-                @update:model-value="handleChange"
+                @update:model-value="handleFeeTypeChange"
               />
             </FormControl>
           </FloatingField>
@@ -434,7 +440,7 @@ const onSubmit = handleSubmit((form) => {
           </div>
 
           <FloatingField
-            v-slot="{ value, handleChange }"
+            v-slot="{ value }"
             name="academicYearId"
             label="Tahun Ajaran"
             required
@@ -443,7 +449,7 @@ const onSubmit = handleSubmit((form) => {
               :model-value="value"
               :disabled="submitting"
               data-testid="issue-academic-year-select"
-              @update:model-value="handleChange"
+              @update:model-value="handleAcademicYearChange"
             >
               <FormControl>
                 <SelectTrigger class="w-full">
@@ -494,6 +500,7 @@ const onSubmit = handleSubmit((form) => {
           </FloatingField>
 
           <FloatingField
+            v-if="values.mode === 'FEE_TYPE'"
             v-slot="{ value, handleChange }"
             name="periodMonth"
             label="Bulan Periode (Opsional)"
@@ -523,7 +530,7 @@ const onSubmit = handleSubmit((form) => {
           </FloatingField>
 
           <FloatingField
-            v-if="values.periodMonth !== 'NONE'"
+            v-if="values.mode === 'FEE_TYPE' && values.periodMonth !== 'NONE'"
             v-slot="{ value, handleChange }"
             name="periodYear"
             label="Tahun Periode"

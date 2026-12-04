@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { computed, useId, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import { AppCombobox, FormattedNumberInput } from '@mts241alikhlash/ui'
@@ -137,13 +137,10 @@ const inflowCategoryOptions = computed(() =>
     })),
 )
 
-const syncing = ref(false)
-
 watch(
   () => [props.open, props.editing] as const,
   ([isOpen, editing]) => {
     if (!isOpen) return
-    syncing.value = true
     resetForm({
       values: {
         code: editing?.code ?? '',
@@ -157,36 +154,34 @@ watch(
         isActive: editing?.isActive ?? true,
       },
     })
-    syncing.value = false
   },
   { immediate: true },
 )
 
-watch(
-  () => values.fundId,
-  (nextFund, prevFund) => {
-    if (syncing.value || !prevFund || nextFund === prevFund) return
+function handleFundChange(nextValue: string | null | undefined) {
+  const nextFundId = nextValue ?? ''
+  if (nextFundId !== values.fundId) {
     setFieldValue('categoryId', '')
-  },
-)
+  }
+  setFieldValue('fundId', nextFundId)
+}
 
-watch(
-  () => values.categoryId,
-  (nextCategoryId) => {
-    if (syncing.value || !nextCategoryId || values.revenueCoaId) return
-    const selectedCategory = inflowCategoryOptions.value.find(
-      (cat) => cat.value === nextCategoryId,
+function handleCategoryChange(nextValue: string | null | undefined) {
+  const nextCategoryId = nextValue ?? ''
+  setFieldValue('categoryId', nextCategoryId)
+  if (!nextCategoryId || values.revenueCoaId) return
+  const selectedCategory = inflowCategoryOptions.value.find(
+    (cat) => cat.value === nextCategoryId,
+  )
+  if (
+    selectedCategory &&
+    revenueCoaOptions.value.some(
+      (acc) => acc.value === selectedCategory.coaAccountId,
     )
-    if (
-      selectedCategory &&
-      revenueCoaOptions.value.some(
-        (acc) => acc.value === selectedCategory.coaAccountId,
-      )
-    ) {
-      setFieldValue('revenueCoaId', selectedCategory.coaAccountId)
-    }
-  },
-)
+  ) {
+    setFieldValue('revenueCoaId', selectedCategory.coaAccountId)
+  }
+}
 
 const onSubmit = handleSubmit((form) => {
   const payload = {
@@ -274,7 +269,7 @@ const onSubmit = handleSubmit((form) => {
           </FloatingField>
 
           <FloatingField
-            v-slot="{ value, handleChange }"
+            v-slot="{ value }"
             name="fundId"
             label="Pos Dana Operasional"
             required
@@ -287,13 +282,13 @@ const onSubmit = handleSubmit((form) => {
                 :disabled="submitting"
                 placeholder="Pilih pos dana"
                 data-testid="fee-type-fund-select"
-                @update:model-value="handleChange"
+                @update:model-value="handleFundChange"
               />
             </FormControl>
           </FloatingField>
 
           <FloatingField
-            v-slot="{ value, handleChange }"
+            v-slot="{ value }"
             name="categoryId"
             label="Kategori Pemasukan"
             required
@@ -306,7 +301,7 @@ const onSubmit = handleSubmit((form) => {
                 :disabled="!values.fundId || submitting"
                 placeholder="Pilih kategori pemasukan"
                 data-testid="fee-type-category-select"
-                @update:model-value="handleChange"
+                @update:model-value="handleCategoryChange"
               />
             </FormControl>
           </FloatingField>

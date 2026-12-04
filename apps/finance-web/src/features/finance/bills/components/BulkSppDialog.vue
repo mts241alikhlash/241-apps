@@ -21,6 +21,7 @@ import {
 } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import {
+  type AcceptableValue,
   Select,
   SelectContent,
   SelectItem,
@@ -136,29 +137,28 @@ watch(
   { immediate: true },
 )
 
-watch(
-  () => values.academicYearId,
-  (nextYearId) => {
-    if (
-      values.semesterId &&
-      !props.semesters.some(
-        (sem) =>
-          sem.id === values.semesterId && sem.academicYearId === nextYearId,
-      )
-    ) {
-      setFieldValue('semesterId', '')
-    }
-    if (
-      values.classroomId &&
-      !props.classrooms.some(
-        (cls) =>
-          cls.id === values.classroomId && cls.academicYearId === nextYearId,
-      )
-    ) {
-      setFieldValue('classroomId', '')
-    }
-  },
-)
+function handleAcademicYearChange(nextValue: AcceptableValue) {
+  const nextYearId = typeof nextValue === 'string' ? nextValue : ''
+  setFieldValue('academicYearId', nextYearId)
+  if (
+    values.semesterId &&
+    !props.semesters.some(
+      (sem) =>
+        sem.id === values.semesterId && sem.academicYearId === nextYearId,
+    )
+  ) {
+    setFieldValue('semesterId', '')
+  }
+  if (
+    values.classroomId &&
+    !props.classrooms.some(
+      (cls) =>
+        cls.id === values.classroomId && cls.academicYearId === nextYearId,
+    )
+  ) {
+    setFieldValue('classroomId', '')
+  }
+}
 
 function selectTargetMode(mode: 'ALL' | 'GRADE' | 'CLASSROOM' | 'MANUAL') {
   setFieldValue('targetMode', mode)
@@ -313,7 +313,7 @@ const onSubmit = handleSubmit((form) => {
           </FloatingField>
 
           <FloatingField
-            v-slot="{ value, handleChange }"
+            v-slot="{ value }"
             name="academicYearId"
             label="Tahun Ajaran"
             required
@@ -322,7 +322,7 @@ const onSubmit = handleSubmit((form) => {
               :model-value="value"
               :disabled="submitting"
               data-testid="bulk-spp-academic-year-select"
-              @update:model-value="handleChange"
+              @update:model-value="handleAcademicYearChange"
             >
               <FormControl>
                 <SelectTrigger class="w-full">

@@ -155,6 +155,20 @@ const sampleFunds = [
     cashBalance: 1000000,
   },
   {
+    id: 'fund-ppdb',
+    code: 'PPDB',
+    name: 'Dana PPDB',
+    restriction: 'UNRESTRICTED' as const,
+    kind: 'OPERATIONAL' as const,
+    description: null,
+    isSystem: false,
+    isActive: true,
+    sortOrder: 2,
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+    cashBalance: 2000000,
+  },
+  {
     id: 'fund-tab',
     code: 'TABUNGAN',
     name: 'Tabungan Santri',
@@ -163,7 +177,7 @@ const sampleFunds = [
     description: null,
     isSystem: true,
     isActive: true,
-    sortOrder: 2,
+    sortOrder: 3,
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
     cashBalance: 500000,
@@ -176,6 +190,18 @@ const sampleCategories = [
     fundId: 'fund-spp',
     code: 'UANG_SPP',
     name: 'Iuran SPP',
+    direction: 'INFLOW' as const,
+    scope: 'GENERAL' as const,
+    coaAccountId: 'coa-4101',
+    isActive: true,
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  },
+  {
+    id: 'cat-ppdb',
+    fundId: 'fund-ppdb',
+    code: 'UANG_PPDB',
+    name: 'Biaya Masuk PPDB',
     direction: 'INFLOW' as const,
     scope: 'GENERAL' as const,
     coaAccountId: 'coa-4101',
@@ -261,8 +287,8 @@ const sampleFeeTypes = [
     id: 'ft-seragam',
     code: 'SERAGAM_PPDB',
     name: 'Seragam Santri Baru',
-    fundId: 'fund-spp',
-    categoryId: 'cat-in',
+    fundId: 'fund-ppdb',
+    categoryId: 'cat-ppdb',
     receivableCoaId: 'coa-1121',
     revenueCoaId: 'coa-4101',
     billingCycle: 'ONE_TIME' as const,
@@ -344,7 +370,9 @@ describe('FeeConfigsView', () => {
       sampleConcessions,
     )
     vi.mocked(fundsApi.listFunds).mockResolvedValue(sampleFunds)
-    vi.mocked(fundsApi.listCategories).mockResolvedValue(sampleCategories)
+    vi.mocked(fundsApi.listCategories).mockImplementation((fundId) =>
+      Promise.resolve(sampleCategories.filter((cat) => cat.fundId === fundId)),
+    )
     vi.mocked(accountsApi.listAccounts).mockResolvedValue(sampleAccounts)
     vi.mocked(referencesApi.searchStudents).mockResolvedValue([
       {
@@ -586,6 +614,76 @@ describe('FeeConfigsView', () => {
         reason: 'Beasiswa Tahfidz',
       }),
     )
+    wrapper.unmount()
+  })
+
+  it('preserves categoryId when editing two FeeTypes with different fundIds sequentially and clears categoryId only on user fund change', async () => {
+    vi.mocked(feeConfigsApi.updateFeeType).mockResolvedValue(sampleFeeTypes[1])
+
+    const { wrapper } = mountView()
+    await flushPromises()
+
+    const sppCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-fee-type-id') === 'ft-spp')
+    expect(sppCell).toBeDefined()
+    sppCell!.vm.$emit('edit')
+    await flushPromises()
+
+    const firstDialog = wrapper.get('[data-testid="fee-type-form-dialog"]')
+    expect(
+      (
+        firstDialog.get('[data-testid="fee-type-category-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('cat-in')
+
+    await firstDialog
+      .findAll('button')
+      .find((btn) => btn.text().trim() === 'Batal')!
+      .trigger('click')
+    await flushPromises()
+
+    const seragamCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-fee-type-id') === 'ft-seragam')
+    expect(seragamCell).toBeDefined()
+    seragamCell!.vm.$emit('edit')
+    await flushPromises()
+
+    const secondDialog = wrapper.get('[data-testid="fee-type-form-dialog"]')
+    expect(
+      (
+        secondDialog.get('[data-testid="fee-type-category-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('cat-ppdb')
+
+    await secondDialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(feeConfigsApi.updateFeeType).toHaveBeenCalledWith(
+      'ft-seragam',
+      expect.objectContaining({
+        fundId: 'fund-ppdb',
+        categoryId: 'cat-ppdb',
+      }),
+    )
+
+    seragamCell!.vm.$emit('edit')
+    await flushPromises()
+    const thirdDialog = wrapper.get('[data-testid="fee-type-form-dialog"]')
+    await thirdDialog
+      .get('[data-testid="fee-type-fund-select"]')
+      .setValue('fund-spp')
+    await flushPromises()
+    expect(
+      (
+        thirdDialog.get('[data-testid="fee-type-category-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('')
     wrapper.unmount()
   })
 })

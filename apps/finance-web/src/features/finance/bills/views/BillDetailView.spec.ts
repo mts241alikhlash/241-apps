@@ -282,6 +282,9 @@ describe('BillDetailView', () => {
     if (voidBtn.exists()) {
       expect((voidBtn.element as HTMLButtonElement).disabled).toBe(true)
     }
+    expect(
+      paidView.wrapper.get('[data-testid="void-bill-blocked-hint"]').text(),
+    ).toContain('pembayaran')
     paidView.wrapper.unmount()
   })
 })

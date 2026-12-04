@@ -86,7 +86,7 @@ export function useFeeConfigs() {
         userId: applicant.userId,
         name: applicant.fullName,
         code: applicant.registrationNumber,
-        kind: 'APPLICANT',
+        kind: PAYER_KINDS.APPLICANT,
       })
     }
     for (const student of studentsQuery.data.value ?? []) {

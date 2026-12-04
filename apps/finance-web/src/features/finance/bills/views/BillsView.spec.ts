@@ -3,7 +3,6 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { ActionCell } from '@mts241alikhlash/ui'
 import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
@@ -274,6 +273,7 @@ describe('BillsView', () => {
     ])
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
       { id: 'ay-1', name: '2026/2027' },
+      { id: 'ay-2', name: '2027/2028' },
     ])
     vi.mocked(referencesApi.listSemesters).mockResolvedValue([
       {
@@ -286,6 +286,17 @@ describe('BillsView', () => {
         startDate: '2026-07-13',
         endDate: '2026-12-19',
         sequence: 1,
+      },
+      {
+        id: 'sem-2',
+        academicYearId: 'ay-2',
+        academicYearName: '2027/2028',
+        typeId: null,
+        typeName: 'Genap',
+        isActive: false,
+        startDate: '2028-01-05',
+        endDate: '2028-06-19',
+        sequence: 2,
       },
     ])
     vi.mocked(referencesApi.listGrades).mockResolvedValue([
@@ -301,6 +312,16 @@ describe('BillsView', () => {
         capacity: 32,
         gradeLevel: 7,
         gradeName: 'Kelas VII',
+      },
+      {
+        id: 'cls-8a',
+        code: '8A',
+        name: 'VIII A',
+        gradeId: 'grade-7',
+        academicYearId: 'ay-2',
+        capacity: 32,
+        gradeLevel: 8,
+        gradeName: 'Kelas VIII',
       },
     ])
     vi.mocked(referencesApi.searchStudents).mockResolvedValue([
@@ -361,11 +382,10 @@ describe('BillsView', () => {
       }),
     )
 
-    const cell = wrapper
-      .findAllComponents(ActionCell)
-      .find((c) => c.attributes('data-bill-id') === 'bill-1')
-    expect(cell).toBeDefined()
-    cell!.vm.$emit('view')
+    const detailButton = wrapper.get(
+      '[data-testid="bill-detail-button-bill-1"]',
+    )
+    await detailButton.trigger('click')
     expect(pushMock).toHaveBeenCalledWith('/bills/bill-1')
     wrapper.unmount()
   })
@@ -502,5 +522,134 @@ describe('BillsView', () => {
       readOnly.wrapper.find('[data-testid="bulk-spp-button"]').exists(),
     ).toBe(false)
     readOnly.wrapper.unmount()
+  })
+
+  it('clears stale periodMonth/periodYear across non-MONTHLY and FEE_PACKAGE switches and synchronously clears semester/classroom on academicYearId change', async () => {
+    vi.mocked(billsApi.issue).mockResolvedValue({
+      ...sampleBills[0],
+      id: 'bill-one-time',
+    })
+    vi.mocked(billsApi.bulkSpp).mockResolvedValue({
+      createdCount: 5,
+      skippedCount: 0,
+      bills: [],
+    })
+
+    const { wrapper } = mountView()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="issue-bill-button"]').trigger('click')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="issue-bill-dialog"]')
+    await dialog
+      .get('[data-testid="issue-payer-select"]')
+      .setValue('user-stu-1')
+    await dialog.get('[data-testid="issue-fee-type-select"]').setValue('ft-spp')
+    await flushPromises()
+    expect(
+      (
+        dialog.get('[data-testid="issue-period-month-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).not.toBe('NONE')
+
+    await dialog
+      .get('[data-testid="issue-fee-type-select"]')
+      .setValue('ft-ppdb')
+    await flushPromises()
+    expect(
+      (
+        dialog.get('[data-testid="issue-period-month-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('NONE')
+
+    await dialog.get('[data-testid="issue-semester-select"]').setValue('sem-1')
+    await dialog
+      .get('[data-testid="issue-academic-year-select"]')
+      .setValue('ay-2')
+    await flushPromises()
+    expect(
+      (
+        dialog.get('[data-testid="issue-semester-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('NONE')
+
+    await dialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+    expect(billsApi.issue).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        feeTypeId: 'ft-ppdb',
+        academicYearId: 'ay-2',
+        semesterId: null,
+        periodMonth: null,
+        periodYear: null,
+      }),
+    )
+
+    await wrapper.get('[data-testid="issue-bill-button"]').trigger('click')
+    await flushPromises()
+    const pkgDialog = wrapper.get('[data-testid="issue-bill-dialog"]')
+    await pkgDialog
+      .get('[data-testid="issue-payer-select"]')
+      .setValue('user-stu-1')
+    await pkgDialog
+      .get('[data-testid="issue-fee-type-select"]')
+      .setValue('ft-spp')
+    await flushPromises()
+    await pkgDialog
+      .get('[data-testid="issue-mode-fee-package"]')
+      .trigger('click')
+    await flushPromises()
+    expect(
+      pkgDialog.find('[data-testid="issue-period-month-select"]').exists(),
+    ).toBe(false)
+    await pkgDialog
+      .get('[data-testid="issue-fee-package-select"]')
+      .setValue('pkg-ppdb')
+    await pkgDialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+    expect(billsApi.issue).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        feePackageId: 'pkg-ppdb',
+        periodMonth: null,
+        periodYear: null,
+      }),
+    )
+
+    await wrapper.get('[data-testid="bulk-spp-button"]').trigger('click')
+    await flushPromises()
+    const bulkDialog = wrapper.get('[data-testid="bulk-spp-dialog"]')
+    await bulkDialog
+      .get('[data-testid="bulk-spp-semester-select"]')
+      .setValue('sem-1')
+    await bulkDialog
+      .get('[data-testid="bulk-target-classroom"]')
+      .trigger('click')
+    await flushPromises()
+    await bulkDialog
+      .get('[data-testid="bulk-spp-classroom-select"]')
+      .setValue('cls-7a')
+    await bulkDialog
+      .get('[data-testid="bulk-spp-academic-year-select"]')
+      .setValue('ay-2')
+    await flushPromises()
+    expect(
+      (
+        bulkDialog.get('[data-testid="bulk-spp-semester-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('NONE')
+    expect(
+      (
+        bulkDialog.get('[data-testid="bulk-spp-classroom-select"]')
+          .element as HTMLSelectElement
+      ).value,
+    ).toBe('')
+    wrapper.unmount()
   })
 })
