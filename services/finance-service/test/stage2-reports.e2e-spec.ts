@@ -707,7 +707,7 @@ describe('Finance Stage 2 MeFinance, Reports, Dashboard & ISAK 35 Identities (e2
       payerKind: 'STUDENT',
       payerName: 'Santri Pertama',
       nis: '241001',
-      gradeName: null,
+      gradeName: 'Kelas 7',
       runningInstallmentRemaining: 0,
       overdueAmount: 260_000,
       totalRemaining: 260_000,

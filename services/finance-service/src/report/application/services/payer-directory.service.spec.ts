@@ -60,51 +60,6 @@ function createHarness() {
 }
 
 describe('PayerDirectoryService', () => {
-  it('batch-resolves STUDENT bills carrying studentId via listByIds without searchStudents or findStudentIdByUserId', async () => {
-    const { service, studentLookup, admissionLookup } = createHarness()
-    vi.mocked(studentLookup.listByIds).mockResolvedValue([
-      {
-        id: 'stu-1',
-        userId: 'user-stu-1',
-        nis: '241001',
-        fullName: 'Santri Satu',
-      },
-      {
-        id: 'stu-2',
-        userId: 'user-stu-2',
-        nis: '241002',
-        fullName: 'Santri Dua',
-      },
-    ])
-
-    const map = await service.resolveForBills([
-      makeBill({
-        id: 'b1',
-        payerUserId: 'user-stu-1',
-        payerKind: 'STUDENT',
-        studentId: 'stu-1',
-      }),
-      makeBill({
-        id: 'b2',
-        payerUserId: 'user-stu-2',
-        payerKind: 'STUDENT',
-        studentId: 'stu-2',
-      }),
-    ])
-
-    expect(studentLookup.listByIds).toHaveBeenCalledWith(['stu-1', 'stu-2'])
-    expect(studentLookup.searchStudents).not.toHaveBeenCalled()
-    expect(studentLookup.findStudentIdByUserId).not.toHaveBeenCalled()
-    expect(admissionLookup.findByUserIds).not.toHaveBeenCalled()
-    expect(map.get('user-stu-1')).toMatchObject({
-      payerKind: 'STUDENT',
-      name: 'Santri Satu',
-      nis: '241001',
-      studentId: 'stu-1',
-    })
-    expect(map.get('user-stu-2')?.nis).toBe('241002')
-  })
-
   it('resolves APPLICANT arrears via admissionLookup.findByUserIds first with zero findStudentIdByUserId or searchStudents calls', async () => {
     const { service, studentLookup, admissionLookup } = createHarness()
     vi.mocked(admissionLookup.findByUserIds).mockResolvedValue([
@@ -160,46 +115,111 @@ describe('PayerDirectoryService', () => {
     })
   })
 
-  it('uses targeted findStudentIdByUserId and listByIds only for STUDENT bills missing studentId', async () => {
+  it('preserves gradeName for STUDENT arrears via catalog search and falls back to listByIds for known studentIds outside catalog', async () => {
     const { service, studentLookup, admissionLookup } = createHarness()
-    vi.mocked(studentLookup.findStudentIdByUserId).mockResolvedValue('stu-9')
+    vi.mocked(admissionLookup.findByUserIds).mockResolvedValue([
+      {
+        id: 'app-1',
+        userId: 'user-app-1',
+        registrationNumber: 'PPDB-2026-0001',
+        fullName: 'Calon Santri',
+        status: 'ACCEPTED',
+        waveId: 'w-1',
+        waveName: 'Gelombang 1',
+        targetGradeId: null,
+      },
+    ])
+    vi.mocked(studentLookup.searchStudents).mockResolvedValue([
+      {
+        id: 'stu-1',
+        userId: 'user-stu-1',
+        nis: '241001',
+        nisn: '001',
+        status: 'ACTIVE',
+        gradeId: 'g-7',
+        gradeName: 'Kelas 7',
+        fullName: 'Santri Satu',
+      },
+    ])
     vi.mocked(studentLookup.listByIds).mockResolvedValue([
       {
-        id: 'stu-9',
-        userId: 'user-stu-9',
-        nis: '241009',
-        fullName: 'Santri Tanpa ID',
+        id: 'stu-2',
+        userId: 'user-stu-2',
+        nis: '241002',
+        fullName: 'Santri Luar Katalog',
       },
     ])
 
     const map = await service.resolveForBills([
       makeBill({
-        id: 'b-missing-id',
-        payerUserId: 'user-stu-9',
+        id: 'b-app',
+        payerUserId: 'user-app-1',
+        payerKind: 'APPLICANT',
+        admissionApplicationId: 'app-1',
+      }),
+      makeBill({
+        id: 'b-stu-1',
+        payerUserId: 'user-stu-1',
         payerKind: 'STUDENT',
-        studentId: null,
+        studentId: 'stu-1',
+      }),
+      makeBill({
+        id: 'b-stu-2',
+        payerUserId: 'user-stu-2',
+        payerKind: 'STUDENT',
+        studentId: 'stu-2',
       }),
     ])
 
-    expect(studentLookup.searchStudents).not.toHaveBeenCalled()
-    expect(studentLookup.findStudentIdByUserId).toHaveBeenCalledWith(
-      'user-stu-9',
-    )
-    expect(studentLookup.listByIds).toHaveBeenCalledWith(['stu-9'])
-    expect(admissionLookup.findByUserIds).not.toHaveBeenCalled()
-    expect(map.get('user-stu-9')?.nis).toBe('241009')
+    expect(admissionLookup.findByUserIds).toHaveBeenCalledWith(['user-app-1'])
+    expect(studentLookup.searchStudents).toHaveBeenCalledWith({ limit: 1000 })
+    expect(studentLookup.listByIds).toHaveBeenCalledWith(['stu-2'])
+    expect(studentLookup.findStudentIdByUserId).not.toHaveBeenCalled()
+    expect(map.get('user-stu-1')).toMatchObject({
+      payerKind: 'STUDENT',
+      name: 'Santri Satu',
+      nis: '241001',
+      gradeName: 'Kelas 7',
+    })
+    expect(map.get('user-stu-2')).toMatchObject({
+      payerKind: 'STUDENT',
+      name: 'Santri Luar Katalog',
+      nis: '241002',
+      gradeName: null,
+    })
+    expect(map.get('user-app-1')?.registrationNumber).toBe('PPDB-2026-0001')
   })
 
-  it('findOptionalStudentByUserId never calls searchStudents and fetches a single student via findStudentIdByUserId + listByIds', async () => {
-    const { service, studentLookup, admissionLookup } = createHarness()
-    vi.mocked(studentLookup.findStudentIdByUserId).mockResolvedValueOnce(
-      'stu-1',
-    )
-    vi.mocked(studentLookup.listByIds).mockResolvedValueOnce([
+  it('findOptionalStudentByUserId fetches single student via findStudentIdByUserId + listByIds + targeted searchStudents(nis, limit: 10) preserving gradeName', async () => {
+    const { service, studentLookup } = createHarness()
+    vi.mocked(studentLookup.findStudentIdByUserId).mockResolvedValue('stu-1')
+    vi.mocked(studentLookup.listByIds).mockResolvedValue([
       {
         id: 'stu-1',
         userId: 'user-stu-1',
         nis: '241001',
+        fullName: 'Santri Tunggal',
+      },
+    ])
+    vi.mocked(studentLookup.searchStudents).mockResolvedValueOnce([
+      {
+        id: 'stu-other',
+        userId: 'user-other',
+        nis: '2410010',
+        nisn: '002',
+        status: 'ACTIVE',
+        gradeId: 'g-8',
+        gradeName: 'Kelas 8',
+        fullName: 'Santri Lain',
+      },
+      {
+        id: 'stu-1',
+        userId: 'user-stu-1',
+        nis: '241001',
+        nisn: '001',
+        status: 'ACTIVE',
+        gradeId: 'g-7',
+        gradeName: 'Kelas 7',
         fullName: 'Santri Tunggal',
       },
     ])
@@ -209,45 +229,85 @@ describe('PayerDirectoryService', () => {
       id: 'stu-1',
       userId: 'user-stu-1',
       nis: '241001',
+      gradeName: 'Kelas 7',
       fullName: 'Santri Tunggal',
     })
     expect(studentLookup.findStudentIdByUserId).toHaveBeenCalledWith(
       'user-stu-1',
     )
     expect(studentLookup.listByIds).toHaveBeenCalledWith(['stu-1'])
-    expect(studentLookup.searchStudents).not.toHaveBeenCalled()
-    expect(admissionLookup.findByUserIds).not.toHaveBeenCalled()
+    expect(studentLookup.searchStudents).toHaveBeenCalledWith({
+      search: '241001',
+      limit: 10,
+    })
+    expect(studentLookup.searchStudents).not.toHaveBeenCalledWith({
+      limit: 1000,
+    })
 
-    vi.mocked(studentLookup.findStudentIdByUserId).mockResolvedValueOnce(null)
-    const missing = await service.findOptionalStudentByUserId('user-unknown')
-    expect(missing).toBeNull()
-    expect(studentLookup.searchStudents).not.toHaveBeenCalled()
+    vi.mocked(studentLookup.searchStudents).mockResolvedValueOnce([])
+    const withoutGrade = await service.findOptionalStudentByUserId('user-stu-1')
+    expect(withoutGrade).toMatchObject({
+      id: 'stu-1',
+      nis: '241001',
+      gradeName: null,
+      fullName: 'Santri Tunggal',
+    })
   })
 
-  it('findOptionalPayerByUserId resolves single student or applicant without loading full catalog', async () => {
+  it('findOptionalPayerByUserId preserves gradeName for known studentId and avoids duplicate admission lookups on miss', async () => {
     const { service, studentLookup, admissionLookup } = createHarness()
-    vi.mocked(studentLookup.findStudentIdByUserId).mockResolvedValueOnce(null)
-    vi.mocked(admissionLookup.findByUserIds).mockResolvedValueOnce([
+    vi.mocked(studentLookup.listByIds).mockResolvedValueOnce([
       {
-        id: 'app-7',
-        userId: 'user-app-7',
-        registrationNumber: 'PPDB-2026-0007',
-        fullName: 'Pendaftar Tunggal',
-        status: 'ACCEPTED',
-        waveId: 'w-1',
-        waveName: 'Gelombang 2',
-        targetGradeId: null,
+        id: 'stu-1',
+        userId: 'user-stu-1',
+        nis: '241001',
+        fullName: 'Santri Satu',
+      },
+    ])
+    vi.mocked(studentLookup.searchStudents).mockResolvedValueOnce([
+      {
+        id: 'stu-1',
+        userId: 'user-stu-1',
+        nis: '241001',
+        nisn: '001',
+        status: 'ACTIVE',
+        gradeId: 'g-7',
+        gradeName: 'Kelas 7',
+        fullName: 'Santri Satu',
       },
     ])
 
-    const entry = await service.findOptionalPayerByUserId('user-app-7')
-    expect(entry).toMatchObject({
-      userId: 'user-app-7',
+    const studentEntry = await service.findOptionalPayerByUserId('user-stu-1', [
+      makeBill({
+        id: 'b1',
+        payerUserId: 'user-stu-1',
+        payerKind: 'STUDENT',
+        studentId: 'stu-1',
+      }),
+    ])
+    expect(studentEntry?.gradeName).toBe('Kelas 7')
+    expect(studentLookup.findStudentIdByUserId).not.toHaveBeenCalled()
+
+    vi.mocked(admissionLookup.findByUserIds).mockResolvedValueOnce([])
+    vi.mocked(studentLookup.findStudentIdByUserId).mockResolvedValueOnce(null)
+    const fallbackApplicant = await service.findOptionalPayerByUserId(
+      'user-app-missing',
+      [
+        makeBill({
+          id: 'b-app-miss',
+          payerUserId: 'user-app-missing',
+          payerKind: 'APPLICANT',
+          payerNameSnapshot: 'Calon Snapshot',
+          payerCodeSnapshot: 'PPDB-MISS',
+        }),
+      ],
+    )
+    expect(admissionLookup.findByUserIds).toHaveBeenCalledTimes(1)
+    expect(fallbackApplicant).toMatchObject({
       payerKind: 'APPLICANT',
-      name: 'Pendaftar Tunggal',
-      registrationNumber: 'PPDB-2026-0007',
+      name: 'Calon Snapshot',
+      registrationNumber: 'PPDB-MISS',
     })
-    expect(studentLookup.searchStudents).not.toHaveBeenCalled()
   })
 
   it('searchStudentsByQuery executes a single searchStudents query and indexes results by userId', async () => {
