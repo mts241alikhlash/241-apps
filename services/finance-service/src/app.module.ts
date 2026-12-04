@@ -30,6 +30,7 @@ import { LedgerModule } from './ledger/ledger.module.js'
 import { AccountModule } from './account/account.module.js'
 import { CashAccountModule } from './cash-account/cash-account.module.js'
 import { FundModule } from './fund/fund.module.js'
+import { JournalModule } from './journal/journal.module.js'
 import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.js'
 
 @Module({
@@ -45,6 +46,7 @@ import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.j
     AccountModule,
     CashAccountModule,
     FundModule,
+    JournalModule,
     ReferenceProxyModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
