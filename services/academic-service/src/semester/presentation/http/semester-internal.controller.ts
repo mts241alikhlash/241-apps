@@ -105,6 +105,7 @@ export class SemesterInternalController {
     const { data } = await this.semesterRepository.findAll({
       page: 1,
       limit: 200,
+      includeCounts: false,
     })
     return {
       data: data

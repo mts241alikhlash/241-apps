@@ -14,6 +14,7 @@ export interface SemesterQueryInput extends PaginationQueryInput {
   search?: string
   academicYearId?: string
   isActive?: boolean
+  includeCounts?: boolean
 }
 
 export interface CreateSemesterRepositoryInput {

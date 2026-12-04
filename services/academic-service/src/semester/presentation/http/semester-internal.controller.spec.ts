@@ -111,7 +111,11 @@ describe('SemesterInternalController dates', () => {
 
     const result = await controller.list()
 
-    expect(findAll).toHaveBeenCalledWith({ page: 1, limit: 200 })
+    expect(findAll).toHaveBeenCalledWith({
+      page: 1,
+      limit: 200,
+      includeCounts: false,
+    })
     expect(result.data.map((semester) => semester.id)).toEqual([
       's-2025-2',
       's-2025-1',
