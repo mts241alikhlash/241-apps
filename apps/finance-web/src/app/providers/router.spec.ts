@@ -91,6 +91,9 @@ describe('finance route tree', () => {
       'finance-savings.transact',
       'finance-savings.void',
     ])
+    expect(
+      instance.resolve('/savings/stu-user-1').meta.requiredAnyPermission,
+    ).toEqual(['finance-savings.transact', 'finance-savings.void'])
     expect(instance.resolve('/my-finance').meta.requiredAnyPermission).toEqual([
       'finance-bills.read-own',
       'finance-savings.read-own',

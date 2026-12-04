@@ -11,7 +11,9 @@ import { billsRoutes } from '@/features/finance/bills/routes'
 import { dashboardRoutes } from '@/features/finance/dashboard/routes'
 import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
+import { paymentsRoutes } from '@/features/finance/payments/routes'
 import { reportsRoutes } from '@/features/finance/reports/routes'
+import { savingsRoutes } from '@/features/finance/savings/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
@@ -73,40 +75,8 @@ export const routes: RouteRecordRaw[] = [
       ...transactionsRoutes,
       ...transfersRoutes,
       ...billsRoutes,
-      {
-        path: 'payments',
-        name: 'finance-payments',
-        component: stage2Placeholder,
-        meta: {
-          requiresAuth: true,
-          requiredAnyPermission: [
-            'finance-payments.create',
-            'finance-payments.void',
-          ],
-          title: 'Pembayaran Loket',
-          breadcrumbs: [
-            { title: 'Tagihan & Tabungan', href: '#' },
-            { title: 'Pembayaran Loket' },
-          ],
-        },
-      },
-      {
-        path: 'savings',
-        name: 'finance-savings',
-        component: stage2Placeholder,
-        meta: {
-          requiresAuth: true,
-          requiredAnyPermission: [
-            'finance-savings.transact',
-            'finance-savings.void',
-          ],
-          title: 'Tabungan Santri',
-          breadcrumbs: [
-            { title: 'Tagihan & Tabungan', href: '#' },
-            { title: 'Tabungan Santri' },
-          ],
-        },
-      },
+      ...paymentsRoutes,
+      ...savingsRoutes,
       {
         path: 'my-finance',
         name: 'finance-my-finance',

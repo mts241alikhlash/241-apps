@@ -215,6 +215,48 @@ export type BulkSppResult = components['schemas']['BulkSppResponseDto']
 export type AdjustBillPayload = components['schemas']['AdjustBillRequestDto']
 export type VoidBillPayload = components['schemas']['VoidBillRequestDto']
 
+export type StudentPaymentItem =
+  components['schemas']['StudentPaymentResponseDto']
+export type StudentPaymentAllocationItem =
+  components['schemas']['StudentPaymentAllocationResponseDto']
+export type PaymentProofFileItem =
+  components['schemas']['PaymentProofFileResponseDto']
+export type PaymentReceiptItem =
+  components['schemas']['PaymentReceiptResponseDto']
+export type PaymentReceiptLineItem =
+  components['schemas']['PaymentReceiptItemResponseDto']
+export type PaymentReceiptBillItem =
+  components['schemas']['PaymentReceiptBillResponseDto']
+export type CreatePaymentPayload =
+  components['schemas']['CreatePaymentRequestDto']
+export type PaymentAllocationPayload =
+  components['schemas']['PaymentAllocationInputDto']
+export type VoidPaymentPayload = components['schemas']['VoidPaymentRequestDto']
+export type ListPaymentsQuery = NonNullable<
+  operations['PaymentController_list']['parameters']['query']
+>
+
+export type StudentSavingsAccountItem =
+  components['schemas']['StudentSavingsAccountResponseDto']
+export type StudentSavingsAccountsMeta =
+  components['schemas']['StudentSavingsAccountListMetaDto']
+export type StudentSavingsTransactionItem =
+  components['schemas']['StudentSavingsTransactionResponseDto']
+export type StudentSavingsTransactionsMeta =
+  components['schemas']['StudentSavingsTransactionsMetaDto']
+export type DepositSavingsPayload =
+  components['schemas']['DepositSavingsRequestDto']
+export type WithdrawSavingsPayload =
+  components['schemas']['WithdrawSavingsRequestDto']
+export type VoidSavingsTransactionPayload =
+  components['schemas']['VoidSavingsTransactionRequestDto']
+export type ListSavingsAccountsQuery = NonNullable<
+  operations['SavingsController_listAccounts']['parameters']['query']
+>
+export type ListSavingsTransactionsQuery = NonNullable<
+  operations['SavingsController_listTransactions']['parameters']['query']
+>
+
 export interface DateRangeValue {
   start: string
   end: string

@@ -9,6 +9,8 @@ import type {
   JournalEntryItem,
   StudentBillItem,
   StudentFeeConcessionItem,
+  StudentPaymentItem,
+  StudentSavingsTransactionItem,
   TransactionCategoryItem,
 } from './types'
 
@@ -195,6 +197,73 @@ export const BILL_ADJUSTMENT_KIND_LABELS: Record<
   WRITEOFF: 'Hapus Buku Piutang',
 }
 
+export const PAYMENT_METHOD_LABELS: Record<
+  StudentPaymentItem['paymentMethod'],
+  string
+> = {
+  CASH: 'Tunai',
+  TRANSFER: 'Transfer Bank',
+}
+
+const paymentMethodKeys = Object.keys(
+  PAYMENT_METHOD_LABELS,
+) as StudentPaymentItem['paymentMethod'][]
+
+export const PAYMENT_METHOD_VALUES = paymentMethodKeys as [
+  StudentPaymentItem['paymentMethod'],
+  ...StudentPaymentItem['paymentMethod'][],
+]
+
+export const PAYMENT_STATUS_LABELS: Record<
+  StudentPaymentItem['status'],
+  string
+> = {
+  POSTED: 'Diposting',
+  VOIDED: 'Dibatalkan',
+}
+
+export const PAYMENT_STATUS_VARIANTS: Record<
+  StudentPaymentItem['status'],
+  'success' | 'outline'
+> = {
+  POSTED: 'success',
+  VOIDED: 'outline',
+}
+
+export const SAVINGS_TX_TYPE_LABELS: Record<
+  StudentSavingsTransactionItem['type'],
+  string
+> = {
+  DEPOSIT: 'Setoran',
+  WITHDRAWAL: 'Penarikan',
+  OPENING_BALANCE: 'Saldo Awal',
+}
+
+export const SAVINGS_TX_TYPE_VARIANTS: Record<
+  StudentSavingsTransactionItem['type'],
+  'success' | 'destructive' | 'info'
+> = {
+  DEPOSIT: 'success',
+  WITHDRAWAL: 'destructive',
+  OPENING_BALANCE: 'info',
+}
+
+export const SAVINGS_TX_STATUS_LABELS: Record<
+  StudentSavingsTransactionItem['status'],
+  string
+> = {
+  POSTED: 'Diposting',
+  VOIDED: 'Dibatalkan',
+}
+
+export const SAVINGS_TX_STATUS_VARIANTS: Record<
+  StudentSavingsTransactionItem['status'],
+  'success' | 'outline'
+> = {
+  POSTED: 'success',
+  VOIDED: 'outline',
+}
+
 export const SUBLEDGER_REVERSAL_BLOCKED_SOURCES = new Set<
   JournalEntryItem['sourceType']
 >(['CASH_INFLOW', 'CASH_OUTFLOW', 'CASH_TRANSFER', 'FUND_TRANSFER'])
@@ -227,4 +296,9 @@ export const FINANCE_ERROR_MESSAGES: Record<string, string> = {
   BILL_ALREADY_VOIDED: 'Tagihan sudah berstatus dibatalkan.',
   BILL_HAS_PAYMENTS:
     'Tagihan yang sudah memiliki pembayaran tidak dapat dibatalkan.',
+  OVERPAYMENT_NOT_ALLOWED:
+    'Nominal alokasi melebihi sisa tagihan yang tersedia.',
+  PAYMENT_ALREADY_VOIDED: 'Pembayaran sudah berstatus dibatalkan.',
+  INSUFFICIENT_SAVINGS_BALANCE: 'Saldo tabungan santri tidak mencukupi.',
+  SAVINGS_TX_ALREADY_VOIDED: 'Transaksi tabungan sudah berstatus dibatalkan.',
 }

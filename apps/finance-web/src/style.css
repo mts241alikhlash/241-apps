@@ -42,12 +42,27 @@
 
   [data-slot='sidebar'],
   [data-app-topbar],
+  [data-slot='dialog-overlay'],
+  [data-slot='dialog-close'],
   .no-print {
     display: none !important;
   }
 
   .print-only {
     display: block !important;
+  }
+
+  body.printing-report #app:not(:has(.print-report)) {
+    display: none !important;
+  }
+
+  body.printing-report [data-slot='dialog-content']:has(.print-report) {
+    transform: none !important;
+    translate: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    background: #fff !important;
   }
 
   [data-slot='sidebar-wrapper'],
