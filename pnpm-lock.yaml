@@ -1618,6 +1618,16 @@ importers:
         specifier: workspace:*
         version: link:../typescript-config
 
+  packages/finance-api:
+    dependencies:
+      openapi-fetch:
+        specifier: 'catalog:'
+        version: 0.17.0
+    devDependencies:
+      '@mts241alikhlash/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+
   packages/hr-api:
     dependencies:
       openapi-fetch:

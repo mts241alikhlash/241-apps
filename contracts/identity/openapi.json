@@ -7537,7 +7537,8 @@
               "inventory",
               "presence",
               "hr",
-              "payroll"
+              "payroll",
+              "finance"
             ],
             "type": "string"
           },

@@ -427,6 +427,47 @@
         ]
       }
     },
+    "/academic-years/list": {
+      "get": {
+        "operationId": "AcademicYearInternalController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AcademicYearSummaryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "All academic years, newest first",
+        "tags": [
+          "Academic Years"
+        ]
+      }
+    },
     "/academic-years/by-ids": {
       "post": {
         "operationId": "AcademicYearInternalController_byIds",
@@ -1310,6 +1351,47 @@
           }
         },
         "summary": "The semester currently marked active",
+        "tags": [
+          "Semesters"
+        ]
+      }
+    },
+    "/semesters/list": {
+      "get": {
+        "operationId": "SemesterInternalController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SemesterContextDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "All semesters, newest academic year and last term first",
         "tags": [
           "Semesters"
         ]
@@ -15690,20 +15772,6 @@
           "data"
         ]
       },
-      "AcademicYearIdsDto": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "ids"
-        ]
-      },
       "AcademicYearSummaryListResponseDto": {
         "type": "object",
         "properties": {
@@ -15716,6 +15784,20 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "AcademicYearIdsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "AcademicYearResponseDto": {
@@ -16359,20 +16441,6 @@
           "data"
         ]
       },
-      "SemesterIdsDto": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "ids"
-        ]
-      },
       "SemesterContextListResponseDto": {
         "type": "object",
         "properties": {
@@ -16385,6 +16453,20 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "SemesterIdsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "SemesterSummaryDto": {

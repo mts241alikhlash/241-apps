@@ -1,0 +1,6823 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/finance-periods": {
+      "get": {
+        "operationId": "FiscalPeriodController_list",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FiscalPeriodResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List fiscal periods",
+        "tags": [
+          "Finance Periods"
+        ]
+      }
+    },
+    "/finance-periods/{year}/{month}/close": {
+      "post": {
+        "operationId": "FiscalPeriodController_close",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FiscalPeriodResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Close a fiscal period",
+        "tags": [
+          "Finance Periods"
+        ]
+      }
+    },
+    "/finance-periods/{year}/{month}/reopen": {
+      "post": {
+        "operationId": "FiscalPeriodController_reopen",
+        "parameters": [
+          {
+            "name": "year",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "month",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReopenFiscalPeriodRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FiscalPeriodResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reopen a closed fiscal period",
+        "tags": [
+          "Finance Periods"
+        ]
+      }
+    },
+    "/finance-accounts": {
+      "get": {
+        "operationId": "AccountController_list",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ASSET",
+                "LIABILITY",
+                "NET_ASSET",
+                "REVENUE",
+                "EXPENSE"
+              ]
+            }
+          },
+          {
+            "name": "isPosting",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AccountResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List chart of accounts",
+        "tags": [
+          "Finance Accounts (COA)"
+        ]
+      },
+      "post": {
+        "operationId": "AccountController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAccountRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a chart of account entry",
+        "tags": [
+          "Finance Accounts (COA)"
+        ]
+      }
+    },
+    "/finance-accounts/{id}/status": {
+      "patch": {
+        "operationId": "AccountController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetAccountStatusRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate or deactivate an account",
+        "tags": [
+          "Finance Accounts (COA)"
+        ]
+      }
+    },
+    "/finance-accounts/{id}": {
+      "patch": {
+        "operationId": "AccountController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAccountRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a chart of account entry",
+        "tags": [
+          "Finance Accounts (COA)"
+        ]
+      },
+      "delete": {
+        "operationId": "AccountController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Account deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an unused non-system account",
+        "tags": [
+          "Finance Accounts (COA)"
+        ]
+      }
+    },
+    "/finance-cash-accounts": {
+      "get": {
+        "operationId": "CashAccountController_list",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CASH",
+                "BANK"
+              ]
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CashAccountResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List cash and bank accounts with live balances",
+        "tags": [
+          "Finance Cash Accounts"
+        ]
+      },
+      "post": {
+        "operationId": "CashAccountController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCashAccountRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashAccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a cash or bank account",
+        "tags": [
+          "Finance Cash Accounts"
+        ]
+      }
+    },
+    "/finance-cash-accounts/{id}/status": {
+      "patch": {
+        "operationId": "CashAccountController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCashAccountStatusRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashAccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate or deactivate a cash account",
+        "tags": [
+          "Finance Cash Accounts"
+        ]
+      }
+    },
+    "/finance-cash-accounts/{id}": {
+      "patch": {
+        "operationId": "CashAccountController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCashAccountRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashAccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a cash or bank account",
+        "tags": [
+          "Finance Cash Accounts"
+        ]
+      }
+    },
+    "/finance-funds": {
+      "get": {
+        "operationId": "FundController_list",
+        "parameters": [
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "kind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPERATIONAL",
+                "SAVINGS"
+              ]
+            }
+          },
+          {
+            "name": "restriction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "UNRESTRICTED",
+                "RESTRICTED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FundResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List funds with live cash balances",
+        "tags": [
+          "Finance Funds"
+        ]
+      },
+      "post": {
+        "operationId": "FundController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFundRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FundResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an operational fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
+    "/finance-funds/{id}/status": {
+      "patch": {
+        "operationId": "FundController_setStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetFundStatusRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FundResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate or deactivate a fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
+    "/finance-funds/{id}": {
+      "patch": {
+        "operationId": "FundController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFundRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FundResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      },
+      "delete": {
+        "operationId": "FundController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Fund deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete an unused non-system fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
+    "/finance-funds/{fundId}/categories": {
+      "get": {
+        "operationId": "TransactionCategoryController_list",
+        "parameters": [
+          {
+            "name": "fundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INFLOW",
+                "OUTFLOW"
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INTERNAL",
+                "EXTERNAL",
+                "GENERAL"
+              ]
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TransactionCategoryResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List transaction categories for a fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      },
+      "post": {
+        "operationId": "TransactionCategoryController_create",
+        "parameters": [
+          {
+            "name": "fundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTransactionCategoryRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TransactionCategoryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a transaction category inside a fund",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
+    "/finance-funds/{fundId}/categories/{categoryId}/status": {
+      "patch": {
+        "operationId": "TransactionCategoryController_setStatus",
+        "parameters": [
+          {
+            "name": "fundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetTransactionCategoryStatusRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TransactionCategoryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Activate or deactivate a transaction category",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
+    "/finance-funds/{fundId}/categories/{categoryId}": {
+      "patch": {
+        "operationId": "TransactionCategoryController_update",
+        "parameters": [
+          {
+            "name": "fundId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTransactionCategoryRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TransactionCategoryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a transaction category",
+        "tags": [
+          "Finance Funds"
+        ]
+      }
+    },
+    "/finance-journals": {
+      "get": {
+        "operationId": "JournalController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "entryDate",
+              "type": "string",
+              "enum": [
+                "entryDate",
+                "entryNumber",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "sourceType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPENING_BALANCE",
+                "CASH_INFLOW",
+                "CASH_OUTFLOW",
+                "CASH_TRANSFER",
+                "FUND_TRANSFER",
+                "BILL_ISSUE",
+                "BILL_PAYMENT",
+                "BILL_WAIVER",
+                "BILL_WRITEOFF",
+                "SAVINGS_DEPOSIT",
+                "SAVINGS_WITHDRAWAL",
+                "ADMISSION_IMPORT",
+                "PAYROLL_IMPORT",
+                "MANUAL_ADJUSTMENT",
+                "REVERSAL"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "REVERSED"
+              ]
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/JournalEntryResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/JournalListResponseMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List journal entries with pagination and filters",
+        "tags": [
+          "Finance Journals"
+        ]
+      },
+      "post": {
+        "operationId": "JournalController_postManual",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostManualJournalRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JournalEntryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post a manual/adjustment double-entry journal",
+        "tags": [
+          "Finance Journals"
+        ]
+      }
+    },
+    "/finance-journals/{id}": {
+      "get": {
+        "operationId": "JournalController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JournalEntryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single journal entry with lines",
+        "tags": [
+          "Finance Journals"
+        ]
+      }
+    },
+    "/finance-journals/opening-balance": {
+      "post": {
+        "operationId": "JournalController_postOpeningBalance",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostOpeningBalanceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JournalEntryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post opening balance journal with auto-generated 3101/3201 equity offsets",
+        "tags": [
+          "Finance Journals"
+        ]
+      }
+    },
+    "/finance-journals/{id}/reverse": {
+      "post": {
+        "operationId": "JournalController_reverse",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReverseJournalRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/JournalEntryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reverse a posted journal entry",
+        "tags": [
+          "Finance Journals"
+        ]
+      }
+    },
+    "/finance-transactions/{id}/proof": {
+      "get": {
+        "operationId": "CashTransactionProofController_downloadProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download transaction proof attachment",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      },
+      "put": {
+        "operationId": "CashTransactionProofController_uploadProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach or replace proof file (PDF, JPG, PNG)",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-transactions": {
+      "get": {
+        "operationId": "CashTransactionController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "transactionDate",
+              "type": "string",
+              "enum": [
+                "transactionDate",
+                "documentNumber",
+                "amount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "direction",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "INFLOW",
+                "OUTFLOW"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING_APPROVAL",
+                "APPROVED",
+                "REJECTED",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CashTransactionResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/CashTransactionListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List daily cash transactions",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      },
+      "post": {
+        "operationId": "CashTransactionController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCashTransactionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a daily cash inflow or outflow",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-transactions/{id}": {
+      "get": {
+        "operationId": "CashTransactionController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single cash transaction",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      },
+      "patch": {
+        "operationId": "CashTransactionController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCashTransactionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a DRAFT or REJECTED cash transaction",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-transactions/{id}/submit": {
+      "post": {
+        "operationId": "CashTransactionWorkflowController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit a draft outflow for approval",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-transactions/{id}/approve": {
+      "post": {
+        "operationId": "CashTransactionWorkflowController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveCashTransactionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a pending cash outflow and post journal",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-transactions/{id}/reject": {
+      "post": {
+        "operationId": "CashTransactionWorkflowController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectCashTransactionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject a pending cash outflow",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-transactions/{id}/void": {
+      "post": {
+        "operationId": "CashTransactionWorkflowController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidCashTransactionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void an approved cash transaction via reversal",
+        "tags": [
+          "Finance Cash Transactions"
+        ]
+      }
+    },
+    "/finance-cash-transfers": {
+      "get": {
+        "operationId": "CashTransferController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "transferDate",
+              "type": "string",
+              "enum": [
+                "transferDate",
+                "documentNumber",
+                "amount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CashTransferResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/TransferListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List cash transfers between cash accounts",
+        "tags": [
+          "Finance Cash Transfers"
+        ]
+      },
+      "post": {
+        "operationId": "CashTransferController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCashTransferRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransferResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Transfer cash between two cash accounts",
+        "tags": [
+          "Finance Cash Transfers"
+        ]
+      }
+    },
+    "/finance-cash-transfers/{id}/void": {
+      "post": {
+        "operationId": "CashTransferController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidTransferRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashTransferResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a cash transfer via journal reversal",
+        "tags": [
+          "Finance Cash Transfers"
+        ]
+      }
+    },
+    "/finance-fund-transfers": {
+      "get": {
+        "operationId": "FundTransferController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "transferDate",
+              "type": "string",
+              "enum": [
+                "transferDate",
+                "documentNumber",
+                "amount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FundTransferResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/TransferListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List inter-fund transfers",
+        "tags": [
+          "Finance Fund Transfers"
+        ]
+      },
+      "post": {
+        "operationId": "FundTransferController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFundTransferRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FundTransferResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Transfer or subsidize balance between operational funds",
+        "tags": [
+          "Finance Fund Transfers"
+        ]
+      }
+    },
+    "/finance-fund-transfers/{id}/void": {
+      "post": {
+        "operationId": "FundTransferController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidTransferRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FundTransferResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a fund transfer via journal reversal",
+        "tags": [
+          "Finance Fund Transfers"
+        ]
+      }
+    },
+    "/finance-references/academic-years": {
+      "get": {
+        "operationId": "FinanceReferencesController_listAcademicYears",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AcademicYearRefResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List academic years proxied from academic-service",
+        "tags": [
+          "Finance References"
+        ]
+      }
+    },
+    "/finance-references/semesters": {
+      "get": {
+        "operationId": "FinanceReferencesController_listSemesters",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SemesterRefResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List semesters proxied from academic-service",
+        "tags": [
+          "Finance References"
+        ]
+      }
+    },
+    "/finance-dashboard": {
+      "get": {
+        "operationId": "DashboardController_getDashboard",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "months",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 24,
+              "default": 12,
+              "example": 12,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DashboardResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get finance dashboard summary with cash accounts, funds, approvals, and monthly flows",
+        "tags": [
+          "Finance Dashboard"
+        ]
+      }
+    },
+    "/finance-reports/cashbook": {
+      "get": {
+        "operationId": "ReportCashController_getCashbook",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashbookReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get General Cashbook (BKU) report",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/fund-cashbook": {
+      "get": {
+        "operationId": "ReportCashController_getFundCashbook",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FundCashbookReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get Fund Cashbook report broken down by category",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/cash-flow": {
+      "get": {
+        "operationId": "ReportCashController_getCashFlow",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashFlowReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get Cash Flow Statement report",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/general-ledger": {
+      "get": {
+        "operationId": "ReportController_getGeneralLedger",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/GeneralLedgerReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get General Ledger report per COA account",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/trial-balance": {
+      "get": {
+        "operationId": "ReportController_getTrialBalance",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TrialBalanceReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get Trial Balance report",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/activity": {
+      "get": {
+        "operationId": "ReportController_getActivity",
+        "parameters": [
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ActivityReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get ISAK 35 Activity Statement report",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/balance-sheet": {
+      "get": {
+        "operationId": "ReportController_getBalanceSheet",
+        "parameters": [
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BalanceSheetReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get ISAK 35 Balance Sheet (Laporan Posisi Keuangan) report",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/{reportType}/export": {
+      "get": {
+        "operationId": "ReportExportController_exportReport",
+        "parameters": [
+          {
+            "name": "reportType",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "cashbook",
+                "fund-cashbook",
+                "general-ledger",
+                "trial-balance",
+                "activity",
+                "balance-sheet",
+                "cash-flow"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "format",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "xlsx",
+              "type": "string",
+              "enum": [
+                "xlsx"
+              ]
+            }
+          },
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "accountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Excel report workbook bytes",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export financial report to Excel",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Liveness and readiness check passed\n\nThe Health Check is successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "degraded"
+                          ],
+                          "example": "ok"
+                        },
+                        "info": {
+                          "type": "object",
+                          "example": {
+                            "database": {
+                              "status": "up",
+                              "responseTime": 12
+                            }
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                              "status"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "degraded",
+                                  "down"
+                                ]
+                              },
+                              "responseTime": {
+                                "type": "number",
+                                "description": "Time the health indicator took to respond, in ms"
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "nullable": true
+                        },
+                        "error": {
+                          "type": "object",
+                          "example": {},
+                          "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                              "status"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "degraded",
+                                  "down"
+                                ]
+                              },
+                              "responseTime": {
+                                "type": "number",
+                                "description": "Time the health indicator took to respond, in ms"
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "nullable": true
+                        },
+                        "details": {
+                          "type": "object",
+                          "example": {
+                            "database": {
+                              "status": "up",
+                              "responseTime": 12
+                            }
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                              "status"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "degraded",
+                                  "down"
+                                ]
+                              },
+                              "responseTime": {
+                                "type": "number",
+                                "description": "Time the health indicator took to respond, in ms"
+                              }
+                            },
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Health check failed\n\nThe Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "shutting_down"
+                      ],
+                      "example": "error"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness + readiness probe (DB, memory)",
+        "tags": [
+          "Health"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Finance Service API",
+    "description": "Finance Service",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "FiscalPeriodResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "month": {
+            "type": "number",
+            "example": 12
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "CLOSED"
+            ],
+            "type": "string"
+          },
+          "closedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "closedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "reopenReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "reopenedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "reopenedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "year",
+          "month",
+          "status",
+          "closedBy",
+          "closedAt",
+          "reopenReason",
+          "reopenedBy",
+          "reopenedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "ReopenFiscalPeriodRequestDto": {
+        "type": "object",
+        "properties": {
+          "reopenReason": {
+            "type": "string",
+            "maxLength": 500,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "reopenReason"
+        ]
+      },
+      "AccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "1101"
+          },
+          "name": {
+            "type": "string",
+            "example": "Kas Tunai Bendahara"
+          },
+          "type": {
+            "enum": [
+              "ASSET",
+              "LIABILITY",
+              "NET_ASSET",
+              "REVENUE",
+              "EXPENSE"
+            ],
+            "type": "string"
+          },
+          "normalBalance": {
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "restriction": {
+            "nullable": true,
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "isPosting": {
+            "type": "boolean"
+          },
+          "isSystem": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "normalBalance",
+          "restriction",
+          "parentId",
+          "isPosting",
+          "isSystem",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateAccountRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "1105"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Kas Kecil"
+          },
+          "type": {
+            "enum": [
+              "ASSET",
+              "LIABILITY",
+              "NET_ASSET",
+              "REVENUE",
+              "EXPENSE"
+            ],
+            "type": "string"
+          },
+          "normalBalance": {
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "restriction": {
+            "nullable": true,
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "isPosting": {
+            "type": "boolean",
+            "default": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "type"
+        ]
+      },
+      "SetAccountStatusRequestDto": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ]
+      },
+      "UpdateAccountRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "type": {
+            "enum": [
+              "ASSET",
+              "LIABILITY",
+              "NET_ASSET",
+              "REVENUE",
+              "EXPENSE"
+            ],
+            "type": "string"
+          },
+          "normalBalance": {
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "restriction": {
+            "nullable": true,
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "parentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "isPosting": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "CashAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "KAS_TUNAI"
+          },
+          "name": {
+            "type": "string",
+            "example": "Kas Tunai Bendahara"
+          },
+          "type": {
+            "enum": [
+              "CASH",
+              "BANK"
+            ],
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountHolder": {
+            "type": "string",
+            "nullable": true
+          },
+          "coaAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "number",
+            "example": 1500000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "bankName",
+          "accountNumber",
+          "accountHolder",
+          "coaAccountId",
+          "isDefault",
+          "isActive",
+          "balance",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateCashAccountRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "example": "BANK_BSI"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Bank BSI Operasional"
+          },
+          "type": {
+            "enum": [
+              "CASH",
+              "BANK"
+            ],
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "accountHolder": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "coaAccountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "isDefault": {
+            "type": "boolean",
+            "default": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "type"
+        ]
+      },
+      "SetCashAccountStatusRequestDto": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ]
+      },
+      "UpdateCashAccountRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "type": {
+            "enum": [
+              "CASH",
+              "BANK"
+            ],
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 100
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "accountHolder": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FundResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "SPP"
+          },
+          "name": {
+            "type": "string",
+            "example": "SPP & Operasional"
+          },
+          "restriction": {
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "OPERATIONAL",
+              "SAVINGS"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isSystem": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "cashBalance": {
+            "type": "number",
+            "example": 950000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "restriction",
+          "kind",
+          "description",
+          "isSystem",
+          "isActive",
+          "sortOrder",
+          "cashBalance",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateFundRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "example": "EKSTRA"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Dana Ekstrakurikuler"
+          },
+          "restriction": {
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "OPERATIONAL",
+              "SAVINGS"
+            ],
+            "type": "string",
+            "default": "OPERATIONAL"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "restriction"
+        ]
+      },
+      "SetFundStatusRequestDto": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ]
+      },
+      "UpdateFundRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "restriction": {
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "OPERATIONAL",
+              "SAVINGS"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "TransactionCategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "UANG_SPP"
+          },
+          "name": {
+            "type": "string",
+            "example": "Uang SPP"
+          },
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL",
+              "GENERAL"
+            ],
+            "type": "string"
+          },
+          "coaAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "fundId",
+          "code",
+          "name",
+          "direction",
+          "scope",
+          "coaAccountId",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateTransactionCategoryRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "OPERASIONAL_KANTOR"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Operasional Kantor"
+          },
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL",
+              "GENERAL"
+            ],
+            "type": "string",
+            "default": "GENERAL"
+          },
+          "coaAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "direction",
+          "coaAccountId"
+        ]
+      },
+      "SetTransactionCategoryStatusRequestDto": {
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "isActive"
+        ]
+      },
+      "UpdateTransactionCategoryRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL",
+              "GENERAL"
+            ],
+            "type": "string"
+          },
+          "coaAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "JournalLineResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineOrder": {
+            "type": "number",
+            "example": 1
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "debit": {
+            "type": "number",
+            "example": 500000
+          },
+          "credit": {
+            "type": "number",
+            "example": 0
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "lineOrder",
+          "accountId",
+          "fundId",
+          "categoryId",
+          "debit",
+          "credit",
+          "memo"
+        ]
+      },
+      "JournalEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryNumber": {
+            "type": "string",
+            "example": "JU-202612-0001"
+          },
+          "entryDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sourceType": {
+            "enum": [
+              "OPENING_BALANCE",
+              "CASH_INFLOW",
+              "CASH_OUTFLOW",
+              "CASH_TRANSFER",
+              "FUND_TRANSFER",
+              "BILL_ISSUE",
+              "BILL_PAYMENT",
+              "BILL_WAIVER",
+              "BILL_WRITEOFF",
+              "SAVINGS_DEPOSIT",
+              "SAVINGS_WITHDRAWAL",
+              "ADMISSION_IMPORT",
+              "PAYROLL_IMPORT",
+              "MANUAL_ADJUSTMENT",
+              "REVERSAL"
+            ],
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "sourceRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "reversesEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "reversedByEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLineResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "entryNumber",
+          "entryDate",
+          "description",
+          "sourceType",
+          "sourceId",
+          "sourceRef",
+          "status",
+          "reversesEntryId",
+          "reversedByEntryId",
+          "createdBy",
+          "createdAt",
+          "lines"
+        ]
+      },
+      "JournalListResponseMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "JournalListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalEntryResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/JournalListResponseMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "OpeningBalanceLineRequestDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "debit": {
+            "type": "number",
+            "minimum": 0,
+            "example": 1000000,
+            "default": 0
+          },
+          "credit": {
+            "type": "number",
+            "minimum": 0,
+            "example": 0,
+            "default": 0
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      },
+      "PostOpeningBalanceRequestDto": {
+        "type": "object",
+        "properties": {
+          "entryDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Saldo awal migrasi Excel",
+            "minLength": 1
+          },
+          "lines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OpeningBalanceLineRequestDto"
+            }
+          }
+        },
+        "required": [
+          "entryDate",
+          "description",
+          "lines"
+        ]
+      },
+      "JournalLineRequestDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "debit": {
+            "type": "number",
+            "minimum": 0,
+            "example": 500000,
+            "default": 0
+          },
+          "credit": {
+            "type": "number",
+            "minimum": 0,
+            "example": 0,
+            "default": 0
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "accountId"
+        ]
+      },
+      "PostManualJournalRequestDto": {
+        "type": "object",
+        "properties": {
+          "entryDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Penyesuaian beban listrik Desember",
+            "minLength": 1
+          },
+          "lines": {
+            "minItems": 2,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLineRequestDto"
+            }
+          }
+        },
+        "required": [
+          "entryDate",
+          "description",
+          "lines"
+        ]
+      },
+      "ReverseJournalRequestDto": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Koreksi salah nominal",
+            "minLength": 1
+          },
+          "reversalDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "FinanceProofFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "storageKey": {
+            "type": "string"
+          },
+          "uploadedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "originalName",
+          "mimeType",
+          "sizeBytes",
+          "storageKey",
+          "uploadedBy",
+          "createdAt"
+        ]
+      },
+      "CashTransactionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentNumber": {
+            "type": "string",
+            "example": "KM-202612-0001"
+          },
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "transactionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          },
+          "description": {
+            "type": "string"
+          },
+          "counterparty": {
+            "type": "string",
+            "nullable": true
+          },
+          "proofFileId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "proofFile": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinanceProofFileResponseDto"
+              }
+            ]
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "PENDING_APPROVAL",
+              "APPROVED",
+              "REJECTED",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "budgetWarningConfirmed": {
+            "type": "boolean"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "journalEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "documentNumber",
+          "direction",
+          "transactionDate",
+          "cashAccountId",
+          "fundId",
+          "categoryId",
+          "amount",
+          "description",
+          "counterparty",
+          "proofFileId",
+          "proofFile",
+          "status",
+          "budgetWarningConfirmed",
+          "createdBy",
+          "submittedAt",
+          "approvedBy",
+          "approvedAt",
+          "rejectionReason",
+          "voidReason",
+          "journalEntryId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CashTransactionListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "CashTransactionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashTransactionResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CashTransactionListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CreateCashTransactionRequestDto": {
+        "type": "object",
+        "properties": {
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "transactionDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 150000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Pembelian ATK ujian"
+          },
+          "counterparty": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "submitImmediately": {
+            "type": "boolean",
+            "default": false
+          },
+          "approveImmediately": {
+            "type": "boolean",
+            "default": false
+          },
+          "confirmOverBudget": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "direction",
+          "transactionDate",
+          "cashAccountId",
+          "fundId",
+          "categoryId",
+          "amount",
+          "description"
+        ]
+      },
+      "UpdateCashTransactionRequestDto": {
+        "type": "object",
+        "properties": {
+          "transactionDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 150000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "counterparty": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          }
+        }
+      },
+      "ApproveCashTransactionRequestDto": {
+        "type": "object",
+        "properties": {
+          "confirmOverBudget": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "RejectCashTransactionRequestDto": {
+        "type": "object",
+        "properties": {
+          "rejectionReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Nota tidak lengkap",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "rejectionReason"
+        ]
+      },
+      "VoidCashTransactionRequestDto": {
+        "type": "object",
+        "properties": {
+          "voidReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Salah input nominal",
+            "minLength": 1
+          },
+          "reversalDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "voidReason"
+        ]
+      },
+      "CashTransferResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentNumber": {
+            "type": "string",
+            "example": "KT-202612-0001"
+          },
+          "transferDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fromCashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toCashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "example": 500000
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "journalEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "documentNumber",
+          "transferDate",
+          "fromCashAccountId",
+          "toCashAccountId",
+          "fundId",
+          "amount",
+          "description",
+          "status",
+          "createdBy",
+          "voidReason",
+          "journalEntryId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "TransferListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "CashTransferListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashTransferResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/TransferListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CreateCashTransferRequestDto": {
+        "type": "object",
+        "properties": {
+          "transferDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "fromCashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toCashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 500000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Setoran tunai ke Bank BSI"
+          }
+        },
+        "required": [
+          "transferDate",
+          "fromCashAccountId",
+          "toCashAccountId",
+          "fundId",
+          "amount",
+          "description"
+        ]
+      },
+      "VoidTransferRequestDto": {
+        "type": "object",
+        "properties": {
+          "voidReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Koreksi salah nominal transfer",
+            "minLength": 1
+          },
+          "reversalDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "voidReason"
+        ]
+      },
+      "FundTransferResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentNumber": {
+            "type": "string",
+            "example": "KT-202612-0002"
+          },
+          "transferDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromFundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toFundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "example": 300000
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "journalEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "documentNumber",
+          "transferDate",
+          "cashAccountId",
+          "fromFundId",
+          "toFundId",
+          "amount",
+          "description",
+          "status",
+          "createdBy",
+          "voidReason",
+          "journalEntryId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "FundTransferListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundTransferResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/TransferListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CreateFundTransferRequestDto": {
+        "type": "object",
+        "properties": {
+          "transferDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fromFundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "toFundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 300000
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Subsidi kegiatan ujian dari SPP"
+          }
+        },
+        "required": [
+          "transferDate",
+          "cashAccountId",
+          "fromFundId",
+          "toFundId",
+          "amount",
+          "description"
+        ]
+      },
+      "AcademicYearRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "2026/2027"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "SemesterRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearName": {
+            "type": "string",
+            "nullable": true
+          },
+          "typeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "typeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "startDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-07-13"
+          },
+          "endDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-19"
+          },
+          "sequence": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "academicYearId",
+          "academicYearName",
+          "typeId",
+          "typeName",
+          "isActive",
+          "startDate",
+          "endDate",
+          "sequence"
+        ]
+      },
+      "DashboardCashAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "KAS_TUNAI"
+          },
+          "name": {
+            "type": "string",
+            "example": "Kas Tunai Bendahara"
+          },
+          "type": {
+            "enum": [
+              "CASH",
+              "BANK"
+            ],
+            "type": "string"
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "balance": {
+            "type": "number",
+            "example": 1500000
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "type",
+          "isDefault",
+          "isActive",
+          "balance"
+        ]
+      },
+      "DashboardFundDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "SPP"
+          },
+          "name": {
+            "type": "string",
+            "example": "SPP & Operasional"
+          },
+          "restriction": {
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "OPERATIONAL",
+              "SAVINGS"
+            ],
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "cashBalance": {
+            "type": "number",
+            "example": 950000
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "restriction",
+          "kind",
+          "isActive",
+          "cashBalance"
+        ]
+      },
+      "DashboardMonthlyPointDto": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "example": "2026-12"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "monthNumber": {
+            "type": "number",
+            "example": 12
+          },
+          "inflow": {
+            "type": "number",
+            "example": 500000
+          },
+          "outflow": {
+            "type": "number",
+            "example": 200000
+          },
+          "net": {
+            "type": "number",
+            "example": 300000
+          }
+        },
+        "required": [
+          "month",
+          "year",
+          "monthNumber",
+          "inflow",
+          "outflow",
+          "net"
+        ]
+      },
+      "DashboardResponseDto": {
+        "type": "object",
+        "properties": {
+          "totalCashBalance": {
+            "type": "number",
+            "example": 4100000
+          },
+          "totalFundCashBalance": {
+            "type": "number",
+            "example": 4100000
+          },
+          "pendingApprovalCount": {
+            "type": "number",
+            "example": 2
+          },
+          "cashAccounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardCashAccountDto"
+            }
+          },
+          "funds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardFundDto"
+            }
+          },
+          "monthlySeries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardMonthlyPointDto"
+            }
+          }
+        },
+        "required": [
+          "totalCashBalance",
+          "totalFundCashBalance",
+          "pendingApprovalCount",
+          "cashAccounts",
+          "funds",
+          "monthlySeries"
+        ]
+      },
+      "CashbookEntryDto": {
+        "type": "object",
+        "properties": {
+          "journalEntryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryNumber": {
+            "type": "string",
+            "example": "KM-202612-0001"
+          },
+          "entryDate": {
+            "type": "string",
+            "example": "2026-12-02"
+          },
+          "sourceType": {
+            "enum": [
+              "OPENING_BALANCE",
+              "CASH_INFLOW",
+              "CASH_OUTFLOW",
+              "CASH_TRANSFER",
+              "FUND_TRANSFER",
+              "BILL_ISSUE",
+              "BILL_PAYMENT",
+              "BILL_WAIVER",
+              "BILL_WRITEOFF",
+              "SAVINGS_DEPOSIT",
+              "SAVINGS_WITHDRAWAL",
+              "ADMISSION_IMPORT",
+              "PAYROLL_IMPORT",
+              "MANUAL_ADJUSTMENT",
+              "REVERSAL"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cashAccountCode": {
+            "type": "string"
+          },
+          "cashAccountName": {
+            "type": "string"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "fundCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "fundName": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "categoryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryDirection": {
+            "nullable": true,
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "categoryScope": {
+            "nullable": true,
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL",
+              "GENERAL"
+            ],
+            "type": "string"
+          },
+          "debit": {
+            "type": "number",
+            "example": 500000
+          },
+          "credit": {
+            "type": "number",
+            "example": 0
+          },
+          "runningBalance": {
+            "type": "number",
+            "example": 1500000
+          }
+        },
+        "required": [
+          "journalEntryId",
+          "entryNumber",
+          "entryDate",
+          "sourceType",
+          "status",
+          "description",
+          "memo",
+          "cashAccountId",
+          "cashAccountCode",
+          "cashAccountName",
+          "fundId",
+          "fundCode",
+          "fundName",
+          "categoryId",
+          "categoryCode",
+          "categoryName",
+          "categoryDirection",
+          "categoryScope",
+          "debit",
+          "credit",
+          "runningBalance"
+        ]
+      },
+      "CashbookReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "openingBalance": {
+            "type": "number",
+            "example": 1000000
+          },
+          "totalDebit": {
+            "type": "number",
+            "example": 500000
+          },
+          "totalCredit": {
+            "type": "number",
+            "example": 200000
+          },
+          "endingBalance": {
+            "type": "number",
+            "example": 1300000
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashbookEntryDto"
+            }
+          }
+        },
+        "required": [
+          "fromDate",
+          "toDate",
+          "cashAccountId",
+          "fundId",
+          "openingBalance",
+          "totalDebit",
+          "totalCredit",
+          "endingBalance",
+          "entries"
+        ]
+      },
+      "FundCashbookHeaderDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "restriction": {
+            "enum": [
+              "UNRESTRICTED",
+              "RESTRICTED"
+            ],
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "OPERATIONAL",
+              "SAVINGS"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "restriction",
+          "kind"
+        ]
+      },
+      "FundCashbookCategoryBreakdownDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "categoryCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "direction": {
+            "nullable": true,
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "scope": {
+            "nullable": true,
+            "enum": [
+              "INTERNAL",
+              "EXTERNAL",
+              "GENERAL"
+            ],
+            "type": "string"
+          },
+          "debit": {
+            "type": "number",
+            "example": 500000
+          },
+          "credit": {
+            "type": "number",
+            "example": 0
+          },
+          "net": {
+            "type": "number",
+            "example": 500000
+          }
+        },
+        "required": [
+          "categoryId",
+          "categoryCode",
+          "categoryName",
+          "direction",
+          "scope",
+          "debit",
+          "credit",
+          "net"
+        ]
+      },
+      "FundCashbookReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "fund": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FundCashbookHeaderDto"
+              }
+            ]
+          },
+          "openingBalance": {
+            "type": "number",
+            "example": 2000000
+          },
+          "totalDebit": {
+            "type": "number",
+            "example": 500000
+          },
+          "totalCredit": {
+            "type": "number",
+            "example": 600000
+          },
+          "endingBalance": {
+            "type": "number",
+            "example": 1900000
+          },
+          "categoryBreakdown": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundCashbookCategoryBreakdownDto"
+            }
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashbookEntryDto"
+            }
+          }
+        },
+        "required": [
+          "fromDate",
+          "toDate",
+          "fund",
+          "openingBalance",
+          "totalDebit",
+          "totalCredit",
+          "endingBalance",
+          "categoryBreakdown",
+          "entries"
+        ]
+      },
+      "CashFlowItemDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "example": 500000
+          }
+        },
+        "required": [
+          "code",
+          "label",
+          "amount"
+        ]
+      },
+      "CashFlowReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "openingCash": {
+            "type": "number",
+            "example": 0
+          },
+          "operatingItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashFlowItemDto"
+            }
+          },
+          "investingItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashFlowItemDto"
+            }
+          },
+          "financingItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashFlowItemDto"
+            }
+          },
+          "adjustmentItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashFlowItemDto"
+            }
+          },
+          "netOperating": {
+            "type": "number",
+            "example": 600000
+          },
+          "netInvesting": {
+            "type": "number",
+            "example": 0
+          },
+          "netFinancing": {
+            "type": "number",
+            "example": 0
+          },
+          "netAdjustments": {
+            "type": "number",
+            "example": 3500000
+          },
+          "netCashChange": {
+            "type": "number",
+            "example": 4100000
+          },
+          "endingCash": {
+            "type": "number",
+            "example": 4100000
+          },
+          "isReconciled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fromDate",
+          "toDate",
+          "fundId",
+          "openingCash",
+          "operatingItems",
+          "investingItems",
+          "financingItems",
+          "adjustmentItems",
+          "netOperating",
+          "netInvesting",
+          "netFinancing",
+          "netAdjustments",
+          "netCashChange",
+          "endingCash",
+          "isReconciled"
+        ]
+      },
+      "GeneralLedgerEntryDto": {
+        "type": "object",
+        "properties": {
+          "journalEntryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryNumber": {
+            "type": "string",
+            "example": "JU-202612-0001"
+          },
+          "entryDate": {
+            "type": "string",
+            "example": "2026-12-08"
+          },
+          "sourceType": {
+            "enum": [
+              "OPENING_BALANCE",
+              "CASH_INFLOW",
+              "CASH_OUTFLOW",
+              "CASH_TRANSFER",
+              "FUND_TRANSFER",
+              "BILL_ISSUE",
+              "BILL_PAYMENT",
+              "BILL_WAIVER",
+              "BILL_WRITEOFF",
+              "SAVINGS_DEPOSIT",
+              "SAVINGS_WITHDRAWAL",
+              "ADMISSION_IMPORT",
+              "PAYROLL_IMPORT",
+              "MANUAL_ADJUSTMENT",
+              "REVERSAL"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "fundCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "fundName": {
+            "type": "string",
+            "nullable": true
+          },
+          "debit": {
+            "type": "number",
+            "example": 50000
+          },
+          "credit": {
+            "type": "number",
+            "example": 0
+          },
+          "runningBalance": {
+            "type": "number",
+            "example": 50000
+          }
+        },
+        "required": [
+          "journalEntryId",
+          "entryNumber",
+          "entryDate",
+          "sourceType",
+          "status",
+          "description",
+          "memo",
+          "fundId",
+          "fundCode",
+          "fundName",
+          "debit",
+          "credit",
+          "runningBalance"
+        ]
+      },
+      "GeneralLedgerAccountDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string",
+            "example": "1101"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "Kas Tunai Bendahara"
+          },
+          "accountType": {
+            "enum": [
+              "ASSET",
+              "LIABILITY",
+              "NET_ASSET",
+              "REVENUE",
+              "EXPENSE"
+            ],
+            "type": "string"
+          },
+          "normalBalance": {
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "openingBalance": {
+            "type": "number",
+            "example": 0
+          },
+          "totalDebit": {
+            "type": "number",
+            "example": 500000
+          },
+          "totalCredit": {
+            "type": "number",
+            "example": 200000
+          },
+          "endingBalance": {
+            "type": "number",
+            "example": 300000
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneralLedgerEntryDto"
+            }
+          }
+        },
+        "required": [
+          "accountId",
+          "accountCode",
+          "accountName",
+          "accountType",
+          "normalBalance",
+          "openingBalance",
+          "totalDebit",
+          "totalCredit",
+          "endingBalance",
+          "entries"
+        ]
+      },
+      "GeneralLedgerReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GeneralLedgerAccountDto"
+            }
+          }
+        },
+        "required": [
+          "fromDate",
+          "toDate",
+          "accountId",
+          "fundId",
+          "accounts"
+        ]
+      },
+      "TrialBalanceRowDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string",
+            "example": "1101"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "Kas Tunai Bendahara"
+          },
+          "accountType": {
+            "enum": [
+              "ASSET",
+              "LIABILITY",
+              "NET_ASSET",
+              "REVENUE",
+              "EXPENSE"
+            ],
+            "type": "string"
+          },
+          "normalBalance": {
+            "enum": [
+              "DEBIT",
+              "CREDIT"
+            ],
+            "type": "string"
+          },
+          "openingDebit": {
+            "type": "number",
+            "example": 0
+          },
+          "openingCredit": {
+            "type": "number",
+            "example": 0
+          },
+          "periodDebit": {
+            "type": "number",
+            "example": 500000
+          },
+          "periodCredit": {
+            "type": "number",
+            "example": 200000
+          },
+          "endingDebit": {
+            "type": "number",
+            "example": 300000
+          },
+          "endingCredit": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "accountId",
+          "accountCode",
+          "accountName",
+          "accountType",
+          "normalBalance",
+          "openingDebit",
+          "openingCredit",
+          "periodDebit",
+          "periodCredit",
+          "endingDebit",
+          "endingCredit"
+        ]
+      },
+      "TrialBalanceReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-01"
+          },
+          "asOfDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TrialBalanceRowDto"
+            }
+          },
+          "totalOpeningDebit": {
+            "type": "number",
+            "example": 0
+          },
+          "totalOpeningCredit": {
+            "type": "number",
+            "example": 0
+          },
+          "totalPeriodDebit": {
+            "type": "number",
+            "example": 1500000
+          },
+          "totalPeriodCredit": {
+            "type": "number",
+            "example": 1500000
+          },
+          "totalDebit": {
+            "type": "number",
+            "example": 1500000
+          },
+          "totalCredit": {
+            "type": "number",
+            "example": 1500000
+          },
+          "isBalanced": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fromDate",
+          "asOfDate",
+          "fundId",
+          "rows",
+          "totalOpeningDebit",
+          "totalOpeningCredit",
+          "totalPeriodDebit",
+          "totalPeriodCredit",
+          "totalDebit",
+          "totalCredit",
+          "isBalanced"
+        ]
+      },
+      "Isak35AccountRowDto": {
+        "type": "object",
+        "properties": {
+          "unrestricted": {
+            "type": "number",
+            "example": 500000
+          },
+          "restricted": {
+            "type": "number",
+            "example": 300000
+          },
+          "total": {
+            "type": "number",
+            "example": 800000
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountCode": {
+            "type": "string",
+            "example": "4101"
+          },
+          "accountName": {
+            "type": "string",
+            "example": "Pendapatan SPP"
+          }
+        },
+        "required": [
+          "unrestricted",
+          "restricted",
+          "total",
+          "accountId",
+          "accountCode",
+          "accountName"
+        ]
+      },
+      "TriColumnAmountDto": {
+        "type": "object",
+        "properties": {
+          "unrestricted": {
+            "type": "number",
+            "example": 500000
+          },
+          "restricted": {
+            "type": "number",
+            "example": 300000
+          },
+          "total": {
+            "type": "number",
+            "example": 800000
+          }
+        },
+        "required": [
+          "unrestricted",
+          "restricted",
+          "total"
+        ]
+      },
+      "ActivityReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "fromDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "toDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "revenues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Isak35AccountRowDto"
+            }
+          },
+          "contraRevenues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Isak35AccountRowDto"
+            }
+          },
+          "expenses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Isak35AccountRowDto"
+            }
+          },
+          "totalRevenue": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "totalContraRevenue": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "netRevenue": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "totalExpense": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "surplusDeficit": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "netAssetReclassification": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "netAssetOtherChanges": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "changeInNetAssets": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "beginningNetAssets": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "endingNetAssets": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          }
+        },
+        "required": [
+          "fromDate",
+          "toDate",
+          "revenues",
+          "contraRevenues",
+          "expenses",
+          "totalRevenue",
+          "totalContraRevenue",
+          "netRevenue",
+          "totalExpense",
+          "surplusDeficit",
+          "netAssetReclassification",
+          "netAssetOtherChanges",
+          "changeInNetAssets",
+          "beginningNetAssets",
+          "endingNetAssets"
+        ]
+      },
+      "BalanceSheetTotalsDto": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "liabilities": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "netAssets": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "liabilitiesAndNetAssets": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          }
+        },
+        "required": [
+          "assets",
+          "liabilities",
+          "netAssets",
+          "liabilitiesAndNetAssets"
+        ]
+      },
+      "BalanceSheetReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "assetItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Isak35AccountRowDto"
+            }
+          },
+          "liabilityItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Isak35AccountRowDto"
+            }
+          },
+          "netAssetItems": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Isak35AccountRowDto"
+            }
+          },
+          "accumulatedSurplus": {
+            "$ref": "#/components/schemas/TriColumnAmountDto"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BalanceSheetTotalsDto"
+          },
+          "isBalanced": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "asOfDate",
+          "assetItems",
+          "liabilityItems",
+          "netAssetItems",
+          "accumulatedSurplus",
+          "totals",
+          "isBalanced"
+        ]
+      }
+    }
+  }
+}
