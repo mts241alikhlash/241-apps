@@ -1,13 +1,16 @@
 import 'reflect-metadata'
 import { IS_PUBLIC_KEY } from '@mts241alikhlash/nest-core/decorators'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
-import { PERMISSIONS_KEY } from '@mts241alikhlash/nest-core/access-control'
+import {
+  PERMISSIONS_ANY_KEY,
+  PERMISSIONS_KEY,
+} from '@mts241alikhlash/nest-core/access-control'
 import { ExtracurricularController } from './extracurricular.controller.js'
 import { ExtracurricularInternalController } from './extracurricular-internal.controller.js'
 
-const permissionsOf = (method: string): unknown =>
+const permissionsOf = (method: string, key = PERMISSIONS_KEY): unknown =>
   Reflect.getMetadata(
-    PERMISSIONS_KEY,
+    key,
     (ExtracurricularController.prototype as unknown as Record<string, object>)[
       method
     ],
@@ -16,13 +19,21 @@ const permissionsOf = (method: string): unknown =>
 describe('extracurricular controllers', () => {
   it.each([
     ['list', 'extracurriculars.read'],
-    ['members', 'extracurriculars.read'],
     ['create', 'extracurriculars.manage'],
     ['update', 'extracurriculars.manage'],
     ['remove', 'extracurriculars.manage'],
-    ['saveMembers', 'extracurriculars.manage'],
   ])('guards %s with %s', (method, permission) => {
     expect(permissionsOf(method)).toEqual([permission])
+  })
+
+  it.each([
+    ['members', 'extracurriculars.read'],
+    ['saveMembers', 'extracurriculars.manage'],
+  ])('opens %s to %s or a supervisor', (method, permission) => {
+    expect(permissionsOf(method, PERMISSIONS_ANY_KEY)).toEqual([
+      permission,
+      'extracurricular-members.manage',
+    ])
   })
 
   it('serves rosters to other services only behind the provisioning token', () => {

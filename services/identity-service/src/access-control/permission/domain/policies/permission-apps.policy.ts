@@ -55,6 +55,7 @@ const MODULE_APP: Record<string, PermissionApp> = {
   'financing-sources': 'academic',
   'homeroom-records': 'academic',
   extracurriculars: 'academic',
+  'extracurricular-members': 'academic',
   'extracurricular-scores': 'academic',
   'cocurricular-scores': 'academic',
   'income-ranges': 'academic',

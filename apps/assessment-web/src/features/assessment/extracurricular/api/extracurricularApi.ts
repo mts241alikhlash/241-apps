@@ -47,4 +47,14 @@ export const extracurricularApi = {
       { scores },
       { params: { semesterId } },
     ),
+  members: (id: string, semesterId: string) =>
+    api.get<ApiSingleResponse<string[]>>(`/extracurriculars/${id}/members`, {
+      params: { semesterId },
+    }),
+  saveMembers: (id: string, semesterId: string, enrollmentIds: string[]) =>
+    api.put<ApiSingleResponse<string[]>>(
+      `/extracurriculars/${id}/members`,
+      { enrollmentIds },
+      { params: { semesterId } },
+    ),
 }

@@ -5862,7 +5862,7 @@
             "bearer": []
           }
         ],
-        "summary": "Replace the members of an extracurricular in a term",
+        "summary": "Replace the members of an extracurricular in a term; a supervisor only their own",
         "tags": [
           "Extracurriculars"
         ]

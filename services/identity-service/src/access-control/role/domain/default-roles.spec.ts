@@ -29,14 +29,18 @@ describe('default roles', () => {
     ).toEqual(['APPLICANT', 'EMPLOYEE', 'STUDENT', 'TEACHER'])
   })
 
-  it('gives extracurricular scoring to the coach role only, not to every teacher', () => {
+  it('gives extracurricular scoring and members to the coach role only, not to every teacher', () => {
     expect([...codesOf('EXTRACURRICULAR_COACH')].sort()).toEqual([
+      'classrooms.read',
+      'enrollments.read',
+      'extracurricular-members.manage',
       'extracurricular-scores.manage',
       'extracurricular-scores.read',
       'semesters.read',
     ])
     expect(codesOf('TEACHER').has('extracurricular-scores.read')).toBe(false)
     expect(codesOf('TEACHER').has('extracurricular-scores.manage')).toBe(false)
+    expect(codesOf('TEACHER').has('extracurricular-members.manage')).toBe(false)
   })
 
   it('lets the extracurricular coordinator run every extracurricular and its coaches', () => {

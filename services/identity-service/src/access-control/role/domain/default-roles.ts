@@ -537,8 +537,11 @@ export const DEFAULT_ROLES: DefaultRole[] = [
       {
         codes: [
           'semesters.read',
+          'classrooms.read',
+          'enrollments.read',
           'extracurricular-scores.read',
           'extracurricular-scores.manage',
+          'extracurricular-members.manage',
         ],
       },
     ],

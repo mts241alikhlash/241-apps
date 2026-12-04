@@ -85,13 +85,18 @@ export class ExtracurricularScoreUseCases {
     const scoredBy = new Map(
       scored.map((s) => [s.extracurricularId, s._count._all]),
     )
-    return rosters.map((roster) => ({
-      id: roster.id,
-      name: roster.name,
-      memberCount: roster.enrollmentIds.length,
-      scoredCount: scoredBy.get(roster.id) ?? 0,
-      canManage: this.canManage(caller, employeeId, roster),
-    }))
+    const supervisesOnly =
+      caller.permissions.includes('extracurricular-scores.manage') &&
+      !caller.permissions.includes(MANAGE_ALL_SCORES)
+    return rosters
+      .map((roster) => ({
+        id: roster.id,
+        name: roster.name,
+        memberCount: roster.enrollmentIds.length,
+        scoredCount: scoredBy.get(roster.id) ?? 0,
+        canManage: this.canManage(caller, employeeId, roster),
+      }))
+      .filter((summary) => !supervisesOnly || summary.canManage)
   }
 
   async scores(

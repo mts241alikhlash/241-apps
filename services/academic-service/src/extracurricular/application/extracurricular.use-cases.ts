@@ -1,9 +1,18 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common'
 import { PrismaService } from '../../core/database/prisma.service.js'
+import { IEmployeeIdentityReadPort } from '../../platform/employee-identity/employee-identity.port.js'
+
+export const MANAGE_ALL = 'extracurriculars.manage'
+
+export interface MembersActor {
+  id: string
+  permissions: string[]
+}
 
 export interface ExtracurricularScheduleInput {
   dayOfWeek: number
@@ -39,7 +48,10 @@ const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
 
 @Injectable()
 export class ExtracurricularUseCases {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly employees: IEmployeeIdentityReadPort,
+  ) {}
 
   async list(semesterId: string): Promise<ExtracurricularView[]> {
     const rows = await this.prisma.extracurricular.findMany({
@@ -120,8 +132,17 @@ export class ExtracurricularUseCases {
     id: string,
     semesterId: string,
     enrollmentIds: string[],
+    actor: MembersActor,
   ): Promise<string[]> {
-    await this.find(id)
+    const row = await this.find(id)
+    if (!actor.permissions.includes(MANAGE_ALL)) {
+      const employeeId = await this.employees.findEmployeeIdByUserId(actor.id)
+      if (employeeId === null || row.supervisorEmployeeId !== employeeId) {
+        throw new ForbiddenException(
+          'Hanya pembina ekstrakurikuler ini yang dapat mengubah anggotanya',
+        )
+      }
+    }
     const unique = [...new Set(enrollmentIds)]
     await this.prisma.$transaction([
       this.prisma.extracurricularMember.deleteMany({
