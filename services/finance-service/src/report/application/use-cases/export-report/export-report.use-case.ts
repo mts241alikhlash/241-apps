@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { ISchoolProfilePort } from '../../../../platform/school-profile/school-profile.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
+import type { PayerKind } from '../../../../shared/domain/enums.js'
 import {
   EXPORT_FORMATS,
   type ExportFormat,
@@ -10,11 +11,13 @@ import {
 } from '../../../domain/entities/report.entity.js'
 import { FinanceExcelBuilder } from '../../services/finance-excel.builder.js'
 import { GetActivityReportUseCase } from '../get-activity-report/get-activity-report.use-case.js'
+import { GetArrearsReportUseCase } from '../get-arrears-report/get-arrears-report.use-case.js'
 import { GetBalanceSheetReportUseCase } from '../get-balance-sheet-report/get-balance-sheet-report.use-case.js'
 import { GetCashFlowReportUseCase } from '../get-cash-flow-report/get-cash-flow-report.use-case.js'
 import { GetCashbookReportUseCase } from '../get-cashbook-report/get-cashbook-report.use-case.js'
 import { GetFundCashbookReportUseCase } from '../get-fund-cashbook-report/get-fund-cashbook-report.use-case.js'
 import { GetGeneralLedgerReportUseCase } from '../get-general-ledger-report/get-general-ledger-report.use-case.js'
+import { GetSavingsRecapReportUseCase } from '../get-savings-recap-report/get-savings-recap-report.use-case.js'
 import { GetTrialBalanceReportUseCase } from '../get-trial-balance-report/get-trial-balance-report.use-case.js'
 
 export interface ExportReportInput {
@@ -26,6 +29,12 @@ export interface ExportReportInput {
   cashAccountId?: string
   fundId?: string
   accountId?: string
+  payerKind?: PayerKind
+  academicYearId?: string
+  semesterId?: string
+  overdueOnly?: boolean
+  search?: string
+  isActive?: boolean
 }
 
 export interface ExportReportResult {
@@ -45,6 +54,8 @@ const FILENAME_PREFIX: Record<ReportType, string> = {
   activity: 'laporan-aktivitas-isak35',
   'balance-sheet': 'neraca-isak35',
   'cash-flow': 'laporan-arus-kas',
+  arrears: 'rekap-tunggakan-piutang',
+  'savings-recap': 'rekap-tabungan-santri',
 }
 
 @Injectable()
@@ -57,6 +68,8 @@ export class ExportReportUseCase {
     private readonly getActivity: GetActivityReportUseCase,
     private readonly getBalanceSheet: GetBalanceSheetReportUseCase,
     private readonly getCashFlow: GetCashFlowReportUseCase,
+    private readonly getArrears: GetArrearsReportUseCase,
+    private readonly getSavingsRecap: GetSavingsRecapReportUseCase,
     private readonly schoolProfile: ISchoolProfilePort,
     private readonly excelBuilder: FinanceExcelBuilder,
   ) {}
@@ -160,6 +173,28 @@ export class ExportReportUseCase {
             fundId: input.fundId,
           }),
         }
+      case 'arrears':
+        return {
+          reportType,
+          data: await this.getArrears.execute({
+            asOfDate: input.asOfDate ?? input.toDate,
+            payerKind: input.payerKind,
+            fundId: input.fundId,
+            academicYearId: input.academicYearId,
+            semesterId: input.semesterId,
+            overdueOnly: input.overdueOnly,
+            search: input.search,
+          }),
+        }
+      case 'savings-recap':
+        return {
+          reportType,
+          data: await this.getSavingsRecap.execute({
+            asOfDate: input.asOfDate ?? input.toDate,
+            search: input.search,
+            isActive: input.isActive,
+          }),
+        }
     }
   }
 
@@ -170,7 +205,9 @@ export class ExportReportUseCase {
     const prefix = FILENAME_PREFIX[payload.reportType]
     if (
       payload.reportType === 'balance-sheet' ||
-      payload.reportType === 'trial-balance'
+      payload.reportType === 'trial-balance' ||
+      payload.reportType === 'arrears' ||
+      payload.reportType === 'savings-recap'
     ) {
       return `${prefix}-${formatWibDate(payload.data.asOfDate)}.${format}`
     }

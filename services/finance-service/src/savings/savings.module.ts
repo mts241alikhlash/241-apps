@@ -13,7 +13,9 @@ import { ListSavingsAccountsUseCase } from './application/use-cases/list-savings
 import { ListStudentSavingsTransactionsUseCase } from './application/use-cases/list-student-savings-transactions/list-student-savings-transactions.use-case.js'
 import { VoidSavingsTransactionUseCase } from './application/use-cases/void-savings-transaction/void-savings-transaction.use-case.js'
 import { WithdrawSavingsUseCase } from './application/use-cases/withdraw-savings/withdraw-savings.use-case.js'
+import { ISavingsReadPort } from './domain/repositories/savings-read.port.js'
 import { ISavingsRepository } from './domain/repositories/savings.repository.js'
+import { PrismaSavingsReadAdapter } from './infrastructure/persistence/prisma/prisma-savings-read.adapter.js'
 import { PrismaSavingsRepository } from './infrastructure/persistence/prisma/prisma-savings.repository.js'
 import { SavingsController } from './presentation/http/savings.controller.js'
 
@@ -22,6 +24,7 @@ import { SavingsController } from './presentation/http/savings.controller.js'
   controllers: [SavingsController],
   providers: [
     { provide: ISavingsRepository, useClass: PrismaSavingsRepository },
+    { provide: ISavingsReadPort, useClass: PrismaSavingsReadAdapter },
     { provide: IAuditLogPort, useClass: HttpAuditLogAdapter },
     SavingsReferenceService,
     ListSavingsAccountsUseCase,
@@ -30,6 +33,6 @@ import { SavingsController } from './presentation/http/savings.controller.js'
     WithdrawSavingsUseCase,
     VoidSavingsTransactionUseCase,
   ],
-  exports: [ISavingsRepository],
+  exports: [ISavingsRepository, ISavingsReadPort],
 })
 export class SavingsModule {}

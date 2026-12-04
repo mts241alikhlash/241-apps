@@ -1,9 +1,12 @@
 import { Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { schoolYearMonth } from '@mts241alikhlash/nest-core/time'
+import { IBillReadPort } from '../../../../bill/domain/repositories/bill-read.port.js'
 import { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import { IFundRepository } from '../../../../fund/domain/repositories/fund.repository.js'
 import { ILedgerPort } from '../../../../ledger/domain/ledger.port.js'
+import { ISavingsRepository } from '../../../../savings/domain/repositories/savings.repository.js'
+import { toWibDate } from '../../../../shared/domain/date.policy.js'
 import { sumCents } from '../../../../shared/domain/money.policy.js'
 import type { DashboardSummary } from '../../../domain/entities/dashboard.entity.js'
 import {
@@ -28,16 +31,20 @@ export class GetDashboardUseCase {
     private readonly funds: IFundRepository,
     private readonly ledger: ILedgerPort,
     private readonly dashboardQueries: IDashboardQueryRepository,
+    private readonly billReads: IBillReadPort,
+    private readonly savings: ISavingsRepository,
     private readonly config: ConfigService,
   ) {}
 
   async execute(input: GetDashboardInput): Promise<DashboardSummary> {
     const timeZone = this.config.get<string>('SCHOOL_TIME_ZONE', 'Asia/Jakarta')
+    const now = new Date()
+    const todayWib = toWibDate(now, timeZone)
     const slots =
       input.year !== undefined
         ? buildYearMonthWindow(input.year)
         : (() => {
-            const current = schoolYearMonth(new Date(), timeZone)
+            const current = schoolYearMonth(now, timeZone)
             return buildMonthWindow(
               current.year,
               current.month,
@@ -46,13 +53,21 @@ export class GetDashboardUseCase {
           })()
     const { fromDate, toExclusiveDate } = monthSlotToRange(slots)
 
-    const [cashAccountRows, fundRows, pendingApprovalCount, flowRows] =
-      await Promise.all([
-        this.cashAccounts.findAll(),
-        this.funds.findAll(),
-        this.dashboardQueries.getPendingApprovalCount(),
-        this.dashboardQueries.getMonthlyCashFlows(fromDate, toExclusiveDate),
-      ])
+    const [
+      cashAccountRows,
+      fundRows,
+      pendingApprovalCount,
+      flowRows,
+      receivables,
+      totalSavingsLiabilityCents,
+    ] = await Promise.all([
+      this.cashAccounts.findAll(),
+      this.funds.findAll(),
+      this.dashboardQueries.getPendingApprovalCount(),
+      this.dashboardQueries.getMonthlyCashFlows(fromDate, toExclusiveDate),
+      this.billReads.getReceivablesSummary(todayWib),
+      this.savings.sumTotalLiability(),
+    ])
 
     const snapshot = await this.ledger.getBalancesSnapshot(
       cashAccountRows.map((account) => account.id),
@@ -87,6 +102,9 @@ export class GetDashboardUseCase {
         funds.map((fund) => fund.cashBalanceCents),
       ),
       pendingApprovalCount,
+      totalReceivablesCents: receivables.totalReceivablesCents,
+      overdueReceivablesCents: receivables.overdueReceivablesCents,
+      totalSavingsLiabilityCents,
       cashAccounts,
       funds,
       monthlySeries: buildMonthlySeries(slots, flowRows),

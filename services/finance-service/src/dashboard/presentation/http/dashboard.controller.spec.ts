@@ -8,6 +8,9 @@ describe('DashboardController', () => {
         totalCashBalanceCents: 1_500_000_00n,
         totalFundCashBalanceCents: 1_500_000_00n,
         pendingApprovalCount: 2,
+        totalReceivablesCents: 1_350_000_00n,
+        overdueReceivablesCents: 150_000_00n,
+        totalSavingsLiabilityCents: 450_000_00n,
         cashAccounts: [
           {
             id: 'ca-1',
@@ -48,6 +51,9 @@ describe('DashboardController', () => {
 
     expect(dto.totalCashBalance).toBe(1_500_000)
     expect(dto.pendingApprovalCount).toBe(2)
+    expect(dto.totalReceivables).toBe(1_350_000)
+    expect(dto.overdueReceivables).toBe(150_000)
+    expect(dto.totalSavingsLiability).toBe(450_000)
     expect(dto.cashAccounts[0].balance).toBe(1_500_000)
     expect(dto.funds[0].cashBalance).toBe(1_500_000)
     expect(dto.monthlySeries[0]).toEqual({

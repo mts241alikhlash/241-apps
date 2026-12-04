@@ -9,6 +9,11 @@ import type {
   NormalBalance,
 } from '../../../shared/domain/enums.js'
 
+import type {
+  ArrearsReport,
+  SavingsRecapReport,
+} from './stage2-report.entity.js'
+
 export const REPORT_TYPES = [
   'cashbook',
   'fund-cashbook',
@@ -17,6 +22,8 @@ export const REPORT_TYPES = [
   'activity',
   'balance-sheet',
   'cash-flow',
+  'arrears',
+  'savings-recap',
 ] as const
 export type ReportType = (typeof REPORT_TYPES)[number]
 
@@ -238,3 +245,5 @@ export type ReportExportPayload =
   | { reportType: 'activity'; data: ActivityReport }
   | { reportType: 'balance-sheet'; data: BalanceSheetReport }
   | { reportType: 'cash-flow'; data: CashFlowReport }
+  | { reportType: 'arrears'; data: ArrearsReport }
+  | { reportType: 'savings-recap'; data: SavingsRecapReport }

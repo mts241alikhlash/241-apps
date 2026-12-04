@@ -13,7 +13,9 @@ import { GetPaymentUseCase } from './application/use-cases/get-payment/get-payme
 import { ListPaymentsUseCase } from './application/use-cases/list-payments/list-payments.use-case.js'
 import { UploadPaymentProofUseCase } from './application/use-cases/upload-payment-proof/upload-payment-proof.use-case.js'
 import { VoidPaymentUseCase } from './application/use-cases/void-payment/void-payment.use-case.js'
+import { IPaymentReadPort } from './domain/repositories/payment-read.port.js'
 import { IPaymentRepository } from './domain/repositories/payment.repository.js'
+import { PrismaPaymentReadAdapter } from './infrastructure/persistence/prisma/prisma-payment-read.adapter.js'
 import { PrismaPaymentRepository } from './infrastructure/persistence/prisma/prisma-payment.repository.js'
 import { PaymentProofController } from './presentation/http/payment-proof.controller.js'
 import { PaymentWorkflowController } from './presentation/http/payment-workflow.controller.js'
@@ -28,6 +30,7 @@ import { PaymentController } from './presentation/http/payment.controller.js'
   ],
   providers: [
     { provide: IPaymentRepository, useClass: PrismaPaymentRepository },
+    { provide: IPaymentReadPort, useClass: PrismaPaymentReadAdapter },
     { provide: IAuditLogPort, useClass: HttpAuditLogAdapter },
     ListPaymentsUseCase,
     GetPaymentUseCase,
@@ -37,6 +40,6 @@ import { PaymentController } from './presentation/http/payment.controller.js'
     UploadPaymentProofUseCase,
     DownloadPaymentProofUseCase,
   ],
-  exports: [IPaymentRepository],
+  exports: [IPaymentRepository, IPaymentReadPort, GetPaymentReceiptUseCase],
 })
 export class PaymentModule {}

@@ -40,6 +40,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js'
 import { ReportModule } from './report/report.module.js'
 import { FeeConfigModule } from './fee-config/fee-config.module.js'
 import { BillModule } from './bill/bill.module.js'
+import { MeFinanceModule } from './me-finance/me-finance.module.js'
 import { PaymentModule } from './payment/payment.module.js'
 import { SavingsModule } from './savings/savings.module.js'
 
@@ -68,6 +69,7 @@ import { SavingsModule } from './savings/savings.module.js'
     BillModule,
     PaymentModule,
     SavingsModule,
+    MeFinanceModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,

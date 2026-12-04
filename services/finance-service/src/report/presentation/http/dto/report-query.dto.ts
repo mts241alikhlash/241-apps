@@ -1,5 +1,17 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
-import { IsDateString, IsIn, IsOptional, IsUUID } from 'class-validator'
+import { Transform } from 'class-transformer'
+import {
+  IsBoolean,
+  IsDateString,
+  IsIn,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+  ValidateIf,
+} from 'class-validator'
+import { toBoolean } from '@mts241alikhlash/nest-core/validators'
+import { PAYER_KINDS, type PayerKind } from '../../../../shared/domain/enums.js'
 import {
   EXPORT_FORMATS,
   type ExportFormat,
@@ -99,4 +111,41 @@ export class ExportReportQueryDto extends ActivityReportQueryDto {
   @IsOptional()
   @IsUUID('4')
   accountId?: string
+
+  @ApiPropertyOptional({ enum: PAYER_KINDS })
+  @ValidateIf((_o, value) => value !== undefined)
+  @IsIn(PAYER_KINDS)
+  payerKind?: PayerKind
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @ValidateIf((_o, value) => value !== undefined)
+  @IsUUID('4')
+  academicYearId?: string
+
+  @ApiPropertyOptional({ format: 'uuid' })
+  @ValidateIf((_o, value) => value !== undefined)
+  @IsUUID('4')
+  semesterId?: string
+
+  @ApiPropertyOptional()
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) =>
+    obj[key] === null ? null : toBoolean(obj[key]),
+  )
+  @IsBoolean()
+  overdueOnly?: boolean
+
+  @ApiPropertyOptional({ maxLength: 100 })
+  @ValidateIf((_o, value) => value !== undefined)
+  @IsString()
+  @MaxLength(100)
+  search?: string
+
+  @ApiPropertyOptional()
+  @ValidateIf((_o, value) => value !== undefined)
+  @Transform(({ obj, key }: { obj: Record<string, unknown>; key: string }) =>
+    obj[key] === null ? null : toBoolean(obj[key]),
+  )
+  @IsBoolean()
+  isActive?: boolean
 }

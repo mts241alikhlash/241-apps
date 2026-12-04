@@ -15,6 +15,10 @@ import {
   writeCashFlowSheet,
   writeFundCashbookSheet,
 } from './excel-cash-writers.js'
+import {
+  writeArrearsSheet,
+  writeSavingsRecapSheet,
+} from './excel-stage2-writers.js'
 
 @Injectable()
 export class FinanceExcelBuilder {
@@ -47,6 +51,12 @@ export class FinanceExcelBuilder {
         break
       case 'cash-flow':
         writeCashFlowSheet(workbook, payload.data, profile)
+        break
+      case 'arrears':
+        writeArrearsSheet(workbook, payload.data, profile)
+        break
+      case 'savings-recap':
+        writeSavingsRecapSheet(workbook, payload.data, profile)
         break
     }
 

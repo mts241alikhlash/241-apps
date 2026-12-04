@@ -16,7 +16,9 @@ import { GetBillUseCase } from './application/use-cases/get-bill/get-bill.use-ca
 import { IssueBillUseCase } from './application/use-cases/issue-bill/issue-bill.use-case.js'
 import { ListBillsUseCase } from './application/use-cases/list-bills/list-bills.use-case.js'
 import { VoidBillUseCase } from './application/use-cases/void-bill/void-bill.use-case.js'
+import { IBillReadPort } from './domain/repositories/bill-read.port.js'
 import { IBillRepository } from './domain/repositories/bill.repository.js'
+import { PrismaBillReadAdapter } from './infrastructure/persistence/prisma/prisma-bill-read.adapter.js'
 import { PrismaBillRepository } from './infrastructure/persistence/prisma/prisma-bill.repository.js'
 import { BillWorkflowController } from './presentation/http/bill-workflow.controller.js'
 import { BillController } from './presentation/http/bill.controller.js'
@@ -33,6 +35,7 @@ import { BillController } from './presentation/http/bill.controller.js'
   controllers: [BillController, BillWorkflowController],
   providers: [
     { provide: IBillRepository, useClass: PrismaBillRepository },
+    { provide: IBillReadPort, useClass: PrismaBillReadAdapter },
     { provide: IAuditLogPort, useClass: HttpAuditLogAdapter },
     BillIssuanceService,
     ListBillsUseCase,
@@ -42,6 +45,6 @@ import { BillController } from './presentation/http/bill.controller.js'
     AdjustBillUseCase,
     VoidBillUseCase,
   ],
-  exports: [IBillRepository],
+  exports: [IBillRepository, IBillReadPort],
 })
 export class BillModule {}

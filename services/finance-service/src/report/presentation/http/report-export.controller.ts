@@ -68,6 +68,12 @@ export class ReportExportController {
       cashAccountId: query.cashAccountId,
       fundId: query.fundId,
       accountId: query.accountId,
+      payerKind: query.payerKind,
+      academicYearId: query.academicYearId,
+      semesterId: query.semesterId,
+      overdueOnly: query.overdueOnly,
+      search: query.search,
+      isActive: query.isActive,
     })
 
     res.set({

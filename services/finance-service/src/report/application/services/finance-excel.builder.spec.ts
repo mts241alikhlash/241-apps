@@ -13,6 +13,10 @@ import {
   buildCashFlowReport,
   buildTrialBalanceReport,
 } from '../../domain/policies/trial-balance-cash-flow.policy.js'
+import type {
+  ArrearsReport,
+  SavingsRecapReport,
+} from '../../domain/entities/stage2-report.entity.js'
 import { FinanceExcelBuilder } from './finance-excel.builder.js'
 
 const PROFILE: SchoolProfile = {
@@ -317,5 +321,104 @@ describe('FinanceExcelBuilder', () => {
         fcRows.get('Uang SPP')! +
         fcRows.get('Transport')!,
     ).toBe(fcRows.get('Saldo Akhir Pos'))
+  })
+
+  it('foots Arrears and Savings Recap sheets with SchoolUnit letterhead and matching totals', async () => {
+    const builder = new FinanceExcelBuilder()
+
+    const arrearsData: ArrearsReport = {
+      asOfDate: TO,
+      items: [
+        {
+          payerUserId: 'u-1',
+          payerKind: 'APPLICANT',
+          payerName: 'Calon Santri',
+          nis: null,
+          registrationNumber: 'PPDB-01',
+          payerCode: 'PPDB-01',
+          gradeName: null,
+          waveName: 'Gelombang 1',
+          openBillCount: 1,
+          runningInstallmentRemainingCents: 1_200_000_00n,
+          overdueAmountCents: 0n,
+          totalRemainingCents: 1_200_000_00n,
+        },
+        {
+          payerUserId: 'u-2',
+          payerKind: 'STUDENT',
+          payerName: 'Santri Aktif',
+          nis: '241001',
+          registrationNumber: null,
+          payerCode: '241001',
+          gradeName: 'Kelas 7',
+          waveName: null,
+          openBillCount: 1,
+          runningInstallmentRemainingCents: 0n,
+          overdueAmountCents: 150_000_00n,
+          totalRemainingCents: 150_000_00n,
+        },
+      ],
+      totals: {
+        payerCount: 2,
+        openBillCount: 2,
+        runningInstallmentRemainingCents: 1_200_000_00n,
+        overdueAmountCents: 150_000_00n,
+        totalRemainingCents: 1_350_000_00n,
+      },
+    }
+
+    const arrearsBuf = await builder.build(
+      { reportType: 'arrears', data: arrearsData },
+      PROFILE,
+    )
+    const arrearsWb = new ExcelJS.Workbook()
+    await arrearsWb.xlsx.load(arrearsBuf as unknown as ExcelJS.Buffer)
+    const arrearsSheet = arrearsWb.worksheets[0]
+    expect(arrearsSheet.getCell(1, 1).text).toContain(
+      'MTs Persis 241 Al-Ikhlash',
+    )
+    const arrearsTotalRow = arrearsSheet.lastRow!
+    expect(Number(arrearsTotalRow.getCell(7).value)).toBe(1_200_000)
+    expect(Number(arrearsTotalRow.getCell(8).value)).toBe(150_000)
+    expect(Number(arrearsTotalRow.getCell(9).value)).toBe(1_350_000)
+
+    const savingsData: SavingsRecapReport = {
+      asOfDate: TO,
+      items: [
+        {
+          accountId: 'sa-1',
+          userId: 'u-2',
+          studentId: 's-2',
+          studentName: 'Santri Aktif',
+          nis: '241001',
+          gradeName: 'Kelas 7',
+          isActive: true,
+          totalDepositsCents: 300_000_00n,
+          totalWithdrawalsCents: 120_000_00n,
+          currentBalanceCents: 180_000_00n,
+        },
+      ],
+      totals: {
+        accountCount: 1,
+        totalDepositsCents: 300_000_00n,
+        totalWithdrawalsCents: 120_000_00n,
+        totalSavingsLiabilityCents: 180_000_00n,
+      },
+    }
+
+    const savingsBuf = await builder.build(
+      { reportType: 'savings-recap', data: savingsData },
+      PROFILE,
+    )
+    const savingsWb = new ExcelJS.Workbook()
+    await savingsWb.xlsx.load(savingsBuf as unknown as ExcelJS.Buffer)
+    const savingsSheet = savingsWb.worksheets[0]
+    expect(savingsSheet.getCell(1, 1).text).toContain(
+      'MTs Persis 241 Al-Ikhlash',
+    )
+    const savingsTotalRow = savingsSheet.lastRow!
+    expect(Number(savingsTotalRow.getCell(5).value)).toBe(300_000)
+    expect(Number(savingsTotalRow.getCell(6).value)).toBe(120_000)
+    expect(Number(savingsTotalRow.getCell(7).value)).toBe(180_000)
   })
 })
