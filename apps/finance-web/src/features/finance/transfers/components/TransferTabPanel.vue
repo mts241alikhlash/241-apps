@@ -32,6 +32,8 @@ defineProps<{
   totalItems: number
   isLoading: boolean
   isError: boolean
+  canRead: boolean
+  noReadMessage: string
   canAdd: boolean
   cashAccounts: CashAccountItem[]
   funds: FundItem[]
@@ -75,8 +77,28 @@ function resetFilters() {
 
 <template>
   <div class="space-y-4">
+    <div
+      v-if="!canRead"
+      class="space-y-3"
+    >
+      <div v-if="canAdd">
+        <Button
+          type="button"
+          :data-testid="addTestId"
+          @click="emit('add')"
+        >
+          <Plus aria-hidden="true" />
+          Tambah
+        </Button>
+      </div>
+      <Alert data-testid="transfer-no-read-alert">
+        <AlertTitle>Akses daftar tidak tersedia</AlertTitle>
+        <AlertDescription>{{ noReadMessage }}</AlertDescription>
+      </Alert>
+    </div>
+
     <Alert
-      v-if="isError"
+      v-else-if="isError"
       variant="destructive"
       role="alert"
     >

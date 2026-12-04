@@ -21,6 +21,7 @@ import { voidReasonSchema } from '../schemas/voidSchema'
 const props = defineProps<{
   open: boolean
   title: string
+  confirmLabel?: string
   documentNumber?: string | null
   submitting?: boolean
   errorMessage?: string | null
@@ -145,7 +146,11 @@ const onSubmit = handleSubmit((form) => {
             :disabled="submitting"
             data-testid="confirm-void-button"
           >
-            {{ submitting ? 'Membatalkan...' : 'Batalkan Transaksi' }}
+            {{
+              submitting
+                ? 'Membatalkan...'
+                : (confirmLabel ?? 'Batalkan Transaksi')
+            }}
           </Button>
         </DialogFooter>
       </form>

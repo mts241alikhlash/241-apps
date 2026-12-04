@@ -35,6 +35,7 @@ const props = defineProps<{
   canCreate: boolean
   canSubmit: boolean
   canVoid: boolean
+  submitting?: boolean
   uploadingProof?: boolean
 }>()
 
@@ -81,11 +82,11 @@ const canVoidRow = computed(
 function handleProofChange(event: Event) {
   const input = event.target as HTMLInputElement
   const selected = input.files?.[0]
+  input.value = ''
   if (!selected || !props.transaction) return
   const validationError = validateProofFileSelection(selected)
   if (validationError) {
     proofError.value = validationError
-    input.value = ''
     return
   }
   proofError.value = null
@@ -269,6 +270,7 @@ function handleProofChange(event: Event) {
           <Button
             v-if="canSubmitRow && transaction"
             type="button"
+            :disabled="submitting"
             @click="emit('submit', transaction)"
           >
             <Send aria-hidden="true" />

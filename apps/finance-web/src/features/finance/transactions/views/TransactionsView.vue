@@ -22,6 +22,7 @@ import { createTransactionColumns } from '../components/transactionColumns'
 import { useTransactions } from '../composables/useTransactions'
 
 const {
+  canRead,
   canCreate,
   canSubmit,
   canApprove,
@@ -114,6 +115,8 @@ async function handleCreate(payload: {
       extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
     ) {
       overBudgetRequired.value = true
+    } else {
+      overBudgetRequired.value = false
     }
     formError.value = extractFinanceError(
       error,
@@ -144,8 +147,12 @@ async function handleUpdate(payload: {
 }
 
 async function handleSubmitRow(tx: CashTransactionItem) {
-  await submitMutation.mutateAsync(tx.id)
-  detailOpen.value = false
+  try {
+    await submitMutation.mutateAsync(tx.id)
+    detailOpen.value = false
+  } catch {
+    return
+  }
 }
 
 async function handleVoid(payload: {
@@ -192,8 +199,31 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+    <div
+      v-if="!canRead"
+      class="space-y-3"
+    >
+      <div v-if="canCreate">
+        <Button
+          type="button"
+          data-testid="add-transaction-button"
+          @click="openCreate"
+        >
+          <Plus aria-hidden="true" />
+          Tambah
+        </Button>
+      </div>
+      <Alert data-testid="transactions-no-read-alert">
+        <AlertTitle>Akses daftar transaksi tidak tersedia</AlertTitle>
+        <AlertDescription>
+          Anda belum memiliki izin membaca daftar kas harian
+          (finance-transactions.read).
+        </AlertDescription>
+      </Alert>
+    </div>
+
     <Alert
-      v-if="isError"
+      v-else-if="isError"
       variant="destructive"
       role="alert"
     >
@@ -360,11 +390,12 @@ const columns = computed(() =>
       :can-create="canCreate"
       :can-submit="canSubmit"
       :can-void="canVoid"
+      :submitting="submitMutation.isPending.value"
       :uploading-proof="uploadProofMutation.isPending.value"
       @submit="handleSubmitRow"
       @void="openVoid"
       @download-proof="(tx) => void downloadProof(tx)"
-      @upload-proof="(payload) => void uploadProofMutation.mutateAsync(payload)"
+      @upload-proof="(payload) => uploadProofMutation.mutate(payload)"
     />
 
     <VoidReasonDialog

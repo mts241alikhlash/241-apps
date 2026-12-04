@@ -76,9 +76,8 @@ export function useJournals() {
   })
 
   const accountsQuery = useQuery({
-    queryKey: ['finance', 'accounts', 'active-posting'],
-    queryFn: () =>
-      accountsService.listAccounts({ isActive: true, isPosting: true }),
+    queryKey: ['finance', 'accounts'],
+    queryFn: () => accountsService.listAccounts(),
   })
 
   const cashAccountsQuery = useQuery({

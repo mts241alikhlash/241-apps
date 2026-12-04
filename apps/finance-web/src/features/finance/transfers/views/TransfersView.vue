@@ -7,7 +7,7 @@ import {
   TabsTrigger,
 } from '@mts241alikhlash/ui/tabs'
 import VoidReasonDialog from '../../shared/components/VoidReasonDialog.vue'
-import { extractFinanceError } from '../../shared/format'
+import { extractFinanceError, isOperationalFund } from '../../shared/format'
 import type {
   CreateCashTransferPayload,
   CreateFundTransferPayload,
@@ -59,7 +59,9 @@ const {
   voidFundTransferMutation,
 } = useTransfers()
 
-const activeTab = ref(canReadCashTransfers.value ? 'cash' : 'fund')
+const activeTab = ref(
+  !canReadCashTransfers.value && canReadFundTransfers.value ? 'fund' : 'cash',
+)
 
 const cashAccountsById = computed(
   () => new Map(cashAccounts.value.map((item) => [item.id, item])),
@@ -67,6 +69,7 @@ const cashAccountsById = computed(
 const fundsById = computed(
   () => new Map(funds.value.map((item) => [item.id, item])),
 )
+const operationalFunds = computed(() => funds.value.filter(isOperationalFund))
 
 const cashDialogOpen = ref(false)
 const cashFormError = ref<string | null>(null)
@@ -180,22 +183,11 @@ const fundColumns = computed(() =>
   <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
     <Tabs v-model="activeTab">
       <TabsList>
-        <TabsTrigger
-          v-if="canReadCashTransfers"
-          value="cash"
-        >
-          Pindah Kas
-        </TabsTrigger>
-        <TabsTrigger
-          v-if="canReadFundTransfers"
-          value="fund"
-        >
-          Pindah Pos
-        </TabsTrigger>
+        <TabsTrigger value="cash">Pindah Kas</TabsTrigger>
+        <TabsTrigger value="fund">Pindah Pos</TabsTrigger>
       </TabsList>
 
       <TabsContent
-        v-if="canReadCashTransfers"
         value="cash"
         class="pt-4"
       >
@@ -218,6 +210,8 @@ const fundColumns = computed(() =>
           :total-items="cashTotalItems"
           :is-loading="cashPending"
           :is-error="cashError"
+          :can-read="canReadCashTransfers"
+          no-read-message="Anda belum memiliki izin membaca daftar pindah kas (finance-transactions.read)."
           :can-add="canCreateCashTransfer"
           :cash-accounts="cashAccounts"
           :funds="funds"
@@ -227,7 +221,6 @@ const fundColumns = computed(() =>
       </TabsContent>
 
       <TabsContent
-        v-if="canReadFundTransfers"
         value="fund"
         class="pt-4"
       >
@@ -250,9 +243,11 @@ const fundColumns = computed(() =>
           :total-items="fundTotalItems"
           :is-loading="fundPending"
           :is-error="fundError"
+          :can-read="canReadFundTransfers"
+          no-read-message="Anda belum memiliki izin membaca daftar pindah pos (finance-fund-transfers.read)."
           :can-add="canManageFundTransfer"
           :cash-accounts="cashAccounts"
-          :funds="funds"
+          :funds="operationalFunds"
           @add="openFundDialog"
           @retry="() => void refetchFund()"
         />
@@ -280,6 +275,11 @@ const fundColumns = computed(() =>
     <VoidReasonDialog
       :open="voidTarget !== null"
       :title="
+        voidTarget?.kind === 'cash'
+          ? 'Batalkan Pindah Kas'
+          : 'Batalkan Pindah Pos'
+      "
+      :confirm-label="
         voidTarget?.kind === 'cash'
           ? 'Batalkan Pindah Kas'
           : 'Batalkan Pindah Pos'

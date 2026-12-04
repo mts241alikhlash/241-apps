@@ -4,6 +4,7 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActionCell } from '@mts241alikhlash/ui'
+import { toast } from 'vue-sonner'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { transactionsApi } from '../api/transactionsApi'
@@ -315,6 +316,7 @@ describe('TransactionsView', () => {
     expect(
       wrapper.find('[data-testid="transactions-mobile-filter"]').exists(),
     ).toBe(true)
+    expect(wrapper.text()).not.toContain('Tabungan Santri')
 
     await wrapper.get('[data-testid="add-transaction-button"]').trigger('click')
     await flushPromises()
@@ -549,5 +551,176 @@ describe('TransactionsView', () => {
       expect.objectContaining({ amount: 175000 }),
     )
     wrapper.unmount()
+  })
+
+  it('clears categoryId synchronously when switching direction while categories are empty or loading', async () => {
+    const { wrapper } = mountView()
+    await flushPromises()
+
+    await wrapper.get('[data-testid="add-transaction-button"]').trigger('click')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="transaction-form-dialog"]')
+    await dialog.get('[data-testid="tx-fund-select"]').setValue('fund-spp')
+    await flushPromises()
+
+    const categorySelect = dialog.get('[data-testid="tx-category-select"]')
+    await categorySelect.setValue('cat-out')
+    expect((categorySelect.element as HTMLSelectElement).value).toBe('cat-out')
+
+    vi.mocked(fundsApi.listCategories).mockResolvedValue([])
+    const directionSelect = dialog.findComponent({ name: 'SelectStub' })
+    directionSelect.vm.$emit('update:modelValue', 'INFLOW')
+    await flushPromises()
+
+    expect((categorySelect.element as HTMLSelectElement).value).toBe('')
+    await dialog.get('[data-testid="tx-amount-input"]').setValue('100000')
+    await dialog.get('textarea[name="description"]').setValue('Tes ganti arah')
+    await dialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+    expect(transactionsApi.create).not.toHaveBeenCalled()
+    wrapper.unmount()
+  })
+
+  it('invalidates cache if update proof fails, catches detail submit/upload errors, suppresses over-budget toast, and gates list without read permission', async () => {
+    held.codes = [
+      'finance-transactions.read',
+      'finance-transactions.create',
+      'finance-transactions.submit',
+      'finance-transactions.approve',
+    ]
+    vi.mocked(transactionsApi.update).mockResolvedValue({
+      ...sampleTransactions[0],
+      amount: 190000,
+    })
+    vi.mocked(transactionsApi.uploadProof).mockRejectedValue(
+      new Error('Upload gagal'),
+    )
+    vi.mocked(transactionsApi.submit).mockRejectedValue(
+      new Error('Submit gagal'),
+    )
+
+    const { wrapper, invalidateSpy } = mountView()
+    await flushPromises()
+
+    const draftCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-tx-id') === 'tx-draft')
+    draftCell!.vm.$emit('edit')
+    await flushPromises()
+
+    const editDialog = wrapper.get('[data-testid="transaction-form-dialog"]')
+    await editDialog.get('[data-testid="tx-amount-input"]').setValue('190000')
+    const validFile = new File(['%PDF-1.4'], 'nota.pdf', {
+      type: 'application/pdf',
+    })
+    const editFileInput = editDialog.get('input[type="file"]')
+    Object.defineProperty(editFileInput.element, 'files', {
+      value: [validFile],
+      configurable: true,
+    })
+    await editFileInput.trigger('change')
+    await editDialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(transactionsApi.update).toHaveBeenCalled()
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'transactions'],
+    })
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(toast.success).not.toHaveBeenCalled()
+
+    vi.clearAllMocks()
+    vi.mocked(transactionsApi.submit).mockRejectedValue(
+      new Error('Submit gagal'),
+    )
+    vi.mocked(transactionsApi.uploadProof).mockRejectedValue(
+      new Error('Detail upload gagal'),
+    )
+
+    draftCell!.vm.$emit('view')
+    await flushPromises()
+    const detailDialog = wrapper.get(
+      '[data-testid="transaction-detail-dialog"]',
+    )
+    const submitDetailBtn = detailDialog
+      .findAll('button')
+      .find((btn) => btn.text().includes('Ajukan Persetujuan'))
+    await submitDetailBtn!.trigger('click')
+    await flushPromises()
+    expect(
+      wrapper.find('[data-testid="transaction-detail-dialog"]').exists(),
+    ).toBe(true)
+    expect(toast.error).toHaveBeenCalledTimes(1)
+
+    const detailFileInput = detailDialog.get('input[type="file"]')
+    Object.defineProperty(detailFileInput.element, 'files', {
+      value: [validFile],
+      configurable: true,
+    })
+    await detailFileInput.trigger('change')
+    await flushPromises()
+    expect(transactionsApi.uploadProof).toHaveBeenCalledWith(
+      'tx-draft',
+      validFile,
+    )
+    expect(toast.error).toHaveBeenCalledTimes(2)
+
+    await detailDialog
+      .findAll('button')
+      .find((btn) => btn.text().trim() === 'Tutup')!
+      .trigger('click')
+    await flushPromises()
+
+    vi.clearAllMocks()
+    vi.mocked(transactionsApi.create).mockRejectedValue({
+      response: {
+        data: {
+          code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
+          message: 'Melebihi anggaran',
+        },
+      },
+    })
+
+    await wrapper.get('[data-testid="add-transaction-button"]').trigger('click')
+    await flushPromises()
+    const createDialog = wrapper.get('[data-testid="transaction-form-dialog"]')
+    await createDialog
+      .get('[data-testid="approve-immediately-checkbox"]')
+      .setValue(true)
+    await createDialog
+      .get('[data-testid="tx-fund-select"]')
+      .setValue('fund-spp')
+    await flushPromises()
+    await createDialog
+      .get('[data-testid="tx-category-select"]')
+      .setValue('cat-out')
+    await createDialog.get('[data-testid="tx-amount-input"]').setValue('999000')
+    await createDialog
+      .get('textarea[name="description"]')
+      .setValue('Belanja besar')
+    await createDialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(toast.error).not.toHaveBeenCalled()
+    expect(createDialog.text()).toContain(
+      'Konfirmasi lanjutkan transaksi meskipun melebihi anggaran',
+    )
+    wrapper.unmount()
+
+    vi.clearAllMocks()
+    held.codes = ['finance-transactions.create']
+    const noRead = mountView()
+    await flushPromises()
+    expect(transactionsApi.list).not.toHaveBeenCalled()
+    expect(
+      noRead.wrapper
+        .find('[data-testid="transactions-no-read-alert"]')
+        .exists(),
+    ).toBe(true)
+    noRead.wrapper.unmount()
   })
 })

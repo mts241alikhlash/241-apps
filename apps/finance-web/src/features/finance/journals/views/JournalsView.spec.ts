@@ -168,6 +168,20 @@ const sampleAccounts = [
     createdAt: '2026-12-01T00:00:00.000Z',
     updatedAt: '2026-12-01T00:00:00.000Z',
   },
+  {
+    id: 'coa-5999',
+    code: '5999',
+    name: 'Beban Lama',
+    type: 'EXPENSE' as const,
+    normalBalance: 'DEBIT' as const,
+    restriction: 'UNRESTRICTED' as const,
+    parentId: null,
+    isPosting: true,
+    isSystem: false,
+    isActive: false,
+    createdAt: '2026-12-01T00:00:00.000Z',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  },
 ]
 
 const sampleCashAccounts = [
@@ -278,6 +292,42 @@ const sampleJournals = [
       },
     ],
   },
+  {
+    id: 'je-historic',
+    entryNumber: 'JU-202611-0001',
+    entryDate: '2026-11-30T00:00:00.000Z',
+    description: 'Jurnal akun nonaktif historis',
+    sourceType: 'MANUAL_ADJUSTMENT' as const,
+    sourceId: null,
+    sourceRef: null,
+    status: 'POSTED' as const,
+    reversesEntryId: null,
+    reversedByEntryId: null,
+    createdBy: 'u-1',
+    createdAt: '2026-11-30T00:00:00.000Z',
+    lines: [
+      {
+        id: 'jl-5',
+        lineOrder: 1,
+        accountId: 'coa-5999',
+        fundId: 'fund-spp',
+        categoryId: null,
+        debit: 100000,
+        credit: 0,
+        memo: null,
+      },
+      {
+        id: 'jl-6',
+        lineOrder: 2,
+        accountId: 'coa-2101',
+        fundId: null,
+        categoryId: null,
+        debit: 0,
+        credit: 100000,
+        memo: null,
+      },
+    ],
+  },
 ]
 
 function mountJournals() {
@@ -332,6 +382,8 @@ describe('JournalsView', () => {
     expect((submitBtn.element as HTMLButtonElement).disabled).toBe(true)
 
     const selects = dialog.findAll('select')
+    expect(accountsApi.listAccounts).toHaveBeenCalledWith(undefined)
+    expect(selects[0].text()).not.toContain('5999 - Beban Lama')
     await dialog.get('input[name="description"]').setValue('Koreksi kas')
     await selects[0].setValue('coa-1101')
     await dialog.get('[data-testid="journal-line-0-debit"]').setValue('200000')
@@ -468,6 +520,16 @@ describe('JournalsView', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['finance', 'journals'],
     })
+
+    const historicCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-journal-id') === 'je-historic')
+    expect(historicCell).toBeDefined()
+    historicCell!.vm.$emit('view')
+    await flushPromises()
+    const historicDialog = wrapper.get('[data-testid="journal-detail-dialog"]')
+    expect(historicDialog.text()).toContain('5999 - Beban Lama')
+    expect(historicDialog.text()).not.toContain('coa-5999')
     wrapper.unmount()
   })
 })

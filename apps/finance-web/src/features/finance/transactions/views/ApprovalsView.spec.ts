@@ -3,6 +3,8 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ActionCell } from '@mts241alikhlash/ui'
+import { toast } from 'vue-sonner'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { transactionsApi } from '../api/transactionsApi'
@@ -180,7 +182,7 @@ describe('ApprovalsView', () => {
     vi.mocked(fundsApi.listCategories).mockResolvedValue([])
   })
 
-  it('displays PENDING_APPROVAL queue, detail summary with proof download, and approves with cache invalidation', async () => {
+  it('displays PENDING_APPROVAL queue, opens review dialog via Tinjau with proof download, and approves with cache invalidation', async () => {
     vi.mocked(transactionsApi.downloadProof).mockResolvedValue(
       new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
     )
@@ -200,22 +202,35 @@ describe('ApprovalsView', () => {
       wrapper.find('[data-testid="approvals-mobile-filter"]').exists(),
     ).toBe(true)
     expect(wrapper.text()).toContain('KK-202612-0005')
-    expect(wrapper.text()).toContain('Pembayaran cetak soal UAS')
-    expect(wrapper.text()).toContain('nota-cetak.pdf')
+    expect(
+      wrapper.find('[data-testid="approval-detail-dialog"]').exists(),
+    ).toBe(false)
 
-    await wrapper
-      .get('[data-testid="download-approval-proof"]')
-      .trigger('click')
+    const cell = wrapper
+      .findAllComponents(ActionCell)
+      .find((item) => item.attributes('data-approval-id') === 'tx-pending-1')
+    expect(cell).toBeDefined()
+    cell!.vm.$emit('view')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="approval-detail-dialog"]')
+    expect(dialog.text()).toContain('Pembayaran cetak soal UAS')
+    expect(dialog.text()).toContain('nota-cetak.pdf')
+
+    await dialog.get('[data-testid="download-approval-proof"]').trigger('click')
     await flushPromises()
     expect(transactionsApi.downloadProof).toHaveBeenCalledWith('tx-pending-1')
 
-    await wrapper
+    await dialog
       .get('[data-testid="approve-transaction-button"]')
       .trigger('click')
     await flushPromises()
     expect(transactionsApi.approve).toHaveBeenCalledWith('tx-pending-1', {
       confirmOverBudget: false,
     })
+    expect(
+      wrapper.find('[data-testid="approval-detail-dialog"]').exists(),
+    ).toBe(false)
 
     for (const key of [
       ['finance', 'transactions'],
@@ -238,6 +253,12 @@ describe('ApprovalsView', () => {
     })
 
     const { wrapper, invalidateSpy } = mountApprovals()
+    await flushPromises()
+
+    const cell = wrapper
+      .findAllComponents(ActionCell)
+      .find((item) => item.attributes('data-approval-id') === 'tx-pending-1')
+    cell!.vm.$emit('view')
     await flushPromises()
 
     await wrapper
@@ -271,6 +292,54 @@ describe('ApprovalsView', () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['finance', 'dashboard'],
     })
+    wrapper.unmount()
+  })
+
+  it('suppresses toast on OVER_BUDGET_CONFIRMATION_REQUIRED and resets overBudgetTarget when retry fails with another error', async () => {
+    vi.mocked(transactionsApi.approve)
+      .mockRejectedValueOnce({
+        response: {
+          data: {
+            code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
+            message: 'Melebihi anggaran',
+          },
+        },
+      })
+      .mockRejectedValueOnce({
+        response: {
+          data: {
+            code: 'INSUFFICIENT_BALANCE',
+            message: 'Saldo kurang',
+          },
+        },
+      })
+
+    const { wrapper } = mountApprovals()
+    await flushPromises()
+
+    const cell = wrapper
+      .findAllComponents(ActionCell)
+      .find((item) => item.attributes('data-approval-id') === 'tx-pending-1')
+    const approveMenu = (
+      cell!.props('items') as { label: string; onClick: () => void }[]
+    ).find((item) => item.label === 'Setujui')
+    approveMenu!.onClick()
+    await flushPromises()
+
+    expect(toast.error).not.toHaveBeenCalled()
+    expect(wrapper.text()).toContain('Konfirmasi Melebihi Anggaran')
+
+    const confirmBtn = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Tetap Setujui'))
+    await confirmBtn!.trigger('click')
+    await flushPromises()
+
+    expect(transactionsApi.approve).toHaveBeenLastCalledWith('tx-pending-1', {
+      confirmOverBudget: true,
+    })
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(wrapper.text()).not.toContain('Konfirmasi Melebihi Anggaran')
     wrapper.unmount()
   })
 })

@@ -1,9 +1,14 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { downloadBlobFile, extractFinanceError } from '../../shared/format'
+import {
+  downloadBlobFile,
+  extractFinanceError,
+  extractFinanceErrorCode,
+} from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
@@ -15,6 +20,9 @@ import type { TransactionSortState } from './useTransactions'
 
 export function useApprovals() {
   const queryClient = useQueryClient()
+  const { hasPermission } = useAuthSession()
+
+  const canRead = computed(() => hasPermission('finance-transactions.read'))
 
   const page = ref(1)
   const pageSize = ref(10)
@@ -58,6 +66,7 @@ export function useApprovals() {
   const queueQuery = useQuery({
     queryKey: ['finance', 'transactions', 'approvals', queryParams],
     queryFn: () => transactionsService.list(queryParams.value),
+    enabled: canRead,
   })
 
   const cashAccountsQuery = useQuery({
@@ -71,23 +80,6 @@ export function useApprovals() {
   })
 
   const items = computed(() => queueQuery.data.value?.data ?? [])
-
-  watch(
-    items,
-    (list) => {
-      if (list.length === 0) {
-        selectedId.value = null
-        return
-      }
-      if (
-        !selectedId.value ||
-        !list.some((item) => item.id === selectedId.value)
-      ) {
-        selectedId.value = list[0].id
-      }
-    },
-    { immediate: true },
-  )
 
   const selectedTransaction = computed(
     () => items.value.find((item) => item.id === selectedId.value) ?? null,
@@ -115,6 +107,11 @@ export function useApprovals() {
       await invalidateAll()
     },
     onError: (error: unknown) => {
+      if (
+        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
+      ) {
+        return
+      }
       toast.error(
         extractFinanceError(error, 'Gagal menyetujui pengajuan pengeluaran.'),
       )
@@ -164,6 +161,7 @@ export function useApprovals() {
   })
 
   return {
+    canRead,
     page,
     pageSize,
     sort,

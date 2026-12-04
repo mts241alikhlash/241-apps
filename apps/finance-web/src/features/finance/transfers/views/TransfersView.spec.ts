@@ -276,7 +276,7 @@ describe('TransfersView', () => {
     vi.mocked(fundsApi.listFunds).mockResolvedValue(sampleFunds)
   })
 
-  it('uses underline TabsList and hides Pindah Kas Tambah/Void unless finance-transactions.approve is held', async () => {
+  it('uses underline TabsList and hides Pindah Kas Tambah/Void unless permissions are held', async () => {
     const { wrapper } = mountTransfers()
     await flushPromises()
 
@@ -297,7 +297,7 @@ describe('TransfersView', () => {
     wrapper.unmount()
   })
 
-  it('creates cash transfer when finance-transactions.approve is held and validates from !== to', async () => {
+  it('creates cash transfer when finance-transactions.approve is held without exposing void unless finance-transactions.void is held', async () => {
     held.codes = [
       'finance-transactions.read',
       'finance-transactions.approve',
@@ -310,6 +310,8 @@ describe('TransfersView', () => {
 
     const { wrapper, invalidateSpy } = mountTransfers()
     await flushPromises()
+
+    expect(wrapper.findAllComponents(ActionCell)).toHaveLength(0)
 
     await wrapper
       .get('[data-testid="add-cash-transfer-button"]')
@@ -356,6 +358,65 @@ describe('TransfersView', () => {
     wrapper.unmount()
   })
 
+  it('allows voiding Pindah Kas strictly when finance-transactions.void is held', async () => {
+    held.codes = ['finance-transactions.read', 'finance-transactions.void']
+    vi.mocked(transfersApi.voidCashTransfer).mockResolvedValue({
+      ...sampleCashTransfers[0],
+      status: 'VOIDED',
+      voidReason: 'Salah setor',
+    })
+
+    const { wrapper, invalidateSpy } = mountTransfers()
+    await flushPromises()
+
+    expect(
+      wrapper.find('[data-testid="add-cash-transfer-button"]').exists(),
+    ).toBe(false)
+    const ctCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-transfer-id') === 'ct-1')
+    expect(ctCell).toBeDefined()
+    const voidItem = (
+      ctCell!.props('items') as { label: string; onClick: () => void }[]
+    ).find((item) => item.label.includes('Batalkan'))
+    voidItem!.onClick()
+    await flushPromises()
+
+    const voidDialog = wrapper.get('[data-testid="void-reason-dialog"]')
+    expect(
+      voidDialog.get('[data-testid="confirm-void-button"]').text(),
+    ).toContain('Batalkan Pindah Kas')
+    await voidDialog.get('textarea[name="voidReason"]').setValue('Salah setor')
+    await voidDialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(transfersApi.voidCashTransfer).toHaveBeenCalledWith('ct-1', {
+      voidReason: 'Salah setor',
+    })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'cash-transfers'],
+    })
+    wrapper.unmount()
+  })
+
+  it('shows clear alert without firing list queries when read permissions are missing', async () => {
+    held.codes = ['finance-transactions.approve']
+
+    const { wrapper } = mountTransfers()
+    await flushPromises()
+
+    expect(transfersApi.listCashTransfers).not.toHaveBeenCalled()
+    expect(transfersApi.listFundTransfers).not.toHaveBeenCalled()
+    expect(
+      wrapper.find('[data-testid="transfer-no-read-alert"]').exists(),
+    ).toBe(true)
+    expect(
+      wrapper.find('[data-testid="add-cash-transfer-button"]').exists(),
+    ).toBe(true)
+    wrapper.unmount()
+  })
+
   it('blocks SAVINGS fund in Pindah Pos, requires finance-fund-transfers.manage, and voids with voidReason', async () => {
     held.codes = [
       'finance-transactions.read',
@@ -384,6 +445,7 @@ describe('TransfersView', () => {
     expect(
       wrapper.find('[data-testid="fund-transfers-mobile-filter"]').exists(),
     ).toBe(true)
+    expect(wrapper.text()).not.toContain('Tabungan Santri')
 
     await wrapper
       .get('[data-testid="add-fund-transfer-button"]')
@@ -432,6 +494,9 @@ describe('TransfersView', () => {
     await flushPromises()
 
     const voidDialog = wrapper.get('[data-testid="void-reason-dialog"]')
+    expect(
+      voidDialog.get('[data-testid="confirm-void-button"]').text(),
+    ).toContain('Batalkan Pindah Pos')
     await voidDialog
       .get('textarea[name="voidReason"]')
       .setValue('Batal subsidi')

@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
+import { computed, ref } from 'vue'
 import { Filter } from '@lucide/vue'
-import {
-  DataTable,
-  DataTableEmpty,
-  DateRangePicker,
-  SearchInput,
-} from '@mts241alikhlash/ui'
+import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import {
   AlertDialog,
@@ -17,26 +12,20 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
-import { FloatingLabelField } from '@mts241alikhlash/ui/form'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@mts241alikhlash/ui/select'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import {
   extractFinanceError,
   extractFinanceErrorCode,
 } from '../../shared/format'
 import type { CashTransactionItem } from '../../shared/types'
-import ApprovalDetailCard from '../components/ApprovalDetailCard.vue'
+import ApprovalDetailDialog from '../components/ApprovalDetailDialog.vue'
+import ApprovalFilterFields from '../components/ApprovalFilterFields.vue'
 import RejectTransactionDialog from '../components/RejectTransactionDialog.vue'
 import { createApprovalColumns } from '../components/approvalColumns'
 import { useApprovals } from '../composables/useApprovals'
 
 const {
+  canRead,
   page,
   pageSize,
   sort,
@@ -66,26 +55,30 @@ const fundsById = computed(
   () => new Map(funds.value.map((item) => [item.id, item])),
 )
 
+const detailOpen = ref(false)
 const rejectTarget = ref<CashTransactionItem | null>(null)
 const rejectError = ref<string | null>(null)
 const overBudgetTarget = ref<CashTransactionItem | null>(null)
 const filterOpen = ref(false)
 
-const fundFilterId = useId()
-const dateFilterId = useId()
-const mobileFundFilterId = useId()
-const mobileDateFilterId = useId()
+function openDetail(tx: CashTransactionItem) {
+  selectedId.value = tx.id
+  detailOpen.value = true
+}
 
 async function approveItem(tx: CashTransactionItem, confirmOverBudget = false) {
   try {
     await approveMutation.mutateAsync({ id: tx.id, confirmOverBudget })
     overBudgetTarget.value = null
+    detailOpen.value = false
   } catch (error: unknown) {
     if (
       extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
     ) {
       overBudgetTarget.value = tx
+      return
     }
+    overBudgetTarget.value = null
   }
 }
 
@@ -103,6 +96,7 @@ async function handleReject(rejectionReason: string) {
       rejectionReason,
     })
     rejectTarget.value = null
+    detailOpen.value = false
   } catch (error: unknown) {
     rejectError.value = extractFinanceError(
       error,
@@ -114,9 +108,7 @@ async function handleReject(rejectionReason: string) {
 const columns = computed(() =>
   createApprovalColumns({
     fundsById: fundsById.value,
-    onView: (tx) => {
-      selectedId.value = tx.id
-    },
+    onView: openDetail,
     onApprove: (tx) => {
       void approveItem(tx)
     },
@@ -128,7 +120,18 @@ const columns = computed(() =>
 <template>
   <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
     <Alert
-      v-if="isError"
+      v-if="!canRead"
+      data-testid="approvals-no-read-alert"
+    >
+      <AlertTitle>Akses antrean persetujuan tidak tersedia</AlertTitle>
+      <AlertDescription>
+        Anda belum memiliki izin membaca daftar transaksi kas
+        (finance-transactions.read).
+      </AlertDescription>
+    </Alert>
+
+    <Alert
+      v-else-if="isError"
       variant="destructive"
       role="alert"
     >
@@ -159,46 +162,15 @@ const columns = computed(() =>
       @update:page="page = $event"
       @update:page-size="pageSize = $event"
       @update:sort="sort = $event"
-      @row-click="selectedId = $event.id"
+      @row-click="openDetail"
     >
       <template #filters>
-        <FloatingLabelField
-          label="Pos Dana"
-          :for="fundFilterId"
-          class="w-fit min-w-36"
-          floating
-        >
-          <Select v-model="fundFilter">
-            <SelectTrigger
-              :id="fundFilterId"
-              class="w-full"
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="ALL">Semua Pos</SelectItem>
-              <SelectItem
-                v-for="fund in funds"
-                :key="fund.id"
-                :value="fund.id"
-              >
-                {{ fund.name }}
-              </SelectItem>
-            </SelectContent>
-          </Select>
-        </FloatingLabelField>
-
-        <FloatingLabelField
-          label="Tanggal"
-          :for="dateFilterId"
-          class="w-fit min-w-44"
-          floating
-        >
-          <DateRangePicker
-            :id="dateFilterId"
-            v-model="dateRange"
-          />
-        </FloatingLabelField>
+        <ApprovalFilterFields
+          v-model:fund-id="fundFilter"
+          v-model:date-range="dateRange"
+          :funds="funds"
+          inline
+        />
       </template>
 
       <template #header-right>
@@ -262,8 +234,8 @@ const columns = computed(() =>
       </template>
     </DataTable>
 
-    <ApprovalDetailCard
-      v-if="selectedTransaction"
+    <ApprovalDetailDialog
+      v-model:open="detailOpen"
       :transaction="selectedTransaction"
       :cash-accounts-by-id="cashAccountsById"
       :funds-by-id="fundsById"
@@ -280,41 +252,11 @@ const columns = computed(() =>
       description="Saring antrean persetujuan pengeluaran berdasarkan pos dana dan tanggal."
       @reset="resetFilters"
     >
-      <FloatingLabelField
-        label="Pos Dana"
-        :for="mobileFundFilterId"
-        floating
-      >
-        <Select v-model="fundFilter">
-          <SelectTrigger
-            :id="mobileFundFilterId"
-            class="w-full"
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="ALL">Semua Pos</SelectItem>
-            <SelectItem
-              v-for="fund in funds"
-              :key="fund.id"
-              :value="fund.id"
-            >
-              {{ fund.name }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FloatingLabelField>
-
-      <FloatingLabelField
-        label="Rentang Tanggal"
-        :for="mobileDateFilterId"
-        floating
-      >
-        <DateRangePicker
-          :id="mobileDateFilterId"
-          v-model="dateRange"
-        />
-      </FloatingLabelField>
+      <ApprovalFilterFields
+        v-model:fund-id="fundFilter"
+        v-model:date-range="dateRange"
+        :funds="funds"
+      />
     </FinanceFilterDialog>
 
     <RejectTransactionDialog

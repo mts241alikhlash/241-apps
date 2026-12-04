@@ -4,7 +4,11 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import { downloadBlobFile, extractFinanceError } from '../../shared/format'
+import {
+  downloadBlobFile,
+  extractFinanceError,
+  extractFinanceErrorCode,
+} from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
@@ -21,6 +25,7 @@ export function useTransactions() {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuthSession()
 
+  const canRead = computed(() => hasPermission('finance-transactions.read'))
   const canCreate = computed(() => hasPermission('finance-transactions.create'))
   const canSubmit = computed(() => hasPermission('finance-transactions.submit'))
   const canApprove = computed(() =>
@@ -77,6 +82,7 @@ export function useTransactions() {
   const transactionsQuery = useQuery({
     queryKey: ['finance', 'transactions', queryParams],
     queryFn: () => transactionsService.list(queryParams.value),
+    enabled: canRead,
   })
 
   const cashAccountsQuery = useQuery({
@@ -95,6 +101,24 @@ export function useTransactions() {
     ])
   }
 
+  async function uploadOptionalProof(
+    tx: CashTransactionItem,
+    proofFile: File | null | undefined,
+    partialErrorMessage: string,
+  ): Promise<{ transaction: CashTransactionItem; proofFailed: boolean }> {
+    if (!proofFile) return { transaction: tx, proofFailed: false }
+    try {
+      return {
+        transaction: await transactionsService.uploadProof(tx.id, proofFile),
+        proofFailed: false,
+      }
+    } catch (uploadError: unknown) {
+      await invalidateAll()
+      toast.error(extractFinanceError(uploadError, partialErrorMessage))
+      return { transaction: tx, proofFailed: true }
+    }
+  }
+
   const createMutation = useMutation({
     mutationFn: async ({
       payload,
@@ -104,25 +128,25 @@ export function useTransactions() {
       proofFile?: File | null
     }) => {
       const created = await transactionsService.create(payload)
-      if (!proofFile) return created
-      try {
-        return await transactionsService.uploadProof(created.id, proofFile)
-      } catch (uploadError: unknown) {
-        await invalidateAll()
-        toast.error(
-          extractFinanceError(
-            uploadError,
-            'Transaksi disimpan, namun bukti gagal diunggah.',
-          ),
-        )
-        return created
-      }
+      return uploadOptionalProof(
+        created,
+        proofFile,
+        'Transaksi disimpan, namun bukti gagal diunggah.',
+      )
     },
-    onSuccess: async (created) => {
-      toast.success(`Transaksi ${created.documentNumber} berhasil disimpan.`)
+    onSuccess: async ({ transaction, proofFailed }) => {
+      if (proofFailed) return
+      toast.success(
+        `Transaksi ${transaction.documentNumber} berhasil disimpan.`,
+      )
       await invalidateAll()
     },
     onError: (error: unknown) => {
+      if (
+        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
+      ) {
+        return
+      }
       toast.error(extractFinanceError(error, 'Gagal menyimpan transaksi kas.'))
     },
   })
@@ -138,11 +162,17 @@ export function useTransactions() {
       proofFile?: File | null
     }) => {
       const updated = await transactionsService.update(id, payload)
-      if (!proofFile) return updated
-      return transactionsService.uploadProof(id, proofFile)
+      return uploadOptionalProof(
+        updated,
+        proofFile,
+        'Transaksi diperbarui, namun bukti gagal diunggah.',
+      )
     },
-    onSuccess: async (updated) => {
-      toast.success(`Transaksi ${updated.documentNumber} berhasil diperbarui.`)
+    onSuccess: async ({ transaction, proofFailed }) => {
+      if (proofFailed) return
+      toast.success(
+        `Transaksi ${transaction.documentNumber} berhasil diperbarui.`,
+      )
       await invalidateAll()
     },
     onError: (error: unknown) => {
@@ -228,6 +258,7 @@ export function useTransactions() {
   })
 
   return {
+    canRead,
     canCreate,
     canSubmit,
     canApprove,

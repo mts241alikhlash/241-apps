@@ -53,23 +53,17 @@ export function useTransfers() {
   const queryClient = useQueryClient()
   const { hasPermission } = useAuthSession()
 
-  const canReadCashTransfers = computed(
-    () =>
-      hasPermission('finance-transactions.read') ||
-      hasPermission('finance-transactions.approve'),
+  const canReadCashTransfers = computed(() =>
+    hasPermission('finance-transactions.read'),
   )
   const canCreateCashTransfer = computed(() =>
     hasPermission('finance-transactions.approve'),
   )
-  const canVoidCashTransfer = computed(
-    () =>
-      hasPermission('finance-transactions.approve') ||
-      hasPermission('finance-transactions.void'),
+  const canVoidCashTransfer = computed(() =>
+    hasPermission('finance-transactions.void'),
   )
-  const canReadFundTransfers = computed(
-    () =>
-      hasPermission('finance-fund-transfers.read') ||
-      hasPermission('finance-fund-transfers.manage'),
+  const canReadFundTransfers = computed(() =>
+    hasPermission('finance-fund-transfers.read'),
   )
   const canManageFundTransfer = computed(() =>
     hasPermission('finance-fund-transfers.manage'),

@@ -78,7 +78,6 @@ export function createJournalColumns(options: {
     {
       id: 'totalAmount',
       header: 'Nominal',
-      enableSorting: false,
       meta: {
         align: 'right',
         mobileLabel: 'Nominal',
@@ -114,7 +113,6 @@ export function createJournalColumns(options: {
     {
       id: 'actions',
       header: 'Aksi',
-      enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) => {
         const entry = row.original

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useId } from 'vue'
+import { computed, useId } from 'vue'
 import { DateRangePicker } from '@mts241alikhlash/ui'
 import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
@@ -13,16 +13,19 @@ import {
   CASH_TRANSACTION_STATUS_LABELS,
   CATEGORY_DIRECTION_LABELS,
 } from '../../shared/config'
+import { isOperationalFund } from '../../shared/format'
 import type {
   CashTransactionItem,
   DateRangeValue,
   FundItem,
 } from '../../shared/types'
 
-defineProps<{
+const props = defineProps<{
   funds: FundItem[]
   inline?: boolean
 }>()
+
+const operationalFunds = computed(() => props.funds.filter(isOperationalFund))
 
 const direction = defineModel<'ALL' | CashTransactionItem['direction']>(
   'direction',
@@ -109,7 +112,7 @@ const dateId = useId()
       <SelectContent>
         <SelectItem value="ALL">Semua Pos</SelectItem>
         <SelectItem
-          v-for="fund in funds"
+          v-for="fund in operationalFunds"
           :key="fund.id"
           :value="fund.id"
         >

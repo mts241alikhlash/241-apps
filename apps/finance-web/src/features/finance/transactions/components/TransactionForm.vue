@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, ref, useId, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import {
@@ -153,22 +153,12 @@ const overBudgetCheckboxId = useId()
 
 watch(
   () => [values.fundId, values.direction] as const,
-  async ([nextFund, nextDir], [prevFund, prevDir]) => {
+  ([nextFund, nextDir], [prevFund, prevDir]) => {
     if (nextDir === 'INFLOW') {
       setFieldValue('submitImmediately', false)
       setFieldValue('approveImmediately', false)
     }
-    if (nextFund === prevFund && nextDir === prevDir) return
-    await nextTick()
-    const loaded = categoriesQuery.data.value ?? []
-    if (
-      values.categoryId &&
-      (nextFund !== prevFund ||
-        (loaded.length > 0 &&
-          !categoryOptions.value.some(
-            (opt) => opt.value === values.categoryId,
-          )))
-    ) {
+    if ((nextFund !== prevFund || nextDir !== prevDir) && values.categoryId) {
       setFieldValue('categoryId', '')
     }
   },
@@ -183,12 +173,12 @@ watch(defaultCashAccountId, (nextDefault) => {
 function handleProofChange(event: Event) {
   const input = event.target as HTMLInputElement
   const selected = input.files?.[0]
+  input.value = ''
   if (!selected) return
   const validationError = validateProofFileSelection(selected)
   if (validationError) {
     proofError.value = validationError
     proofFile.value = null
-    input.value = ''
     return
   }
   proofError.value = null
