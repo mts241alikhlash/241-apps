@@ -25,6 +25,8 @@ import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
 import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup.module.js'
 import { SchoolProfileModule } from './platform/school-profile/school-profile.module.js'
+import { FiscalPeriodModule } from './fiscal-period/fiscal-period.module.js'
+import { LedgerModule } from './ledger/ledger.module.js'
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { SchoolProfileModule } from './platform/school-profile/school-profile.mo
     StorageModule,
     SchoolProfileModule,
     AcademicLookupModule,
+    LedgerModule,
+    FiscalPeriodModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,
