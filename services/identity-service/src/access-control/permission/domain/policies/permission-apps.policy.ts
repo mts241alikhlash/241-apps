@@ -8,6 +8,7 @@ export const PERMISSION_APP_KEYS = [
   'presence',
   'hr',
   'payroll',
+  'finance',
 ] as const
 
 export type PermissionApp = (typeof PERMISSION_APP_KEYS)[number]
@@ -18,6 +19,7 @@ export const PERMISSION_APPS: { key: PermissionApp; label: string }[] = [
   { key: 'presence', label: 'Presensi' },
   { key: 'hr', label: 'Kepegawaian' },
   { key: 'payroll', label: 'Penggajian' },
+  { key: 'finance', label: 'Keuangan' },
   { key: 'admission', label: 'PPDB' },
   { key: 'inventory', label: 'Inventaris' },
   { key: 'portal', label: 'Portal' },
@@ -95,6 +97,15 @@ const MODULE_APP: Record<string, PermissionApp> = {
   'payroll-payslips': 'payroll',
   'payroll-runs': 'payroll',
   'payroll-salaries': 'payroll',
+
+  'finance-accounts': 'finance',
+  'finance-dashboards': 'finance',
+  'finance-fund-transfers': 'finance',
+  'finance-funds': 'finance',
+  'finance-journals': 'finance',
+  'finance-periods': 'finance',
+  'finance-reports': 'finance',
+  'finance-transactions': 'finance',
 
   'admission-announcements': 'admission',
   'admission-bank-accounts': 'admission',

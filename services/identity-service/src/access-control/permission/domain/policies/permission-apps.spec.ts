@@ -81,4 +81,24 @@ describe('permission applications', () => {
       expect(labeled).toContain(app)
     }
   })
+
+  it('classifies every finance module under finance with label Keuangan', () => {
+    expect(PERMISSION_APPS).toContainEqual({
+      key: 'finance',
+      label: 'Keuangan',
+    })
+    for (const module of [
+      'finance-dashboards',
+      'finance-accounts',
+      'finance-funds',
+      'finance-periods',
+      'finance-transactions',
+      'finance-fund-transfers',
+      'finance-journals',
+      'finance-reports',
+    ]) {
+      expect(appForModule(module)).toBe('finance')
+      expect(isModuleClassified(module)).toBe(true)
+    }
+  })
 })

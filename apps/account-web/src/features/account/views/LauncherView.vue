@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   UserPlus,
   Users,
+  Wallet,
   type LucideIcon,
 } from '@lucide/vue'
 
@@ -26,6 +27,7 @@ const LABELS: Record<string, string> = {
   admission: 'PPDB',
   assessment: 'Penilaian',
   exam: 'Ujian',
+  finance: 'Keuangan',
   hr: 'Kepegawaian',
   inventory: 'Inventaris',
   portal: 'Portal',
@@ -77,6 +79,14 @@ const DETAILS: Record<
     mark: 'text-info',
     description: 'Paket soal, jadwal, dan pelaksanaan ujian berbasis komputer',
   },
+  finance: {
+    icon: Wallet,
+    tile: 'bg-success',
+    wash: 'from-success/8',
+    mark: 'text-success',
+    description:
+      'Kas harian, akuntansi, periode pembukuan, dan laporan keuangan',
+  },
   hr: {
     icon: Users,
     tile: 'bg-chart-1',
@@ -102,7 +112,7 @@ const DETAILS: Record<
 
 const GROUPS = [
   { title: 'Pembelajaran', keys: ['academic', 'assessment', 'exam'] },
-  { title: 'Pegawai dan Sarana', keys: ['hr', 'inventory'] },
+  { title: 'Administrasi dan Keuangan', keys: ['hr', 'finance', 'inventory'] },
   { title: 'Penerimaan dan Publikasi', keys: ['admission', 'portal'] },
   { title: 'Pengaturan', keys: ['admin'] },
 ]

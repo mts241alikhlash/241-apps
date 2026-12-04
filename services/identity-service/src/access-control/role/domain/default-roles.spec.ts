@@ -713,4 +713,125 @@ describe('default roles', () => {
       }
     })
   })
+
+  describe('finance permissions', () => {
+    const financeCodes = [
+      'finance-dashboards.read',
+      'finance-accounts.read',
+      'finance-accounts.manage',
+      'finance-funds.read',
+      'finance-funds.manage',
+      'finance-periods.read',
+      'finance-periods.close',
+      'finance-periods.reopen',
+      'finance-transactions.read',
+      'finance-transactions.create',
+      'finance-transactions.submit',
+      'finance-transactions.approve',
+      'finance-transactions.void',
+      'finance-fund-transfers.read',
+      'finance-fund-transfers.manage',
+      'finance-journals.read',
+      'finance-journals.manage',
+      'finance-reports.read',
+      'finance-reports.export',
+    ]
+
+    const staffFinanceCodes = [
+      'finance-dashboards.read',
+      'finance-accounts.read',
+      'finance-funds.read',
+      'finance-periods.read',
+      'finance-transactions.read',
+      'finance-transactions.create',
+      'finance-transactions.submit',
+      'finance-fund-transfers.read',
+      'finance-journals.read',
+      'finance-reports.read',
+      'finance-reports.export',
+    ]
+
+    const treasurerOnlyFinanceCodes = [
+      'finance-accounts.manage',
+      'finance-funds.manage',
+      'finance-periods.close',
+      'finance-periods.reopen',
+      'finance-transactions.approve',
+      'finance-transactions.void',
+      'finance-fund-transfers.manage',
+      'finance-journals.manage',
+    ]
+
+    it('marks every Stage 1 finance permission as EXPLICIT_ONLY', () => {
+      for (const code of financeCodes) {
+        expect(isExplicitOnly(code)).toBe(true)
+      }
+    })
+
+    it('keeps every finance permission out of OPERATOR', () => {
+      expect(
+        [...codesOf('OPERATOR')].filter((code) => code.startsWith('finance-')),
+      ).toEqual([])
+    })
+
+    it('gives PRINCIPAL read and export finance permissions without write or approval codes', () => {
+      const principal = codesOf('PRINCIPAL')
+      for (const code of financeCodes.filter((c) => c.endsWith('.read'))) {
+        expect(principal.has(code)).toBe(true)
+      }
+      expect(principal.has('finance-reports.export')).toBe(true)
+      for (const code of [
+        ...treasurerOnlyFinanceCodes,
+        'finance-transactions.create',
+        'finance-transactions.submit',
+      ]) {
+        expect(principal.has(code)).toBe(false)
+      }
+    })
+
+    it('gives FINANCE_STAFF maker and read finance permissions without academic or student reads', () => {
+      const staff = codesOf('FINANCE_STAFF')
+      for (const code of staffFinanceCodes) {
+        expect(staff.has(code)).toBe(true)
+      }
+      for (const code of treasurerOnlyFinanceCodes) {
+        expect(staff.has(code)).toBe(false)
+      }
+      expect(staff.has('academic-years.read')).toBe(false)
+      expect(staff.has('students.read')).toBe(false)
+    })
+
+    it('gives TREASURER all FINANCE_STAFF permissions plus finance management and approvals', () => {
+      expect(contains('TREASURER', 'FINANCE_STAFF')).toBe(true)
+      const treasurer = codesOf('TREASURER')
+      for (const code of financeCodes) {
+        expect(treasurer.has(code)).toBe(true)
+      }
+      expect(treasurer.has('academic-years.read')).toBe(false)
+      expect(treasurer.has('students.read')).toBe(false)
+    })
+
+    it('keeps finance permissions away from non-finance roles', () => {
+      for (const role of [
+        'ACADEMIC_ADMIN',
+        'EXAM_ADMIN',
+        'ADMISSION_ADMIN',
+        'HR_ADMIN',
+        'PRESENCE_ADMIN',
+        'PAYROLL_ADMIN',
+        'INVENTORY_ADMIN',
+        'PORTAL_ADMIN',
+        'SYSTEM_ADMIN',
+        'TEACHER',
+        'STUDENT',
+        'APPLICANT',
+        'EMPLOYEE',
+        'PARENT',
+      ]) {
+        expect(
+          [...codesOf(role)].filter((code) => code.startsWith('finance-')),
+        ).toEqual([])
+      }
+    })
+  })
 })

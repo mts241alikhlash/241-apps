@@ -49,4 +49,85 @@ describe('SemesterInternalController dates', () => {
     expect(second?.startDate).toBeNull()
     expect(second?.endDate).toBeNull()
   })
+
+  it('lists non-deleted semesters sorted descending by academicYearName and sequence', async () => {
+    findAll.mockResolvedValue({
+      data: [
+        {
+          id: 's-2024-1',
+          academicYearId: 'y-2024',
+          isActive: false,
+          startDate: new Date('2024-07-15T00:00:00.000Z'),
+          endDate: new Date('2024-12-20T00:00:00.000Z'),
+          deletedAt: null,
+          academicYear: { id: 'y-2024', name: '2024/2025' },
+          type: { id: 't-1', name: 'Ganjil', sequence: 1 },
+        },
+        {
+          id: 's-deleted',
+          academicYearId: 'y-2026',
+          isActive: false,
+          startDate: null,
+          endDate: null,
+          deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+          academicYear: { id: 'y-2026', name: '2026/2027' },
+          type: { id: 't-1', name: 'Ganjil', sequence: 1 },
+        },
+        {
+          id: 's-2025-1',
+          academicYearId: 'y-2025',
+          isActive: false,
+          startDate: new Date('2025-07-14T00:00:00.000Z'),
+          endDate: new Date('2025-12-19T00:00:00.000Z'),
+          deletedAt: null,
+          academicYear: { id: 'y-2025', name: '2025/2026' },
+          type: { id: 't-1', name: 'Ganjil', sequence: 1 },
+        },
+        {
+          id: 's-2025-2',
+          academicYearId: 'y-2025',
+          isActive: true,
+          startDate: new Date('2026-01-05T00:00:00.000Z'),
+          endDate: new Date('2026-06-20T00:00:00.000Z'),
+          deletedAt: null,
+          academicYear: { id: 'y-2025', name: '2025/2026' },
+          type: { id: 't-2', name: 'Genap', sequence: 2 },
+        },
+        {
+          id: 's-2024-2',
+          academicYearId: 'y-2024',
+          isActive: false,
+          startDate: null,
+          endDate: null,
+          deletedAt: null,
+          academicYear: { id: 'y-2024', name: '2024/2025' },
+          type: { id: 't-2', name: 'Genap', sequence: 2 },
+        },
+      ],
+      total: 5,
+      page: 1,
+      limit: 200,
+    })
+
+    const result = await controller.list()
+
+    expect(findAll).toHaveBeenCalledWith({ page: 1, limit: 200 })
+    expect(result.data.map((semester) => semester.id)).toEqual([
+      's-2025-2',
+      's-2025-1',
+      's-2024-2',
+      's-2024-1',
+    ])
+    expect(result.data[0]).toEqual({
+      id: 's-2025-2',
+      academicYearId: 'y-2025',
+      academicYearName: '2025/2026',
+      typeId: 't-2',
+      typeName: 'Genap',
+      isActive: true,
+      startDate: '2026-01-05',
+      endDate: '2026-06-20',
+      sequence: 2,
+    })
+  })
 })

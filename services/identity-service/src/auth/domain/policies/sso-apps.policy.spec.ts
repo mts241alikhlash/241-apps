@@ -1,3 +1,4 @@
+import { resolveGrants } from '../../../access-control/role/domain/default-roles.js'
 import {
   canOpenApp,
   isApplicant,
@@ -5,6 +6,7 @@ import {
   parseSsoApps,
   safeRelativePath,
   SSO_APP_KEYS,
+  SSO_APP_LABELS,
 } from './sso-apps.policy.js'
 
 const callbacks =
@@ -15,6 +17,14 @@ describe('parseSsoApps', () => {
     const apps = parseSsoApps(callbacks)
     expect(apps.get('account')).toBe('https://accounts.test/oauth/callback')
     expect(apps.get('hr')).toBe('https://hr.test/oauth/callback')
+  })
+
+  it('accepts finance callback URL and exposes label Keuangan', () => {
+    const apps = parseSsoApps(
+      `${callbacks},finance=https://finance.test/oauth/callback`,
+    )
+    expect(apps.get('finance')).toBe('https://finance.test/oauth/callback')
+    expect(SSO_APP_LABELS.finance).toBe('Keuangan')
   })
 
   it('refuses an unknown app', () => {
@@ -66,6 +76,7 @@ describe('canOpenApp', () => {
         'inventory-assets.read',
         'portal-albums.read',
         'exam-packages.read',
+        'finance-dashboards.read',
       ],
     }
 
@@ -171,6 +182,28 @@ describe('canOpenApp', () => {
       canOpenApp('admission', {
         roles: ['APPLICANT'],
         permissions: ['admissions.read'],
+      }),
+    ).toBe(false)
+  })
+
+  it('opens finance for finance staff without granting access to academic or assessment', () => {
+    expect(SSO_APP_KEYS).toContain('finance')
+    expect(
+      canOpenApp('finance', {
+        roles: ['FINANCE_STAFF'],
+        permissions: ['finance-dashboards.read'],
+      }),
+    ).toBe(true)
+    expect(
+      canOpenApp('academic', {
+        roles: ['FINANCE_STAFF'],
+        permissions: resolveGrants('FINANCE_STAFF'),
+      }),
+    ).toBe(false)
+    expect(
+      canOpenApp('assessment', {
+        roles: ['FINANCE_STAFF'],
+        permissions: resolveGrants('FINANCE_STAFF'),
       }),
     ).toBe(false)
   })
