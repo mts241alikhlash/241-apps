@@ -43,9 +43,12 @@ import type {
   FundItem,
   TrialBalanceReport,
 } from '../../shared/types'
+import type { SemesterPresetOption } from '../composables/useSemesterPresets'
+import SemesterPresetField from './SemesterPresetField.vue'
 
 defineProps<{
   funds: FundItem[]
+  semesterPresets?: SemesterPresetOption[]
   report: TrialBalanceReport | undefined
   isPending: boolean
   isError: boolean
@@ -99,6 +102,13 @@ const dateId = useId()
           v-model="dateRange"
         />
       </FloatingLabelField>
+
+      <SemesterPresetField
+        v-if="semesterPresets?.length"
+        v-model:date-range="dateRange"
+        :presets="semesterPresets"
+        inline
+      />
     </div>
 
     <div

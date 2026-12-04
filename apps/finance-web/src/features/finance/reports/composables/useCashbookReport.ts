@@ -10,10 +10,12 @@ import {
   defaultMonthDateRange,
   reportsService,
 } from '../services/reportsService'
+import { useSemesterPresets } from './useSemesterPresets'
 
 export function useCashbookReport() {
   const { hasPermission } = useAuthSession()
   const canExport = computed(() => hasPermission('finance-reports.export'))
+  const { semesterPresets } = useSemesterPresets()
 
   const page = ref(1)
   const pageSize = ref(10)
@@ -96,6 +98,7 @@ export function useCashbookReport() {
     refetch: reportQuery.refetch,
     cashAccounts: computed(() => cashAccountsQuery.data.value ?? []),
     funds: computed(() => fundsQuery.data.value ?? []),
+    semesterPresets,
     exportMutation,
   }
 }

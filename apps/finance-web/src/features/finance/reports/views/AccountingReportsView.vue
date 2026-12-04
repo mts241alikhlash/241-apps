@@ -29,6 +29,7 @@ const {
   fundFilter,
   accounts,
   funds,
+  semesterPresets,
   generalLedgerQuery,
   trialBalanceQuery,
   activityQuery,
@@ -95,7 +96,7 @@ const printFundLabel = computed(() => {
           :disabled="isActivePending || isActiveError"
           :exporting="exportMutation.isPending.value"
           @print="printReport"
-          @export="() => void exportMutation.mutateAsync()"
+          @export="() => exportMutation.mutate()"
         />
       </div>
 
@@ -109,6 +110,7 @@ const printFundLabel = computed(() => {
           v-model:date-range="dateRange"
           :accounts="accounts"
           :funds="funds"
+          :semester-presets="semesterPresets"
           :report="generalLedgerQuery.data.value"
           :is-pending="generalLedgerQuery.isPending.value"
           :is-error="generalLedgerQuery.isError.value"
@@ -124,6 +126,7 @@ const printFundLabel = computed(() => {
           v-model:fund-id="fundFilter"
           v-model:date-range="dateRange"
           :funds="funds"
+          :semester-presets="semesterPresets"
           :report="trialBalanceQuery.data.value"
           :is-pending="trialBalanceQuery.isPending.value"
           :is-error="trialBalanceQuery.isError.value"
@@ -137,6 +140,7 @@ const printFundLabel = computed(() => {
       >
         <ActivityReportTab
           v-model:date-range="dateRange"
+          :semester-presets="semesterPresets"
           :report="activityQuery.data.value"
           :is-pending="activityQuery.isPending.value"
           :is-error="activityQuery.isError.value"
@@ -150,6 +154,7 @@ const printFundLabel = computed(() => {
       >
         <BalanceSheetTab
           v-model:as-of-date="asOfDate"
+          :semester-presets="semesterPresets"
           :report="balanceSheetQuery.data.value"
           :is-pending="balanceSheetQuery.isPending.value"
           :is-error="balanceSheetQuery.isError.value"
@@ -165,6 +170,7 @@ const printFundLabel = computed(() => {
           v-model:fund-id="fundFilter"
           v-model:date-range="dateRange"
           :funds="funds"
+          :semester-presets="semesterPresets"
           :report="cashFlowQuery.data.value"
           :is-pending="cashFlowQuery.isPending.value"
           :is-error="cashFlowQuery.isError.value"

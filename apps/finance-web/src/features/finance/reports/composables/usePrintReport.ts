@@ -12,6 +12,8 @@ export function usePrintReport() {
     window.addEventListener('afterprint', cleanup)
     if (typeof window.print === 'function') {
       window.print()
+    } else {
+      cleanup()
     }
   }
 

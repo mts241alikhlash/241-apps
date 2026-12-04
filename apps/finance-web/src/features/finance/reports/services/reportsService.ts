@@ -1,5 +1,6 @@
 import { downloadBlobFile, todayIsoDate } from '../../shared/format'
 import type {
+  AcademicYearRefItem,
   ActivityQuery,
   ActivityReport,
   BalanceSheetQuery,
@@ -16,6 +17,7 @@ import type {
   GeneralLedgerReport,
   ReportType,
   SchoolUnitLetterhead,
+  SemesterRefItem,
   TrialBalanceQuery,
   TrialBalanceReport,
 } from '../../shared/types'
@@ -82,6 +84,24 @@ export const reportsService = {
       return result ?? null
     } catch {
       return null
+    }
+  },
+
+  async listAcademicYears(): Promise<AcademicYearRefItem[]> {
+    try {
+      const result = await reportsApi.listAcademicYears()
+      return result ?? []
+    } catch {
+      return []
+    }
+  },
+
+  async listSemesters(): Promise<SemesterRefItem[]> {
+    try {
+      const result = await reportsApi.listSemesters()
+      return result ?? []
+    } catch {
+      return []
     }
   },
 

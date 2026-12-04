@@ -18,6 +18,7 @@ import {
   defaultMonthDateRange,
   reportsService,
 } from '../services/reportsService'
+import { useSemesterPresets } from './useSemesterPresets'
 
 export type AccountingReportTab =
   | 'general-ledger'
@@ -29,6 +30,7 @@ export type AccountingReportTab =
 export function useAccountingReports() {
   const { hasPermission } = useAuthSession()
   const canExport = computed(() => hasPermission('finance-reports.export'))
+  const { semesterPresets } = useSemesterPresets()
 
   const activeTab = ref<AccountingReportTab>('general-ledger')
   const dateRange = ref<DateRangeValue>(defaultMonthDateRange())
@@ -172,6 +174,7 @@ export function useAccountingReports() {
     fundFilter,
     accounts: computed(() => accountsQuery.data.value ?? []),
     funds: computed(() => fundsQuery.data.value ?? []),
+    semesterPresets,
     generalLedgerQuery,
     trialBalanceQuery,
     activityQuery,

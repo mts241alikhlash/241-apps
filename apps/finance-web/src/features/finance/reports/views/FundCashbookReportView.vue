@@ -57,6 +57,7 @@ const {
   isError,
   refetch,
   funds,
+  semesterPresets,
   exportMutation,
 } = useFundCashbookReport()
 
@@ -174,6 +175,7 @@ const fundLabel = computed(() => {
           v-model:fund-id="fundFilter"
           v-model:date-range="dateRange"
           :funds="funds"
+          :semester-presets="semesterPresets"
           inline
         />
       </template>
@@ -184,7 +186,7 @@ const fundLabel = computed(() => {
           :disabled="isPending || isError"
           :exporting="exportMutation.isPending.value"
           @print="printReport"
-          @export="() => void exportMutation.mutateAsync()"
+          @export="() => exportMutation.mutate()"
         />
       </template>
 
@@ -216,7 +218,7 @@ const fundLabel = computed(() => {
             print-test-id="mobile-print-report-button"
             export-test-id="mobile-export-report-button"
             @print="printReport"
-            @export="() => void exportMutation.mutateAsync()"
+            @export="() => exportMutation.mutate()"
           />
         </div>
       </template>
@@ -255,6 +257,8 @@ const fundLabel = computed(() => {
     <Card
       v-if="report"
       gap="none"
+      data-testid="fund-category-breakdown-card"
+      :class="categoryBreakdown.length === 0 ? 'no-print' : undefined"
     >
       <CardHeader standard>
         <CardTitle size="md">Ringkasan per Kategori</CardTitle>
@@ -366,8 +370,8 @@ const fundLabel = computed(() => {
             </TableCell>
           </TableRow>
           <TableRow
-            v-for="entry in entries"
-            :key="`${entry.journalEntryId}-${entry.entryNumber}`"
+            v-for="(entry, index) in entries"
+            :key="`${entry.journalEntryId}-${index}`"
           >
             <TableCell class="px-2 py-1.5 tabular-nums whitespace-nowrap">
               {{ entry.entryNumber }}
@@ -436,6 +440,7 @@ const fundLabel = computed(() => {
         v-model:fund-id="fundFilter"
         v-model:date-range="dateRange"
         :funds="funds"
+        :semester-presets="semesterPresets"
       />
     </FinanceFilterDialog>
   </div>

@@ -14,10 +14,13 @@ import type {
   DateRangeValue,
   FundItem,
 } from '../../shared/types'
+import type { SemesterPresetOption } from '../composables/useSemesterPresets'
+import SemesterPresetField from './SemesterPresetField.vue'
 
 defineProps<{
   cashAccounts: CashAccountItem[]
   funds: FundItem[]
+  semesterPresets?: SemesterPresetOption[]
   inline?: boolean
 }>()
 
@@ -94,4 +97,11 @@ const dateId = useId()
       v-model="dateRange"
     />
   </FloatingLabelField>
+
+  <SemesterPresetField
+    v-if="semesterPresets?.length"
+    v-model:date-range="dateRange"
+    :presets="semesterPresets"
+    :inline="inline"
+  />
 </template>

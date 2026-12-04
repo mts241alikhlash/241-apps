@@ -30,9 +30,12 @@ import {
 } from '@mts241alikhlash/ui/table'
 import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { ActivityReport, DateRangeValue } from '../../shared/types'
+import type { SemesterPresetOption } from '../composables/useSemesterPresets'
 import Isak35SectionRows from './Isak35SectionRows.vue'
+import SemesterPresetField from './SemesterPresetField.vue'
 
 defineProps<{
+  semesterPresets?: SemesterPresetOption[]
   report: ActivityReport | undefined
   isPending: boolean
   isError: boolean
@@ -57,6 +60,13 @@ const dateId = useId()
           v-model="dateRange"
         />
       </FloatingLabelField>
+
+      <SemesterPresetField
+        v-if="semesterPresets?.length"
+        v-model:date-range="dateRange"
+        :presets="semesterPresets"
+        inline
+      />
     </div>
 
     <div

@@ -39,6 +39,7 @@ const {
   refetch,
   cashAccounts,
   funds,
+  semesterPresets,
   exportMutation,
 } = useCashbookReport()
 
@@ -148,6 +149,7 @@ const selectedAccountLabel = computed(() => {
           v-model:date-range="dateRange"
           :cash-accounts="cashAccounts"
           :funds="funds"
+          :semester-presets="semesterPresets"
           inline
         />
       </template>
@@ -158,7 +160,7 @@ const selectedAccountLabel = computed(() => {
           :disabled="isPending || isError"
           :exporting="exportMutation.isPending.value"
           @print="printReport"
-          @export="() => void exportMutation.mutateAsync()"
+          @export="() => exportMutation.mutate()"
         />
       </template>
 
@@ -190,7 +192,7 @@ const selectedAccountLabel = computed(() => {
             print-test-id="mobile-print-report-button"
             export-test-id="mobile-export-report-button"
             @print="printReport"
-            @export="() => void exportMutation.mutateAsync()"
+            @export="() => exportMutation.mutate()"
           />
         </div>
       </template>
@@ -259,8 +261,8 @@ const selectedAccountLabel = computed(() => {
             </TableCell>
           </TableRow>
           <TableRow
-            v-for="entry in entries"
-            :key="`${entry.journalEntryId}-${entry.entryNumber}`"
+            v-for="(entry, index) in entries"
+            :key="`${entry.journalEntryId}-${index}`"
           >
             <TableCell class="px-2 py-1.5 tabular-nums whitespace-nowrap">
               {{ entry.entryNumber }}
@@ -334,6 +336,7 @@ const selectedAccountLabel = computed(() => {
         v-model:date-range="dateRange"
         :cash-accounts="cashAccounts"
         :funds="funds"
+        :semester-presets="semesterPresets"
       />
     </FinanceFilterDialog>
   </div>

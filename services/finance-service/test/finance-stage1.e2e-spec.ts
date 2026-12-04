@@ -51,6 +51,7 @@ import { JwtService } from '@nestjs/jwt'
 import { Test } from '@nestjs/testing'
 import request from 'supertest'
 import { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
+import { ROUTE_OPTIONS } from '@mts241alikhlash/nest-core/config'
 import {
   IIdentityPort,
   type Identity,
@@ -319,7 +320,7 @@ describe('Finance Stage 1 Full HTTP & Accounting Lifecycle (e2e)', () => {
       })
       .compile()
 
-    app = moduleRef.createNestApplication()
+    app = moduleRef.createNestApplication({ ...ROUTE_OPTIONS })
     app.useGlobalPipes(
       new ValidationPipe({
         whitelist: true,
@@ -444,24 +445,59 @@ describe('Finance Stage 1 Full HTTP & Accounting Lifecycle (e2e)', () => {
       .set('Authorization', tokens.FINANCE_STAFF)
       .expect(403)
 
-    await request(server)
-      .get('/finance-reports/cashbook')
-      .set('Authorization', tokens.PRINCIPAL)
-      .expect(200)
+    const principalReportCases = [
+      {
+        type: 'cashbook',
+        query: `fromDate=2026-12-01&toDate=2026-12-31&cashAccountId=${cashAccountId}`,
+      },
+      {
+        type: 'fund-cashbook',
+        query: `fromDate=2026-12-01&toDate=2026-12-31&fundId=${sppFundId}`,
+      },
+      {
+        type: 'general-ledger',
+        query: `fromDate=2026-12-01&toDate=2026-12-31&accountId=${cashCoaId}`,
+      },
+      {
+        type: 'trial-balance',
+        query: 'fromDate=2026-12-01&asOfDate=2026-12-31',
+      },
+      {
+        type: 'activity',
+        query: 'fromDate=2026-12-01&toDate=2026-12-31',
+      },
+      {
+        type: 'balance-sheet',
+        query: 'asOfDate=2026-12-31',
+      },
+      {
+        type: 'cash-flow',
+        query: `fromDate=2026-12-01&toDate=2026-12-31&fundId=${sppFundId}`,
+      },
+    ]
 
-    const principalExport = await request(server)
-      .get('/finance-reports/cashbook/export?format=xlsx')
-      .set('Authorization', tokens.PRINCIPAL)
-      .buffer(true)
-      .parse((res, callback) => {
-        const chunks: Buffer[] = []
-        res.on('data', (chunk: Buffer) => chunks.push(chunk))
-        res.on('end', () => callback(null, Buffer.concat(chunks)))
-      })
-      .expect(200)
-    expect(
-      (principalExport.body as Buffer).subarray(0, 2).toString('utf8'),
-    ).toBe('PK')
+    for (const reportCase of principalReportCases) {
+      await request(server)
+        .get(`/finance-reports/${reportCase.type}?${reportCase.query}`)
+        .set('Authorization', tokens.PRINCIPAL)
+        .expect(200)
+
+      const principalExport = await request(server)
+        .get(
+          `/finance-reports/${reportCase.type}/export?format=xlsx&${reportCase.query}`,
+        )
+        .set('Authorization', tokens.PRINCIPAL)
+        .buffer(true)
+        .parse((res, callback) => {
+          const chunks: Buffer[] = []
+          res.on('data', (chunk: Buffer) => chunks.push(chunk))
+          res.on('end', () => callback(null, Buffer.concat(chunks)))
+        })
+        .expect(200)
+      expect(
+        (principalExport.body as Buffer).subarray(0, 2).toString('utf8'),
+      ).toBe('PK')
+    }
   })
 
   it('auto-allocates 1102 under 1100 for new CashAccount, rejects invalid/duplicate COA, and detects COA parent cycles', async () => {

@@ -87,4 +87,48 @@ describe('reportsApi', () => {
     expect(unwrapSpy).toHaveBeenCalledTimes(1)
     expect(result).toEqual(letterhead)
   })
+
+  it('fetches academic years and semesters from /finance-references endpoints', async () => {
+    const years = [{ id: 'ay-1', name: '2026/2027' }]
+    const semesters = [
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        academicYearName: '2026/2027',
+        sequence: 1,
+        typeId: 'type-1',
+        typeName: 'Ganjil',
+        startDate: '2026-07-13',
+        endDate: '2026-12-19',
+        isActive: true,
+      },
+    ]
+    vi.mocked(financeClient.GET)
+      .mockResolvedValueOnce({
+        data: { data: years },
+        response: new Response(null, { status: 200 }),
+      })
+      .mockResolvedValueOnce({
+        data: { data: semesters },
+        response: new Response(null, { status: 200 }),
+      })
+
+    const api = reportsApi as unknown as {
+      listAcademicYears: () => Promise<typeof years>
+      listSemesters: () => Promise<typeof semesters>
+    }
+    const yearsResult = await api.listAcademicYears()
+    const semestersResult = await api.listSemesters()
+
+    expect(financeClient.GET).toHaveBeenNthCalledWith(
+      1,
+      '/finance-references/academic-years',
+    )
+    expect(financeClient.GET).toHaveBeenNthCalledWith(
+      2,
+      '/finance-references/semesters',
+    )
+    expect(yearsResult).toEqual(years)
+    expect(semestersResult).toEqual(semesters)
+  })
 })

@@ -31,9 +31,12 @@ import {
 } from '@mts241alikhlash/ui/table'
 import { formatAccountingDate, formatRupiah } from '../../shared/format'
 import type { BalanceSheetReport } from '../../shared/types'
+import type { SemesterPresetOption } from '../composables/useSemesterPresets'
 import Isak35SectionRows from './Isak35SectionRows.vue'
+import SemesterPresetField from './SemesterPresetField.vue'
 
 defineProps<{
+  semesterPresets?: SemesterPresetOption[]
   report: BalanceSheetReport | undefined
   isPending: boolean
   isError: boolean
@@ -59,6 +62,13 @@ const asOfId = useId()
           allow-future-dates
         />
       </FloatingLabelField>
+
+      <SemesterPresetField
+        v-if="semesterPresets?.length"
+        v-model:as-of-date="asOfDate"
+        :presets="semesterPresets"
+        inline
+      />
     </div>
 
     <div

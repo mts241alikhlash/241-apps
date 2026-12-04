@@ -116,4 +116,39 @@ describe('ReportPrintHeader & usePrintReport', () => {
     window.print = originalPrint
     removeListenerSpy.mockRestore()
   })
+
+  it('cleans up printing-report body class immediately when window.print is unavailable', async () => {
+    const originalPrint = window.print
+    Object.defineProperty(window, 'print', {
+      value: undefined,
+      configurable: true,
+      writable: true,
+    })
+    const removeListenerSpy = vi.spyOn(window, 'removeEventListener')
+
+    const Harness = defineComponent({
+      setup() {
+        const { printReport } = usePrintReport()
+        return { printReport }
+      },
+      template: '<button type="button" @click="printReport">Print</button>',
+    })
+
+    const wrapper = mount(Harness)
+    await wrapper.get('button').trigger('click')
+
+    expect(document.body.classList.contains('printing-report')).toBe(false)
+    expect(removeListenerSpy).toHaveBeenCalledWith(
+      'afterprint',
+      expect.any(Function),
+    )
+
+    wrapper.unmount()
+    Object.defineProperty(window, 'print', {
+      value: originalPrint,
+      configurable: true,
+      writable: true,
+    })
+    removeListenerSpy.mockRestore()
+  })
 })

@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'vue-sonner'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { reportsApi } from '../api/reportsApi'
@@ -27,6 +28,8 @@ vi.mock('../api/reportsApi', () => ({
     getCashFlow: vi.fn(),
     exportReport: vi.fn(),
     getLetterhead: vi.fn(),
+    listAcademicYears: vi.fn(),
+    listSemesters: vi.fn(),
   },
 }))
 
@@ -175,6 +178,26 @@ describe('AccountingReportsView', () => {
       npsn: '20277777',
       nsm: '121232050001',
     })
+    const refsApi = reportsApi as unknown as {
+      listAcademicYears: ReturnType<typeof vi.fn>
+      listSemesters: ReturnType<typeof vi.fn>
+    }
+    refsApi.listAcademicYears.mockResolvedValue([
+      { id: 'ay-1', name: '2026/2027' },
+    ])
+    refsApi.listSemesters.mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        academicYearName: '2026/2027',
+        sequence: 1,
+        typeId: 'type-1',
+        typeName: 'Ganjil',
+        startDate: '2026-07-13',
+        endDate: '2026-12-19',
+        isActive: true,
+      },
+    ])
     vi.mocked(reportsApi.getGeneralLedger).mockResolvedValue({
       fromDate: '2026-12-01',
       toDate: '2026-12-31',
@@ -449,5 +472,46 @@ describe('AccountingReportsView', () => {
 
     wrapper.unmount()
     window.print = originalPrint
+  })
+
+  it('applies semester preset to dateRange and asOfDate, and handles failed export via toast without unhandled rejection', async () => {
+    const unhandled = vi.fn()
+    window.addEventListener('unhandledrejection', unhandled)
+    vi.mocked(reportsApi.exportReport).mockRejectedValue(
+      new Error('Export failed'),
+    )
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper
+      .get('[data-testid="semester-preset-field"] select')
+      .setValue('sem-1')
+    await flushPromises()
+    expect(reportsApi.getGeneralLedger).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        fromDate: '2026-07-13',
+        toDate: '2026-12-19',
+      }),
+    )
+
+    const tabs = wrapper.findAll('[role="tab"]')
+    await tabs[3].trigger('click')
+    await flushPromises()
+    await wrapper
+      .get('[data-testid="semester-preset-field"] select')
+      .setValue('sem-1')
+    await flushPromises()
+    expect(reportsApi.getBalanceSheet).toHaveBeenLastCalledWith({
+      asOfDate: '2026-12-19',
+    })
+
+    await wrapper.get('[data-testid="export-report-button"]').trigger('click')
+    await flushPromises()
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(unhandled).not.toHaveBeenCalled()
+
+    window.removeEventListener('unhandledrejection', unhandled)
+    wrapper.unmount()
   })
 })

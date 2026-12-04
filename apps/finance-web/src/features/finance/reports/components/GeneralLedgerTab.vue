@@ -48,10 +48,13 @@ import type {
   FundItem,
   GeneralLedgerReport,
 } from '../../shared/types'
+import type { SemesterPresetOption } from '../composables/useSemesterPresets'
+import SemesterPresetField from './SemesterPresetField.vue'
 
 const props = defineProps<{
   accounts: AccountItem[]
   funds: FundItem[]
+  semesterPresets?: SemesterPresetOption[]
   report: GeneralLedgerReport | undefined
   isPending: boolean
   isError: boolean
@@ -132,6 +135,13 @@ const accountOptions = computed(() =>
           v-model="dateRange"
         />
       </FloatingLabelField>
+
+      <SemesterPresetField
+        v-if="semesterPresets?.length"
+        v-model:date-range="dateRange"
+        :presets="semesterPresets"
+        inline
+      />
     </div>
 
     <div

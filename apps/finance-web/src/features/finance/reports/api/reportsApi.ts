@@ -71,4 +71,10 @@ export const reportsApi = {
     ),
 
   getLetterhead: () => unwrap(identityClient.GET('/school-units/letterhead')),
+
+  listAcademicYears: () =>
+    unwrap(financeClient.GET('/finance-references/academic-years')),
+
+  listSemesters: () =>
+    unwrap(financeClient.GET('/finance-references/semesters')),
 }

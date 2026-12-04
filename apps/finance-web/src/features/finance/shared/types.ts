@@ -153,6 +153,9 @@ export type ExportReportQuery = NonNullable<
 >
 export type SchoolUnitLetterhead =
   IdentityComponents['schemas']['SchoolUnitLetterheadResponseDto']
+export type AcademicYearRefItem =
+  components['schemas']['AcademicYearRefResponseDto']
+export type SemesterRefItem = components['schemas']['SemesterRefResponseDto']
 
 export interface DateRangeValue {
   start: string

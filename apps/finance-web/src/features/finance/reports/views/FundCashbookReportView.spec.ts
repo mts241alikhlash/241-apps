@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'vue-sonner'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { reportsApi } from '../api/reportsApi'
 import FundCashbookReportView from './FundCashbookReportView.vue'
@@ -22,6 +23,8 @@ vi.mock('../api/reportsApi', () => ({
     getFundCashbook: vi.fn(),
     exportReport: vi.fn(),
     getLetterhead: vi.fn(),
+    listAcademicYears: vi.fn(),
+    listSemesters: vi.fn(),
   },
 }))
 
@@ -113,6 +116,26 @@ describe('FundCashbookReportView', () => {
       npsn: '20277777',
       nsm: '121232050001',
     })
+    const refsApi = reportsApi as unknown as {
+      listAcademicYears: ReturnType<typeof vi.fn>
+      listSemesters: ReturnType<typeof vi.fn>
+    }
+    refsApi.listAcademicYears.mockResolvedValue([
+      { id: 'ay-1', name: '2026/2027' },
+    ])
+    refsApi.listSemesters.mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        academicYearName: '2026/2027',
+        sequence: 1,
+        typeId: 'type-1',
+        typeName: 'Ganjil',
+        startDate: '2026-07-13',
+        endDate: '2026-12-19',
+        isActive: true,
+      },
+    ])
     vi.mocked(reportsApi.getFundCashbook).mockResolvedValue({
       fromDate: '2026-12-01',
       toDate: '2026-12-31',
@@ -149,29 +172,77 @@ describe('FundCashbookReportView', () => {
           net: -600000,
         },
       ],
-      entries: Array.from({ length: 12 }, (_, idx) => ({
-        journalEntryId: `je-${idx + 1}`,
-        entryNumber: `KM-202612-${String(idx + 1).padStart(4, '0')}`,
-        entryDate: '2026-12-02',
-        sourceType: 'CASH_INFLOW' as const,
-        status: 'POSTED' as const,
-        description: `Mutasi Pos ke-${idx + 1}`,
-        cashAccountId: 'ca-1',
-        cashAccountCode: 'KAS_TUNAI',
-        cashAccountName: 'Kas Tunai Bendahara',
-        fundId: 'fund-spp',
-        fundCode: 'SPP',
-        fundName: 'SPP & Operasional',
-        categoryId: 'cat-1',
-        categoryCode: 'UANG_SPP',
-        categoryName: 'Uang SPP',
-        categoryDirection: 'INFLOW' as const,
-        categoryScope: 'GENERAL' as const,
-        debit: 500000,
-        credit: 0,
-        runningBalance: 2500000,
-        memo: null,
-      })),
+      entries: [
+        ...Array.from({ length: 10 }, (_, idx) => ({
+          journalEntryId: `je-${idx + 1}`,
+          entryNumber: `KM-202612-${String(idx + 1).padStart(4, '0')}`,
+          entryDate: '2026-12-02',
+          sourceType: 'CASH_INFLOW' as const,
+          status: 'POSTED' as const,
+          description: `Mutasi Pos ke-${idx + 1}`,
+          cashAccountId: 'ca-1',
+          cashAccountCode: 'KAS_TUNAI',
+          cashAccountName: 'Kas Tunai Bendahara',
+          fundId: 'fund-spp',
+          fundCode: 'SPP',
+          fundName: 'SPP & Operasional',
+          categoryId: 'cat-1',
+          categoryCode: 'UANG_SPP',
+          categoryName: 'Uang SPP',
+          categoryDirection: 'INFLOW' as const,
+          categoryScope: 'GENERAL' as const,
+          debit: 500000,
+          credit: 0,
+          runningBalance: 2500000,
+          memo: null,
+        })),
+        {
+          journalEntryId: 'je-ft-1',
+          entryNumber: 'MT-202612-0002',
+          entryDate: '2026-12-03',
+          sourceType: 'FUND_TRANSFER' as const,
+          status: 'POSTED' as const,
+          description: 'Transfer antar pos keluar',
+          cashAccountId: 'ca-1',
+          cashAccountCode: 'KAS_TUNAI',
+          cashAccountName: 'Kas Tunai Bendahara',
+          fundId: 'fund-spp',
+          fundCode: 'SPP',
+          fundName: 'SPP & Operasional',
+          categoryId: null,
+          categoryCode: null,
+          categoryName: null,
+          categoryDirection: null,
+          categoryScope: null,
+          debit: 0,
+          credit: 100000,
+          runningBalance: 2400000,
+          memo: null,
+        },
+        {
+          journalEntryId: 'je-ft-1',
+          entryNumber: 'MT-202612-0002',
+          entryDate: '2026-12-03',
+          sourceType: 'FUND_TRANSFER' as const,
+          status: 'POSTED' as const,
+          description: 'Transfer antar pos masuk',
+          cashAccountId: 'ca-2',
+          cashAccountCode: 'BANK_BSI',
+          cashAccountName: 'Bank BSI Operasional',
+          fundId: 'fund-spp',
+          fundCode: 'SPP',
+          fundName: 'SPP & Operasional',
+          categoryId: null,
+          categoryCode: null,
+          categoryName: null,
+          categoryDirection: null,
+          categoryScope: null,
+          debit: 100000,
+          credit: 0,
+          runningBalance: 2500000,
+          memo: null,
+        },
+      ],
     })
   })
 
@@ -230,5 +301,79 @@ describe('FundCashbookReportView', () => {
 
     wrapper.unmount()
     window.print = originalPrint
+  })
+
+  it('adds no-print on empty categoryBreakdown card, applies semester preset, avoids duplicate key warnings, and handles failed export via toast', async () => {
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined)
+    const unhandled = vi.fn()
+    window.addEventListener('unhandledrejection', unhandled)
+    vi.mocked(reportsApi.exportReport).mockRejectedValue(
+      new Error('Export failed'),
+    )
+    vi.mocked(reportsApi.getFundCashbook).mockResolvedValue({
+      fromDate: '2026-12-01',
+      toDate: '2026-12-31',
+      fund: null,
+      openingBalance: 0,
+      totalDebit: 0,
+      totalCredit: 0,
+      endingBalance: 0,
+      categoryBreakdown: [],
+      entries: Array.from({ length: 2 }, () => ({
+        journalEntryId: 'je-ft-empty',
+        entryNumber: 'MT-202612-0003',
+        entryDate: '2026-12-04',
+        sourceType: 'FUND_TRANSFER' as const,
+        status: 'POSTED' as const,
+        description: 'Mutasi pos tanpa kategori',
+        cashAccountId: 'ca-1',
+        cashAccountCode: 'KAS_TUNAI',
+        cashAccountName: 'Kas Tunai Bendahara',
+        fundId: 'fund-spp',
+        fundCode: 'SPP',
+        fundName: 'SPP & Operasional',
+        categoryId: null,
+        categoryCode: null,
+        categoryName: null,
+        categoryDirection: null,
+        categoryScope: null,
+        debit: 100000,
+        credit: 0,
+        runningBalance: 100000,
+        memo: null,
+      })),
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(warnSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('Duplicate keys detected'),
+    )
+    expect(
+      wrapper.get('[data-testid="fund-category-breakdown-card"]').classes(),
+    ).toContain('no-print')
+
+    await wrapper
+      .get('[data-testid="semester-preset-field"] select')
+      .setValue('sem-1')
+    await flushPromises()
+    expect(reportsApi.getFundCashbook).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        fromDate: '2026-07-13',
+        toDate: '2026-12-19',
+      }),
+    )
+
+    await wrapper.get('[data-testid="export-report-button"]').trigger('click')
+    await flushPromises()
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(unhandled).not.toHaveBeenCalled()
+
+    window.removeEventListener('unhandledrejection', unhandled)
+    warnSpy.mockRestore()
+    wrapper.unmount()
   })
 })

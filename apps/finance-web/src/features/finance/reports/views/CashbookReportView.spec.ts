@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'vue-sonner'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { reportsApi } from '../api/reportsApi'
@@ -23,6 +24,8 @@ vi.mock('../api/reportsApi', () => ({
     getCashbook: vi.fn(),
     exportReport: vi.fn(),
     getLetterhead: vi.fn(),
+    listAcademicYears: vi.fn(),
+    listSemesters: vi.fn(),
   },
 }))
 
@@ -81,29 +84,77 @@ const stubs = {
   DateRangePicker: dateRangeStub,
 }
 
-const sampleEntries = Array.from({ length: 12 }, (_, idx) => ({
-  journalEntryId: `je-${idx + 1}`,
-  entryNumber: `KM-202612-${String(idx + 1).padStart(4, '0')}`,
-  entryDate: `2026-12-${String(idx + 1).padStart(2, '0')}`,
-  sourceType: 'CASH_INFLOW' as const,
-  status: 'POSTED' as const,
-  description: `Penerimaan ke-${idx + 1}`,
-  cashAccountId: 'ca-1',
-  cashAccountCode: 'KAS_TUNAI',
-  cashAccountName: 'Kas Tunai Bendahara',
-  fundId: 'fund-spp',
-  fundCode: 'SPP',
-  fundName: 'SPP & Operasional',
-  categoryId: 'cat-1',
-  categoryCode: 'UANG_SPP',
-  categoryName: 'Uang SPP',
-  categoryDirection: 'INFLOW' as const,
-  categoryScope: 'GENERAL' as const,
-  debit: 100000,
-  credit: 0,
-  runningBalance: 1000000 + (idx + 1) * 100000,
-  memo: null,
-}))
+const sampleEntries = [
+  ...Array.from({ length: 10 }, (_, idx) => ({
+    journalEntryId: `je-${idx + 1}`,
+    entryNumber: `KM-202612-${String(idx + 1).padStart(4, '0')}`,
+    entryDate: `2026-12-${String(idx + 1).padStart(2, '0')}`,
+    sourceType: 'CASH_INFLOW' as const,
+    status: 'POSTED' as const,
+    description: `Penerimaan ke-${idx + 1}`,
+    cashAccountId: 'ca-1',
+    cashAccountCode: 'KAS_TUNAI',
+    cashAccountName: 'Kas Tunai Bendahara',
+    fundId: 'fund-spp',
+    fundCode: 'SPP',
+    fundName: 'SPP & Operasional',
+    categoryId: 'cat-1',
+    categoryCode: 'UANG_SPP',
+    categoryName: 'Uang SPP',
+    categoryDirection: 'INFLOW' as const,
+    categoryScope: 'GENERAL' as const,
+    debit: 100000,
+    credit: 0,
+    runningBalance: 1000000 + (idx + 1) * 100000,
+    memo: null,
+  })),
+  {
+    journalEntryId: 'je-transfer-1',
+    entryNumber: 'MT-202612-0001',
+    entryDate: '2026-12-11',
+    sourceType: 'CASH_TRANSFER' as const,
+    status: 'POSTED' as const,
+    description: 'Mutasi keluar kas tunai',
+    cashAccountId: 'ca-1',
+    cashAccountCode: 'KAS_TUNAI',
+    cashAccountName: 'Kas Tunai Bendahara',
+    fundId: null,
+    fundCode: null,
+    fundName: null,
+    categoryId: null,
+    categoryCode: null,
+    categoryName: null,
+    categoryDirection: null,
+    categoryScope: null,
+    debit: 0,
+    credit: 250000,
+    runningBalance: 1750000,
+    memo: null,
+  },
+  {
+    journalEntryId: 'je-transfer-1',
+    entryNumber: 'MT-202612-0001',
+    entryDate: '2026-12-11',
+    sourceType: 'CASH_TRANSFER' as const,
+    status: 'POSTED' as const,
+    description: 'Mutasi masuk bank',
+    cashAccountId: 'ca-2',
+    cashAccountCode: 'BANK_BSI',
+    cashAccountName: 'Bank BSI Operasional',
+    fundId: null,
+    fundCode: null,
+    fundName: null,
+    categoryId: null,
+    categoryCode: null,
+    categoryName: null,
+    categoryDirection: null,
+    categoryScope: null,
+    debit: 250000,
+    credit: 0,
+    runningBalance: 2000000,
+    memo: null,
+  },
+]
 
 function mountView() {
   const queryClient = new QueryClient({
@@ -161,6 +212,26 @@ describe('CashbookReportView', () => {
       npsn: '20277777',
       nsm: '121232050001',
     })
+    const refsApi = reportsApi as unknown as {
+      listAcademicYears: ReturnType<typeof vi.fn>
+      listSemesters: ReturnType<typeof vi.fn>
+    }
+    refsApi.listAcademicYears.mockResolvedValue([
+      { id: 'ay-1', name: '2026/2027' },
+    ])
+    refsApi.listSemesters.mockResolvedValue([
+      {
+        id: 'sem-1',
+        academicYearId: 'ay-1',
+        academicYearName: '2026/2027',
+        sequence: 1,
+        typeId: 'type-1',
+        typeName: 'Ganjil',
+        startDate: '2026-07-13',
+        endDate: '2026-12-19',
+        isActive: true,
+      },
+    ])
     vi.mocked(reportsApi.getCashbook).mockResolvedValue({
       fromDate: '2026-12-01',
       toDate: '2026-12-31',
@@ -249,5 +320,52 @@ describe('CashbookReportView', () => {
     ).toBe(false)
     readOnlyWrapper.unmount()
     window.print = originalPrint
+  })
+
+  it('renders multi-leg entries without duplicate key warnings, applies semester preset, and handles failed export via toast without unhandled rejection', async () => {
+    const warnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined)
+    const unhandled = vi.fn()
+    window.addEventListener('unhandledrejection', unhandled)
+    vi.mocked(reportsApi.exportReport).mockRejectedValue(
+      new Error('Export failed'),
+    )
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(warnSpy).not.toHaveBeenCalledWith(
+      expect.stringContaining('Duplicate keys detected'),
+    )
+
+    await wrapper
+      .get('button[aria-label="Halaman berikutnya"]')
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('2 / 2')
+
+    const presetSelect = wrapper.get(
+      '[data-testid="semester-preset-field"] select',
+    )
+    await presetSelect.setValue('sem-1')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('1 / 2')
+    expect(reportsApi.getCashbook).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        fromDate: '2026-07-13',
+        toDate: '2026-12-19',
+      }),
+    )
+
+    await wrapper.get('[data-testid="export-report-button"]').trigger('click')
+    await flushPromises()
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(unhandled).not.toHaveBeenCalled()
+
+    window.removeEventListener('unhandledrejection', unhandled)
+    warnSpy.mockRestore()
+    wrapper.unmount()
   })
 })
