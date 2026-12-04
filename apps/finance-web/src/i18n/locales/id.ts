@@ -2,14 +2,20 @@ export default {
   menu: {
     section: {
       overview: 'Ringkasan',
+      personal: 'Portal Santri',
       cash: 'Kas & Bank',
+      billing: 'Tagihan & Tabungan',
       accounting: 'Akuntansi & Laporan',
       settings: 'Pengaturan',
     },
     dashboard: 'Dasbor Keuangan',
+    myFinance: 'Keuangan Saya',
     transactions: 'Kas Harian',
     transfers: 'Pindah Kas & Pos',
     approvals: 'Persetujuan Keluar',
+    bills: 'Tagihan & Tunggakan',
+    payments: 'Pembayaran Loket',
+    savings: 'Tabungan Santri',
     cashbook: 'Buku Kas Umum',
     fundCashbook: 'Buku Kas per Pos',
     journals: 'Jurnal & Penyesuaian',
@@ -17,5 +23,6 @@ export default {
     funds: 'Pos & Kategori',
     accounts: 'Bagan Akun & Kas',
     periods: 'Periode & Saldo Awal',
+    feeConfigs: 'Paket & Tarif',
   },
 }

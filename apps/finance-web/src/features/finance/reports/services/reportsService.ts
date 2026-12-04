@@ -31,6 +31,8 @@ const EXPORT_PREFIX: Record<ReportType, string> = {
   activity: 'laporan-aktivitas-isak35',
   'balance-sheet': 'neraca-isak35',
   'cash-flow': 'laporan-arus-kas',
+  arrears: 'laporan-tunggakan',
+  'savings-recap': 'rekap-tabungan',
 }
 
 export function defaultMonthDateRange(): DateRangeValue {

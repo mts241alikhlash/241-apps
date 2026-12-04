@@ -14,16 +14,21 @@ export const SERVICE_PREFIXES = {
 
   finance: [
     '/finance-accounts',
+    '/finance-bills',
     '/finance-cash-accounts',
     '/finance-cash-transfers',
     '/finance-dashboard',
+    '/finance-fee-configs',
     '/finance-fund-transfers',
     '/finance-funds',
     '/finance-journals',
+    '/finance-payments',
     '/finance-periods',
     '/finance-references',
     '/finance-reports',
+    '/finance-savings',
     '/finance-transactions',
+    '/me/finance',
   ],
 } as const satisfies Record<string, readonly string[]>
 

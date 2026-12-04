@@ -7,7 +7,9 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { billsRoutes } from '@/features/finance/bills/routes'
 import { dashboardRoutes } from '@/features/finance/dashboard/routes'
+import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
 import { reportsRoutes } from '@/features/finance/reports/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
@@ -19,21 +21,48 @@ export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('finance-transactions.approve')) return '/approvals'
   if (permissions.includes('finance-transactions.create'))
     return '/transactions'
+  if (
+    permissions.includes('finance-bills.create') ||
+    permissions.includes('finance-bills.adjust') ||
+    permissions.includes('finance-bills.void')
+  ) {
+    return '/bills'
+  }
+  if (
+    permissions.includes('finance-payments.create') ||
+    permissions.includes('finance-payments.void')
+  ) {
+    return '/payments'
+  }
+  if (
+    permissions.includes('finance-savings.transact') ||
+    permissions.includes('finance-savings.void')
+  ) {
+    return '/savings'
+  }
   if (permissions.includes('finance-reports.read')) return '/reports/cashbook'
   if (permissions.includes('finance-journals.manage')) return '/journals'
   if (permissions.includes('finance-funds.manage')) return '/settings/funds'
   if (permissions.includes('finance-accounts.manage'))
     return '/settings/accounts'
+  if (permissions.includes('finance-fee-configs.manage')) return '/fee-configs'
   if (
     permissions.includes('finance-periods.close') ||
     permissions.includes('finance-periods.reopen')
   ) {
     return '/settings/periods'
   }
+  if (
+    permissions.includes('finance-bills.read-own') ||
+    permissions.includes('finance-savings.read-own')
+  ) {
+    return '/my-finance'
+  }
   return '/profile'
 }
 
 export const appLayout = () => import('@/layouts/AppLayout.vue')
+const stage2Placeholder = () => import('@/layouts/Stage2PlaceholderView.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -43,9 +72,62 @@ export const routes: RouteRecordRaw[] = [
       ...dashboardRoutes,
       ...transactionsRoutes,
       ...transfersRoutes,
+      ...billsRoutes,
+      {
+        path: 'payments',
+        name: 'finance-payments',
+        component: stage2Placeholder,
+        meta: {
+          requiresAuth: true,
+          requiredAnyPermission: [
+            'finance-payments.create',
+            'finance-payments.void',
+          ],
+          title: 'Pembayaran Loket',
+          breadcrumbs: [
+            { title: 'Tagihan & Tabungan', href: '#' },
+            { title: 'Pembayaran Loket' },
+          ],
+        },
+      },
+      {
+        path: 'savings',
+        name: 'finance-savings',
+        component: stage2Placeholder,
+        meta: {
+          requiresAuth: true,
+          requiredAnyPermission: [
+            'finance-savings.transact',
+            'finance-savings.void',
+          ],
+          title: 'Tabungan Santri',
+          breadcrumbs: [
+            { title: 'Tagihan & Tabungan', href: '#' },
+            { title: 'Tabungan Santri' },
+          ],
+        },
+      },
+      {
+        path: 'my-finance',
+        name: 'finance-my-finance',
+        component: stage2Placeholder,
+        meta: {
+          requiresAuth: true,
+          requiredAnyPermission: [
+            'finance-bills.read-own',
+            'finance-savings.read-own',
+          ],
+          title: 'Keuangan Saya',
+          breadcrumbs: [
+            { title: 'Portal Santri', href: '#' },
+            { title: 'Keuangan Saya' },
+          ],
+        },
+      },
       ...journalsRoutes,
       ...reportsRoutes,
       ...settingsRoutes,
+      ...feeConfigsRoutes,
       ...profileRoutes,
     ],
   },

@@ -23,6 +23,9 @@ const sampleDashboard = {
   totalCashBalance: 4100000,
   totalFundCashBalance: 4100000,
   pendingApprovalCount: 3,
+  totalReceivables: 0,
+  overdueReceivables: 0,
+  totalSavingsLiability: 0,
   cashAccounts: [
     {
       id: 'ca-1',

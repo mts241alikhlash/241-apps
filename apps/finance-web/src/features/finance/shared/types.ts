@@ -156,6 +156,64 @@ export type SchoolUnitLetterhead =
 export type AcademicYearRefItem =
   components['schemas']['AcademicYearRefResponseDto']
 export type SemesterRefItem = components['schemas']['SemesterRefResponseDto']
+export type GradeRefItem = components['schemas']['GradeRefResponseDto']
+export type ClassroomRefItem = components['schemas']['ClassroomRefResponseDto']
+export type ListClassroomsQuery = NonNullable<
+  operations['FinanceReferencesController_listClassrooms']['parameters']['query']
+>
+export type StudentRefItem = components['schemas']['StudentRefResponseDto']
+export type SearchStudentsQuery = NonNullable<
+  operations['FinanceReferencesController_listStudents']['parameters']['query']
+>
+export type ApplicantRefItem = components['schemas']['ApplicantRefResponseDto']
+export type SearchApplicantsQuery = NonNullable<
+  operations['FinanceReferencesController_listApplicants']['parameters']['query']
+>
+
+export type FeeTypeItem = components['schemas']['FeeTypeResponseDto']
+export type CreateFeeTypePayload =
+  components['schemas']['CreateFeeTypeRequestDto']
+export type UpdateFeeTypePayload =
+  components['schemas']['UpdateFeeTypeRequestDto']
+export type ListFeeTypesQuery = NonNullable<
+  operations['FeeTypeController_list']['parameters']['query']
+>
+
+export type FeePackageLineItem =
+  components['schemas']['FeePackageItemResponseDto']
+export type FeePackageItem = components['schemas']['FeePackageResponseDto']
+export type FeePackageLinePayload =
+  components['schemas']['FeePackageItemInputDto']
+export type CreateFeePackagePayload =
+  components['schemas']['CreateFeePackageRequestDto']
+export type UpdateFeePackagePayload =
+  components['schemas']['UpdateFeePackageRequestDto']
+export type ListFeePackagesQuery = NonNullable<
+  operations['FeePackageController_list']['parameters']['query']
+>
+
+export type StudentFeeConcessionItem =
+  components['schemas']['StudentFeeConcessionResponseDto']
+export type CreateConcessionPayload =
+  components['schemas']['CreateStudentFeeConcessionRequestDto']
+export type UpdateConcessionPayload =
+  components['schemas']['UpdateStudentFeeConcessionRequestDto']
+export type ListConcessionsQuery = NonNullable<
+  operations['StudentFeeConcessionController_list']['parameters']['query']
+>
+
+export type BillLineItem = components['schemas']['BillItemResponseDto']
+export type BillAdjustmentItem =
+  components['schemas']['BillAdjustmentResponseDto']
+export type StudentBillItem = components['schemas']['StudentBillResponseDto']
+export type ListBillsQuery = NonNullable<
+  operations['BillController_list']['parameters']['query']
+>
+export type IssueBillPayload = components['schemas']['IssueBillRequestDto']
+export type BulkSppPayload = components['schemas']['BulkSppRequestDto']
+export type BulkSppResult = components['schemas']['BulkSppResponseDto']
+export type AdjustBillPayload = components['schemas']['AdjustBillRequestDto']
+export type VoidBillPayload = components['schemas']['VoidBillRequestDto']
 
 export interface DateRangeValue {
   start: string

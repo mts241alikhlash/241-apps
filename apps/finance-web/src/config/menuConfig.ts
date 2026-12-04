@@ -1,5 +1,6 @@
 import {
   ArrowLeftRight,
+  Banknote,
   BookOpen,
   CalendarClock,
   ClipboardCheck,
@@ -7,9 +8,13 @@ import {
   Landmark,
   LayoutDashboard,
   NotebookPen,
+  PiggyBank,
+  Receipt,
   Scale,
+  SlidersHorizontal,
   Tags,
   Wallet,
+  WalletCards,
 } from '@lucide/vue'
 
 export type {
@@ -30,6 +35,22 @@ export const menuSections: MenuSection[] = [
         url: '/',
         icon: LayoutDashboard,
         requiredPermission: 'finance-dashboards.read',
+      },
+    ],
+  },
+  {
+    key: 'personal',
+    label: 'menu.section.personal',
+    items: [
+      {
+        key: 'my-finance',
+        title: 'menu.myFinance',
+        url: '/my-finance',
+        icon: WalletCards,
+        requiredAnyPermission: [
+          'finance-bills.read-own',
+          'finance-savings.read-own',
+        ],
       },
     ],
   },
@@ -64,6 +85,43 @@ export const menuSections: MenuSection[] = [
         url: '/approvals',
         icon: ClipboardCheck,
         requiredPermission: 'finance-transactions.approve',
+      },
+    ],
+  },
+  {
+    key: 'billing',
+    label: 'menu.section.billing',
+    items: [
+      {
+        key: 'bills',
+        title: 'menu.bills',
+        url: '/bills',
+        icon: Receipt,
+        requiredAnyPermission: [
+          'finance-bills.create',
+          'finance-bills.adjust',
+          'finance-bills.void',
+        ],
+      },
+      {
+        key: 'payments',
+        title: 'menu.payments',
+        url: '/payments',
+        icon: Banknote,
+        requiredAnyPermission: [
+          'finance-payments.create',
+          'finance-payments.void',
+        ],
+      },
+      {
+        key: 'savings',
+        title: 'menu.savings',
+        url: '/savings',
+        icon: PiggyBank,
+        requiredAnyPermission: [
+          'finance-savings.transact',
+          'finance-savings.void',
+        ],
       },
     ],
   },
@@ -129,6 +187,13 @@ export const menuSections: MenuSection[] = [
           'finance-periods.reopen',
           'finance-journals.manage',
         ],
+      },
+      {
+        key: 'fee-configs',
+        title: 'menu.feeConfigs',
+        url: '/fee-configs',
+        icon: SlidersHorizontal,
+        requiredPermission: 'finance-fee-configs.manage',
       },
     ],
   },

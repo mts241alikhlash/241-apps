@@ -1,10 +1,14 @@
 import type {
   AccountItem,
+  BillAdjustmentItem,
   CashAccountItem,
   CashTransactionItem,
   CashTransferItem,
+  FeeTypeItem,
   FundItem,
   JournalEntryItem,
+  StudentBillItem,
+  StudentFeeConcessionItem,
   TransactionCategoryItem,
 } from './types'
 
@@ -129,6 +133,68 @@ export const JOURNAL_SOURCE_TYPE_LABELS: Record<
   REVERSAL: 'Jurnal Pembalik',
 }
 
+export const BILLING_CYCLE_LABELS: Record<FeeTypeItem['billingCycle'], string> =
+  {
+    MONTHLY: 'Bulanan',
+    SEMESTER: 'Semester',
+    ONE_TIME: 'Sekali Bayar',
+  }
+
+export const DISCOUNT_TYPE_LABELS: Record<
+  StudentFeeConcessionItem['discountType'],
+  string
+> = {
+  PERCENTAGE: 'Persentase (%)',
+  FIXED_AMOUNT: 'Nominal Tetap (Rp)',
+}
+
+export const PAYER_KIND_LABELS: Record<StudentBillItem['payerKind'], string> = {
+  STUDENT: 'Santri Aktif',
+  APPLICANT: 'Pendaftar PSB',
+}
+
+const payerKindKeys = Object.keys(
+  PAYER_KIND_LABELS,
+) as StudentBillItem['payerKind'][]
+
+export const PAYER_KIND_VALUES = payerKindKeys as [
+  StudentBillItem['payerKind'],
+  ...StudentBillItem['payerKind'][],
+]
+
+export const PAYER_KINDS = Object.fromEntries(
+  payerKindKeys.map((key) => [key, key]),
+) as Record<StudentBillItem['payerKind'], StudentBillItem['payerKind']>
+
+export const BILL_STATUS_LABELS: Record<StudentBillItem['status'], string> = {
+  OPEN: 'Belum Lunas',
+  PARTIAL: 'Dicicil',
+  PAID: 'Lunas',
+  WAIVED: 'Dibebaskan',
+  WRITTEN_OFF: 'Dihapusbukukan',
+  VOIDED: 'Dibatalkan',
+}
+
+export const BILL_STATUS_VARIANTS: Record<
+  StudentBillItem['status'],
+  'info' | 'warning' | 'success' | 'secondary' | 'destructive' | 'outline'
+> = {
+  OPEN: 'info',
+  PARTIAL: 'warning',
+  PAID: 'success',
+  WAIVED: 'secondary',
+  WRITTEN_OFF: 'destructive',
+  VOIDED: 'outline',
+}
+
+export const BILL_ADJUSTMENT_KIND_LABELS: Record<
+  BillAdjustmentItem['kind'],
+  string
+> = {
+  WAIVER: 'Potongan / Keringanan',
+  WRITEOFF: 'Hapus Buku Piutang',
+}
+
 export const SUBLEDGER_REVERSAL_BLOCKED_SOURCES = new Set<
   JournalEntryItem['sourceType']
 >(['CASH_INFLOW', 'CASH_OUTFLOW', 'CASH_TRANSFER', 'FUND_TRANSFER'])
@@ -156,4 +222,9 @@ export const FINANCE_ERROR_MESSAGES: Record<string, string> = {
     'Nominal transaksi melebihi anggaran yang ditetapkan. Konfirmasi diperlukan untuk melanjutkan.',
   DUPLICATE_SOURCE_REF:
     'Referensi sumber jurnal tersebut sudah pernah dicatat.',
+  INVALID_FEE_CONFIGURATION:
+    'Konfigurasi tarif, akun COA, atau aturan keringanan tidak valid.',
+  BILL_ALREADY_VOIDED: 'Tagihan sudah berstatus dibatalkan.',
+  BILL_HAS_PAYMENTS:
+    'Tagihan yang sudah memiliki pembayaran tidak dapat dibatalkan.',
 }

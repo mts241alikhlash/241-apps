@@ -31,6 +31,13 @@ const FINANCE_STAFF_PERMISSIONS = [
   'finance-journals.read',
   'finance-reports.read',
   'finance-reports.export',
+  'finance-fee-configs.read',
+  'finance-bills.read',
+  'finance-bills.create',
+  'finance-payments.read',
+  'finance-payments.create',
+  'finance-savings.read',
+  'finance-savings.transact',
 ]
 
 const TREASURER_PERMISSIONS = [
@@ -43,6 +50,11 @@ const TREASURER_PERMISSIONS = [
   'finance-transactions.void',
   'finance-fund-transfers.manage',
   'finance-journals.manage',
+  'finance-fee-configs.manage',
+  'finance-bills.adjust',
+  'finance-bills.void',
+  'finance-payments.void',
+  'finance-savings.void',
 ]
 
 const PRINCIPAL_PERMISSIONS = [
@@ -55,18 +67,28 @@ const PRINCIPAL_PERMISSIONS = [
   'finance-journals.read',
   'finance-reports.read',
   'finance-reports.export',
+  'finance-fee-configs.read',
+  'finance-bills.read',
+  'finance-payments.read',
+  'finance-savings.read',
 ]
 
-const STUDENT_PERMISSIONS = ['finance-bills.read-own']
+const STUDENT_PERMISSIONS = [
+  'finance-bills.read-own',
+  'finance-savings.read-own',
+]
 
 describe('menuConfig RBAC visibility', () => {
-  it('shows FINANCE_STAFF dashboard, daily cash, transfers, and reports while hiding Persetujuan Keluar and manage menus', () => {
+  it('shows FINANCE_STAFF dashboard, daily cash, transfers, Stage 2 operations, and reports while hiding approvals and manage menus', () => {
     const urls = visibleUrls(FINANCE_STAFF_PERMISSIONS, ['FINANCE_STAFF'])
 
     expect(urls).toEqual([
       '/',
       '/transactions',
       '/transfers',
+      '/bills',
+      '/payments',
+      '/savings',
       '/reports/cashbook',
       '/reports/fund-cashbook',
       '/reports/accounting',
@@ -76,9 +98,11 @@ describe('menuConfig RBAC visibility', () => {
     expect(urls).not.toContain('/settings/funds')
     expect(urls).not.toContain('/settings/accounts')
     expect(urls).not.toContain('/settings/periods')
+    expect(urls).not.toContain('/fee-configs')
+    expect(urls).not.toContain('/my-finance')
   })
 
-  it('shows TREASURER every Stage 1 item including Persetujuan Keluar', () => {
+  it('shows TREASURER every Stage 1 and Stage 2 staff item excluding /my-finance', () => {
     const urls = visibleUrls(TREASURER_PERMISSIONS, ['TREASURER'])
 
     expect(urls).toEqual([
@@ -86,6 +110,9 @@ describe('menuConfig RBAC visibility', () => {
       '/transactions',
       '/transfers',
       '/approvals',
+      '/bills',
+      '/payments',
+      '/savings',
       '/reports/cashbook',
       '/reports/fund-cashbook',
       '/journals',
@@ -93,10 +120,12 @@ describe('menuConfig RBAC visibility', () => {
       '/settings/funds',
       '/settings/accounts',
       '/settings/periods',
+      '/fee-configs',
     ])
+    expect(urls).not.toContain('/my-finance')
   })
 
-  it('shows PRINCIPAL only Dasbor and all Reports without Persetujuan Keluar or write menus', () => {
+  it('shows PRINCIPAL only Dasbor and all Reports without operational Stage 1/2 write menus', () => {
     const urls = visibleUrls(PRINCIPAL_PERMISSIONS, ['PRINCIPAL'])
 
     expect(urls).toEqual([
@@ -108,14 +137,27 @@ describe('menuConfig RBAC visibility', () => {
     expect(urls).not.toContain('/approvals')
     expect(urls).not.toContain('/transactions')
     expect(urls).not.toContain('/transfers')
+    expect(urls).not.toContain('/bills')
+    expect(urls).not.toContain('/payments')
+    expect(urls).not.toContain('/savings')
+    expect(urls).not.toContain('/fee-configs')
     expect(urls).not.toContain('/journals')
     expect(urls).not.toContain('/settings/funds')
     expect(urls).not.toContain('/settings/accounts')
     expect(urls).not.toContain('/settings/periods')
+    expect(urls).not.toContain('/my-finance')
   })
 
-  it('shows STUDENT an empty Stage 1 staff menu', () => {
-    expect(visibleUrls(STUDENT_PERMISSIONS, ['STUDENT'])).toEqual([])
+  it('shows STUDENT ONLY /my-finance (Keuangan Saya)', () => {
+    expect(visibleUrls(STUDENT_PERMISSIONS, ['STUDENT'])).toEqual([
+      '/my-finance',
+    ])
+    expect(visibleUrls(['finance-bills.read-own'], ['STUDENT'])).toEqual([
+      '/my-finance',
+    ])
+    expect(visibleUrls(['finance-savings.read-own'], ['STUDENT'])).toEqual([
+      '/my-finance',
+    ])
   })
 
   it('keeps every menu label at most 26 characters and defined in both locales', () => {

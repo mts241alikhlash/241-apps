@@ -2,14 +2,20 @@ export default {
   menu: {
     section: {
       overview: 'Overview',
+      personal: 'Student Portal',
       cash: 'Cash & Bank',
+      billing: 'Billing & Savings',
       accounting: 'Accounting & Reports',
       settings: 'Settings',
     },
     dashboard: 'Finance Dashboard',
+    myFinance: 'My Finance',
     transactions: 'Daily Cash',
     transfers: 'Cash & Fund Transfers',
     approvals: 'Outflow Approvals',
+    bills: 'Bills & Arrears',
+    payments: 'Counter Payments',
+    savings: 'Student Savings',
     cashbook: 'General Cashbook',
     fundCashbook: 'Fund Cashbook',
     journals: 'Journals & Adjustments',
@@ -17,5 +23,6 @@ export default {
     funds: 'Funds & Categories',
     accounts: 'COA & Cash Accounts',
     periods: 'Periods & Opening',
+    feeConfigs: 'Fee Packages & Rates',
   },
 }

@@ -27,7 +27,7 @@ describe('finance route tree', () => {
     }
   })
 
-  it('enforces exact permission metadata on Stage 1 routes', () => {
+  it('enforces exact permission metadata on Stage 1 and Stage 2 routes', () => {
     const instance = createTestRouter()
     expect(instance.resolve('/').meta.requiredPermission).toBe(
       'finance-dashboards.read',
@@ -68,14 +68,49 @@ describe('finance route tree', () => {
       'finance-periods.reopen',
       'finance-journals.manage',
     ])
+    expect(instance.resolve('/fee-configs').meta.requiredPermission).toBe(
+      'finance-fee-configs.manage',
+    )
+    expect(instance.resolve('/bills').meta.requiredAnyPermission).toEqual([
+      'finance-bills.create',
+      'finance-bills.adjust',
+      'finance-bills.void',
+    ])
+    expect(
+      instance.resolve('/bills/bill-1').meta.requiredAnyPermission,
+    ).toEqual([
+      'finance-bills.create',
+      'finance-bills.adjust',
+      'finance-bills.void',
+    ])
+    expect(instance.resolve('/payments').meta.requiredAnyPermission).toEqual([
+      'finance-payments.create',
+      'finance-payments.void',
+    ])
+    expect(instance.resolve('/savings').meta.requiredAnyPermission).toEqual([
+      'finance-savings.transact',
+      'finance-savings.void',
+    ])
+    expect(instance.resolve('/my-finance').meta.requiredAnyPermission).toEqual([
+      'finance-bills.read-own',
+      'finance-savings.read-own',
+    ])
   })
 
-  it('routes users via landingPath based on held permissions and falls back to /profile', () => {
+  it('routes users via landingPath based on held permissions and routes STUDENT to /my-finance', () => {
     expect(landingPath(['finance-dashboards.read'])).toBe('/')
     expect(landingPath(['finance-transactions.approve'])).toBe('/approvals')
     expect(landingPath(['finance-transactions.create'])).toBe('/transactions')
+    expect(landingPath(['finance-bills.create'])).toBe('/bills')
+    expect(landingPath(['finance-payments.create'])).toBe('/payments')
+    expect(landingPath(['finance-savings.transact'])).toBe('/savings')
     expect(landingPath(['finance-reports.read'])).toBe('/reports/cashbook')
-    expect(landingPath(['finance-bills.read-own'])).toBe('/profile')
+    expect(landingPath(['finance-fee-configs.manage'])).toBe('/fee-configs')
+    expect(landingPath(['finance-bills.read-own'])).toBe('/my-finance')
+    expect(landingPath(['finance-savings.read-own'])).toBe('/my-finance')
+    expect(
+      landingPath(['finance-bills.read-own', 'finance-savings.read-own']),
+    ).toBe('/my-finance')
     expect(landingPath([])).toBe('/profile')
   })
 
@@ -104,6 +139,20 @@ describe('finance route tree', () => {
       identifier: 'santri',
       isActive: true,
       roles: ['STUDENT'],
+      permissions: ['finance-bills.read-own', 'finance-savings.read-own'],
+    })
+
+    await router.push('/my-finance')
+    expect(router.currentRoute.value.path).toBe('/my-finance')
+    await router.push('/bills')
+    expect(router.currentRoute.value.path).toBe('/my-finance')
+
+    store.setUser({
+      id: 'u3',
+      name: 'Tanpa Izin',
+      identifier: 'none',
+      isActive: true,
+      roles: ['USER'],
       permissions: [],
     })
 
