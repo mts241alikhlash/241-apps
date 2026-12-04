@@ -5,6 +5,7 @@ import {
 } from '@mts241alikhlash/nest-core/audit-log'
 import { AccountModule } from '../account/account.module.js'
 import { FundModule } from '../fund/fund.module.js'
+import { AdmissionLookupModule } from '../platform/admission-lookup/admission-lookup.module.js'
 import { CreateConcessionUseCase } from './application/use-cases/create-concession/create-concession.use-case.js'
 import { CreateFeePackageUseCase } from './application/use-cases/create-fee-package/create-fee-package.use-case.js'
 import { CreateFeeTypeUseCase } from './application/use-cases/create-fee-type/create-fee-type.use-case.js'
@@ -21,7 +22,7 @@ import { FeeTypeController } from './presentation/http/fee-type.controller.js'
 import { StudentFeeConcessionController } from './presentation/http/student-fee-concession.controller.js'
 
 @Module({
-  imports: [FundModule, AccountModule],
+  imports: [FundModule, AccountModule, AdmissionLookupModule],
   controllers: [
     FeeTypeController,
     FeePackageController,

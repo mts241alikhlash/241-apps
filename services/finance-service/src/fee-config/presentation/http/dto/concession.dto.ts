@@ -11,6 +11,7 @@ import {
   IsUUID,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator'
 import { toBooleanFromTransform } from '@mts241alikhlash/nest-core/validators'
 import {
@@ -73,26 +74,26 @@ export class CreateStudentFeeConcessionRequestDto {
   reason!: string
 
   @ApiPropertyOptional({ default: true })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 }
 
 export class UpdateStudentFeeConcessionRequestDto {
   @ApiPropertyOptional({ enum: DISCOUNT_TYPES })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsIn(DISCOUNT_TYPES)
   discountType?: DiscountType
 
   @ApiPropertyOptional({ example: 50, minimum: 0.01 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0.01)
   discountValue?: number
 
   @ApiPropertyOptional({ example: '2026-12-01' })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsDateString()
   effectiveFrom?: string
 
@@ -102,14 +103,14 @@ export class UpdateStudentFeeConcessionRequestDto {
   effectiveTo?: string | null
 
   @ApiPropertyOptional({ maxLength: 1000 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(1000)
   reason?: string
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 }

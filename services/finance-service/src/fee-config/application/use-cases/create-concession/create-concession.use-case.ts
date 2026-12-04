@@ -7,6 +7,7 @@ import {
 import { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import { safeWriteAudit } from '../../../../core/audit/safe-audit.helper.js'
 import { ApiBadRequestException } from '../../../../core/filters/api-exception.js'
+import { IAdmissionLookupPort } from '../../../../platform/admission-lookup/admission-lookup.port.js'
 import { IStudentLookupPort } from '../../../../platform/student-lookup/student-lookup.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
 import type { DiscountType } from '../../../../shared/domain/enums.js'
@@ -34,6 +35,7 @@ export class CreateConcessionUseCase {
   constructor(
     private readonly feeConfigs: IFeeConfigRepository,
     private readonly studentLookup: IStudentLookupPort,
+    private readonly admissionLookup: IAdmissionLookupPort,
     private readonly auditLog: IAuditLogPort,
   ) {}
 
@@ -68,7 +70,12 @@ export class CreateConcessionUseCase {
       )
     }
     if (!studentId) {
-      throw new NotFoundException('Student not found')
+      const applications = await this.admissionLookup.findByUserIds([
+        input.userId,
+      ])
+      if (applications.length === 0) {
+        throw new NotFoundException('Student or admission applicant not found')
+      }
     }
 
     const created = await this.feeConfigs.createConcession({

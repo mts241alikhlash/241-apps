@@ -12,6 +12,7 @@ import {
   IsUUID,
   MaxLength,
   Min,
+  ValidateIf,
   ValidateNested,
 } from 'class-validator'
 import { toBooleanFromTransform } from '@mts241alikhlash/nest-core/validators'
@@ -47,7 +48,7 @@ export class FeePackageItemInputDto {
   amount!: number
 
   @ApiPropertyOptional({ default: 0, minimum: 0 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @Type(() => Number)
   @IsInt()
   @Min(0)
@@ -74,14 +75,14 @@ export class CreateFeePackageRequestDto {
   description?: string | null
 
   @ApiPropertyOptional({ default: 1, minimum: 1 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @Type(() => Number)
   @IsInt()
   @Min(1)
   maxInstallmentSemesters?: number
 
   @ApiPropertyOptional({ default: true })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 
@@ -95,14 +96,14 @@ export class CreateFeePackageRequestDto {
 
 export class UpdateFeePackageRequestDto {
   @ApiPropertyOptional({ maxLength: 50 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
   code?: string
 
   @ApiPropertyOptional({ maxLength: 150 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
@@ -115,19 +116,19 @@ export class UpdateFeePackageRequestDto {
   description?: string | null
 
   @ApiPropertyOptional({ minimum: 1 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @Type(() => Number)
   @IsInt()
   @Min(1)
   maxInstallmentSemesters?: number
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 
   @ApiPropertyOptional({ type: () => [FeePackageItemInputDto] })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsArray()
   @ArrayMinSize(1)
   @ValidateNested({ each: true })

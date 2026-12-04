@@ -101,6 +101,13 @@ describe('UpdateConcessionUseCase', () => {
 
     await expect(
       useCase.execute('conc-1', {
+        effectiveFrom: new Date('2027-07-01T00:00:00.000Z'),
+        actorId: 'user-treasurer',
+      }),
+    ).rejects.toThrow(ApiBadRequestException)
+
+    await expect(
+      useCase.execute('conc-1', {
         reason: '   ',
         actorId: 'user-treasurer',
       }),

@@ -130,5 +130,12 @@ describe('UpdateFeePackageUseCase', () => {
     await expect(
       buildUseCase().execute('pkg-1', { items: [] }),
     ).rejects.toThrow(ApiBadRequestException)
+
+    await expect(
+      buildUseCase({
+        existing: { ...EXISTING_PACKAGE, isActive: false },
+        feeTypes: [{ ...FT_ACTIVE, isActive: false }],
+      }).execute('pkg-1', { isActive: true }),
+    ).rejects.toThrow(ApiBadRequestException)
   })
 })

@@ -10,6 +10,7 @@ import {
   IsUUID,
   MaxLength,
   Min,
+  ValidateIf,
 } from 'class-validator'
 import { toBooleanFromTransform } from '@mts241alikhlash/nest-core/validators'
 import {
@@ -83,60 +84,60 @@ export class CreateFeeTypeRequestDto {
   defaultAmount!: number
 
   @ApiPropertyOptional({ default: true })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 }
 
 export class UpdateFeeTypeRequestDto {
   @ApiPropertyOptional({ maxLength: 50 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(50)
   code?: string
 
   @ApiPropertyOptional({ maxLength: 150 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
   name?: string
 
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsUUID('4')
   fundId?: string
 
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsUUID('4')
   categoryId?: string
 
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsUUID('4')
   receivableCoaId?: string
 
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsUUID('4')
   revenueCoaId?: string
 
   @ApiPropertyOptional({ enum: BILLING_CYCLES })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsIn(BILLING_CYCLES)
   billingCycle?: BillingCycle
 
   @ApiPropertyOptional({ example: 150000, minimum: 0 })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @Type(() => Number)
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   defaultAmount?: number
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 }

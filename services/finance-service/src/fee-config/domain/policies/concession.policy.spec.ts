@@ -59,6 +59,27 @@ describe('concession.policy', () => {
           discountValueCents: 12_50n,
         }),
       ).toBe(12_500_00n)
+
+      expect(
+        computeConcessionCents(1_000_00n, {
+          discountType: 'PERCENTAGE',
+          discountValueCents: 12_55n,
+        }),
+      ).toBe(126_00n)
+
+      expect(
+        computeConcessionCents(1_000_00n, {
+          discountType: 'PERCENTAGE',
+          discountValueCents: 12_54n,
+        }),
+      ).toBe(125_00n)
+
+      expect(
+        computeConcessionCents(99n, {
+          discountType: 'PERCENTAGE',
+          discountValueCents: 99_00n,
+        }),
+      ).toBe(99n)
     })
 
     it('caps FIXED_AMOUNT at itemAmountCents so net amount is never negative', () => {

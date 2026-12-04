@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common'
 import type { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import { ApiBadRequestException } from '../../../../core/filters/api-exception.js'
+import type { IAdmissionLookupPort } from '../../../../platform/admission-lookup/admission-lookup.port.js'
 import type { IStudentLookupPort } from '../../../../platform/student-lookup/student-lookup.port.js'
 import type { FeeTypeRecord } from '../../../domain/entities/fee-config.entity.js'
 import type { IFeeConfigRepository } from '../../../domain/repositories/fee-config.repository.js'
@@ -29,6 +30,7 @@ const ACTIVE_FEE_TYPE: FeeTypeRecord = {
 function buildDeps(overrides?: {
   feeType?: FeeTypeRecord | null
   studentId?: string | null
+  hasApplicant?: boolean
   auditImpl?: () => Promise<void>
 }) {
   const feeConfigs = {
@@ -55,12 +57,38 @@ function buildDeps(overrides?: {
       ),
   } as unknown as IStudentLookupPort
 
+  const findByUserIds = vi.fn().mockResolvedValue(
+    overrides?.hasApplicant
+      ? [
+          {
+            id: 'app-1',
+            userId: 'user-applicant-1',
+            registrationNumber: 'PPDB-001',
+            fullName: 'Calon Santri',
+            status: 'ACCEPTED',
+            waveId: 'wave-1',
+            waveName: 'Gelombang 1',
+            targetGradeId: null,
+          },
+        ]
+      : [],
+  )
+  const admissionLookup = {
+    findByUserIds,
+  } as unknown as IAdmissionLookupPort
+
   const auditCreate = vi.fn(overrides?.auditImpl ?? (() => Promise.resolve()))
   const auditLog: IAuditLogPort = { create: auditCreate }
 
   return {
-    useCase: new CreateConcessionUseCase(feeConfigs, studentLookup, auditLog),
+    useCase: new CreateConcessionUseCase(
+      feeConfigs,
+      studentLookup,
+      admissionLookup,
+      auditLog,
+    ),
     auditCreate,
+    findByUserIds,
   }
 }
 
@@ -77,13 +105,14 @@ describe('CreateConcessionUseCase', () => {
   }
 
   it('creates a concession and writes an AuditLog entry', async () => {
-    const { useCase, auditCreate } = buildDeps()
+    const { useCase, auditCreate, findByUserIds } = buildDeps()
 
     const created = await useCase.execute(validInput)
 
     expect(created.reason).toBe('Anak Guru')
     expect(created.approvedBy).toBe('user-treasurer')
     expect(created.isActive).toBe(true)
+    expect(findByUserIds).not.toHaveBeenCalled()
     expect(auditCreate).toHaveBeenCalledWith(
       expect.objectContaining({
         userId: 'user-treasurer',
@@ -104,13 +133,30 @@ describe('CreateConcessionUseCase', () => {
     expect(created.id).toBe('conc-1')
   })
 
-  it('rejects missing feeType or unknown student user with 404', async () => {
+  it('allows applicant users found via IAdmissionLookupPort when not yet in student-service', async () => {
+    const { useCase, findByUserIds } = buildDeps({
+      studentId: null,
+      hasApplicant: true,
+    })
+
+    const created = await useCase.execute({
+      ...validInput,
+      userId: 'user-applicant-1',
+    })
+
+    expect(created.userId).toBe('user-applicant-1')
+    expect(findByUserIds).toHaveBeenCalledWith(['user-applicant-1'])
+  })
+
+  it('rejects missing feeType or user absent in both student and admission lookups with 404', async () => {
     await expect(
       buildDeps({ feeType: null }).useCase.execute(validInput),
     ).rejects.toThrow(NotFoundException)
 
     await expect(
-      buildDeps({ studentId: null }).useCase.execute(validInput),
+      buildDeps({ studentId: null, hasApplicant: false }).useCase.execute(
+        validInput,
+      ),
     ).rejects.toThrow(NotFoundException)
   })
 
