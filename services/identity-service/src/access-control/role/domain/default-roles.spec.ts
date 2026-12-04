@@ -335,6 +335,13 @@ describe('default roles', () => {
     expect(codesOf('HOMEROOM_TEACHER')).toContain('homeroom-records.read')
   })
 
+  it('lets the curriculum vice principal change any score, like the academic admin', () => {
+    for (const role of ['ACADEMIC_ADMIN', 'VICE_PRINCIPAL_CURRICULUM']) {
+      expect(codesOf(role)).toContain('student-scores.update')
+      expect(codesOf(role)).toContain('student-scores.manage')
+    }
+  })
+
   it('grants RDM settings and bridge permissions to assessment admins and teachers appropriately', () => {
     for (const role of ['ACADEMIC_ADMIN', 'OPERATOR']) {
       expect(codesOf(role)).toContain('assessment-settings.read')

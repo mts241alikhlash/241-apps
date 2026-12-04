@@ -21,6 +21,17 @@ export interface StudentScoreInputColumnCallbacks {
   onEditNote: (row: StudentScoreTableRow) => void
 }
 
+export const isAdjusted = (row: StudentScoreRosterItem) =>
+  row.adjustedScore !== null && row.adjustedScore !== undefined
+
+export const keepsAdjustment = (row: StudentScoreRosterItem) =>
+  row.hadAdjustment === true || isAdjusted(row)
+
+const number = (value: number | null) =>
+  value === null
+    ? '-'
+    : new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
+
 function formatGender(row: StudentScoreTableRow): string {
   if (row.gender === 'MALE') return 'L'
   if (row.gender === 'FEMALE') return 'P'
@@ -87,18 +98,41 @@ export function createStudentScoreInputColumns(
       meta: { align: 'center', mobileLabel: 'Nilai' },
       cell: ({ row }) => {
         const item = row.original
-        return h('div', { class: 'flex justify-center' }, [
+        const adjusted = isAdjusted(item)
+        const changeable = keepsAdjustment(item)
+        return h('div', { class: 'flex items-center justify-center gap-1' }, [
           h(Input, {
             type: 'number',
             min: 0,
             max: callbacks.maxScore,
-            modelValue: item.score ?? '',
-            placeholder: `0 - ${callbacks.maxScore}`,
+            modelValue: (changeable ? item.adjustedScore : item.score) ?? '',
+            placeholder: changeable
+              ? number(item.score)
+              : `0 - ${callbacks.maxScore}`,
             class:
               'w-14 px-1.5 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
             'onUpdate:modelValue': (val: string | number) =>
               callbacks.onScoreChange(item.enrollmentId, String(val)),
           }),
+          adjusted
+            ? h(Tooltip, { delayDuration: 200 }, () => [
+                h(TooltipTrigger, { asChild: true }, () =>
+                  h(
+                    'span',
+                    {
+                      class: 'text-muted-foreground',
+                      'aria-label': 'Nilai diubah',
+                    },
+                    h(Pencil, { class: 'size-3' }),
+                  ),
+                ),
+                h(
+                  TooltipContent,
+                  { side: 'top' },
+                  () => `Nilai diubah. Nilai asli: ${number(item.score)}.`,
+                ),
+              ])
+            : null,
         ])
       },
     },

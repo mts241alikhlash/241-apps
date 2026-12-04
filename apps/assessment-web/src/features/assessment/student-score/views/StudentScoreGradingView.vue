@@ -91,7 +91,12 @@ useBreadcrumbs(() => [
 ])
 
 const scoredCount = computed(
-  () => roster.value.filter((row) => row.score !== null).length,
+  () =>
+    roster.value.filter(
+      (row) =>
+        row.score !== null ||
+        (row.adjustedScore !== null && row.adjustedScore !== undefined),
+    ).length,
 )
 const unscoredCount = computed(() => roster.value.length - scoredCount.value)
 const notedCount = computed(

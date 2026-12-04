@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { Filter, Loader2, Pencil, Save } from '@lucide/vue'
+import { Filter, Loader2, Pencil, Printer, Save } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { Input } from '@mts241alikhlash/ui/input'
 import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -115,10 +115,30 @@ async function saveManual() {
       selectedSemesterId.value || undefined,
     )
     editing.value = false
-    toast.success('Nilai manual disimpan.')
+    toast.success('Nilai ubah disimpan.')
     await load()
   } finally {
     saving.value = false
+  }
+}
+
+const printing = ref(false)
+
+async function print() {
+  const target = current.value
+  if (!target) return
+  printing.value = true
+  try {
+    const res = await finalScoreApi.downloadPdf(
+      target.classroomId,
+      target.subjectId,
+      selectedSemesterId.value || undefined,
+    )
+    window.open(URL.createObjectURL(res.data), '_blank', 'noopener')
+  } catch {
+    toast.error('Gagal mencetak nilai akhir.')
+  } finally {
+    printing.value = false
   }
 }
 
@@ -201,7 +221,7 @@ const studentColumns = computed<ColumnDef<StudentRow>[]>(() => [
       mobileValue: (row: StudentRow) =>
         row.manualScore === null || row.manualScore === undefined
           ? number(row.score)
-          : `${number(row.score)} (manual)`,
+          : `${number(row.score)} (diubah)`,
     },
     cell: ({ row }) => {
       const student = row.original
@@ -212,7 +232,7 @@ const studentColumns = computed<ColumnDef<StudentRow>[]>(() => [
           maxlength: 5,
           class: 'mx-auto w-20 text-center',
           placeholder: number(student.calculatedScore ?? student.score),
-          'aria-label': `Nilai manual ${student.studentName ?? ''}`,
+          'aria-label': `Nilai ubah ${student.studentName ?? ''}`,
           'data-row-click-ignore': '',
           'onUpdate:modelValue': (v: string | number) => {
             draft.value[student.enrollmentId] = String(v).replace(
@@ -225,7 +245,7 @@ const studentColumns = computed<ColumnDef<StudentRow>[]>(() => [
         return number(student.score)
       return h(ManualScoreMark, {
         score: number(student.score),
-        calculated: number(student.calculatedScore ?? null),
+        original: number(student.calculatedScore ?? null),
       })
     },
   },
@@ -336,14 +356,26 @@ onMounted(() => void loadSemesters())
     >
       <CardHeader standard>
         <CardTitle size="lg">Nilai Akhir</CardTitle>
-        <Button
-          v-if="current?.canEditManual && !editing"
-          class="shrink-0"
-          @click="startEditing"
+        <div
+          v-if="current && !editing"
+          class="flex shrink-0 gap-2"
         >
-          <Pencil />
-          Ubah
-        </Button>
+          <Button
+            variant="outline"
+            :disabled="studentRows.length === 0 || printing"
+            @click="print"
+          >
+            <Printer />
+            Cetak
+          </Button>
+          <Button
+            v-if="current.canEditManual"
+            @click="startEditing"
+          >
+            <Pencil />
+            Ubah
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent

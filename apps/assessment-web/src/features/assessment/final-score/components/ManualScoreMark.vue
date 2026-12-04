@@ -7,7 +7,7 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 
-defineProps<{ score: string; calculated: string }>()
+defineProps<{ score: string; original: string }>()
 </script>
 
 <template>
@@ -18,13 +18,13 @@ defineProps<{ score: string; calculated: string }>()
         <TooltipTrigger as-child>
           <span
             class="absolute top-1/2 left-full ml-1 -translate-y-1/2 text-muted-foreground"
-            aria-label="Nilai manual"
+            aria-label="Nilai diubah"
           >
             <Pencil class="size-3" />
           </span>
         </TooltipTrigger>
         <TooltipContent side="top">
-          Nilai manual. Hitungan sistem: {{ calculated }}.
+          Nilai diubah. Nilai asli: {{ original }}.
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>

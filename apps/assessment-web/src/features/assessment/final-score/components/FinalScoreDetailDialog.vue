@@ -20,6 +20,7 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import type { FinalScoreItem, FinalScoreStudent } from '../api/finalScoreApi'
+import ManualScoreMark from './ManualScoreMark.vue'
 
 const props = defineProps<{
   student: FinalScoreStudent | null
@@ -222,6 +223,11 @@ const summaryColumns: ColumnDef<Section>[] = [
   },
 ]
 
+const scoreText = (row: ItemRow) =>
+  row.maxScore === 100
+    ? fmt(row.score)
+    : `${fmt(row.score)} / ${fmt(row.maxScore)}`
+
 const itemColumns: ColumnDef<ItemRow>[] = [
   { id: 'no', header: 'No', cell: ({ row }) => row.original.no },
   {
@@ -235,11 +241,16 @@ const itemColumns: ColumnDef<ItemRow>[] = [
     },
     cell: ({ row }) => row.original.name,
   },
-  center('score', 'Skor', (row: ItemRow) =>
-    row.maxScore === 100
-      ? fmt(row.score)
-      : `${fmt(row.score)} / ${fmt(row.maxScore)}`,
-  ),
+  {
+    ...center('score', 'Skor', scoreText),
+    cell: ({ row }) =>
+      row.original.adjusted
+        ? h(ManualScoreMark, {
+            score: scoreText(row.original),
+            original: fmt(row.original.originalScore ?? null),
+          })
+        : scoreText(row.original),
+  },
   center('scaled', 'Nilai', (row: ItemRow) => scaled(row)),
   center('weight', 'Bobot', (row: ItemRow) => fmt(row.weight)),
   center('product', 'Nilai × Bobot', (row: ItemRow) =>

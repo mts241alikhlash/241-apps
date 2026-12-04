@@ -59,7 +59,10 @@ describe('GradeAssignedStudentScoresUseCase', () => {
 
       await useCase.execute(input('enr-1', 'enr-2'), USER)
 
-      expect(execute).toHaveBeenCalledWith(input('enr-1', 'enr-2'))
+      expect(execute).toHaveBeenCalledWith({
+        ...input('enr-1', 'enr-2'),
+        adjustedById: USER,
+      })
     })
 
     it('does not ask about supervision it does not need', async () => {
@@ -80,7 +83,10 @@ describe('GradeAssignedStudentScoresUseCase', () => {
 
       await useCase.execute(input('enr-1'), USER)
 
-      expect(execute).toHaveBeenCalledWith(input('enr-1'), USER)
+      expect(execute).toHaveBeenCalledWith(
+        { ...input('enr-1'), adjustedById: USER },
+        USER,
+      )
     })
 
     it('refuses a roster that mixes their class with another', async () => {

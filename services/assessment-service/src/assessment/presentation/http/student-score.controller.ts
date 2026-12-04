@@ -117,9 +117,10 @@ export class StudentScoreController {
   })
   async bulkUpsert(
     @Body() dto: BulkUpsertStudentScoreDto,
+    @CurrentUser() user: AuthenticatedUser,
   ): Promise<StudentScoreBulkResultResponseDto> {
     return StudentScoreBulkResultResponseDto.fromDomain(
-      await this.bulkUpsertUC.execute(dto),
+      await this.bulkUpsertUC.execute({ ...dto, adjustedById: user.id }),
     )
   }
 

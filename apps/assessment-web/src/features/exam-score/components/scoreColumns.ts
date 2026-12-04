@@ -1,12 +1,31 @@
+import { h } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
+import { Input } from '@mts241alikhlash/ui/input'
+import ManualScoreMark from '@/features/assessment/final-score/components/ManualScoreMark.vue'
 import type { ExamScore } from '../types'
 
-const rawText = (row: ExamScore) => `${row.rawScore} / ${row.maxScore}`
-const scoreText = (row: ExamScore) =>
-  new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(row.score)
+const number = (value: number) =>
+  new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 }).format(value)
 
-const statusText = (row: ExamScore) =>
-  row.absent ? 'Belum ada nilai' : 'Terkirim'
+const isAdjusted = (row: ExamScore) =>
+  row.adjustedScore !== null && row.adjustedScore !== undefined
+
+const rawText = (row: ExamScore) => `${row.rawScore} / ${row.maxScore}`
+const scoreText = (row: ExamScore) => number(row.score)
+const shownText = (row: ExamScore) =>
+  isAdjusted(row)
+    ? `${number(row.adjustedScore ?? 0)} (diubah)`
+    : scoreText(row)
+
+const statusText = (row: ExamScore) => {
+  if (isAdjusted(row)) return 'Nilai diubah'
+  return row.absent ? 'Belum ada nilai' : 'Terkirim'
+}
+
+export interface ScoreEdit {
+  value: (row: ExamScore) => string
+  set: (row: ExamScore, value: string) => void
+}
 
 const genderText = (row: ExamScore) =>
   row.studentGender === 'MALE'
@@ -17,6 +36,7 @@ const genderText = (row: ExamScore) =>
 
 export interface ScoreColumnOptions {
   nisn?: (row: ExamScore) => string
+  edit?: ScoreEdit | null
 }
 
 export function buildScoreColumns(
@@ -82,9 +102,28 @@ export function buildScoreColumns(
     {
       id: 'score',
       header: 'Nilai',
-      accessorFn: (row) => row.score,
-      meta: { align: 'center', mobileLabel: 'Nilai', mobileValue: scoreText },
-      cell: ({ row }) => scoreText(row.original),
+      accessorFn: (row) => row.adjustedScore ?? row.score,
+      meta: { align: 'center', mobileLabel: 'Nilai', mobileValue: shownText },
+      cell: ({ row }) => {
+        const score = row.original
+        const edit = options.edit
+        if (edit)
+          return h(Input, {
+            modelValue: edit.value(score),
+            inputmode: 'numeric',
+            maxlength: 5,
+            class: 'mx-auto w-20 text-center',
+            placeholder: scoreText(score),
+            'aria-label': `Nilai ubah ${score.studentName ?? ''}`,
+            'onUpdate:modelValue': (value: string | number) =>
+              edit.set(score, String(value).replace(/[^0-9.]/g, '')),
+          })
+        if (!isAdjusted(score)) return scoreText(score)
+        return h(ManualScoreMark, {
+          score: number(score.adjustedScore ?? 0),
+          original: score.absent ? '-' : scoreText(score),
+        })
+      },
     },
     {
       id: 'status',

@@ -1,8 +1,24 @@
-import type { ApiPaginatedResponse } from '@mts241alikhlash/web-shared/types/api'
+import type {
+  ApiPaginatedResponse,
+  ApiSingleResponse,
+} from '@mts241alikhlash/web-shared/types/api'
 import api from '@mts241alikhlash/web-shared/utils/api'
-import type { ExamScore, ExamScoreQuery } from '../types'
+import type {
+  ExamAdjustments,
+  ExamAdjustmentScope,
+  ExamScore,
+  ExamScoreQuery,
+} from '../types'
 
 export const examScoreApi = {
   getScores: (params?: ExamScoreQuery) =>
     api.get<ApiPaginatedResponse<ExamScore>>('/exam-scores', { params }),
+  getAdjustments: (params: ExamAdjustmentScope) =>
+    api.get<ApiSingleResponse<ExamAdjustments>>('/exam-scores/adjustments', {
+      params,
+    }),
+  saveAdjustments: (
+    scope: ExamAdjustmentScope,
+    scores: { studentId: string; adjustedScore: number | null }[],
+  ) => api.put('/exam-scores/adjustments', { ...scope, scores }),
 }

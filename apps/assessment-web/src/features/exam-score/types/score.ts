@@ -19,6 +19,28 @@ export interface ExamScore {
   score: number
   gradedAt: string
   absent?: boolean
+  adjustedScore?: number | null
+}
+
+export interface ExamAdjustmentScope {
+  classroomId: string
+  subjectId: string
+  semesterId: string
+  examTitle: string
+  eventName?: string
+  examType?: string
+}
+
+export interface ExamAdjustmentRow {
+  enrollmentId: string
+  studentId: string
+  originalScore: number | null
+  adjustedScore: number | null
+}
+
+export interface ExamAdjustments {
+  canEdit: boolean
+  rows: ExamAdjustmentRow[]
 }
 
 export interface ExamScoreQuery {

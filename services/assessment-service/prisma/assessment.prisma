@@ -61,6 +61,12 @@ model StudentScore {
   enrollmentId     String    @map("enrollment_id") @db.Uuid
   assessmentItemId String    @map("assessment_item_id") @db.Uuid
   score            Float?
+  /// A score that replaces `score` in every calculation without erasing it,
+  /// such as a remedial result. Kept apart so a score pushed again by
+  /// exam-service never overwrites it.
+  adjustedScore    Float?    @map("adjusted_score")
+  adjustedById     String?   @map("adjusted_by_id") @db.Uuid
+  adjustedAt       DateTime? @map("adjusted_at")
   note             String?   @db.Text
   /// Set when the mark was last written by someone other than the employee
   /// assigned to teach it — a homeroom employee correcting a mark in their own

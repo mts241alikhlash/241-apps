@@ -34,6 +34,8 @@ export interface FinalScoreItem {
   score: number
   maxScore: number
   weight: number
+  adjusted: boolean
+  originalScore: number | null
 }
 
 export interface FinalScoreStudent {
@@ -204,6 +206,8 @@ export class FinalScoresUseCase {
               score: row.score ?? 0,
               maxScore: row.assessmentItem.maxScore ?? 100,
               weight: row.assessmentItem.weight ?? 1,
+              adjusted: row.adjusted ?? false,
+              originalScore: row.originalScore ?? null,
             })),
         })
         rowsBySubject.set(input.subjectId, rows)
