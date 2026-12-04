@@ -14,11 +14,12 @@ import {
   validateProofUpload,
 } from './storage.service.js'
 
-function storageWith(send: Mock) {
+function storageWith(send: Mock, publicEndpoint?: string) {
   const settings: Record<string, unknown> = {
     S3_BUCKET: '241-apps',
     S3_SIGNED_URL_EXPIRY_SECONDS: 60,
     S3_ENDPOINT: 'http://localhost:9000',
+    ...(publicEndpoint && { S3_PUBLIC_ENDPOINT: publicEndpoint }),
     S3_REGION: 'us-east-1',
     S3_ACCESS_KEY_ID: 'key',
     S3_SECRET_ACCESS_KEY: 'secret',
@@ -62,12 +63,54 @@ describe('StorageService', () => {
     )
   })
 
-  it('answers 500 for any other storage failure', async () => {
+  it('answers 500 for any other storage failure on getObject', async () => {
     const send = vi.fn().mockRejectedValue(new Error('connection reset'))
 
     await expect(storageWith(send).getObject('k')).rejects.toBeInstanceOf(
       InternalServerErrorException,
     )
+  })
+
+  it('uploads objects to S3 and throws 500 on failure', async () => {
+    const sendOk = vi.fn().mockResolvedValue({})
+    const key = await storageWith(sendOk).uploadFile(
+      Buffer.from('%PDF-1.7'),
+      'finance/proofs/p-1',
+      'application/pdf',
+    )
+    expect(key).toBe('finance/proofs/p-1')
+    expect(
+      (sendOk.mock.calls[0][0] as { input: Record<string, unknown> }).input,
+    ).toMatchObject({
+      Bucket: '241-apps',
+      Key: 'finance/proofs/p-1',
+      ContentType: 'application/pdf',
+    })
+
+    const sendErr = vi.fn().mockRejectedValue(new Error('s3 down'))
+    await expect(
+      storageWith(sendErr).uploadFile(
+        Buffer.from('%PDF-1.7'),
+        'finance/proofs/p-1',
+        'application/pdf',
+      ),
+    ).rejects.toBeInstanceOf(InternalServerErrorException)
+  })
+
+  it('deletes objects and generates signed download URLs using public endpoint when set', async () => {
+    const send = vi.fn().mockResolvedValue({})
+    const storage = storageWith(send, 'https://files.example.test')
+
+    await storage.deleteObject('finance/proofs/p-1')
+    expect(
+      (send.mock.calls[0][0] as { input: Record<string, string> }).input,
+    ).toEqual({ Bucket: '241-apps', Key: 'finance/proofs/p-1' })
+
+    const url = await storage.getSignedUrl('finance/proofs/p-1')
+    expect(url).toContain(
+      'https://files.example.test/241-apps/finance/proofs/p-1',
+    )
+    expect(url).toContain('X-Amz-Expires=60')
   })
 })
 
@@ -89,7 +132,14 @@ describe('proof file magic-bytes and size validation', () => {
     })
   })
 
-  it('rejects executables disguised as PDF and oversized uploads', () => {
+  it('rejects non-buffer, executables disguised as PDF, and oversized uploads', () => {
+    expect(() =>
+      validateProofUpload({
+        buffer: 'not-a-buffer' as unknown as Buffer,
+        size: 10,
+      }),
+    ).toThrow(BadRequestException)
+
     const exe = Buffer.from([0x4d, 0x5a, 0x90, 0x00])
     expect(() =>
       validateProofUpload({ buffer: exe, size: exe.length }),

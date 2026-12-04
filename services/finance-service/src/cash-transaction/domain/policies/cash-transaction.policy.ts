@@ -159,7 +159,13 @@ export function assertSubmittableStatus(
   }
 }
 
-export function assertApprovableStatus(status: CashTransactionStatus): void {
+export function assertApprovableStatus(
+  direction: CategoryDirection,
+  status: CashTransactionStatus,
+): void {
+  if (direction !== 'OUTFLOW') {
+    throw new ConflictException('Only OUTFLOW transactions can be approved')
+  }
   if (status !== 'PENDING_APPROVAL') {
     throw new ConflictException(
       'Only PENDING_APPROVAL cash transactions can be approved',

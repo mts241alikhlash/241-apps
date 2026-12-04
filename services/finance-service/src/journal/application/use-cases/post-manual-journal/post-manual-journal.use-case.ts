@@ -14,7 +14,7 @@ import {
 } from '../../../../ledger/domain/ledger.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
 import type { JournalEntryRecord } from '../../../domain/entities/journal-entry.entity.js'
-import { safeWriteJournalAudit } from '../../services/journal-audit.helper.js'
+import { safeWriteAudit } from '../../../../core/audit/safe-audit.helper.js'
 
 export interface ManualJournalLineInput {
   accountId: string
@@ -133,7 +133,7 @@ export class PostManualJournalUseCase {
       })
     })
 
-    await safeWriteJournalAudit(this.logger, this.auditLog, {
+    await safeWriteAudit(this.logger, this.auditLog, {
       userId: input.actorId,
       action: 'finance-journals.post-manual',
       resource: 'finance-journals',

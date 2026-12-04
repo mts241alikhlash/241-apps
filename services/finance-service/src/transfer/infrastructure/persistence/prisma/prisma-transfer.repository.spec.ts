@@ -93,4 +93,72 @@ describe('PrismaCashTransferRepository & PrismaFundTransferRepository', () => {
       expect(fundRes.data[0].amountCents).toBe(150_000_00n)
     },
   )
+
+  it('builds gte/lt date bounds, status, and OR filters for cashAccountId and fundId', async () => {
+    const cashTransfer = {
+      findMany: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(0),
+    }
+    const fundTransfer = {
+      findMany: vi.fn().mockResolvedValue([]),
+      count: vi.fn().mockResolvedValue(0),
+    }
+    const prisma = { cashTransfer, fundTransfer } as unknown as PrismaService
+    const fromDate = new Date('2026-12-01T00:00:00.000Z')
+    const toDate = new Date('2026-12-31T00:00:00.000Z')
+
+    await new PrismaCashTransferRepository(prisma).findPaginated({
+      page: 2,
+      limit: 10,
+      sortBy: 'transferDate',
+      sortOrder: 'desc',
+      fromDate,
+      toDate,
+      status: 'POSTED',
+      cashAccountId: 'cash-1',
+      fundId: 'fund-1',
+    })
+    expect(cashTransfer.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          status: 'POSTED',
+          fundId: 'fund-1',
+          OR: [{ fromCashAccountId: 'cash-1' }, { toCashAccountId: 'cash-1' }],
+          transferDate: {
+            gte: fromDate,
+            lt: new Date('2027-01-01T00:00:00.000Z'),
+          },
+        },
+        skip: 10,
+        take: 10,
+      }),
+    )
+
+    await new PrismaFundTransferRepository(prisma).findPaginated({
+      page: 1,
+      limit: 5,
+      sortBy: 'transferDate',
+      sortOrder: 'desc',
+      fromDate,
+      toDate,
+      status: 'VOIDED',
+      cashAccountId: 'cash-1',
+      fundId: 'fund-2',
+    })
+    expect(fundTransfer.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          status: 'VOIDED',
+          cashAccountId: 'cash-1',
+          OR: [{ fromFundId: 'fund-2' }, { toFundId: 'fund-2' }],
+          transferDate: {
+            gte: fromDate,
+            lt: new Date('2027-01-01T00:00:00.000Z'),
+          },
+        },
+        skip: 0,
+        take: 5,
+      }),
+    )
+  })
 })

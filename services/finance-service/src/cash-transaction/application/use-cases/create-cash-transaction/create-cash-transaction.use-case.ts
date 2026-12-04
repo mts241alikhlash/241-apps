@@ -122,6 +122,9 @@ export class CreateCashTransactionUseCase {
           }),
         })
 
+        const budgetWarningConfirmed =
+          input.direction === 'OUTFLOW' && Boolean(input.confirmOverBudget)
+
         return this.transactions.create(
           {
             id: txId,
@@ -135,7 +138,7 @@ export class CreateCashTransactionUseCase {
             description: refs.description,
             counterparty: refs.counterparty,
             status: 'APPROVED',
-            budgetWarningConfirmed: Boolean(input.confirmOverBudget),
+            budgetWarningConfirmed,
             createdBy: input.actorId,
             submittedAt: null,
             approvedBy: input.actorId,
@@ -180,12 +183,14 @@ export class CreateCashTransactionUseCase {
       )
     })
 
+    const approvedOutflow =
+      created.status === 'APPROVED' && created.direction === 'OUTFLOW'
+
     await safeWriteAudit(this.logger, this.auditLog, {
       userId: input.actorId,
-      action:
-        created.status === 'APPROVED' && created.direction === 'OUTFLOW'
-          ? 'finance-transactions.approve'
-          : 'finance-transactions.create',
+      action: approvedOutflow
+        ? 'finance-transactions.approve'
+        : 'finance-transactions.create',
       resource: 'finance-transactions',
       resourceId: created.id,
       metadata: {
@@ -193,6 +198,10 @@ export class CreateCashTransactionUseCase {
         direction: created.direction,
         status: created.status,
         transactionDate: formatWibDate(created.transactionDate),
+        ...(approvedOutflow && {
+          journalEntryId: created.journalEntryId,
+          budgetWarningConfirmed: created.budgetWarningConfirmed,
+        }),
       },
     })
 

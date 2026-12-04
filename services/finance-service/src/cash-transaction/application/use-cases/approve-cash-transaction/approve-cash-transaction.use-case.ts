@@ -41,7 +41,7 @@ export class ApproveCashTransactionUseCase {
       if (!existing) {
         throw new NotFoundException('Cash transaction not found')
       }
-      assertApprovableStatus(existing.status)
+      assertApprovableStatus(existing.direction, existing.status)
 
       const [cashAccount, fund, category] = await Promise.all([
         this.cashAccounts.findById(existing.cashAccountId, tx),

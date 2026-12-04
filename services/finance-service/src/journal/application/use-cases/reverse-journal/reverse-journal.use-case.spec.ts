@@ -11,12 +11,30 @@ import type {
   ILedgerPort,
   PostedJournal,
 } from '../../../../ledger/domain/ledger.port.js'
+import type { JournalEntryRecord } from '../../../domain/entities/journal-entry.entity.js'
+import type { IJournalRepository } from '../../../domain/repositories/journal.repository.js'
 import { ReverseJournalUseCase } from './reverse-journal.use-case.js'
 
 const ACTOR_ID = '11111111-1111-4111-8111-111111111111'
 const ORIG_ID = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
 const REV_DATE = new Date('2026-12-04T00:00:00.000Z')
 const NOW = new Date('2026-12-04T01:00:00.000Z')
+
+const SAMPLE_ENTRY: JournalEntryRecord = {
+  id: ORIG_ID,
+  entryNumber: 'JU-202612-0001',
+  entryDate: REV_DATE,
+  description: 'Manual entry',
+  sourceType: 'MANUAL_ADJUSTMENT',
+  sourceId: null,
+  sourceRef: null,
+  status: 'POSTED',
+  reversesEntryId: null,
+  reversedByEntryId: null,
+  createdBy: ACTOR_ID,
+  createdAt: NOW,
+  lines: [],
+}
 
 const SAMPLE_REVERSAL: PostedJournal = {
   id: 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
@@ -55,7 +73,7 @@ const SAMPLE_REVERSAL: PostedJournal = {
   ],
 }
 
-function createHarness() {
+function createHarness(entry: JournalEntryRecord | null = SAMPLE_ENTRY) {
   const ledger: ILedgerPort = {
     withTransaction: vi.fn(),
     postJournal: vi.fn(),
@@ -64,11 +82,15 @@ function createHarness() {
     getBalancesSnapshot: vi.fn(),
     nextDocumentNumber: vi.fn(),
   }
+  const journals: IJournalRepository = {
+    findPaginated: vi.fn(),
+    findById: vi.fn().mockResolvedValue(entry),
+  }
   const auditLog: IAuditLogPort = {
     create: vi.fn().mockResolvedValue(undefined),
   }
-  const useCase = new ReverseJournalUseCase(ledger, auditLog)
-  return { useCase, ledger, auditLog }
+  const useCase = new ReverseJournalUseCase(ledger, journals, auditLog)
+  return { useCase, ledger, journals, auditLog }
 }
 
 describe('ReverseJournalUseCase', () => {
@@ -104,6 +126,55 @@ describe('ReverseJournalUseCase', () => {
     })
   })
 
+  it.each(['MANUAL_ADJUSTMENT', 'OPENING_BALANCE'] as const)(
+    'allows direct reversal of %s journal entries',
+    async (sourceType) => {
+      const { useCase, ledger } = createHarness({
+        ...SAMPLE_ENTRY,
+        sourceType,
+      })
+
+      const result = await useCase.execute({
+        journalEntryId: ORIG_ID,
+        reason: 'Valid direct reversal',
+        actorId: ACTOR_ID,
+      })
+
+      expect(result).toEqual(SAMPLE_REVERSAL)
+      expect(ledger.reverseJournal).toHaveBeenCalled()
+    },
+  )
+
+  it.each([
+    ['CASH_INFLOW', '/finance-transactions/:id/void'],
+    ['CASH_OUTFLOW', '/finance-transactions/:id/void'],
+    ['CASH_TRANSFER', '/finance-cash-transfers/:id/void'],
+    ['FUND_TRANSFER', '/finance-fund-transfers/:id/void'],
+  ] as const)(
+    'blocks direct reversal of operational subledger %s with 409 directing to %s',
+    async (sourceType, endpoint) => {
+      const { useCase, ledger, auditLog } = createHarness({
+        ...SAMPLE_ENTRY,
+        sourceType,
+      })
+
+      await expect(
+        useCase.execute({
+          journalEntryId: ORIG_ID,
+          reason: 'Should use void endpoint',
+          actorId: ACTOR_ID,
+        }),
+      ).rejects.toThrow(
+        new ConflictException(
+          `Journal entries from ${sourceType} cannot be reversed directly; use ${endpoint}`,
+        ),
+      )
+
+      expect(ledger.reverseJournal).not.toHaveBeenCalled()
+      expect(auditLog.create).not.toHaveBeenCalled()
+    },
+  )
+
   it('forwards undefined reversalDate when omitted so ledger defaults to original entryDate', async () => {
     const { useCase, ledger } = createHarness()
 
@@ -122,8 +193,8 @@ describe('ReverseJournalUseCase', () => {
     })
   })
 
-  it('rejects blank or whitespace reason with 400 without calling ledger or audit log', async () => {
-    const { useCase, ledger, auditLog } = createHarness()
+  it('rejects blank or whitespace reason with 400 without querying repository or ledger', async () => {
+    const { useCase, journals, ledger, auditLog } = createHarness()
 
     await expect(
       useCase.execute({
@@ -133,11 +204,27 @@ describe('ReverseJournalUseCase', () => {
       }),
     ).rejects.toThrow(BadRequestException)
 
+    expect(journals.findById).not.toHaveBeenCalled()
     expect(ledger.reverseJournal).not.toHaveBeenCalled()
     expect(auditLog.create).not.toHaveBeenCalled()
   })
 
-  it('propagates 409 PERIOD_CLOSED, 409 INSUFFICIENT_BALANCE, already-REVERSED 409, and 404 without writing audit log', async () => {
+  it('throws 404 when journal entry does not exist without calling ledger', async () => {
+    const { useCase, ledger, auditLog } = createHarness(null)
+
+    await expect(
+      useCase.execute({
+        journalEntryId: ORIG_ID,
+        reason: 'Missing entry',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(NotFoundException)
+
+    expect(ledger.reverseJournal).not.toHaveBeenCalled()
+    expect(auditLog.create).not.toHaveBeenCalled()
+  })
+
+  it('propagates 409 PERIOD_CLOSED, 409 INSUFFICIENT_BALANCE, already-REVERSED 409 without writing audit log', async () => {
     const { useCase, ledger, auditLog } = createHarness()
 
     vi.mocked(ledger.reverseJournal).mockRejectedValueOnce(
@@ -177,17 +264,6 @@ describe('ReverseJournalUseCase', () => {
         actorId: ACTOR_ID,
       }),
     ).rejects.toThrow(ConflictException)
-
-    vi.mocked(ledger.reverseJournal).mockRejectedValueOnce(
-      new NotFoundException('Journal entry not found'),
-    )
-    await expect(
-      useCase.execute({
-        journalEntryId: ORIG_ID,
-        reason: 'Missing entry',
-        actorId: ACTOR_ID,
-      }),
-    ).rejects.toThrow(NotFoundException)
 
     expect(auditLog.create).not.toHaveBeenCalled()
   })

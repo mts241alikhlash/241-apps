@@ -215,6 +215,18 @@ describe('ApproveCashTransactionUseCase', () => {
     },
   )
 
+  it('rejects approving an INFLOW transaction defensively with 409 ConflictException', async () => {
+    const { useCase, ledger } = createHarness({
+      ...pendingTx('PENDING_APPROVAL'),
+      direction: 'INFLOW',
+    })
+
+    await expect(
+      useCase.execute({ id: 'tx-1', actorId: ACTOR_ID }),
+    ).rejects.toThrow(ConflictException)
+    expect(ledger.postJournal).not.toHaveBeenCalled()
+  })
+
   it('returns approved transaction even if audit log fails after commit', async () => {
     const { useCase, auditLog } = createHarness(pendingTx())
     vi.mocked(auditLog.create).mockRejectedValueOnce(

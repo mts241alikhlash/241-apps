@@ -13,7 +13,7 @@ import {
   validateOpeningBalanceLineAmounts,
   validateOpeningBalanceReferences,
 } from '../../../domain/policies/opening-balance.policy.js'
-import { safeWriteJournalAudit } from '../../services/journal-audit.helper.js'
+import { safeWriteAudit } from '../../../../core/audit/safe-audit.helper.js'
 
 export interface OpeningBalanceLineInput {
   accountId: string
@@ -118,7 +118,7 @@ export class PostOpeningBalanceUseCase {
       })
     })
 
-    await safeWriteJournalAudit(this.logger, this.auditLog, {
+    await safeWriteAudit(this.logger, this.auditLog, {
       userId: input.actorId,
       action: 'finance-journals.post-opening-balance',
       resource: 'finance-journals',

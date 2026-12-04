@@ -265,12 +265,14 @@ describe('CreateCashTransactionUseCase', () => {
       amountCents: 250_000_00n,
       description: '  Donasi wali santri  ',
       counterparty: 'H. Ahmad',
+      confirmOverBudget: true,
       actorId: ACTOR_ID,
       canApprove: false,
       canSubmit: true,
     })
 
     expect(result.status).toBe('APPROVED')
+    expect(result.budgetWarningConfirmed).toBe(false)
     expect(result.documentNumber).toBe('KM-202612-0001')
     expect(result.journalEntryId).toBe('journal-entry-1')
     expect(result.approvedBy).toBe(ACTOR_ID)
@@ -371,7 +373,7 @@ describe('CreateCashTransactionUseCase', () => {
   })
 
   it('immediately posts OUTFLOW with checkBalances: true when approveImmediately is true and caller holds approve permission', async () => {
-    const { useCase, postedInputs } = createHarness()
+    const { useCase, postedInputs, auditLog } = createHarness()
 
     const result = await useCase.execute({
       direction: 'OUTFLOW',
@@ -393,6 +395,15 @@ describe('CreateCashTransactionUseCase', () => {
     expect(result.documentNumber).toBe('KK-202612-0001')
     expect(result.journalEntryId).toBe('journal-entry-1')
     expect(result.budgetWarningConfirmed).toBe(true)
+    expect(auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'finance-transactions.approve',
+        metadata: expect.objectContaining({
+          journalEntryId: 'journal-entry-1',
+          budgetWarningConfirmed: true,
+        }),
+      }),
+    )
     expect(postedInputs[0]).toMatchObject({
       sourceType: 'CASH_OUTFLOW',
       entryNumber: 'KK-202612-0001',

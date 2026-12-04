@@ -28,7 +28,7 @@ import { ListJournalsUseCase } from '../../application/use-cases/list-journals/l
 import { PostManualJournalUseCase } from '../../application/use-cases/post-manual-journal/post-manual-journal.use-case.js'
 import { PostOpeningBalanceUseCase } from '../../application/use-cases/post-opening-balance/post-opening-balance.use-case.js'
 import { ReverseJournalUseCase } from '../../application/use-cases/reverse-journal/reverse-journal.use-case.js'
-import { parseAccountingDate } from '../../domain/policies/accounting-date.policy.js'
+import { parseAccountingDate } from '../../../core/time/parse-accounting-date.js'
 import {
   ListJournalsQueryDto,
   PostManualJournalRequestDto,
