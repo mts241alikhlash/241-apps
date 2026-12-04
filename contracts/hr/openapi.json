@@ -1131,6 +1131,44 @@
         ]
       }
     },
+    "/employees/public-summary": {
+      "get": {
+        "operationId": "EmployeeInternalController_publicSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/EmployeePublicSummaryDataDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Public employee counts and leadership user ids for school profile",
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
     "/employees/roster": {
       "get": {
         "description": "Deliberately returns ids alone: the caller resolves names and the active flag from identity-service, so a field added to the employee record here cannot change what payroll reads. Not filtered by position, position category, or employment type (FR-055, FR-056).",
@@ -3540,6 +3578,58 @@
             "default": true
           }
         }
+      },
+      "EmployeePublicLeadershipItemDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "positionName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "positionName"
+        ]
+      },
+      "EmployeePublicSummaryDataDto": {
+        "type": "object",
+        "properties": {
+          "totalEmployees": {
+            "type": "number"
+          },
+          "teacherCount": {
+            "type": "number"
+          },
+          "staffCount": {
+            "type": "number"
+          },
+          "leadership": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeePublicLeadershipItemDto"
+            }
+          }
+        },
+        "required": [
+          "totalEmployees",
+          "teacherCount",
+          "staffCount",
+          "leadership"
+        ]
+      },
+      "EmployeePublicSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/EmployeePublicSummaryDataDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "EmployeeRosterResponseDto": {
         "type": "object",

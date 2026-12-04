@@ -2046,6 +2046,52 @@
         ]
       }
     },
+    "/portal/public/search": {
+      "get": {
+        "operationId": "PortalDiscoveryController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": false,
+            "in": "query",
+            "description": "Search query (minimum 2 characters for results)",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PublicSearchResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Search across published posts, pages, agendas, and albums",
+        "tags": [
+          "Portal — Public"
+        ]
+      }
+    },
     "/portal/public/meta": {
       "get": {
         "operationId": "PortalDiscoveryController_meta",
@@ -4114,6 +4160,325 @@
           "Portal — Public"
         ]
       }
+    },
+    "/portal/school-profile": {
+      "get": {
+        "operationId": "SchoolProfileController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSchoolProfileResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get school profile draft, published, defaults, and live snapshot",
+        "tags": [
+          "Portal — Homepage"
+        ]
+      }
+    },
+    "/portal/school-profile/draft": {
+      "put": {
+        "operationId": "SchoolProfileController_saveDraft",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveSchoolProfileDraftDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSchoolProfileResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save school profile editorial draft",
+        "tags": [
+          "Portal — Homepage"
+        ]
+      }
+    },
+    "/portal/school-profile/publish": {
+      "post": {
+        "operationId": "SchoolProfileController_publish",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSchoolProfileResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "No draft to publish or concurrent modification"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Publish the current school profile draft",
+        "tags": [
+          "Portal — Homepage"
+        ]
+      }
+    },
+    "/portal/school-profile/discard": {
+      "post": {
+        "operationId": "SchoolProfileController_discard",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AdminSchoolProfileResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Discard unpublished school profile draft",
+        "tags": [
+          "Portal — Homepage"
+        ]
+      }
+    },
+    "/portal/school-profile/images": {
+      "post": {
+        "operationId": "SchoolProfileController_uploadImage",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PortalFileResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload an image for the school profile",
+        "tags": [
+          "Portal — Homepage"
+        ]
+      }
+    },
+    "/portal/school-profile/media/{fileId}": {
+      "get": {
+        "operationId": "SchoolProfileController_findMedia",
+        "parameters": [
+          {
+            "name": "fileId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "variant",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "preview"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The image bytes with their stored content type",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such file or not referenced by school profile"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream school profile media referenced in draft or published",
+        "tags": [
+          "Portal — Homepage"
+        ]
+      }
+    },
+    "/portal/public/school-profile": {
+      "get": {
+        "operationId": "SchoolProfilePublicController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PublicSchoolProfileResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Public school profile editorial content and live snapshots",
+        "tags": [
+          "Portal — Public"
+        ]
+      }
     }
   },
   "info": {
@@ -4870,7 +5235,8 @@
               "COVER",
               "BODY",
               "ATTACHMENT",
-              "ALBUM_PHOTO"
+              "ALBUM_PHOTO",
+              "PROFILE"
             ],
             "type": "string"
           },
@@ -4879,7 +5245,8 @@
               "post",
               "agenda",
               "album",
-              "page"
+              "page",
+              "profile"
             ],
             "type": "string"
           },
@@ -5214,6 +5581,169 @@
         },
         "required": [
           "sections"
+        ]
+      },
+      "PublicSearchPageItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "summary",
+          "publishedAt",
+          "updatedAt"
+        ]
+      },
+      "AgendaSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "Sanitized HTML"
+          },
+          "startTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "endTime": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Stable public media address, never a signed URL"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "description",
+          "startTime",
+          "endTime",
+          "location",
+          "publishedAt"
+        ]
+      },
+      "AlbumSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "eventDate": {
+            "format": "date-time",
+            "type": "string",
+            "description": "When the activity happened, not when the album was published"
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "nullable": true,
+            "description": "Stable public media address, never a signed URL"
+          },
+          "photoCount": {
+            "type": "number",
+            "description": "How many photos the album holds"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "eventDate",
+          "photoCount",
+          "publishedAt"
+        ]
+      },
+      "PublicSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostSummaryDto"
+            }
+          },
+          "pages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicSearchPageItemDto"
+            }
+          },
+          "agendas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgendaSummaryDto"
+            }
+          },
+          "albums": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AlbumSummaryDto"
+            }
+          }
+        },
+        "required": [
+          "posts",
+          "pages",
+          "agendas",
+          "albums"
         ]
       },
       "PageMetaDto": {
@@ -6747,6 +7277,903 @@
           "label",
           "href",
           "isExternal"
+        ]
+      },
+      "SchoolProfileHeroSlideDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "builtInSrc": {
+            "type": "string",
+            "nullable": true
+          },
+          "title": {
+            "type": "string"
+          },
+          "caption": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "fileId",
+          "builtInSrc",
+          "title",
+          "caption",
+          "alt"
+        ]
+      },
+      "SchoolProfileHeroDto": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "primaryCtaLabel": {
+            "type": "string"
+          },
+          "primaryCtaUrl": {
+            "type": "string"
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolProfileHeroSlideDto"
+            }
+          }
+        },
+        "required": [
+          "headline",
+          "description",
+          "primaryCtaLabel",
+          "primaryCtaUrl",
+          "slides"
+        ]
+      },
+      "SchoolProfileAccreditationDto": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string"
+          },
+          "certificateNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "year": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "grade",
+          "certificateNumber",
+          "year"
+        ]
+      },
+      "SchoolProfileAboutDto": {
+        "type": "object",
+        "properties": {
+          "principalGreetingTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalGreetingBody": {
+            "type": "string",
+            "nullable": true
+          },
+          "principalPhotoFileId": {
+            "type": "string",
+            "nullable": true
+          },
+          "history": {
+            "type": "string",
+            "nullable": true
+          },
+          "vision": {
+            "type": "string",
+            "nullable": true
+          },
+          "missions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "accreditation": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolProfileAccreditationDto"
+              }
+            ]
+          },
+          "serviceHours": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "principalGreetingTitle",
+          "principalGreetingBody",
+          "principalPhotoFileId",
+          "history",
+          "vision",
+          "missions",
+          "accreditation",
+          "serviceHours"
+        ]
+      },
+      "SchoolProfileHighlightDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "SchoolProfileEditorialDto": {
+        "type": "object",
+        "properties": {
+          "hero": {
+            "$ref": "#/components/schemas/SchoolProfileHeroDto"
+          },
+          "about": {
+            "$ref": "#/components/schemas/SchoolProfileAboutDto"
+          },
+          "highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolProfileHighlightDto"
+            }
+          },
+          "gravityPills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "hero",
+          "about",
+          "highlights",
+          "gravityPills"
+        ]
+      },
+      "SchoolIdentityAddressPartsDto": {
+        "type": "object",
+        "properties": {
+          "street": {
+            "type": "string"
+          },
+          "rt": {
+            "type": "string"
+          },
+          "rw": {
+            "type": "string"
+          },
+          "village": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "province": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "street",
+          "rt",
+          "rw",
+          "village",
+          "district",
+          "city",
+          "province",
+          "postalCode"
+        ]
+      },
+      "SchoolIdentitySocialMediaDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "baseUrl",
+          "username"
+        ]
+      },
+      "SchoolIdentitySnapshotDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "surname": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "nullable": true,
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ],
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "nsm": {
+            "type": "string",
+            "nullable": true
+          },
+          "npsn": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "addressParts": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolIdentityAddressPartsDto"
+              }
+            ]
+          },
+          "socialMedias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolIdentitySocialMediaDto"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "surname",
+          "status",
+          "typeName",
+          "email",
+          "phone",
+          "website",
+          "nsm",
+          "npsn",
+          "address",
+          "latitude",
+          "longitude",
+          "addressParts",
+          "socialMedias"
+        ]
+      },
+      "SchoolAcademicYearDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "SchoolAcademicSubjectDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "SchoolAcademicSubjectGroupDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolAcademicSubjectDto"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "subjects"
+        ]
+      },
+      "SchoolAcademicGradeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number"
+          },
+          "curriculumName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subjectGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolAcademicSubjectGroupDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level",
+          "curriculumName",
+          "subjectGroups"
+        ]
+      },
+      "SchoolAcademicExtracurricularDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ]
+      },
+      "SchoolAcademicSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolAcademicYearDto"
+              }
+            ]
+          },
+          "curricula": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primaryCurriculumName": {
+            "type": "string",
+            "nullable": true
+          },
+          "classroomCount": {
+            "type": "number"
+          },
+          "classrooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subjectCount": {
+            "type": "number"
+          },
+          "grades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolAcademicGradeDto"
+            }
+          },
+          "extracurriculars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolAcademicExtracurricularDto"
+            }
+          }
+        },
+        "required": [
+          "academicYear",
+          "curricula",
+          "primaryCurriculumName",
+          "classroomCount",
+          "classrooms",
+          "subjectCount",
+          "grades",
+          "extracurriculars"
+        ]
+      },
+      "SchoolLeadershipMemberDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "positionName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "userId",
+          "name",
+          "positionName"
+        ]
+      },
+      "SchoolHrSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "totalEmployees": {
+            "type": "number"
+          },
+          "teacherCount": {
+            "type": "number"
+          },
+          "staffCount": {
+            "type": "number"
+          },
+          "leadership": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolLeadershipMemberDto"
+            }
+          }
+        },
+        "required": [
+          "totalEmployees",
+          "teacherCount",
+          "staffCount",
+          "leadership"
+        ]
+      },
+      "SchoolStudentSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "activeStudentCount": {
+            "type": "number"
+          },
+          "graduatedStudentCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "activeStudentCount",
+          "graduatedStudentCount"
+        ]
+      },
+      "SchoolLiveSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "identity": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolIdentitySnapshotDto"
+              }
+            ]
+          },
+          "academic": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolAcademicSnapshotDto"
+              }
+            ]
+          },
+          "hr": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolHrSnapshotDto"
+              }
+            ]
+          },
+          "student": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolStudentSnapshotDto"
+              }
+            ]
+          },
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "identity",
+          "academic",
+          "hr",
+          "student",
+          "syncedAt"
+        ]
+      },
+      "AdminSchoolProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "draft": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolProfileEditorialDto"
+              }
+            ]
+          },
+          "published": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolProfileEditorialDto"
+              }
+            ]
+          },
+          "defaults": {
+            "$ref": "#/components/schemas/SchoolProfileEditorialDto"
+          },
+          "liveSnapshot": {
+            "$ref": "#/components/schemas/SchoolLiveSnapshotDto"
+          },
+          "hasUnpublishedChanges": {
+            "type": "boolean"
+          },
+          "publishedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "draftUpdatedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "draft",
+          "published",
+          "defaults",
+          "liveSnapshot",
+          "hasUnpublishedChanges",
+          "publishedAt",
+          "draftUpdatedAt"
+        ]
+      },
+      "SaveSchoolProfileHeroSlideDto": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "format": "uuid"
+          },
+          "builtInSrc": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 200
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "alt": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "title",
+          "caption",
+          "alt"
+        ]
+      },
+      "SaveSchoolProfileHeroDto": {
+        "type": "object",
+        "properties": {
+          "headline": {
+            "type": "string",
+            "maxLength": 160
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 400
+          },
+          "primaryCtaLabel": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "primaryCtaUrl": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "slides": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveSchoolProfileHeroSlideDto"
+            }
+          }
+        },
+        "required": [
+          "headline",
+          "description",
+          "primaryCtaLabel",
+          "primaryCtaUrl",
+          "slides"
+        ]
+      },
+      "SaveSchoolProfileAccreditationDto": {
+        "type": "object",
+        "properties": {
+          "grade": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "certificateNumber": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 100
+          },
+          "year": {
+            "type": "number",
+            "nullable": true,
+            "default": null,
+            "minimum": 1950,
+            "maximum": 2100
+          }
+        },
+        "required": [
+          "grade"
+        ]
+      },
+      "SaveSchoolProfileAboutDto": {
+        "type": "object",
+        "properties": {
+          "principalGreetingTitle": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 120
+          },
+          "principalGreetingBody": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 4000
+          },
+          "principalPhotoFileId": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "format": "uuid"
+          },
+          "history": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 5000
+          },
+          "vision": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 1000
+          },
+          "missions": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 400
+            }
+          },
+          "accreditation": {
+            "nullable": true,
+            "default": null,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SaveSchoolProfileAccreditationDto"
+              }
+            ]
+          },
+          "serviceHours": {
+            "type": "string",
+            "nullable": true,
+            "default": null,
+            "maxLength": 300
+          }
+        }
+      },
+      "SaveSchoolProfileHighlightDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ]
+      },
+      "SaveSchoolProfileDraftDto": {
+        "type": "object",
+        "properties": {
+          "hero": {
+            "$ref": "#/components/schemas/SaveSchoolProfileHeroDto"
+          },
+          "about": {
+            "$ref": "#/components/schemas/SaveSchoolProfileAboutDto"
+          },
+          "highlights": {
+            "maxItems": 8,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SaveSchoolProfileHighlightDto"
+            }
+          },
+          "gravityPills": {
+            "maxItems": 16,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            }
+          }
+        },
+        "required": [
+          "hero",
+          "about"
+        ]
+      },
+      "PublicSchoolProfileResponseDto": {
+        "type": "object",
+        "properties": {
+          "editorial": {
+            "$ref": "#/components/schemas/SchoolProfileEditorialDto"
+          },
+          "identity": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolIdentitySnapshotDto"
+              }
+            ]
+          },
+          "academic": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolAcademicSnapshotDto"
+              }
+            ]
+          },
+          "hr": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolHrSnapshotDto"
+              }
+            ]
+          },
+          "student": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolStudentSnapshotDto"
+              }
+            ]
+          },
+          "syncedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "editorial",
+          "identity",
+          "academic",
+          "hr",
+          "student",
+          "syncedAt"
         ]
       }
     }

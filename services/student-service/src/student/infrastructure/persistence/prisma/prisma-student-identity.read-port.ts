@@ -1,8 +1,10 @@
 import { Injectable } from '@nestjs/common'
+import { StudentStatus } from '../../../../generated/prisma/client.js'
 import { PrismaService } from '../../../../core/database/prisma.service.js'
 import {
   IStudentIdentityReadPort,
   StudentBiodataRow,
+  type StudentPublicSummary,
   StudentRefRow,
 } from '../../../domain/repositories/student-identity-read.port.js'
 
@@ -59,5 +61,18 @@ export class PrismaStudentIdentityReadPort extends IStudentIdentityReadPort {
       where: { id: { in: ids }, deletedAt: null },
       select: { id: true, userId: true, nis: true, gradeId: true },
     })
+  }
+
+  async countPublicSummary(): Promise<StudentPublicSummary> {
+    const [activeStudentCount, graduatedStudentCount] = await Promise.all([
+      this.prisma.student.count({
+        where: { status: StudentStatus.ACTIVE, deletedAt: null },
+      }),
+      this.prisma.student.count({
+        where: { status: StudentStatus.GRADUATED, deletedAt: null },
+      }),
+    ])
+
+    return { activeStudentCount, graduatedStudentCount }
   }
 }

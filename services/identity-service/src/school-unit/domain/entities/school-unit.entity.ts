@@ -26,6 +26,10 @@ export interface SchoolUnitWithDetails extends SchoolUnitEntity {
     id: string
     socialMediaId: string
     username: string | null
-    socialMedia?: NamedRef
+    deletedAt?: Date | null
+    socialMedia?: NamedRef & {
+      baseUrl?: string
+      deletedAt?: Date | null
+    }
   }[]
 }

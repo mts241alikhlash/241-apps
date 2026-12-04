@@ -3,6 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
 import { GetStudentBiodataUseCase } from '../../application/use-cases/get-student-biodata/get-student-biodata.use-case.js'
+import { GetStudentPublicSummaryUseCase } from '../../application/use-cases/get-student-public-summary/get-student-public-summary.use-case.js'
 import { GetParticipantNumberUseCase } from '../../application/use-cases/get-participant-number/get-participant-number.use-case.js'
 import { IssueParticipantNumbersUseCase } from '../../application/use-cases/issue-participant-numbers/issue-participant-numbers.use-case.js'
 import { ListParticipantNumbersUseCase } from '../../application/use-cases/list-participant-numbers/list-participant-numbers.use-case.js'
@@ -13,6 +14,7 @@ describe('StudentInternalController bulk participant numbers', () => {
   let app: INestApplication
   let baseUrl: string
   const listParticipantNumbers = { execute: vi.fn() }
+  const getStudentPublicSummary = { execute: vi.fn() }
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -25,6 +27,10 @@ describe('StudentInternalController bulk participant numbers', () => {
         {
           provide: ListParticipantNumbersUseCase,
           useValue: listParticipantNumbers,
+        },
+        {
+          provide: GetStudentPublicSummaryUseCase,
+          useValue: getStudentPublicSummary,
         },
       ],
     })
@@ -51,6 +57,7 @@ describe('StudentInternalController bulk participant numbers', () => {
 
   beforeEach(() => {
     listParticipantNumbers.execute.mockReset()
+    getStudentPublicSummary.execute.mockReset()
   })
 
   function lookup(body: unknown) {
@@ -135,5 +142,23 @@ describe('StudentInternalController bulk participant numbers', () => {
 
     expect(response.status).toBe(400)
     expect(listParticipantNumbers.execute).not.toHaveBeenCalled()
+  })
+
+  it('returns active and graduated student counts on GET /students/public-summary', async () => {
+    getStudentPublicSummary.execute.mockResolvedValue({
+      activeStudentCount: 320,
+      graduatedStudentCount: 940,
+    })
+
+    const response = await fetch(`${baseUrl}/students/public-summary`)
+
+    expect(response.status).toBe(200)
+    await expect(response.json()).resolves.toEqual({
+      data: {
+        activeStudentCount: 320,
+        graduatedStudentCount: 940,
+      },
+    })
+    expect(getStudentPublicSummary.execute).toHaveBeenCalledTimes(1)
   })
 })

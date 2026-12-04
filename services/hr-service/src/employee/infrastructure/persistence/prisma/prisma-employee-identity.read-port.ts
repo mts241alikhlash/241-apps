@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { PrismaService } from '../../../../core/database/prisma.service.js'
 import {
   IEmployeeIdentityReadPort,
+  type EmployeePublicSummarySource,
   EmployeeRefRow,
 } from '../../../domain/repositories/employee-identity-read.port.js'
 
@@ -51,5 +52,44 @@ export class PrismaEmployeeIdentityReadPort extends IEmployeeIdentityReadPort {
       select: { userId: true },
     })
     return employees.map((employee) => employee.userId)
+  }
+
+  async getPublicSummarySource(): Promise<EmployeePublicSummarySource> {
+    const [totalEmployees, positions] = await Promise.all([
+      this.prisma.employee.count({ where: { deletedAt: null } }),
+      this.prisma.employeePosition.findMany({
+        where: {
+          deletedAt: null,
+          employee: { deletedAt: null },
+          position: {
+            deletedAt: null,
+            isActive: true,
+            category: { deletedAt: null },
+          },
+        },
+        select: {
+          employeeId: true,
+          isPrimary: true,
+          employee: { select: { userId: true } },
+          position: {
+            select: {
+              name: true,
+              category: { select: { code: true } },
+            },
+          },
+        },
+      }),
+    ])
+
+    return {
+      totalEmployees,
+      positions: positions.map((row) => ({
+        employeeId: row.employeeId,
+        userId: row.employee.userId,
+        positionName: row.position.name,
+        categoryCode: row.position.category.code,
+        isPrimary: row.isPrimary,
+      })),
+    }
   }
 }

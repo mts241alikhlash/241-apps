@@ -3,4 +3,5 @@ export enum MediaUsageKind {
   BODY = 'BODY',
   ATTACHMENT = 'ATTACHMENT',
   ALBUM_PHOTO = 'ALBUM_PHOTO',
+  PROFILE = 'PROFILE',
 }

@@ -1,10 +1,13 @@
 import { Controller, Get, Query } from '@nestjs/common'
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger'
+import { PublicSearchQueryDto } from '../dto/request/public-search-query.dto.js'
 import { HomepageResponseDto } from '../dto/response/homepage-response.dto.js'
 import { PageMetaDto, SitemapEntryDto } from '../dto/response/page-meta.dto.js'
+import { PublicSearchResponseDto } from '../dto/response/public-search-response.dto.js'
 import { GetHomepageUseCase } from '../use-cases/get-homepage.use-case.js'
 import { GetPageMetaUseCase } from '../use-cases/get-page-meta.use-case.js'
 import { GetSitemapUseCase } from '../use-cases/get-sitemap.use-case.js'
+import { SearchPublicPortalUseCase } from '../use-cases/search-public-portal.use-case.js'
 import { PortalPublic } from '../../shared/decorators/portal-public.decorator.js'
 
 @ApiTags('Portal — Public')
@@ -29,7 +32,22 @@ export class PortalDiscoveryController {
   constructor(
     private readonly getPageMetaUseCase: GetPageMetaUseCase,
     private readonly getSitemapUseCase: GetSitemapUseCase,
+    private readonly searchPublicPortalUseCase: SearchPublicPortalUseCase,
   ) {}
+
+  @Get('search')
+  @PortalPublic()
+  @ApiOperation({
+    summary: 'Search across published posts, pages, agendas, and albums',
+  })
+  @ApiResponse({ status: 200, type: PublicSearchResponseDto })
+  async search(
+    @Query() query: PublicSearchQueryDto,
+  ): Promise<PublicSearchResponseDto> {
+    return PublicSearchResponseDto.fromDomain(
+      await this.searchPublicPortalUseCase.execute(query.q),
+    )
+  }
 
   @Get('meta')
   @PortalPublic()

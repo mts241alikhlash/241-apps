@@ -6,6 +6,7 @@ import { PortalHtmlModule } from './homepage/portal-html.module.js'
 import { MediaModule } from './media/media.module.js'
 import { PortalFileUsageModule } from './media/portal-file-usage.module.js'
 import { PageModule } from './page/page.module.js'
+import { SchoolProfileModule } from './school-profile/school-profile.module.js'
 import { PortalSharedModule } from './shared/portal-shared.module.js'
 import { PostModule } from './post/post.module.js'
 import { TaxonomyModule } from './taxonomy/taxonomy.module.js'
@@ -21,6 +22,7 @@ import { TaxonomyModule } from './taxonomy/taxonomy.module.js'
     GalleryModule,
     PortalFileUsageModule,
     PortalSharedModule,
+    SchoolProfileModule,
     PortalHtmlModule,
   ],
   exports: [
@@ -31,6 +33,7 @@ import { TaxonomyModule } from './taxonomy/taxonomy.module.js'
     PageModule,
     AgendaModule,
     GalleryModule,
+    SchoolProfileModule,
   ],
 })
 export class PortalModule {}

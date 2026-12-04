@@ -75,4 +75,10 @@ export abstract class IPageRepository {
   abstract findAllVisible(
     now?: Date,
   ): Promise<{ slug: string; updatedAt: Date }[]>
+
+  abstract searchPublic(
+    query: string,
+    take: number,
+    now?: Date,
+  ): Promise<PortalPageEntity[]>
 }

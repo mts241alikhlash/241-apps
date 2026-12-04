@@ -25,6 +25,7 @@
   "dependencies": {
     "@lucide/vue": "catalog:",
     "@mts241alikhlash/platform": "workspace:*",
+    "@mts241alikhlash/portal-api": "workspace:*",
     "@mts241alikhlash/reference-data": "workspace:*",
     "@mts241alikhlash/ui": "workspace:*",
     "@mts241alikhlash/web-shared": "workspace:*",

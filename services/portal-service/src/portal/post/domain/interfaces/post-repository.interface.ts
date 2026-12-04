@@ -92,6 +92,12 @@ export abstract class IPostRepository {
     now?: Date,
   ): Promise<PostWithDetails[]>
 
+  abstract searchPublic(
+    query: string,
+    take: number,
+    now?: Date,
+  ): Promise<PostWithDetails[]>
+
   abstract findRelated(
     query: RelatedPostQueryInput,
     now?: Date,

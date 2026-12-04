@@ -29,7 +29,9 @@ import { LookupParticipantNumbersDto } from './dto/request/lookup-participant-nu
 import { ListParticipantNumbersResponseDto } from './dto/response/list-participant-numbers-response.dto.js'
 import { ParticipantNumberResponseDto } from './dto/response/participant-number-response.dto.js'
 import { GetStudentBiodataUseCase } from '../../application/use-cases/get-student-biodata/get-student-biodata.use-case.js'
+import { GetStudentPublicSummaryUseCase } from '../../application/use-cases/get-student-public-summary/get-student-public-summary.use-case.js'
 import { IStudentIdentityReadPort } from '../../domain/repositories/student-identity-read.port.js'
+import { StudentPublicSummaryResponseDto } from './dto/response/student-public-summary-response.dto.js'
 
 export class StudentIdByUserDataDto {
   @ApiProperty({ type: String, nullable: true })
@@ -135,7 +137,23 @@ export class StudentInternalController {
     private readonly getParticipantNumber: GetParticipantNumberUseCase,
     private readonly issueNumbers: IssueParticipantNumbersUseCase,
     private readonly listParticipantNumbers: ListParticipantNumbersUseCase,
+    private readonly getStudentPublicSummary: GetStudentPublicSummaryUseCase,
   ) {}
+
+  @Get('public-summary')
+  @ApiOperation({
+    summary: 'Public active and graduated student counts for school profile',
+  })
+  @ApiResponse({ status: 200, type: StudentPublicSummaryResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async publicSummary(): Promise<StudentPublicSummaryResponseDto> {
+    return StudentPublicSummaryResponseDto.fromDomain(
+      await this.getStudentPublicSummary.execute(),
+    )
+  }
 
   @Post('by-ids')
   @HttpCode(HttpStatus.OK)

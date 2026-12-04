@@ -81,4 +81,101 @@ describe('IEmployeeIdentityReadPort', () => {
       expect(findMany.mock.calls[0][0].select).toEqual({ userId: true })
     })
   })
+
+  describe('public summary', () => {
+    function publicSummaryPortWith(
+      totalEmployees: number,
+      rows: {
+        employeeId: string
+        isPrimary: boolean
+        employee: { userId: string }
+        position: { name: string; category: { code: string } }
+      }[],
+    ) {
+      const count = vi.fn().mockResolvedValue(totalEmployees)
+      const findMany = vi.fn().mockResolvedValue(rows)
+      const prisma = {
+        employee: { count },
+        employeePosition: { findMany },
+      } as unknown as PrismaService
+      return {
+        port: new PrismaEmployeeIdentityReadPort(prisma),
+        count,
+        findMany,
+      }
+    }
+
+    it('counts active employees and maps active positions regardless of isPrimary', async () => {
+      const { port } = publicSummaryPortWith(3, [
+        {
+          employeeId: 'emp-1',
+          isPrimary: true,
+          employee: { userId: 'user-1' },
+          position: { name: 'Guru', category: { code: 'EDUCATOR' } },
+        },
+        {
+          employeeId: 'emp-1',
+          isPrimary: false,
+          employee: { userId: 'user-1' },
+          position: {
+            name: 'Kepala Madrasah',
+            category: { code: 'LEADERSHIP' },
+          },
+        },
+      ])
+
+      await expect(port.getPublicSummarySource()).resolves.toEqual({
+        totalEmployees: 3,
+        positions: [
+          {
+            employeeId: 'emp-1',
+            userId: 'user-1',
+            positionName: 'Guru',
+            categoryCode: 'EDUCATOR',
+            isPrimary: true,
+          },
+          {
+            employeeId: 'emp-1',
+            userId: 'user-1',
+            positionName: 'Kepala Madrasah',
+            categoryCode: 'LEADERSHIP',
+            isPrimary: false,
+          },
+        ],
+      })
+    })
+
+    it('filters active non-deleted records without filtering on isPrimary and never selects nip or nuptk', async () => {
+      const { port, count, findMany } = publicSummaryPortWith(0, [])
+      await port.getPublicSummarySource()
+
+      expect(count.mock.calls[0][0]).toEqual({ where: { deletedAt: null } })
+
+      const query = findMany.mock.calls[0][0]
+      expect(query.where).toEqual({
+        deletedAt: null,
+        employee: { deletedAt: null },
+        position: {
+          deletedAt: null,
+          isActive: true,
+          category: { deletedAt: null },
+        },
+      })
+      expect(query.where).not.toHaveProperty('isPrimary')
+
+      expect(query.select).toEqual({
+        employeeId: true,
+        isPrimary: true,
+        employee: { select: { userId: true } },
+        position: {
+          select: {
+            name: true,
+            category: { select: { code: true } },
+          },
+        },
+      })
+      expect(query.select.employee.select).not.toHaveProperty('nip')
+      expect(query.select.employee.select).not.toHaveProperty('nuptk')
+    })
+  })
 })

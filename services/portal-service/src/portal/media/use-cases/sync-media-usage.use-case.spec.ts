@@ -137,4 +137,21 @@ describe('SyncMediaUsageUseCase', () => {
       { fileId: IN_BODY, kind: MediaUsageKind.ALBUM_PHOTO, albumId: 'album-1' },
     ])
   })
+
+  it('records school profile images under the PROFILE kind', async () => {
+    await useCase.execute({
+      column: 'profileId',
+      ownerId: 'profile-1',
+      profileFileIds: [COVER, IN_BODY, COVER],
+    })
+
+    expect(written()).toEqual([
+      { fileId: COVER, kind: MediaUsageKind.PROFILE, profileId: 'profile-1' },
+      {
+        fileId: IN_BODY,
+        kind: MediaUsageKind.PROFILE,
+        profileId: 'profile-1',
+      },
+    ])
+  })
 })

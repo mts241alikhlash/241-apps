@@ -885,6 +885,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/public-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public active and graduated student counts for school profile */
+        get: operations["StudentInternalController_publicSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/with-relations": {
         parameters: {
             query?: never;
@@ -2485,6 +2502,13 @@ export interface components {
         };
         StudentParentResponseStudentUserProfileDto: {
             name: string;
+        };
+        StudentPublicSummaryDataDto: {
+            activeStudentCount: number;
+            graduatedStudentCount: number;
+        };
+        StudentPublicSummaryResponseDto: {
+            data: components["schemas"]["StudentPublicSummaryDataDto"];
         };
         StudentRefDto: {
             id: string;
@@ -5025,6 +5049,38 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["ParticipantNumberEntryDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentInternalController_publicSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPublicSummaryDataDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

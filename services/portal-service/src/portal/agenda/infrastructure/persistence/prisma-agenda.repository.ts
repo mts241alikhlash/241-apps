@@ -177,6 +177,24 @@ export class PrismaAgendaRepository extends IAgendaRepository {
     })
   }
 
+  async searchPublic(
+    query: string,
+    take: number,
+    now: Date = new Date(),
+  ): Promise<AgendaEntryRow[]> {
+    return this.prisma.agendaEntry.findMany({
+      where: {
+        ...visibleAgendaWhere(now),
+        OR: [
+          { title: { contains: query, mode: 'insensitive' } },
+          { location: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      take,
+      orderBy: [{ startTime: 'desc' }],
+    })
+  }
+
   private updateIfVersionMatches(
     id: string,
     expectedVersion: number,

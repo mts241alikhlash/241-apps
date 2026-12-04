@@ -28,7 +28,7 @@ const LABELS: Record<string, string> = {
   exam: 'Ujian',
   hr: 'Kepegawaian',
   inventory: 'Inventaris',
-  portal: 'Portal',
+  portal: 'Website Sekolah',
 }
 
 const DETAILS: Record<
@@ -202,6 +202,11 @@ const tiles = computed(() => {
       : Number.MAX_SAFE_INTEGER
   }
   return apps.value
+    .map((app) => ({
+      ...app,
+      label: app.key === 'portal' ? LABELS.portal : app.label,
+      group: groupOf(app.key)?.title ?? 'Lainnya',
+    }))
     .filter(
       (app) =>
         !needle ||
@@ -209,7 +214,6 @@ const tiles = computed(() => {
           .toLowerCase()
           .includes(needle),
     )
-    .map((app) => ({ ...app, group: groupOf(app.key)?.title ?? 'Lainnya' }))
     .filter((app) => category.value === 'all' || app.group === category.value)
     .sort((left, right) => rank(left.key) - rank(right.key))
 })

@@ -138,4 +138,10 @@ export abstract class IGalleryRepository {
   abstract findAllVisibleAlbums(
     now?: Date,
   ): Promise<{ slug: string; updatedAt: Date }[]>
+
+  abstract searchPublicAlbums(
+    query: string,
+    take: number,
+    now?: Date,
+  ): Promise<GalleryAlbumWithCount[]>
 }

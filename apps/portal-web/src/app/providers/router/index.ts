@@ -11,11 +11,17 @@ import {
 import { portalHomeRoutes } from '@/features/homepage'
 import { portalPageRoutes, portalPublicPageRoutes } from '@/features/page'
 import { portalPostRoutes, portalPublicPostRoutes } from '@/features/post'
+import {
+  portalSchoolProfilePreviewRoutes,
+  portalSchoolProfileRoutes,
+} from '@/features/school-profile'
 import { portalTaxonomyRoutes } from '@/features/taxonomy'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { portalScrollBehavior } from './scrollBehavior'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior: portalScrollBehavior,
   routes: [
     {
       path: '/',
@@ -29,6 +35,7 @@ const router = createRouter({
       ],
     },
     ...ssoAuthRoutes,
+    ...portalSchoolProfilePreviewRoutes,
     {
       path: '/',
       component: () => import('@/layouts/AppLayout.vue'),
@@ -38,6 +45,7 @@ const router = createRouter({
         ...portalPageRoutes,
         ...portalAgendaRoutes,
         ...portalGalleryRoutes,
+        ...portalSchoolProfileRoutes,
         ...profileRoutes,
       ],
     },

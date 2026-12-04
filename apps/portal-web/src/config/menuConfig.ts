@@ -7,6 +7,7 @@ import {
   FileText,
   Menu,
   Newspaper,
+  School,
   Settings,
 } from '@lucide/vue'
 
@@ -57,6 +58,12 @@ export const menuSections: MenuSection[] = [
     key: 'portal-settings',
     label: 'menu.section.portalSettings',
     items: [
+      {
+        title: 'menu.schoolProfile',
+        url: '/admin/profile',
+        icon: School,
+        requiredPermission: 'portal-settings.read',
+      },
       {
         title: 'menu.home',
         url: '/admin/home',

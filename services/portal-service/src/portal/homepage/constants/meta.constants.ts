@@ -7,7 +7,7 @@ export {
 export const PREVIEW_VARIANT = 'preview'
 
 export const PORTAL_DEFAULT_META = {
-  title: 'Portal MTs Persis 241 Al-Ikhlash',
+  title: 'MTs Persis 241 Al-Ikhlash',
   description:
-    'Berita, artikel, agenda, dan informasi resmi MTs Persis 241 Al-Ikhlash.',
+    'Profil resmi, kurikulum, berita, agenda, dan informasi MTs Persis 241 Al-Ikhlash.',
 } as const
