@@ -34,6 +34,8 @@ import { JournalModule } from './journal/journal.module.js'
 import { CashTransactionModule } from './cash-transaction/cash-transaction.module.js'
 import { TransferModule } from './transfer/transfer.module.js'
 import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.js'
+import { DashboardModule } from './dashboard/dashboard.module.js'
+import { ReportModule } from './report/report.module.js'
 
 @Module({
   imports: [
@@ -52,6 +54,8 @@ import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.j
     CashTransactionModule,
     TransferModule,
     ReferenceProxyModule,
+    DashboardModule,
+    ReportModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,
