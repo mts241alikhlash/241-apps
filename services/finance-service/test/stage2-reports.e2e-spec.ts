@@ -398,6 +398,10 @@ describe('Finance Stage 2 MeFinance, Reports, Dashboard & ISAK 35 Identities (e2
     const yesterdayWib = new Date(todayWib.getTime() - 86_400_000)
     const todayStr = formatWibDate(todayWib)
     const yesterdayStr = formatWibDate(yesterdayWib)
+    const monthStartStr = `${todayStr.slice(0, 7)}-01`
+    const beforeMonthStartStr = formatWibDate(
+      new Date(Date.parse(`${monthStartStr}T00:00:00.000Z`) - 86_400_000),
+    )
 
     const ppdbBillRes = await request(server)
       .post('/finance-bills')
@@ -549,7 +553,7 @@ describe('Finance Stage 2 MeFinance, Reports, Dashboard & ISAK 35 Identities (e2
       .set('Authorization', tokens.TREASURER)
       .send({
         userId: STUDENT_A_USER_ID,
-        transactionDate: todayStr,
+        transactionDate: monthStartStr,
         cashAccountId,
         amount: 300_000,
         isOpeningBalance: true,
@@ -703,7 +707,7 @@ describe('Finance Stage 2 MeFinance, Reports, Dashboard & ISAK 35 Identities (e2
       payerKind: 'STUDENT',
       payerName: 'Santri Pertama',
       nis: '241001',
-      gradeName: 'Kelas 7',
+      gradeName: null,
       runningInstallmentRemaining: 0,
       overdueAmount: 260_000,
       totalRemaining: 260_000,
@@ -757,6 +761,37 @@ describe('Finance Stage 2 MeFinance, Reports, Dashboard & ISAK 35 Identities (e2
       totalSavingsLiability: 325_000,
     })
 
+    const savingsRecapBeforeMonth = await request(server)
+      .get(`/finance-reports/savings-recap?asOfDate=${beforeMonthStartStr}`)
+      .set('Authorization', tokens.TREASURER)
+      .expect(200)
+    expect(savingsRecapBeforeMonth.body.data.items).toEqual([])
+    expect(savingsRecapBeforeMonth.body.data.totals).toMatchObject({
+      accountCount: 0,
+      totalDeposits: 0,
+      totalWithdrawals: 0,
+      totalSavingsLiability: 0,
+    })
+
+    if (monthStartStr < todayStr) {
+      const savingsRecapYesterday = await request(server)
+        .get(`/finance-reports/savings-recap?asOfDate=${yesterdayStr}`)
+        .set('Authorization', tokens.TREASURER)
+        .expect(200)
+      expect(savingsRecapYesterday.body.data.totals).toMatchObject({
+        accountCount: 1,
+        totalDeposits: 300_000,
+        totalWithdrawals: 0,
+        totalSavingsLiability: 300_000,
+      })
+
+      const bsYesterdayRes = await request(server)
+        .get(`/finance-reports/balance-sheet?asOfDate=${yesterdayStr}`)
+        .set('Authorization', tokens.TREASURER)
+        .expect(200)
+      expect(bsYesterdayRes.body.data.totals.liabilities.total).toBe(300_000)
+    }
+
     const savingsCardExistingEmpty = await request(server)
       .get(`/finance-reports/savings-card/${STUDENT_NO_SAVINGS_USER_ID}`)
       .set('Authorization', tokens.TREASURER)
@@ -798,7 +833,6 @@ describe('Finance Stage 2 MeFinance, Reports, Dashboard & ISAK 35 Identities (e2
       bs.totals.liabilities.total + bs.totals.netAssets.total,
     )
 
-    const monthStartStr = `${todayStr.slice(0, 7)}-01`
     const actRes = await request(server)
       .get(
         `/finance-reports/activity?fromDate=${monthStartStr}&toDate=${todayStr}`,

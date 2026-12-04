@@ -12,6 +12,7 @@ export abstract class ISavingsReadPort {
   abstract findAllAccountsWithTotals(filter?: {
     userIds?: readonly string[]
     isActive?: boolean
+    asOfDate?: Date
   }): Promise<SavingsAccountTotalsRecord[]>
 
   abstract findAllTransactionsByAccountId(

@@ -11,9 +11,11 @@ import {
   buildSavingsTransactionWhere,
 } from './prisma-savings.where.js'
 
+const DAY_MS = 86_400_000
+
 export async function readAllSavingsAccountsWithTotals(
   prisma: PrismaService,
-  filter?: { userIds?: readonly string[]; isActive?: boolean },
+  filter?: { userIds?: readonly string[]; isActive?: boolean; asOfDate?: Date },
 ): Promise<SavingsAccountTotalsRecord[]> {
   const where = buildSavingsAccountWhere({
     page: 1,
@@ -35,6 +37,9 @@ export async function readAllSavingsAccountsWithTotals(
     where: {
       savingsAccountId: { in: accounts.map((a) => a.id) },
       status: 'POSTED',
+      ...(filter?.asOfDate !== undefined && {
+        transactionDate: { lt: new Date(filter.asOfDate.getTime() + DAY_MS) },
+      }),
     },
     _sum: { amount: true },
   })
@@ -57,17 +62,31 @@ export async function readAllSavingsAccountsWithTotals(
     totalsMap.set(row.savingsAccountId, entry)
   }
 
-  return accounts.map((account) => {
+  return accounts.flatMap((account) => {
     const record = toStudentSavingsAccountRecord(account)
     const totals = totalsMap.get(record.id) ?? {
       depositsCents: 0n,
       withdrawalsCents: 0n,
     }
-    return {
-      ...record,
-      totalDepositsCents: totals.depositsCents,
-      totalWithdrawalsCents: totals.withdrawalsCents,
+    if (
+      filter?.asOfDate !== undefined &&
+      totals.depositsCents === 0n &&
+      totals.withdrawalsCents === 0n
+    ) {
+      return []
     }
+    const currentBalanceCents =
+      filter?.asOfDate !== undefined
+        ? totals.depositsCents - totals.withdrawalsCents
+        : record.currentBalanceCents
+    return [
+      {
+        ...record,
+        currentBalanceCents,
+        totalDepositsCents: totals.depositsCents,
+        totalWithdrawalsCents: totals.withdrawalsCents,
+      },
+    ]
   })
 }
 

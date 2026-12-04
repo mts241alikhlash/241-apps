@@ -190,7 +190,7 @@ function createHarness(
     cashAccounts,
     schoolProfile,
   )
-  return { useCase }
+  return { useCase, bills, cashAccounts, schoolProfile }
 }
 
 describe('GetPaymentReceiptUseCase', () => {
@@ -229,5 +229,17 @@ describe('GetPaymentReceiptUseCase', () => {
     await expect(missingHarness.useCase.execute('missing')).rejects.toThrow(
       NotFoundException,
     )
+  })
+
+  it('rejects cross-payer access with 404 before querying bills, cashAccounts, or schoolProfile', async () => {
+    const harness = createHarness()
+
+    await expect(
+      harness.useCase.execute('pay-1', 'other-user-id'),
+    ).rejects.toThrow(NotFoundException)
+
+    expect(harness.bills.findByIds).not.toHaveBeenCalled()
+    expect(harness.cashAccounts.findById).not.toHaveBeenCalled()
+    expect(harness.schoolProfile.getProfile).not.toHaveBeenCalled()
   })
 })

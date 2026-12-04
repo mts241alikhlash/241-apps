@@ -7,6 +7,7 @@ import {
 import {
   IStudentLookupPort,
   type StudentLookupRef,
+  type StudentRef,
 } from '../../../platform/student-lookup/student-lookup.port.js'
 import type { PayerDirectoryEntry } from '../../domain/entities/stage2-report.entity.js'
 
@@ -37,66 +38,83 @@ export class PayerDirectoryService {
     const missingUserIds = uniqueUserIds.filter((uid) => !byUserId.has(uid))
     if (missingUserIds.length === 0) return byUserId
 
-    const missingStudentIds: string[] = []
-    for (let i = 0; i < missingUserIds.length; i += LOOKUP_CONCURRENCY) {
-      const chunk = missingUserIds.slice(i, i + LOOKUP_CONCURRENCY)
-      const resolved = await Promise.all(
-        chunk.map((uid) => this.studentLookup.findStudentIdByUserId(uid)),
-      )
-      for (const sid of resolved) {
-        if (sid) missingStudentIds.push(sid)
-      }
+    const resolved = await this.lookupStudentsByUserIds(missingUserIds)
+    for (const [uid, student] of resolved) {
+      byUserId.set(uid, student)
     }
-
-    if (missingStudentIds.length > 0) {
-      const refs = await this.studentLookup.listByIds(missingStudentIds)
-      for (const ref of refs) {
-        byUserId.set(ref.userId, {
-          id: ref.id,
-          userId: ref.userId,
-          nis: ref.nis,
-          nisn: '',
-          status: 'ACTIVE',
-          gradeId: null,
-          gradeName: null,
-          fullName: ref.fullName,
-        })
-      }
-    }
-
     return byUserId
   }
 
   async resolveForBills(
     bills: readonly StudentBillRecord[],
   ): Promise<Map<string, PayerDirectoryEntry>> {
-    const userIds = [...new Set(bills.map((bill) => bill.payerUserId))]
     const result = new Map<string, PayerDirectoryEntry>()
-    if (userIds.length === 0) return result
+    if (bills.length === 0) return result
 
-    const studentsByUserId = await this.resolveStudentsByUserIds(userIds)
-    const nonStudentUserIds = userIds.filter(
-      (uid) => !studentsByUserId.has(uid),
-    )
+    const studentsByUserId = new Map<string, StudentLookupRef>()
+    const knownStudentIds = [
+      ...new Set(
+        bills
+          .filter(
+            (b): b is StudentBillRecord & { studentId: string } =>
+              b.payerKind === 'STUDENT' && b.studentId !== null,
+          )
+          .map((b) => b.studentId),
+      ),
+    ]
+    if (knownStudentIds.length > 0) {
+      const refs = await this.studentLookup.listByIds(knownStudentIds)
+      for (const ref of refs) {
+        studentsByUserId.set(ref.userId, this.toLookupRef(ref))
+      }
+    }
 
+    const applicantUserIds = [
+      ...new Set(
+        bills
+          .filter(
+            (b) =>
+              b.payerKind === 'APPLICANT' &&
+              !studentsByUserId.has(b.payerUserId),
+          )
+          .map((b) => b.payerUserId),
+      ),
+    ]
     const admissionsByUserId = new Map<string, AdmissionApplicationRef>()
-    if (nonStudentUserIds.length > 0) {
-      const apps = await this.admissionLookup.findByUserIds(nonStudentUserIds)
+    if (applicantUserIds.length > 0) {
+      const apps = await this.admissionLookup.findByUserIds(applicantUserIds)
       for (const app of apps) {
         admissionsByUserId.set(app.userId, app)
       }
     }
 
+    const unresolvedUserIds = [
+      ...new Set(
+        bills
+          .map((b) => b.payerUserId)
+          .filter(
+            (uid) => !studentsByUserId.has(uid) && !admissionsByUserId.has(uid),
+          ),
+      ),
+    ]
+    if (unresolvedUserIds.length > 0) {
+      const resolved =
+        unresolvedUserIds.length <= LOOKUP_CONCURRENCY
+          ? await this.lookupStudentsByUserIds(unresolvedUserIds)
+          : await this.resolveStudentsByUserIds(unresolvedUserIds)
+      for (const [uid, student] of resolved) {
+        studentsByUserId.set(uid, student)
+      }
+    }
+
     for (const bill of bills) {
       if (result.has(bill.payerUserId)) continue
-      const student = studentsByUserId.get(bill.payerUserId)
-      const admission = admissionsByUserId.get(bill.payerUserId)
       result.set(
         bill.payerUserId,
         this.toEntry(
           bill.payerUserId,
-          student ?? null,
-          admission ?? null,
+          studentsByUserId.get(bill.payerUserId) ?? null,
+          admissionsByUserId.get(bill.payerUserId) ?? null,
           bill,
         ),
       )
@@ -108,35 +126,103 @@ export class PayerDirectoryService {
   async findOptionalStudentByUserId(
     userId: string,
   ): Promise<StudentLookupRef | null> {
-    const map = await this.resolveStudentsByUserIds([userId])
-    return map.get(userId) ?? null
+    const studentId = await this.studentLookup.findStudentIdByUserId(userId)
+    if (!studentId) return null
+    const refs = await this.studentLookup.listByIds([studentId])
+    return refs[0] ? this.toLookupRef(refs[0]) : null
   }
 
   async findOptionalPayerByUserId(
     userId: string,
     fallbackBills: readonly StudentBillRecord[] = [],
   ): Promise<PayerDirectoryEntry | null> {
+    const knownStudentId = fallbackBills.find(
+      (b) => b.payerKind === 'STUDENT' && b.studentId !== null,
+    )?.studentId
+    if (knownStudentId) {
+      const refs = await this.studentLookup.listByIds([knownStudentId])
+      if (refs[0]) {
+        return this.toEntry(
+          userId,
+          this.toLookupRef(refs[0]),
+          null,
+          fallbackBills[0],
+        )
+      }
+    }
+
+    if (fallbackBills[0]?.payerKind === 'APPLICANT') {
+      const apps = await this.admissionLookup.findByUserIds([userId])
+      if (apps[0]) {
+        return this.toEntry(userId, null, apps[0], fallbackBills[0])
+      }
+    }
+
     const student = await this.findOptionalStudentByUserId(userId)
     if (student) {
       return this.toEntry(userId, student, null, fallbackBills[0])
     }
+
     const apps = await this.admissionLookup.findByUserIds([userId])
-    const admission = apps[0] ?? null
-    if (admission) {
-      return this.toEntry(userId, null, admission, fallbackBills[0])
+    if (apps[0]) {
+      return this.toEntry(userId, null, apps[0], fallbackBills[0])
     }
-    if (fallbackBills[0]) {
-      return this.toEntry(userId, null, null, fallbackBills[0])
-    }
-    return null
+
+    return fallbackBills[0]
+      ? this.toEntry(userId, null, null, fallbackBills[0])
+      : null
   }
 
-  async searchStudentUserIds(search: string): Promise<string[]> {
+  async searchStudentsByQuery(search: string): Promise<{
+    userIds: string[]
+    byUserId: Map<string, StudentLookupRef>
+  }> {
     const rows = await this.studentLookup.searchStudents({
       search,
       limit: CATALOG_SEARCH_LIMIT,
     })
-    return rows.map((row) => row.userId)
+    const byUserId = new Map<string, StudentLookupRef>()
+    for (const row of rows) {
+      byUserId.set(row.userId, row)
+    }
+    return { userIds: [...byUserId.keys()], byUserId }
+  }
+
+  private async lookupStudentsByUserIds(
+    userIds: readonly string[],
+  ): Promise<Map<string, StudentLookupRef>> {
+    const studentIds: string[] = []
+    for (let i = 0; i < userIds.length; i += LOOKUP_CONCURRENCY) {
+      const chunk = userIds.slice(i, i + LOOKUP_CONCURRENCY)
+      const resolved = await Promise.all(
+        chunk.map((uid) => this.studentLookup.findStudentIdByUserId(uid)),
+      )
+      for (const sid of resolved) {
+        if (sid) studentIds.push(sid)
+      }
+    }
+
+    const byUserId = new Map<string, StudentLookupRef>()
+    if (studentIds.length === 0) return byUserId
+
+    const refs = await this.studentLookup.listByIds(studentIds)
+    for (const ref of refs) {
+      byUserId.set(ref.userId, this.toLookupRef(ref))
+    }
+    return byUserId
+  }
+
+  private toLookupRef(ref: StudentRef): StudentLookupRef {
+    return {
+      id: ref.id,
+      userId: ref.userId,
+      nis: ref.nis,
+      nisn: '',
+      status: 'ACTIVE',
+      gradeId: null,
+      gradeName: null,
+      fullName: ref.fullName,
+    }
   }
 
   private toEntry(

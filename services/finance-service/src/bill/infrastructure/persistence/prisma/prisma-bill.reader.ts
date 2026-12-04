@@ -97,7 +97,9 @@ export async function readUnpaidBills(
   const rows = await prisma.studentBill.findMany({
     where: {
       ...baseWhere,
-      status: { in: ['OPEN', 'PARTIAL'] },
+      ...(baseWhere.status === undefined && {
+        status: { in: ['OPEN', 'PARTIAL'] },
+      }),
     },
     orderBy: [{ issueDate: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
     include: BILL_INCLUDE,

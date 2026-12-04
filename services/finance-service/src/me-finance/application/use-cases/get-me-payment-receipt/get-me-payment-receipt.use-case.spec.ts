@@ -41,26 +41,28 @@ const RECEIPT_FOR_A: PaymentReceipt = {
 }
 
 describe('GetMePaymentReceiptUseCase', () => {
-  it('returns receipt when payment belongs to authenticated student', async () => {
-    const getReceipt = {
-      execute: vi.fn().mockResolvedValue(RECEIPT_FOR_A),
-    } as unknown as GetPaymentReceiptUseCase
+  it('delegates ownership check (id, payerUserId) to GetPaymentReceiptUseCase and returns receipt', async () => {
+    const execute = vi.fn().mockResolvedValue(RECEIPT_FOR_A)
+    const getReceipt = { execute } as unknown as GetPaymentReceiptUseCase
 
     const useCase = new GetMePaymentReceiptUseCase(getReceipt)
     const result = await useCase.execute('pay-1', STUDENT_A)
 
+    expect(execute).toHaveBeenCalledWith('pay-1', STUDENT_A)
     expect(result).toBe(RECEIPT_FOR_A)
   })
 
-  it('throws 404 NotFoundException when another student requests the receipt (no existence leak)', async () => {
-    const getReceipt = {
-      execute: vi.fn().mockResolvedValue(RECEIPT_FOR_A),
-    } as unknown as GetPaymentReceiptUseCase
+  it('propagates 404 NotFoundException when another student requests the receipt (no existence leak)', async () => {
+    const execute = vi
+      .fn()
+      .mockRejectedValue(new NotFoundException('Payment not found'))
+    const getReceipt = { execute } as unknown as GetPaymentReceiptUseCase
 
     const useCase = new GetMePaymentReceiptUseCase(getReceipt)
 
     await expect(useCase.execute('pay-1', STUDENT_B)).rejects.toThrow(
       NotFoundException,
     )
+    expect(execute).toHaveBeenCalledWith('pay-1', STUDENT_B)
   })
 })

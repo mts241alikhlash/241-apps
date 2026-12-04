@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common'
+import { Injectable } from '@nestjs/common'
 import {
   GetPaymentReceiptUseCase,
   type PaymentReceipt,
@@ -12,10 +12,6 @@ export class GetMePaymentReceiptUseCase {
     paymentId: string,
     payerUserId: string,
   ): Promise<PaymentReceipt> {
-    const receipt = await this.getPaymentReceipt.execute(paymentId)
-    if (receipt.payerUserId !== payerUserId) {
-      throw new NotFoundException('Payment not found')
-    }
-    return receipt
+    return this.getPaymentReceipt.execute(paymentId, payerUserId)
   }
 }

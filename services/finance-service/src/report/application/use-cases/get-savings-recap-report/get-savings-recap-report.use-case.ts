@@ -27,10 +27,12 @@ export class GetSavingsRecapReportUseCase {
     const asOfDate = resolveAsOfDate({ asOfDate: input.asOfDate, timeZone })
 
     const search = input.search?.trim()
-    let userIds: string[] | undefined
+    let searchResult:
+      | Awaited<ReturnType<PayerDirectoryService['searchStudentsByQuery']>>
+      | undefined
     if (search) {
-      userIds = await this.directory.searchStudentUserIds(search)
-      if (userIds.length === 0) {
+      searchResult = await this.directory.searchStudentsByQuery(search)
+      if (searchResult.userIds.length === 0) {
         return {
           asOfDate,
           items: [],
@@ -45,13 +47,16 @@ export class GetSavingsRecapReportUseCase {
     }
 
     const accounts = await this.savingsReads.findAllAccountsWithTotals({
-      userIds,
+      userIds: searchResult?.userIds,
       isActive: input.isActive,
+      asOfDate,
     })
 
-    const studentsByUserId = await this.directory.resolveStudentsByUserIds(
-      accounts.map((a) => a.userId),
-    )
+    const studentsByUserId = searchResult
+      ? searchResult.byUserId
+      : await this.directory.resolveStudentsByUserIds(
+          accounts.map((a) => a.userId),
+        )
 
     return buildSavingsRecapReport({
       asOfDate,

@@ -59,4 +59,66 @@ describe('GetSavingsRecapReportUseCase', () => {
     expect(result.totals.totalWithdrawalsCents).toBe(50_000_00n)
     expect(result.totals.totalSavingsLiabilityCents).toBe(150_000_00n)
   })
+
+  it('reuses searchStudentsByQuery result without calling resolveStudentsByUserIds and forwards asOfDate', async () => {
+    const asOfDate = new Date('2026-12-02T00:00:00.000Z')
+    const findAllAccountsWithTotals = vi.fn().mockResolvedValue([
+      {
+        id: 'sav-1',
+        userId: USER_1,
+        currentBalanceCents: 100_000_00n,
+        isActive: true,
+        createdAt: NOW,
+        updatedAt: NOW,
+        totalDepositsCents: 100_000_00n,
+        totalWithdrawalsCents: 0n,
+      },
+    ])
+    const savingsReads = {
+      findAllAccountsWithTotals,
+    } as unknown as ISavingsReadPort
+
+    const studentMap = new Map([
+      [
+        USER_1,
+        {
+          id: 'stu-1',
+          userId: USER_1,
+          nis: '241001',
+          nisn: '001',
+          status: 'ACTIVE' as const,
+          gradeId: 'g-1',
+          gradeName: 'Kelas 7',
+          fullName: 'Santri Pertama',
+        },
+      ],
+    ])
+    const searchStudentsByQuery = vi.fn().mockResolvedValue({
+      userIds: [USER_1],
+      byUserId: studentMap,
+    })
+    const resolveStudentsByUserIds = vi.fn()
+    const directory = {
+      searchStudentsByQuery,
+      resolveStudentsByUserIds,
+    } as unknown as PayerDirectoryService
+
+    const useCase = new GetSavingsRecapReportUseCase(
+      savingsReads,
+      directory,
+      new ConfigService({ SCHOOL_TIME_ZONE: 'Asia/Jakarta' }),
+    )
+
+    const result = await useCase.execute({ search: 'Santri', asOfDate })
+
+    expect(searchStudentsByQuery).toHaveBeenCalledTimes(1)
+    expect(searchStudentsByQuery).toHaveBeenCalledWith('Santri')
+    expect(resolveStudentsByUserIds).not.toHaveBeenCalled()
+    expect(findAllAccountsWithTotals).toHaveBeenCalledWith({
+      userIds: [USER_1],
+      isActive: undefined,
+      asOfDate,
+    })
+    expect(result.items[0]?.currentBalanceCents).toBe(100_000_00n)
+  })
 })

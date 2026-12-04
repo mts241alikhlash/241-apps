@@ -77,9 +77,16 @@ export class GetPaymentReceiptUseCase {
     private readonly schoolProfile: ISchoolProfilePort,
   ) {}
 
-  async execute(id: string): Promise<PaymentReceipt> {
+  async execute(
+    id: string,
+    expectedPayerUserId?: string,
+  ): Promise<PaymentReceipt> {
     const payment = await this.payments.findById(id)
-    if (!payment) {
+    if (
+      !payment ||
+      (expectedPayerUserId !== undefined &&
+        payment.payerUserId !== expectedPayerUserId)
+    ) {
       throw new NotFoundException('Payment not found')
     }
 

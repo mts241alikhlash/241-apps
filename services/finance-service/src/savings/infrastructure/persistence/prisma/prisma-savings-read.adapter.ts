@@ -19,6 +19,7 @@ export class PrismaSavingsReadAdapter extends ISavingsReadPort {
   findAllAccountsWithTotals(filter?: {
     userIds?: readonly string[]
     isActive?: boolean
+    asOfDate?: Date
   }): Promise<SavingsAccountTotalsRecord[]> {
     return readAllSavingsAccountsWithTotals(this.prisma, filter)
   }
