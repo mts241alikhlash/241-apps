@@ -18,9 +18,14 @@ export interface JournalAccountRule {
   isCashAccountCoa: boolean
 }
 
+export interface ValidateJournalOptions {
+  allowInactiveOrDeleted?: boolean
+}
+
 export function validateJournalLines(
   lines: readonly JournalLineCandidate[],
   accountsById: ReadonlyMap<string, JournalAccountRule>,
+  options?: ValidateJournalOptions,
 ): { totalDebitCents: bigint; totalCreditCents: bigint } {
   if (lines.length < 2) {
     throw new ApiBadRequestException(
@@ -61,13 +66,13 @@ export function validateJournalLines(
       )
     }
 
-    if (!account.isActive) {
+    if (!options?.allowInactiveOrDeleted && !account.isActive) {
       throw new BadRequestException(
         `Line ${lineNumber} references an inactive account`,
       )
     }
 
-    if (!account.isPosting) {
+    if (!options?.allowInactiveOrDeleted && !account.isPosting) {
       throw new BadRequestException(
         `Line ${lineNumber} must reference a posting account`,
       )

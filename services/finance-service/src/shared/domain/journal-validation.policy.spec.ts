@@ -224,4 +224,51 @@ describe('journal-validation.policy', () => {
       ),
     ).toThrow(BadRequestException)
   })
+
+  it('allows inactive accounts when allowInactiveOrDeleted is true while keeping balance and cash fundId rules', () => {
+    expect(
+      validateJournalLines(
+        [
+          {
+            accountId: INACTIVE_ACC,
+            fundId: FUND_SPP,
+            debitCents: 100_00n,
+            creditCents: 0n,
+          },
+          {
+            accountId: CASH_ACC,
+            fundId: FUND_SPP,
+            debitCents: 0n,
+            creditCents: 100_00n,
+          },
+        ],
+        accounts,
+        { allowInactiveOrDeleted: true },
+      ),
+    ).toEqual({
+      totalDebitCents: 100_00n,
+      totalCreditCents: 100_00n,
+    })
+
+    expect(() =>
+      validateJournalLines(
+        [
+          {
+            accountId: INACTIVE_ACC,
+            fundId: FUND_SPP,
+            debitCents: 100_00n,
+            creditCents: 0n,
+          },
+          {
+            accountId: CASH_ACC,
+            fundId: null,
+            debitCents: 0n,
+            creditCents: 100_00n,
+          },
+        ],
+        accounts,
+        { allowInactiveOrDeleted: true },
+      ),
+    ).toThrow(BadRequestException)
+  })
 })

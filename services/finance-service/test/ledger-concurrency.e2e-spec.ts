@@ -619,4 +619,153 @@ describe('PrismaLedgerAdapter & FiscalPeriod Postgres concurrency (e2e)', () => 
       (listRes.body as { data: { year: number; month: number }[] }).data,
     ).toHaveLength(1)
   })
+
+  it('reverses entries with deactivated/soft-deleted COA and enforces soft-deleted CashAccount balance checks', async () => {
+    const customRevCoa = await prisma.account.create({
+      data: {
+        id: randomUUID(),
+        code: '4999',
+        name: 'Custom Revenue Temp',
+        type: 'REVENUE',
+        normalBalance: 'CREDIT',
+        isPosting: true,
+        isSystem: false,
+        isActive: true,
+      },
+    })
+    const customCashCoa = await prisma.account.create({
+      data: {
+        id: randomUUID(),
+        code: '1199',
+        name: 'Bank Temp',
+        type: 'ASSET',
+        normalBalance: 'DEBIT',
+        isPosting: true,
+        isSystem: false,
+        isActive: true,
+      },
+    })
+    const customCashAccount = await prisma.cashAccount.create({
+      data: {
+        id: randomUUID(),
+        code: 'BANK_TEMP',
+        name: 'Bank Temp',
+        type: 'BANK',
+        coaAccountId: customCashCoa.id,
+        isDefault: false,
+        isActive: true,
+      },
+    })
+    const entryDate = new Date('2026-12-12T00:00:00.000Z')
+
+    try {
+      const inflow1 = await adapter.postJournal({
+        entryDate,
+        description: 'Temp inflow 1',
+        sourceType: 'CASH_INFLOW',
+        createdBy: ACTOR_ID,
+        lines: [
+          {
+            accountId: customCashCoa.id,
+            fundId: sppFundId,
+            debitCents: 300_000_00n,
+            creditCents: 0n,
+          },
+          {
+            accountId: customRevCoa.id,
+            fundId: sppFundId,
+            debitCents: 0n,
+            creditCents: 300_000_00n,
+          },
+        ],
+      })
+
+      const inflow2 = await adapter.postJournal({
+        entryDate,
+        description: 'Temp inflow 2',
+        sourceType: 'CASH_INFLOW',
+        createdBy: ACTOR_ID,
+        lines: [
+          {
+            accountId: customCashCoa.id,
+            fundId: sppFundId,
+            debitCents: 200_000_00n,
+            creditCents: 0n,
+          },
+          {
+            accountId: revenueSppId,
+            fundId: sppFundId,
+            categoryId: categoryInflowId,
+            debitCents: 0n,
+            creditCents: 200_000_00n,
+          },
+        ],
+      })
+
+      const outflow1 = await adapter.postJournal({
+        entryDate,
+        description: 'Spend from custom cash account',
+        sourceType: 'CASH_OUTFLOW',
+        createdBy: ACTOR_ID,
+        checkBalances: true,
+        lines: [
+          {
+            accountId: expenseOpsId,
+            fundId: sppFundId,
+            categoryId: categoryOutflowId,
+            debitCents: 350_000_00n,
+            creditCents: 0n,
+          },
+          {
+            accountId: customCashCoa.id,
+            fundId: sppFundId,
+            debitCents: 0n,
+            creditCents: 350_000_00n,
+          },
+        ],
+      })
+
+      const deletedAt = new Date()
+      await prisma.account.update({
+        where: { id: customRevCoa.id },
+        data: { isActive: false, deletedAt },
+      })
+      await prisma.cashAccount.update({
+        where: { id: customCashAccount.id },
+        data: { isActive: false, deletedAt },
+      })
+
+      await expect(
+        adapter.reverseJournal({
+          journalEntryId: inflow2.id,
+          reversedBy: ACTOR_ID,
+          reversalDate: entryDate,
+        }),
+      ).rejects.toMatchObject({ code: 'INSUFFICIENT_BALANCE' })
+
+      await adapter.reverseJournal({
+        journalEntryId: outflow1.id,
+        reversedBy: ACTOR_ID,
+        reversalDate: entryDate,
+      })
+
+      const reversed = await adapter.reverseJournal({
+        journalEntryId: inflow1.id,
+        reversedBy: ACTOR_ID,
+        reversalDate: entryDate,
+      })
+      expect(reversed.status).toBe('POSTED')
+      expect(reversed.reversesEntryId).toBe(inflow1.id)
+    } finally {
+      await prisma.$executeRawUnsafe(
+        `TRUNCATE TABLE "journal_lines", "journal_entries" RESTART IDENTITY CASCADE`,
+      )
+      await prisma.cashAccount.deleteMany({
+        where: { id: customCashAccount.id },
+      })
+      await prisma.account.deleteMany({
+        where: { id: { in: [customCashCoa.id, customRevCoa.id] } },
+      })
+    }
+  })
 })

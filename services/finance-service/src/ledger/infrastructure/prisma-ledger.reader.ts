@@ -21,10 +21,14 @@ type PrismaReaderClient = Prisma.TransactionClient | PrismaService
 export async function loadAccountRules(
   client: PrismaReaderClient,
   accountIds: readonly string[],
+  options?: { includeInactiveOrDeleted?: boolean },
 ): Promise<Map<string, AccountRuleWithCash>> {
   const uniqueIds = [...new Set(accountIds)]
+  const includeAll = options?.includeInactiveOrDeleted ?? false
   const rows = await client.account.findMany({
-    where: { id: { in: uniqueIds }, deletedAt: null },
+    where: includeAll
+      ? { id: { in: uniqueIds } }
+      : { id: { in: uniqueIds }, deletedAt: null },
     select: {
       id: true,
       isPosting: true,
@@ -34,16 +38,17 @@ export async function loadAccountRules(
   })
   const map = new Map<string, AccountRuleWithCash>()
   for (const row of rows) {
-    const activeCash =
-      row.cashAccount !== null && row.cashAccount.deletedAt === null
+    const linkedCash =
+      row.cashAccount !== null &&
+      (includeAll || row.cashAccount.deletedAt === null)
         ? row.cashAccount
         : null
     map.set(row.id, {
       id: row.id,
       isPosting: row.isPosting,
       isActive: row.isActive,
-      isCashAccountCoa: activeCash !== null,
-      cashAccountId: activeCash?.id ?? null,
+      isCashAccountCoa: linkedCash !== null,
+      cashAccountId: linkedCash?.id ?? null,
     })
   }
   return map

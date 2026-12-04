@@ -130,6 +130,36 @@ export async function advanceDocumentSequence(
   return `${prefix}-${periodKey}-${String(value).padStart(4, '0')}`
 }
 
+function isSourceRefUniqueViolation(
+  error: Prisma.PrismaClientKnownRequestError,
+): boolean {
+  const target = error.meta?.target
+  if (Array.isArray(target)) {
+    return target.includes('source_ref') || target.includes('sourceRef')
+  }
+  if (typeof target === 'string' && target.includes('source_ref')) {
+    return true
+  }
+  const adapterError = error.meta?.driverAdapterError as
+    | {
+        cause?: {
+          constraint?: { fields?: string[] }
+          originalMessage?: string
+        }
+      }
+    | undefined
+  const fields = adapterError?.cause?.constraint?.fields
+  if (Array.isArray(fields) && fields.includes('source_ref')) {
+    return true
+  }
+  return (
+    adapterError?.cause?.originalMessage?.includes(
+      'journal_entries_source_ref_posted_key',
+    ) === true ||
+    error.message.includes('journal_entries_source_ref_posted_key')
+  )
+}
+
 export async function insertJournalEntry(
   client: Prisma.TransactionClient,
   data: {
@@ -176,7 +206,8 @@ export async function insertJournalEntry(
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === 'P2002' &&
-      data.sourceRef
+      data.sourceRef &&
+      isSourceRefUniqueViolation(error)
     ) {
       throw new ApiConflictException(
         'DUPLICATE_SOURCE_REF',

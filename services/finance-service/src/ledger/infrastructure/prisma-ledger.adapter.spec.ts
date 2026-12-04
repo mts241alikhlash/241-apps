@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common'
+import { Prisma } from '../../generated/prisma/client.js'
 import {
   ApiBadRequestException,
   ApiConflictException,
@@ -19,6 +20,13 @@ function createFakePrisma(options?: {
   cashBalance?: string
   fundBalances?: Record<string, string>
   existingSourceRef?: boolean
+  accountRows?: {
+    id: string
+    isPosting: boolean
+    isActive: boolean
+    deletedAt?: Date | null
+    cashAccount: { id: string; deletedAt: Date | null } | null
+  }[]
   existingEntry?: {
     id: string
     entryNumber: string
@@ -81,26 +89,42 @@ function createFakePrisma(options?: {
       return Promise.resolve([])
     }),
     account: {
-      findMany: vi.fn().mockResolvedValue([
-        {
-          id: CASH_COA_ID,
-          isPosting: true,
-          isActive: true,
-          cashAccount: { id: CASH_ACC_ID, deletedAt: null },
-        },
-        {
-          id: EXP_COA_ID,
-          isPosting: true,
-          isActive: true,
-          cashAccount: null,
-        },
-        {
-          id: REV_COA_ID,
-          isPosting: true,
-          isActive: true,
-          cashAccount: null,
-        },
-      ]),
+      findMany: vi
+        .fn()
+        .mockImplementation((args: { where?: { deletedAt?: null } }) => {
+          const defaultRows = [
+            {
+              id: CASH_COA_ID,
+              isPosting: true,
+              isActive: true,
+              deletedAt: null,
+              cashAccount: { id: CASH_ACC_ID, deletedAt: null },
+            },
+            {
+              id: EXP_COA_ID,
+              isPosting: true,
+              isActive: true,
+              deletedAt: null,
+              cashAccount: null,
+            },
+            {
+              id: REV_COA_ID,
+              isPosting: true,
+              isActive: true,
+              deletedAt: null,
+              cashAccount: null,
+            },
+          ]
+          const rows = options?.accountRows ?? defaultRows
+          if (
+            args?.where &&
+            'deletedAt' in args.where &&
+            args.where.deletedAt === null
+          ) {
+            return Promise.resolve(rows.filter((row) => row.deletedAt == null))
+          }
+          return Promise.resolve(rows)
+        }),
     },
     fiscalPeriod: {
       upsert: vi.fn().mockResolvedValue({
@@ -217,8 +241,8 @@ describe('PrismaLedgerAdapter (unit)', () => {
     expect(second).toBe('JU-202608-0002')
   })
 
-  it('rejects unbalanced journal lines with 400 UNBALANCED_JOURNAL', async () => {
-    const { prisma } = createFakePrisma()
+  it('rejects unbalanced journal lines with 400 UNBALANCED_JOURNAL without locking or upserting period', async () => {
+    const { prisma, tx } = createFakePrisma()
     const adapter = new PrismaLedgerAdapter(prisma)
 
     await expect(
@@ -243,6 +267,8 @@ describe('PrismaLedgerAdapter (unit)', () => {
         ],
       }),
     ).rejects.toThrow(ApiBadRequestException)
+    expect(tx.$executeRaw).not.toHaveBeenCalled()
+    expect(tx.fiscalPeriod.upsert).not.toHaveBeenCalled()
   })
 
   it('rejects cash COA line missing fundId with 400', async () => {
@@ -426,5 +452,179 @@ describe('PrismaLedgerAdapter (unit)', () => {
         reversedByEntryId: 'entry-1',
       },
     })
+  })
+
+  it('allows reversing a posted entry whose COA account is inactive or soft-deleted', async () => {
+    const { prisma } = createFakePrisma({
+      cashBalance: '1000000.00',
+      fundBalances: { [FUND_B_ID]: '1000000.00' },
+      accountRows: [
+        {
+          id: CASH_COA_ID,
+          isPosting: true,
+          isActive: false,
+          deletedAt: new Date('2026-12-02T00:00:00.000Z'),
+          cashAccount: { id: CASH_ACC_ID, deletedAt: null },
+        },
+        {
+          id: REV_COA_ID,
+          isPosting: true,
+          isActive: false,
+          deletedAt: new Date('2026-12-02T00:00:00.000Z'),
+          cashAccount: null,
+        },
+      ],
+      existingEntry: {
+        id: 'orig-inactive',
+        entryNumber: 'KM-202612-0009',
+        entryDate: new Date('2026-12-01T00:00:00.000Z'),
+        description: 'Historical receipt',
+        sourceType: 'CASH_INFLOW',
+        sourceId: null,
+        sourceRef: null,
+        status: 'POSTED',
+        createdBy: ACTOR_ID,
+        createdAt: new Date('2026-12-01T00:00:00.000Z'),
+        lines: [
+          {
+            id: 'l1',
+            lineOrder: 1,
+            accountId: CASH_COA_ID,
+            fundId: FUND_B_ID,
+            categoryId: null,
+            debit: { toString: () => '100000.00' },
+            credit: { toString: () => '0.00' },
+            memo: null,
+          },
+          {
+            id: 'l2',
+            lineOrder: 2,
+            accountId: REV_COA_ID,
+            fundId: FUND_B_ID,
+            categoryId: null,
+            debit: { toString: () => '0.00' },
+            credit: { toString: () => '100000.00' },
+            memo: null,
+          },
+        ],
+      },
+    })
+    const adapter = new PrismaLedgerAdapter(prisma)
+
+    const reversal = await adapter.reverseJournal({
+      journalEntryId: 'orig-inactive',
+      reversedBy: ACTOR_ID,
+      reversalDate: new Date('2026-12-04T00:00:00.000Z'),
+    })
+
+    expect(reversal.sourceType).toBe('REVERSAL')
+    expect(reversal.reversesEntryId).toBe('orig-inactive')
+  })
+
+  it('still enforces INSUFFICIENT_BALANCE on reversal when linked CashAccount is soft-deleted', async () => {
+    const { prisma } = createFakePrisma({
+      cashBalance: '50000.00',
+      fundBalances: { [FUND_B_ID]: '500000.00' },
+      accountRows: [
+        {
+          id: CASH_COA_ID,
+          isPosting: true,
+          isActive: true,
+          deletedAt: null,
+          cashAccount: {
+            id: CASH_ACC_ID,
+            deletedAt: new Date('2026-12-03T00:00:00.000Z'),
+          },
+        },
+        {
+          id: REV_COA_ID,
+          isPosting: true,
+          isActive: true,
+          deletedAt: null,
+          cashAccount: null,
+        },
+      ],
+      existingEntry: {
+        id: 'orig-deleted-cash',
+        entryNumber: 'KM-202612-0010',
+        entryDate: new Date('2026-12-01T00:00:00.000Z'),
+        description: 'Receipt on deleted cash account',
+        sourceType: 'CASH_INFLOW',
+        sourceId: null,
+        sourceRef: null,
+        status: 'POSTED',
+        createdBy: ACTOR_ID,
+        createdAt: new Date('2026-12-01T00:00:00.000Z'),
+        lines: [
+          {
+            id: 'l1',
+            lineOrder: 1,
+            accountId: CASH_COA_ID,
+            fundId: FUND_B_ID,
+            categoryId: null,
+            debit: { toString: () => '100000.00' },
+            credit: { toString: () => '0.00' },
+            memo: null,
+          },
+          {
+            id: 'l2',
+            lineOrder: 2,
+            accountId: REV_COA_ID,
+            fundId: FUND_B_ID,
+            categoryId: null,
+            debit: { toString: () => '0.00' },
+            credit: { toString: () => '100000.00' },
+            memo: null,
+          },
+        ],
+      },
+    })
+    const adapter = new PrismaLedgerAdapter(prisma)
+
+    await expect(
+      adapter.reverseJournal({
+        journalEntryId: 'orig-deleted-cash',
+        reversedBy: ACTOR_ID,
+        reversalDate: new Date('2026-12-04T00:00:00.000Z'),
+      }),
+    ).rejects.toMatchObject({ code: 'INSUFFICIENT_BALANCE' })
+  })
+
+  it('rethrows non-sourceRef P2002 collisions instead of mapping to DUPLICATE_SOURCE_REF', async () => {
+    const { prisma, tx } = createFakePrisma()
+    const p2002EntryNumber = new Prisma.PrismaClientKnownRequestError(
+      'Unique constraint failed on the fields: (`entry_number`)',
+      {
+        code: 'P2002',
+        clientVersion: '7.0.0',
+        meta: { target: ['entry_number'] },
+      },
+    )
+    tx.journalEntry.create.mockRejectedValueOnce(p2002EntryNumber)
+    const adapter = new PrismaLedgerAdapter(prisma)
+
+    await expect(
+      adapter.postJournal({
+        entryDate: new Date('2026-12-04T00:00:00.000Z'),
+        description: 'With sourceRef colliding on entryNumber',
+        sourceType: 'ADMISSION_IMPORT',
+        sourceRef: 'ADMISSION_PAYMENT:99',
+        createdBy: ACTOR_ID,
+        lines: [
+          {
+            accountId: CASH_COA_ID,
+            fundId: FUND_B_ID,
+            debitCents: 100_00n,
+            creditCents: 0n,
+          },
+          {
+            accountId: REV_COA_ID,
+            fundId: FUND_B_ID,
+            debitCents: 0n,
+            creditCents: 100_00n,
+          },
+        ],
+      }),
+    ).rejects.toBe(p2002EntryNumber)
   })
 })

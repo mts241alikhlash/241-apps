@@ -94,6 +94,8 @@ export class PrismaLedgerAdapter extends ILedgerPort {
         client,
         lines.map((line) => line.accountId),
       )
+      validateJournalLines(lines, accountRules)
+
       const { cashAccountIds, fundIds } = collectTouchedEntities(
         lines,
         accountRules,
@@ -115,7 +117,6 @@ export class PrismaLedgerAdapter extends ILedgerPort {
         await assertNoActiveSourceRef(client, input.sourceRef)
       }
 
-      validateJournalLines(lines, accountRules)
       if (input.checkBalances) {
         await verifyBalanceSufficiency(
           client,
@@ -161,9 +162,13 @@ export class PrismaLedgerAdapter extends ILedgerPort {
       const accountRules = await loadAccountRules(
         client,
         original.lines.map((line) => line.accountId),
+        { includeInactiveOrDeleted: true },
       )
       const reversalDate = input.reversalDate ?? original.entryDate
       const reversedLines = buildReversedLines(original.lines)
+      validateJournalLines(reversedLines, accountRules, {
+        allowInactiveOrDeleted: true,
+      })
 
       const { cashAccountIds, fundIds } = collectTouchedEntities(
         reversedLines,
@@ -192,7 +197,6 @@ export class PrismaLedgerAdapter extends ILedgerPort {
         await verifyOpenPeriod(client, reversalDate, false)
       }
 
-      validateJournalLines(reversedLines, accountRules)
       if (input.checkBalances ?? true) {
         await verifyBalanceSufficiency(
           client,

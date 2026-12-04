@@ -1,4 +1,8 @@
-import { BadRequestException } from '@nestjs/common'
+import {
+  BadRequestException,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common'
 import type { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import type { FiscalPeriod } from '../../../domain/entities/fiscal-period.entity.js'
 import type { IFiscalPeriodRepository } from '../../../domain/repositories/fiscal-period.repository.js'
@@ -80,5 +84,51 @@ describe('ReopenFiscalPeriodUseCase', () => {
     ).rejects.toThrow(BadRequestException)
     expect(repo.reopen).not.toHaveBeenCalled()
     expect(auditLog.create).not.toHaveBeenCalled()
+  })
+
+  it('still returns the reopened period and logs an error when audit log fails', async () => {
+    const reopened: FiscalPeriod = {
+      id: 'p-1',
+      year: 2026,
+      month: 11,
+      status: 'OPEN',
+      closedBy: ACTOR_ID,
+      closedAt: new Date('2026-11-30T00:00:00.000Z'),
+      reopenReason: 'Koreksi',
+      reopenedBy: ACTOR_ID,
+      reopenedAt: new Date('2026-12-01T00:00:00.000Z'),
+      createdAt: new Date('2026-11-01T00:00:00.000Z'),
+      updatedAt: new Date('2026-12-01T00:00:00.000Z'),
+    }
+    const repo = {
+      findAll: vi.fn(),
+      close: vi.fn(),
+      reopen: vi.fn().mockResolvedValue(reopened),
+    } satisfies IFiscalPeriodRepository
+    const auditLog: IAuditLogPort = {
+      create: vi
+        .fn()
+        .mockRejectedValue(
+          new ServiceUnavailableException('identity-service down'),
+        ),
+    }
+    const errorSpy = vi
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined)
+
+    try {
+      const useCase = new ReopenFiscalPeriodUseCase(repo, auditLog)
+      const result = await useCase.execute({
+        year: 2026,
+        month: 11,
+        reopenReason: 'Koreksi',
+        actorId: ACTOR_ID,
+      })
+
+      expect(result).toEqual(reopened)
+      expect(errorSpy).toHaveBeenCalled()
+    } finally {
+      errorSpy.mockRestore()
+    }
   })
 })

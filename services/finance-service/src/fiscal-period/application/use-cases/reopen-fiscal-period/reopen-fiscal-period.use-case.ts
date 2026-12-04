@@ -1,4 +1,4 @@
-import { BadRequestException, Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable, Logger } from '@nestjs/common'
 import { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import {
   assertValidPeriod,
@@ -15,6 +15,8 @@ export interface ReopenFiscalPeriodInput {
 
 @Injectable()
 export class ReopenFiscalPeriodUseCase {
+  private readonly logger = new Logger(ReopenFiscalPeriodUseCase.name)
+
   constructor(
     private readonly repo: IFiscalPeriodRepository,
     private readonly auditLog: IAuditLogPort,
@@ -34,17 +36,25 @@ export class ReopenFiscalPeriodUseCase {
       actorId: input.actorId,
     })
 
-    await this.auditLog.create({
-      userId: input.actorId,
-      action: 'finance-periods.reopen',
-      resource: 'finance-periods',
-      resourceId: reopened.id,
-      metadata: {
-        year: reopened.year,
-        month: reopened.month,
-        reopenReason,
-      },
-    })
+    try {
+      await this.auditLog.create({
+        userId: input.actorId,
+        action: 'finance-periods.reopen',
+        resource: 'finance-periods',
+        resourceId: reopened.id,
+        metadata: {
+          year: reopened.year,
+          month: reopened.month,
+          reopenReason,
+        },
+      })
+    } catch (error: unknown) {
+      this.logger.error(
+        `Audit write failed for finance-periods.reopen on ${reopened.id}: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      )
+    }
 
     return reopened
   }
