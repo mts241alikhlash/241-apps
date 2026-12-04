@@ -38,6 +38,7 @@ import { TransferModule } from './transfer/transfer.module.js'
 import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.js'
 import { DashboardModule } from './dashboard/dashboard.module.js'
 import { ReportModule } from './report/report.module.js'
+import { FeeConfigModule } from './fee-config/fee-config.module.js'
 
 @Module({
   imports: [
@@ -60,6 +61,7 @@ import { ReportModule } from './report/report.module.js'
     ReferenceProxyModule,
     DashboardModule,
     ReportModule,
+    FeeConfigModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,
