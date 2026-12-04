@@ -31,6 +31,8 @@ import { AccountModule } from './account/account.module.js'
 import { CashAccountModule } from './cash-account/cash-account.module.js'
 import { FundModule } from './fund/fund.module.js'
 import { JournalModule } from './journal/journal.module.js'
+import { CashTransactionModule } from './cash-transaction/cash-transaction.module.js'
+import { TransferModule } from './transfer/transfer.module.js'
 import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.js'
 
 @Module({
@@ -47,6 +49,8 @@ import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.j
     CashAccountModule,
     FundModule,
     JournalModule,
+    CashTransactionModule,
+    TransferModule,
     ReferenceProxyModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
