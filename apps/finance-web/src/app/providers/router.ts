@@ -8,7 +8,10 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/finance/dashboard/routes'
+import { journalsRoutes } from '@/features/finance/journals/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
+import { transactionsRoutes } from '@/features/finance/transactions/routes'
+import { transfersRoutes } from '@/features/finance/transfers/routes'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('finance-dashboards.read')) return '/'
@@ -38,55 +41,9 @@ export const routes: RouteRecordRaw[] = [
     component: appLayout,
     children: [
       ...dashboardRoutes,
-      {
-        path: 'transactions',
-        name: 'finance-transactions',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredAnyPermission: [
-            'finance-transactions.create',
-            'finance-transactions.approve',
-          ],
-          title: 'Kas Harian',
-          breadcrumbs: [
-            { title: 'Kas & Bank', href: '#' },
-            { title: 'Kas Harian' },
-          ],
-        },
-      },
-      {
-        path: 'transfers',
-        name: 'finance-transfers',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredAnyPermission: [
-            'finance-transactions.create',
-            'finance-transactions.approve',
-            'finance-fund-transfers.manage',
-          ],
-          title: 'Pindah Kas & Pos',
-          breadcrumbs: [
-            { title: 'Kas & Bank', href: '#' },
-            { title: 'Pindah Kas & Pos' },
-          ],
-        },
-      },
-      {
-        path: 'approvals',
-        name: 'finance-approvals',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-transactions.approve',
-          title: 'Persetujuan Keluar',
-          breadcrumbs: [
-            { title: 'Kas & Bank', href: '#' },
-            { title: 'Persetujuan Keluar' },
-          ],
-        },
-      },
+      ...transactionsRoutes,
+      ...transfersRoutes,
+      ...journalsRoutes,
       {
         path: 'reports/cashbook',
         name: 'finance-report-cashbook',
@@ -112,20 +69,6 @@ export const routes: RouteRecordRaw[] = [
           breadcrumbs: [
             { title: 'Akuntansi & Laporan', href: '#' },
             { title: 'Buku Kas per Pos' },
-          ],
-        },
-      },
-      {
-        path: 'journals',
-        name: 'finance-journals',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-journals.manage',
-          title: 'Jurnal & Penyesuaian',
-          breadcrumbs: [
-            { title: 'Akuntansi & Laporan', href: '#' },
-            { title: 'Jurnal & Penyesuaian' },
           ],
         },
       },

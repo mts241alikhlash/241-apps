@@ -1,4 +1,5 @@
-import type { components } from '@mts241alikhlash/finance-api'
+import type { components, operations } from '@mts241alikhlash/finance-api'
+import type { PaginationMeta } from '@mts241alikhlash/web-shared/types/api'
 import type { VNodeChild } from 'vue'
 
 export interface TableColumnMeta<TData extends object> {
@@ -64,3 +65,50 @@ export type PostOpeningBalancePayload =
 export type OpeningBalanceLinePayload =
   components['schemas']['OpeningBalanceLineRequestDto']
 export type JournalEntryItem = components['schemas']['JournalEntryResponseDto']
+export type JournalLineItem = components['schemas']['JournalLineResponseDto']
+export type PostManualJournalPayload =
+  components['schemas']['PostManualJournalRequestDto']
+export type JournalLinePayload = components['schemas']['JournalLineRequestDto']
+export type ReverseJournalPayload =
+  components['schemas']['ReverseJournalRequestDto']
+export type ListJournalsQuery = NonNullable<
+  operations['JournalController_list']['parameters']['query']
+>
+
+export type CashTransactionItem =
+  components['schemas']['CashTransactionResponseDto']
+export type CreateCashTransactionPayload =
+  components['schemas']['CreateCashTransactionRequestDto']
+export type UpdateCashTransactionPayload =
+  components['schemas']['UpdateCashTransactionRequestDto']
+export type ApproveCashTransactionPayload =
+  components['schemas']['ApproveCashTransactionRequestDto']
+export type RejectCashTransactionPayload =
+  components['schemas']['RejectCashTransactionRequestDto']
+export type VoidCashTransactionPayload =
+  components['schemas']['VoidCashTransactionRequestDto']
+export type ListCashTransactionsQuery = NonNullable<
+  operations['CashTransactionController_list']['parameters']['query']
+>
+
+export type CashTransferItem = components['schemas']['CashTransferResponseDto']
+export type CreateCashTransferPayload =
+  components['schemas']['CreateCashTransferRequestDto']
+export type FundTransferItem = components['schemas']['FundTransferResponseDto']
+export type CreateFundTransferPayload =
+  components['schemas']['CreateFundTransferRequestDto']
+export type VoidTransferPayload =
+  components['schemas']['VoidTransferRequestDto']
+export type ListTransfersQuery = NonNullable<
+  operations['CashTransferController_list']['parameters']['query']
+>
+
+export interface DateRangeValue {
+  start: string
+  end: string
+}
+
+export interface PaginatedResult<T> {
+  data: T[]
+  meta: PaginationMeta & { totalPages?: number }
+}

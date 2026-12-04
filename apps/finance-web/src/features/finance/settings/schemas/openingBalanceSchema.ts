@@ -1,5 +1,6 @@
 import { toTypedSchema } from '@mts241alikhlash/ui/form'
 import * as z from 'zod'
+import { computeDebitCreditTotals } from '../../shared/format'
 import type { AccountItem, FundItem } from '../../shared/types'
 
 export interface OpeningBalanceDraftLine {
@@ -13,17 +14,7 @@ export interface OpeningBalanceDraftLine {
 export function computeOpeningBalanceTotals(
   lines: readonly Pick<OpeningBalanceDraftLine, 'debit' | 'credit'>[],
 ): { totalDebit: number; totalCredit: number; isBalanced: boolean } {
-  let totalDebit = 0
-  let totalCredit = 0
-  for (const line of lines) {
-    totalDebit += Number(line.debit) || 0
-    totalCredit += Number(line.credit) || 0
-  }
-  return {
-    totalDebit,
-    totalCredit,
-    isBalanced: totalDebit > 0 && totalDebit === totalCredit,
-  }
+  return computeDebitCreditTotals(lines)
 }
 
 export interface OpeningBalanceValidationContext {
