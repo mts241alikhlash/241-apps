@@ -762,8 +762,9 @@ describe('SchoolProfileSettingsView', () => {
     ).toBe('true')
 
     await findButton(wrapper, 'Isi dengan bawaan')!.trigger('click')
-    await flushPromises()
-    expect(wrapper.text()).not.toContain('Judul utama wajib diisi.')
+    await vi.waitFor(() => {
+      expect(wrapper.text()).not.toContain('Judul utama wajib diisi.')
+    })
     expect(
       (wrapper.get('input[name="hero.headline"]').element as HTMLInputElement)
         .value,
