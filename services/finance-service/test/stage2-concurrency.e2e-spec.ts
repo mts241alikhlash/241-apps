@@ -142,6 +142,8 @@ const ROLE_IDENTITIES: Record<ActorRole, Identity> = {
       'finance-bills.create',
       'finance-payments.read',
       'finance-payments.create',
+      'finance-savings.read',
+      'finance-savings.transact',
       'finance-journals.read',
     ],
   },
@@ -158,6 +160,9 @@ const ROLE_IDENTITIES: Record<ActorRole, Identity> = {
       'finance-payments.read',
       'finance-payments.create',
       'finance-payments.void',
+      'finance-savings.read',
+      'finance-savings.transact',
+      'finance-savings.void',
       'finance-transactions.read',
       'finance-transactions.create',
       'finance-transactions.approve',
@@ -175,6 +180,7 @@ const ROLE_IDENTITIES: Record<ActorRole, Identity> = {
     permissions: [
       'finance-bills.read',
       'finance-payments.read',
+      'finance-savings.read',
       'finance-journals.read',
     ],
   },
@@ -232,8 +238,10 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
   let ppdbGedungFeeTypeId: string
   let ppdbSeragamFeeTypeId: string
   let coa1202Id: string
+  let coa2101Id: string
   let sppFundId: string
   let ppdbFundId: string
+  let tabunganFundId: string
   let sppOutflowCategoryId: string
   let ppdbGedungCategoryId: string
   let ppdbSeragamCategoryId: string
@@ -274,8 +282,10 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
       ppdbGedung,
       ppdbSeragam,
       c1202,
+      c2101,
       sppFund,
       ppdbFund,
+      tabunganFund,
     ] = await Promise.all([
       prisma.cashAccount.findUniqueOrThrow({ where: { code: 'KAS_TUNAI' } }),
       prisma.feeType.findUniqueOrThrow({ where: { code: 'SPP_BULANAN' } }),
@@ -285,8 +295,10 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
       prisma.feeType.findUniqueOrThrow({ where: { code: 'PPDB_GEDUNG' } }),
       prisma.feeType.findUniqueOrThrow({ where: { code: 'PPDB_SERAGAM' } }),
       prisma.account.findUniqueOrThrow({ where: { code: '1202' } }),
+      prisma.account.findUniqueOrThrow({ where: { code: '2101' } }),
       prisma.fund.findUniqueOrThrow({ where: { code: 'SPP' } }),
       prisma.fund.findUniqueOrThrow({ where: { code: 'PPDB' } }),
+      prisma.fund.findUniqueOrThrow({ where: { code: 'TABUNGAN' } }),
     ])
 
     const sppOutflow = await prisma.transactionCategory.findFirstOrThrow({
@@ -300,8 +312,10 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
     ppdbGedungFeeTypeId = ppdbGedung.id
     ppdbSeragamFeeTypeId = ppdbSeragam.id
     coa1202Id = c1202.id
+    coa2101Id = c2101.id
     sppFundId = sppFund.id
     ppdbFundId = ppdbFund.id
+    tabunganFundId = tabunganFund.id
     sppOutflowCategoryId = sppOutflow.id
     ppdbGedungCategoryId = ppdbGedung.categoryId
     ppdbSeragamCategoryId = ppdbSeragam.categoryId
@@ -364,7 +378,17 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
       })
       .overrideProvider(IStudentLookupPort)
       .useValue({
-        searchStudents: vi.fn().mockResolvedValue(STUB_STUDENTS),
+        searchStudents: vi.fn((query?: { search?: string }) => {
+          const term = query?.search?.trim().toLowerCase()
+          if (!term) return Promise.resolve(STUB_STUDENTS)
+          return Promise.resolve(
+            STUB_STUDENTS.filter(
+              (s) =>
+                s.nis.toLowerCase().includes(term) ||
+                (s.fullName?.toLowerCase().includes(term) ?? false),
+            ),
+          )
+        }),
         findStudentIdByUserId: vi.fn((userId: string) =>
           Promise.resolve(
             STUB_STUDENTS.find((s) => s.userId === userId)?.id ?? null,
@@ -412,6 +436,8 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
     schoolProfileValue = DEFAULT_PROFILE
     await prisma.$executeRawUnsafe(`
       TRUNCATE TABLE
+        "student_savings_transactions",
+        "student_savings_accounts",
         "student_payment_allocations",
         "student_payments",
         "student_bill_adjustments",
@@ -889,5 +915,332 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
       .expect(200)
     expect(detail.body.data.receiptNumber).toBe(p1.body.data.receiptNumber)
     expect(detail.body.data.allocations).toHaveLength(2)
+  })
+
+  it('prevents concurrent savings overdraft with FOR UPDATE lock (1 wins with balanceAfter=20k, 1 rejects 409)', async () => {
+    const depRes = await request(server)
+      .post('/finance-savings/deposit')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-04',
+        cashAccountId,
+        amount: 100_000,
+        note: 'Setoran awal',
+      })
+      .expect(201)
+
+    expect(depRes.body.data.slipNumber).toMatch(/^TAB-202612-\d{4}$/)
+    expect(depRes.body.data.type).toBe('DEPOSIT')
+    expect(depRes.body.data.balanceAfter).toBe(100_000)
+
+    const withdrawPayload = {
+      userId: STUDENT_1_USER_ID,
+      transactionDate: '2026-12-04',
+      cashAccountId,
+      amount: 80_000,
+      note: 'Tarik paralel',
+    }
+
+    const [resA, resB] = await Promise.all([
+      request(server)
+        .post('/finance-savings/withdraw')
+        .set('Authorization', tokens.FINANCE_STAFF)
+        .send(withdrawPayload),
+      request(server)
+        .post('/finance-savings/withdraw')
+        .set('Authorization', tokens.FINANCE_STAFF)
+        .send(withdrawPayload),
+    ])
+
+    const statuses = [resA.status, resB.status].sort((a, b) => a - b)
+    expect(statuses).toEqual([201, 409])
+
+    const winner = resA.status === 201 ? resA : resB
+    const loser = resA.status === 409 ? resA : resB
+    expect(winner.body.data.slipNumber).toMatch(/^TAB-202612-\d{4}$/)
+    expect(winner.body.data.type).toBe('WITHDRAWAL')
+    expect(winner.body.data.balanceAfter).toBe(20_000)
+    expect(['INSUFFICIENT_SAVINGS_BALANCE', 'INSUFFICIENT_BALANCE']).toContain(
+      loser.body.code,
+    )
+
+    const account = await prisma.studentSavingsAccount.findUniqueOrThrow({
+      where: { userId: STUDENT_1_USER_ID },
+    })
+    expect(Number(account.currentBalance.toString())).toBe(20_000)
+
+    const withdrawalCount = await prisma.studentSavingsTransaction.count({
+      where: { savingsAccountId: account.id, type: 'WITHDRAWAL' },
+    })
+    expect(withdrawalCount).toBe(1)
+  })
+
+  it('rejects voiding a savings deposit with 409 INSUFFICIENT_SAVINGS_BALANCE after partial withdrawal and blocks direct journal reversal', async () => {
+    const depRes = await request(server)
+      .post('/finance-savings/deposit')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-04',
+        cashAccountId,
+        amount: 100_000,
+      })
+      .expect(201)
+    const depositId = depRes.body.data.id as string
+    const depositJournalId = depRes.body.data.journalEntryId as string
+
+    const wdrRes = await request(server)
+      .post('/finance-savings/withdraw')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-04',
+        cashAccountId,
+        amount: 70_000,
+      })
+      .expect(201)
+    const withdrawalJournalId = wdrRes.body.data.journalEntryId as string
+
+    await request(server)
+      .post(`/finance-journals/${depositJournalId}/reverse`)
+      .set('Authorization', tokens.TREASURER)
+      .send({ reason: 'Should block direct savings deposit reversal' })
+      .expect(409)
+
+    await request(server)
+      .post(`/finance-journals/${withdrawalJournalId}/reverse`)
+      .set('Authorization', tokens.TREASURER)
+      .send({ reason: 'Should block direct savings withdrawal reversal' })
+      .expect(409)
+
+    await request(server)
+      .post(`/finance-savings/transactions/${depositId}/void`)
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({ voidReason: 'Staff cannot void savings' })
+      .expect(403)
+
+    const rejectedVoid = await request(server)
+      .post(`/finance-savings/transactions/${depositId}/void`)
+      .set('Authorization', tokens.TREASURER)
+      .send({ voidReason: 'Coba void setelah tarik 70k' })
+      .expect(409)
+    expect(rejectedVoid.body.code).toBe('INSUFFICIENT_SAVINGS_BALANCE')
+
+    const depositRow = await prisma.studentSavingsTransaction.findUniqueOrThrow(
+      {
+        where: { id: depositId },
+      },
+    )
+    expect(depositRow.status).toBe('POSTED')
+
+    const account = await prisma.studentSavingsAccount.findUniqueOrThrow({
+      where: { userId: STUDENT_1_USER_ID },
+    })
+    expect(Number(account.currentBalance.toString())).toBe(30_000)
+  })
+
+  it('keeps ledger balance(2101) === SUM(StudentSavingsAccount.currentBalance) across opening balances, deposits, withdrawals, voided withdrawals, recalculates balanceAfter, and enforces RBAC', async () => {
+    await request(server)
+      .get('/finance-savings')
+      .set('Authorization', tokens.OPERATOR)
+      .expect(403)
+
+    const open1Res = await request(server)
+      .post('/finance-savings/deposit')
+      .set('Authorization', tokens.TREASURER)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-01',
+        cashAccountId,
+        amount: 100_000,
+        isOpeningBalance: true,
+        note: 'Saldo awal Excel',
+      })
+      .expect(201)
+    expect(open1Res.body.data.type).toBe('OPENING_BALANCE')
+
+    const openJournal = await prisma.journalEntry.findUniqueOrThrow({
+      where: { id: open1Res.body.data.journalEntryId as string },
+      include: { lines: { orderBy: { lineOrder: 'asc' } } },
+    })
+    expect(openJournal.sourceType).toBe('OPENING_BALANCE')
+    expect(openJournal.lines).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          accountId: cashCoaId,
+          fundId: tabunganFundId,
+        }),
+        expect.objectContaining({
+          accountId: coa2101Id,
+          fundId: tabunganFundId,
+        }),
+      ]),
+    )
+
+    await request(server)
+      .post(`/finance-journals/${openJournal.id}/reverse`)
+      .set('Authorization', tokens.TREASURER)
+      .send({
+        reason: 'Should block direct reversal of savings opening balance',
+      })
+      .expect(409)
+
+    await request(server)
+      .post('/finance-savings/deposit')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-02',
+        cashAccountId,
+        amount: 50_000,
+      })
+      .expect(201)
+
+    const wdr1Res = await request(server)
+      .post('/finance-savings/withdraw')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-03',
+        cashAccountId,
+        amount: 40_000,
+      })
+      .expect(201)
+
+    const wdr2Res = await request(server)
+      .post('/finance-savings/withdraw')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_1_USER_ID,
+        transactionDate: '2026-12-04',
+        cashAccountId,
+        amount: 20_000,
+      })
+      .expect(201)
+    expect(wdr2Res.body.data.balanceAfter).toBe(90_000)
+
+    await request(server)
+      .post('/finance-savings/deposit')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        userId: STUDENT_2_USER_ID,
+        transactionDate: '2026-12-04',
+        cashAccountId,
+        amount: 200_000,
+      })
+      .expect(201)
+
+    const voidWdr1 = await request(server)
+      .post(`/finance-savings/transactions/${wdr1Res.body.data.id}/void`)
+      .set('Authorization', tokens.TREASURER)
+      .send({ voidReason: 'Salah tarik' })
+      .expect(200)
+    expect(voidWdr1.body.data.status).toBe('VOIDED')
+
+    await request(server)
+      .post(`/finance-savings/transactions/${wdr1Res.body.data.id}/void`)
+      .set('Authorization', tokens.TREASURER)
+      .send({ voidReason: 'Double void' })
+      .expect(409)
+
+    const updatedWdr2 =
+      await prisma.studentSavingsTransaction.findUniqueOrThrow({
+        where: { id: wdr2Res.body.data.id as string },
+      })
+    expect(Number(updatedWdr2.balanceAfter.toString())).toBe(130_000)
+
+    const accountsRes = await request(server)
+      .get('/finance-savings?sortBy=currentBalance&sortOrder=desc')
+      .set('Authorization', tokens.PRINCIPAL)
+      .expect(200)
+
+    expect(accountsRes.body.data).toHaveLength(2)
+    expect(accountsRes.body.data[0]).toMatchObject({
+      userId: STUDENT_2_USER_ID,
+      studentNis: '241002',
+      studentName: 'Santri Kedua',
+      currentBalance: 200_000,
+    })
+    expect(accountsRes.body.data[1]).toMatchObject({
+      userId: STUDENT_1_USER_ID,
+      studentNis: '241001',
+      studentName: 'Santri Pertama',
+      currentBalance: 130_000,
+    })
+    expect(accountsRes.body.meta.totalSavingsLiability).toBe(330_000)
+
+    const filteredRes = await request(server)
+      .get('/finance-savings?search=Kedua')
+      .set('Authorization', tokens.PRINCIPAL)
+      .expect(200)
+    expect(filteredRes.body.data).toHaveLength(1)
+    expect(filteredRes.body.data[0].userId).toBe(STUDENT_2_USER_ID)
+    expect(filteredRes.body.meta.totalSavingsLiability).toBe(330_000)
+
+    const emptyCoa = await prisma.account.create({
+      data: {
+        code: '1199',
+        name: 'Bank Kosong E2E',
+        type: 'ASSET',
+        normalBalance: 'DEBIT',
+        isPosting: true,
+        isSystem: false,
+        isActive: true,
+      },
+    })
+    const emptyCash = await prisma.cashAccount.create({
+      data: {
+        code: 'BANK_KOSONG_E2E',
+        name: 'Bank Kosong E2E',
+        type: 'BANK',
+        coaAccountId: emptyCoa.id,
+        isDefault: false,
+        isActive: true,
+      },
+    })
+
+    try {
+      const cashShortRes = await request(server)
+        .post('/finance-savings/withdraw')
+        .set('Authorization', tokens.FINANCE_STAFF)
+        .send({
+          userId: STUDENT_1_USER_ID,
+          transactionDate: '2026-12-04',
+          cashAccountId: emptyCash.id,
+          amount: 10_000,
+        })
+        .expect(409)
+      expect(cashShortRes.body.code).toBe('INSUFFICIENT_BALANCE')
+    } finally {
+      await prisma.cashAccount.delete({ where: { id: emptyCash.id } })
+      await prisma.account.delete({ where: { id: emptyCoa.id } })
+    }
+
+    const historyRes = await request(server)
+      .get(
+        `/finance-savings/${STUDENT_1_USER_ID}/transactions?sortBy=transactionDate&sortOrder=asc`,
+      )
+      .set('Authorization', tokens.PRINCIPAL)
+      .expect(200)
+    expect(historyRes.body.data).toHaveLength(4)
+    expect(historyRes.body.data[3].balanceAfter).toBe(130_000)
+
+    const [sumRows, ledgerRows] = await Promise.all([
+      prisma.$queryRaw<{ total: string }[]>`
+        SELECT COALESCE(SUM(current_balance), 0)::text AS total
+        FROM student_savings_accounts
+      `,
+      prisma.$queryRaw<{ balance: string }[]>`
+        SELECT COALESCE(SUM(jl.credit - jl.debit), 0)::text AS balance
+        FROM journal_lines jl
+        JOIN journal_entries je ON je.id = jl.journal_entry_id
+        WHERE jl.account_id = ${coa2101Id}::uuid
+          AND je.status IN ('POSTED', 'REVERSED')
+      `,
+    ])
+
+    expect(Number(sumRows[0]?.total ?? '0')).toBe(330_000)
+    expect(Number(ledgerRows[0]?.balance ?? '0')).toBe(330_000)
   })
 })

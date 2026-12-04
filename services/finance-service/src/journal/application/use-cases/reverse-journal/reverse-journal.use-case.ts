@@ -22,6 +22,21 @@ const SUBLEDGER_VOID_ENDPOINTS: Partial<Record<JournalSourceType, string>> = {
   BILL_PAYMENT: '/finance-payments/:id/void',
   BILL_WAIVER: '/finance-bills/:id/void',
   BILL_WRITEOFF: '/finance-bills/:id/void',
+  SAVINGS_DEPOSIT: '/finance-savings/transactions/:id/void',
+  SAVINGS_WITHDRAWAL: '/finance-savings/transactions/:id/void',
+}
+
+function resolveSubledgerVoidEndpoint(
+  entry: Pick<JournalEntryRecord, 'sourceType' | 'sourceId' | 'entryNumber'>,
+): string | undefined {
+  const mapped = SUBLEDGER_VOID_ENDPOINTS[entry.sourceType]
+  if (mapped) return mapped
+  if (entry.sourceType === 'OPENING_BALANCE' && entry.sourceId !== null) {
+    return entry.entryNumber.startsWith('TAB-')
+      ? '/finance-savings/transactions/:id/void'
+      : '/finance-bills/:id/void'
+  }
+  return undefined
 }
 
 export interface ReverseJournalUseCaseInput {
@@ -54,11 +69,7 @@ export class ReverseJournalUseCase {
       throw new NotFoundException('Journal entry not found')
     }
 
-    const voidEndpoint =
-      SUBLEDGER_VOID_ENDPOINTS[existing.sourceType] ??
-      (existing.sourceType === 'OPENING_BALANCE' && existing.sourceId !== null
-        ? '/finance-bills/:id/void'
-        : undefined)
+    const voidEndpoint = resolveSubledgerVoidEndpoint(existing)
     if (voidEndpoint) {
       throw new ConflictException(
         `Journal entries from ${existing.sourceType} cannot be reversed directly; use ${voidEndpoint}`,

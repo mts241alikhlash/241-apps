@@ -151,6 +151,7 @@ describe('ReverseJournalUseCase', () => {
       ...SAMPLE_ENTRY,
       sourceType: 'OPENING_BALANCE',
       sourceId: 'bill-opening-1',
+      entryNumber: 'INV-202612-0001',
     })
 
     await expect(
@@ -169,6 +170,30 @@ describe('ReverseJournalUseCase', () => {
     expect(auditLog.create).not.toHaveBeenCalled()
   })
 
+  it('blocks direct reversal of OPENING_BALANCE savings subledger journal (entryNumber TAB-...) with 409 directing to /finance-savings/transactions/:id/void', async () => {
+    const { useCase, ledger, auditLog } = createHarness({
+      ...SAMPLE_ENTRY,
+      sourceType: 'OPENING_BALANCE',
+      sourceId: 'savings-tx-1',
+      entryNumber: 'TAB-202612-0001',
+    })
+
+    await expect(
+      useCase.execute({
+        journalEntryId: ORIG_ID,
+        reason: 'Should void opening savings instead',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(
+      new ConflictException(
+        'Journal entries from OPENING_BALANCE cannot be reversed directly; use /finance-savings/transactions/:id/void',
+      ),
+    )
+
+    expect(ledger.reverseJournal).not.toHaveBeenCalled()
+    expect(auditLog.create).not.toHaveBeenCalled()
+  })
+
   it.each([
     ['CASH_INFLOW', '/finance-transactions/:id/void'],
     ['CASH_OUTFLOW', '/finance-transactions/:id/void'],
@@ -178,6 +203,8 @@ describe('ReverseJournalUseCase', () => {
     ['BILL_PAYMENT', '/finance-payments/:id/void'],
     ['BILL_WAIVER', '/finance-bills/:id/void'],
     ['BILL_WRITEOFF', '/finance-bills/:id/void'],
+    ['SAVINGS_DEPOSIT', '/finance-savings/transactions/:id/void'],
+    ['SAVINGS_WITHDRAWAL', '/finance-savings/transactions/:id/void'],
   ] as const)(
     'blocks direct reversal of operational subledger %s with 409 directing to %s',
     async (sourceType, endpoint) => {
