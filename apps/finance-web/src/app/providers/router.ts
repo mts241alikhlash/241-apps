@@ -7,6 +7,8 @@ import {
   useAuthStore,
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
+import { dashboardRoutes } from '@/features/finance/dashboard/routes'
+import { settingsRoutes } from '@/features/finance/settings/routes'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('finance-dashboards.read')) return '/'
@@ -35,20 +37,7 @@ export const routes: RouteRecordRaw[] = [
     path: '/',
     component: appLayout,
     children: [
-      {
-        path: '',
-        name: 'finance-dashboard',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-dashboards.read',
-          title: 'Dasbor Keuangan',
-          breadcrumbs: [
-            { title: 'Ringkasan', href: '#' },
-            { title: 'Dasbor Keuangan' },
-          ],
-        },
-      },
+      ...dashboardRoutes,
       {
         path: 'transactions',
         name: 'finance-transactions',
@@ -154,52 +143,7 @@ export const routes: RouteRecordRaw[] = [
           ],
         },
       },
-      {
-        path: 'settings/funds',
-        name: 'finance-settings-funds',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-funds.manage',
-          title: 'Pos & Kategori',
-          breadcrumbs: [
-            { title: 'Pengaturan', href: '#' },
-            { title: 'Pos & Kategori' },
-          ],
-        },
-      },
-      {
-        path: 'settings/accounts',
-        name: 'finance-settings-accounts',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-accounts.manage',
-          title: 'Bagan Akun & Kas',
-          breadcrumbs: [
-            { title: 'Pengaturan', href: '#' },
-            { title: 'Bagan Akun & Kas' },
-          ],
-        },
-      },
-      {
-        path: 'settings/periods',
-        name: 'finance-settings-periods',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredAnyPermission: [
-            'finance-periods.close',
-            'finance-periods.reopen',
-            'finance-journals.manage',
-          ],
-          title: 'Periode & Saldo Awal',
-          breadcrumbs: [
-            { title: 'Pengaturan', href: '#' },
-            { title: 'Periode & Saldo Awal' },
-          ],
-        },
-      },
+      ...settingsRoutes,
       ...profileRoutes,
     ],
   },
