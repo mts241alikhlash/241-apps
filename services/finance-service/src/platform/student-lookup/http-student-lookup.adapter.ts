@@ -13,6 +13,7 @@ import {
 
 const STUDENT_URL_KEY = 'STUDENT_SERVICE_URL'
 const IDENTITY_URL_KEY = 'IDENTITY_SERVICE_URL'
+const STUDENT_BATCH_LIMIT = 500
 const PROFILE_BATCH_LIMIT = 200
 const STATUS_SET = new Set<string>(STUDENT_STATUS_FILTERS)
 
@@ -69,24 +70,28 @@ export class HttpStudentLookupAdapter extends IStudentLookupPort {
     const uniqueIds = [...new Set(ids)]
     if (uniqueIds.length === 0) return []
 
-    const data = await this.client.postData(
-      STUDENT_URL_KEY,
-      '/students/by-ids',
-      { ids: uniqueIds },
-    )
-    if (!Array.isArray(data)) return this.client.malformed(STUDENT_URL_KEY)
+    const rows: { id: string; userId: string; nis: string }[] = []
+    for (let i = 0; i < uniqueIds.length; i += STUDENT_BATCH_LIMIT) {
+      const batch = uniqueIds.slice(i, i + STUDENT_BATCH_LIMIT)
+      const data = await this.client.postData(
+        STUDENT_URL_KEY,
+        '/students/by-ids',
+        { ids: batch },
+      )
+      if (!Array.isArray(data)) return this.client.malformed(STUDENT_URL_KEY)
 
-    const rows = (data as unknown[]).map((row) => {
-      if (
-        !isRecord(row) ||
-        typeof row.id !== 'string' ||
-        typeof row.userId !== 'string' ||
-        typeof row.nis !== 'string'
-      ) {
-        return this.client.malformed(STUDENT_URL_KEY)
+      for (const row of data as unknown[]) {
+        if (
+          !isRecord(row) ||
+          typeof row.id !== 'string' ||
+          typeof row.userId !== 'string' ||
+          typeof row.nis !== 'string'
+        ) {
+          return this.client.malformed(STUDENT_URL_KEY)
+        }
+        rows.push({ id: row.id, userId: row.userId, nis: row.nis })
       }
-      return { id: row.id, userId: row.userId, nis: row.nis }
-    })
+    }
 
     const names = await this.resolveProfileNames(rows.map((r) => r.userId))
     return rows.map((row) => ({

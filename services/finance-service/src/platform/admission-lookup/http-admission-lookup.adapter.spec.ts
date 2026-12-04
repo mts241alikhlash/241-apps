@@ -127,5 +127,60 @@ describe('HttpAdmissionLookupAdapter', () => {
     await expect(badRow.adapter.findByUserIds([USER_1])).rejects.toThrow(
       ServiceUnavailableException,
     )
+
+    const badStatus = build({
+      '/admissions/internal/applications': [
+        {
+          id: APP_1,
+          userId: USER_1,
+          registrationNumber: 'PPDB-2026-001',
+          fullName: 'Budi Santoso',
+          status: 'UNKNOWN_STATUS',
+          waveId: WAVE_1,
+          waveName: null,
+          targetGradeId: null,
+        },
+      ],
+    })
+    await expect(badStatus.adapter.listApplications()).rejects.toThrow(
+      ServiceUnavailableException,
+    )
+  })
+
+  it('chunks findByUserIds above 500 into batches of 500', async () => {
+    const userIds = Array.from(
+      { length: 501 },
+      (_, idx) =>
+        `22222222-2222-4222-8222-${String(idx + 1).padStart(12, '0')}`,
+    )
+    const postData = vi.fn(
+      (_key: string, _path: string, body: { userIds: string[] }) =>
+        Promise.resolve(
+          body.userIds.map((userId) => ({
+            id: `11111111-1111-4111-8111-${userId.slice(-12)}`,
+            userId,
+            registrationNumber: `PPDB-${Number(userId.slice(-12))}`,
+            fullName: `Applicant ${Number(userId.slice(-12))}`,
+            status: 'ACCEPTED',
+            waveId: WAVE_1,
+            waveName: 'Gelombang 1',
+            targetGradeId: GRADE_1,
+          })),
+        ),
+    )
+    const client = {
+      getData: vi.fn(),
+      postData,
+      malformed: vi.fn(),
+    } as unknown as ServiceClient
+    const adapter = new HttpAdmissionLookupAdapter(client)
+
+    const rows = await adapter.findByUserIds(userIds)
+
+    expect(postData).toHaveBeenCalledTimes(2)
+    expect(postData.mock.calls[0]?.[2].userIds).toHaveLength(500)
+    expect(postData.mock.calls[1]?.[2].userIds).toHaveLength(1)
+    expect(rows).toHaveLength(501)
+    expect(rows[500]?.registrationNumber).toBe('PPDB-501')
   })
 })

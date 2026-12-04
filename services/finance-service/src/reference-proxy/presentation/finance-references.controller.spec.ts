@@ -226,7 +226,7 @@ describe('FinanceReferencesController', () => {
 
     it('normalizes empty query strings and rejects invalid UUIDs or limits', async () => {
       const okStudents = await fetch(
-        `${baseUrl}/finance-references/students?search=&status=&gradeId=&classroomId=&limit=`,
+        `${baseUrl}/finance-references/students?search=&status=&gradeId=&classroomId=&limit=%20`,
       )
       expect(okStudents.status).toBe(200)
       expect(searchStudents).toHaveBeenCalledWith({
@@ -238,7 +238,7 @@ describe('FinanceReferencesController', () => {
       })
 
       const okApplicants = await fetch(
-        `${baseUrl}/finance-references/applicants?search=&status=&waveId=&limit=`,
+        `${baseUrl}/finance-references/applicants?search=&status=&waveId=&limit=%20`,
       )
       expect(okApplicants.status).toBe(200)
       expect(listApplications).toHaveBeenCalledWith({

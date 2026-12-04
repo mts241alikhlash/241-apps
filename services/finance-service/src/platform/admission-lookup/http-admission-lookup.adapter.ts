@@ -1,12 +1,15 @@
 import { Injectable } from '@nestjs/common'
 import { ServiceClient } from '@mts241alikhlash/nest-core/service-client'
 import {
+  ADMISSION_STATUS_FILTERS,
   IAdmissionLookupPort,
   type AdmissionApplicationRef,
   type AdmissionSearchQuery,
 } from './admission-lookup.port.js'
 
 const ADMISSION_URL_KEY = 'ADMISSION_SERVICE_URL'
+const ADMISSION_BATCH_LIMIT = 500
+const STATUS_SET = new Set<string>(ADMISSION_STATUS_FILTERS)
 
 @Injectable()
 export class HttpAdmissionLookupAdapter extends IAdmissionLookupPort {
@@ -37,12 +40,17 @@ export class HttpAdmissionLookupAdapter extends IAdmissionLookupPort {
     const unique = [...new Set(userIds)]
     if (unique.length === 0) return []
 
-    const data = await this.client.postData(
-      ADMISSION_URL_KEY,
-      '/admissions/internal/applications/by-users',
-      { userIds: unique },
-    )
-    return this.parseRows(data)
+    const results: AdmissionApplicationRef[] = []
+    for (let i = 0; i < unique.length; i += ADMISSION_BATCH_LIMIT) {
+      const batch = unique.slice(i, i + ADMISSION_BATCH_LIMIT)
+      const data = await this.client.postData(
+        ADMISSION_URL_KEY,
+        '/admissions/internal/applications/by-users',
+        { userIds: batch },
+      )
+      results.push(...this.parseRows(data))
+    }
+    return results
   }
 
   private parseRows(data: unknown): AdmissionApplicationRef[] {
@@ -56,6 +64,7 @@ export class HttpAdmissionLookupAdapter extends IAdmissionLookupPort {
         typeof row.registrationNumber !== 'string' ||
         typeof row.fullName !== 'string' ||
         typeof row.status !== 'string' ||
+        !STATUS_SET.has(row.status) ||
         typeof row.waveId !== 'string' ||
         !isOptionalString(row.waveName) ||
         !isOptionalString(row.targetGradeId)

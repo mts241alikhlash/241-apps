@@ -193,6 +193,70 @@ describe('HttpStudentLookupAdapter', () => {
     ])
   })
 
+  it('chunks listByIds above 500 into batches of 500 and merges resolved profiles', async () => {
+    const ids = Array.from(
+      { length: 501 },
+      (_, idx) =>
+        `22222222-2222-4222-8222-${String(idx + 1).padStart(12, '0')}`,
+    )
+    const userIds = Array.from(
+      { length: 501 },
+      (_, idx) =>
+        `11111111-1111-4111-8111-${String(idx + 1).padStart(12, '0')}`,
+    )
+    const postData = vi.fn(
+      (_key: string, path: string, body: Record<string, unknown>) => {
+        if (path === '/students/by-ids') {
+          const reqIds = body.ids as string[]
+          return Promise.resolve(
+            reqIds.map((id) => {
+              const idx = Number(id.slice(-12)) - 1
+              return { id, userId: userIds[idx], nis: `241${idx}` }
+            }),
+          )
+        }
+        if (path === '/profiles/batch') {
+          const reqUserIds = body.userIds as string[]
+          return Promise.resolve(
+            reqUserIds.map((userId) => ({
+              userId,
+              name: `Student ${Number(userId.slice(-12))}`,
+            })),
+          )
+        }
+        return Promise.resolve(undefined)
+      },
+    )
+    const client = {
+      getData: vi.fn(),
+      postData,
+      malformed: vi.fn(),
+    } as unknown as ServiceClient
+    const adapter = new HttpStudentLookupAdapter(client)
+
+    const result = await adapter.listByIds(ids)
+
+    const studentCalls = postData.mock.calls.filter(
+      ([, path]) => path === '/students/by-ids',
+    )
+    const profileCalls = postData.mock.calls.filter(
+      ([, path]) => path === '/profiles/batch',
+    )
+    expect(studentCalls).toHaveLength(2)
+    expect((studentCalls[0]?.[2] as { ids: string[] }).ids).toHaveLength(500)
+    expect((studentCalls[1]?.[2] as { ids: string[] }).ids).toHaveLength(1)
+    expect(profileCalls).toHaveLength(3)
+    expect(
+      (profileCalls[0]?.[2] as { userIds: string[] }).userIds,
+    ).toHaveLength(200)
+    expect(
+      (profileCalls[2]?.[2] as { userIds: string[] }).userIds,
+    ).toHaveLength(101)
+    expect(result).toHaveLength(501)
+    expect(result[0]?.fullName).toBe('Student 1')
+    expect(result[500]?.fullName).toBe('Student 501')
+  })
+
   it('searches enrollments via POST /student-enrollments/search and resolves missing names', async () => {
     const { adapter, postData } = build(
       {},

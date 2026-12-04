@@ -597,6 +597,8 @@ model StudentBillItem {
   @@index([feeTypeId])
   @@index([fundId])
   @@index([categoryId])
+  @@index([receivableCoaId])
+  @@index([revenueCoaId])
   @@index([payerUserId, isVoided])
   @@map("student_bill_items")
 }
@@ -647,6 +649,7 @@ model StudentPayment {
   @@index([paymentDate])
   @@index([payerUserId, status])
   @@index([cashAccountId])
+  @@index([proofFileId])
   @@index([journalEntryId])
   @@map("student_payments")
 }

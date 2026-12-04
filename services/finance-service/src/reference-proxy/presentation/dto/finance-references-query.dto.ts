@@ -29,7 +29,9 @@ const toOptionalNumber = ({
   key: string
 }) => {
   const raw = obj[key]
-  return raw === '' || raw === undefined ? undefined : Number(raw)
+  if (raw === undefined || raw === null) return undefined
+  if (typeof raw === 'string' && raw.trim() === '') return undefined
+  return Number(raw)
 }
 
 export class ListClassroomsQueryDto {
