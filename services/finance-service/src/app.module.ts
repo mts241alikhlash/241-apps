@@ -39,6 +39,7 @@ import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.j
 import { DashboardModule } from './dashboard/dashboard.module.js'
 import { ReportModule } from './report/report.module.js'
 import { FeeConfigModule } from './fee-config/fee-config.module.js'
+import { BillModule } from './bill/bill.module.js'
 
 @Module({
   imports: [
@@ -62,6 +63,7 @@ import { FeeConfigModule } from './fee-config/fee-config.module.js'
     DashboardModule,
     ReportModule,
     FeeConfigModule,
+    BillModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,

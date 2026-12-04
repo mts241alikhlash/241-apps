@@ -18,6 +18,9 @@ const SUBLEDGER_VOID_ENDPOINTS: Partial<Record<JournalSourceType, string>> = {
   CASH_OUTFLOW: '/finance-transactions/:id/void',
   CASH_TRANSFER: '/finance-cash-transfers/:id/void',
   FUND_TRANSFER: '/finance-fund-transfers/:id/void',
+  BILL_ISSUE: '/finance-bills/:id/void',
+  BILL_WAIVER: '/finance-bills/:id/void',
+  BILL_WRITEOFF: '/finance-bills/:id/void',
 }
 
 export interface ReverseJournalUseCaseInput {
