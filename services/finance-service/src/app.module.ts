@@ -27,6 +27,10 @@ import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup
 import { SchoolProfileModule } from './platform/school-profile/school-profile.module.js'
 import { FiscalPeriodModule } from './fiscal-period/fiscal-period.module.js'
 import { LedgerModule } from './ledger/ledger.module.js'
+import { AccountModule } from './account/account.module.js'
+import { CashAccountModule } from './cash-account/cash-account.module.js'
+import { FundModule } from './fund/fund.module.js'
+import { ReferenceProxyModule } from './reference-proxy/reference-proxy.module.js'
 
 @Module({
   imports: [
@@ -38,6 +42,10 @@ import { LedgerModule } from './ledger/ledger.module.js'
     AcademicLookupModule,
     LedgerModule,
     FiscalPeriodModule,
+    AccountModule,
+    CashAccountModule,
+    FundModule,
+    ReferenceProxyModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,
