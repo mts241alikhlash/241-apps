@@ -658,6 +658,14 @@ describe('Finance Stage 2 Billing & Concessions Lifecycle (e2e)', () => {
       where: { accountId: { in: [coa4101Id, coa4102Id] } },
     })
     expect(revenueLinesCount).toBe(0)
+
+    await request(server)
+      .post(
+        `/finance-journals/${sppOpening.body.data.issueJournalEntryId}/reverse`,
+      )
+      .set('Authorization', tokens.TREASURER)
+      .send({ reason: 'Try direct reverse on opening bill' })
+      .expect(409)
   })
 
   it('supports WAIVER/WRITEOFF adjustments, blocks void when paidAmount > 0 (409), blocks direct journal reversal, and enforces permissions', async () => {

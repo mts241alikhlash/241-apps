@@ -127,11 +127,12 @@ describe('ReverseJournalUseCase', () => {
   })
 
   it.each(['MANUAL_ADJUSTMENT', 'OPENING_BALANCE'] as const)(
-    'allows direct reversal of %s journal entries',
+    'allows direct reversal of standalone %s journal entries (sourceId: null)',
     async (sourceType) => {
       const { useCase, ledger } = createHarness({
         ...SAMPLE_ENTRY,
         sourceType,
+        sourceId: null,
       })
 
       const result = await useCase.execute({
@@ -144,6 +145,29 @@ describe('ReverseJournalUseCase', () => {
       expect(ledger.reverseJournal).toHaveBeenCalled()
     },
   )
+
+  it('blocks direct reversal of OPENING_BALANCE bill subledger journal (sourceId !== null) with 409 directing to /finance-bills/:id/void', async () => {
+    const { useCase, ledger, auditLog } = createHarness({
+      ...SAMPLE_ENTRY,
+      sourceType: 'OPENING_BALANCE',
+      sourceId: 'bill-opening-1',
+    })
+
+    await expect(
+      useCase.execute({
+        journalEntryId: ORIG_ID,
+        reason: 'Should void opening bill instead',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(
+      new ConflictException(
+        'Journal entries from OPENING_BALANCE cannot be reversed directly; use /finance-bills/:id/void',
+      ),
+    )
+
+    expect(ledger.reverseJournal).not.toHaveBeenCalled()
+    expect(auditLog.create).not.toHaveBeenCalled()
+  })
 
   it.each([
     ['CASH_INFLOW', '/finance-transactions/:id/void'],

@@ -53,7 +53,11 @@ export class ReverseJournalUseCase {
       throw new NotFoundException('Journal entry not found')
     }
 
-    const voidEndpoint = SUBLEDGER_VOID_ENDPOINTS[existing.sourceType]
+    const voidEndpoint =
+      SUBLEDGER_VOID_ENDPOINTS[existing.sourceType] ??
+      (existing.sourceType === 'OPENING_BALANCE' && existing.sourceId !== null
+        ? '/finance-bills/:id/void'
+        : undefined)
     if (voidEndpoint) {
       throw new ConflictException(
         `Journal entries from ${existing.sourceType} cannot be reversed directly; use ${voidEndpoint}`,

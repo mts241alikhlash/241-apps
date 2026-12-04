@@ -249,6 +249,15 @@ describe('bill.policy', () => {
       }),
     ).toBe(500_000_00n)
     expect(
+      computeBillItemRemainingCents({
+        isVoided: true,
+        amountCents: 900_000_00n,
+        waivedAmountCents: 0n,
+        writtenOffAmountCents: 0n,
+        paidAmountCents: 0n,
+      }),
+    ).toBe(0n)
+    expect(
       computeBillRemainingCents({
         totalAmountCents: 1_500_000_00n,
         waivedAmountCents: 200_000_00n,
@@ -256,6 +265,15 @@ describe('bill.policy', () => {
         paidAmountCents: 300_000_00n,
       }),
     ).toBe(1_000_000_00n)
+    expect(
+      computeBillRemainingCents({
+        status: 'VOIDED',
+        totalAmountCents: 1_500_000_00n,
+        waivedAmountCents: 0n,
+        writtenOffAmountCents: 0n,
+        paidAmountCents: 0n,
+      }),
+    ).toBe(0n)
   })
 
   it('builds BILL_ISSUE lines debiting receivable and crediting revenue with fundId + categoryId', () => {

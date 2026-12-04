@@ -149,17 +149,28 @@ describe('PrismaBillRepository', () => {
     )
   })
 
-  it('locks row FOR UPDATE in findByIdForUpdate and maps P2002 to 409 ConflictException on createBill', async () => {
+  it('locks row FOR UPDATE in findByIdForUpdate, maps monthly P2002 to 409 ConflictException, and rethrows other P2002 errors', async () => {
+    const monthlyP2002 = new Prisma.PrismaClientKnownRequestError('Duplicate', {
+      code: 'P2002',
+      clientVersion: '7.0.0',
+      meta: { target: 'student_bill_items_monthly_unique' },
+    })
+    const billNumberP2002 = new Prisma.PrismaClientKnownRequestError(
+      'Duplicate bill number',
+      {
+        code: 'P2002',
+        clientVersion: '7.0.0',
+        meta: { target: ['bill_number'] },
+      },
+    )
     const txClient = {
       $queryRaw: vi.fn().mockResolvedValue([{ id: 'bill-1' }]),
       studentBill: {
         findUnique: vi.fn().mockResolvedValue(makeBillRow()),
-        create: vi.fn().mockRejectedValue(
-          new Prisma.PrismaClientKnownRequestError('Duplicate', {
-            code: 'P2002',
-            clientVersion: '7.0.0',
-          }),
-        ),
+        create: vi
+          .fn()
+          .mockRejectedValueOnce(monthlyP2002)
+          .mockRejectedValueOnce(billNumberP2002),
       },
     }
     const repo = new PrismaBillRepository({} as PrismaService)
@@ -169,38 +180,36 @@ describe('PrismaBillRepository', () => {
     expect(locked?.id).toBe('bill-1')
     expect(txClient.$queryRaw).toHaveBeenCalled()
 
-    await expect(
-      repo.createBill(
-        {
-          id: 'bill-1',
-          billNumber: 'INV-202612-0001',
-          payerUserId: 'user-1',
-          payerKind: 'STUDENT',
-          payerNameSnapshot: 'Ahmad',
-          payerCodeSnapshot: '2026001',
-          admissionApplicationId: null,
-          studentId: 'st-1',
-          academicYearId: 'ay-1',
-          semesterId: null,
-          periodYear: 2026,
-          periodMonth: 12,
-          issueDate: NOW,
-          dueDate: null,
-          isOpeningBalance: false,
-          feePackageId: null,
-          totalAmountCents: 150_000_00n,
-          waivedAmountCents: 0n,
-          status: 'OPEN',
-          maxInstallmentSemesters: null,
-          note: null,
-          issueJournalEntryId: 'j-1',
-          createdBy: 'actor-1',
-          items: [],
-          adjustments: [],
-        },
-        tx,
-      ),
-    ).rejects.toThrow(ConflictException)
+    const input = {
+      id: 'bill-1',
+      billNumber: 'INV-202612-0001',
+      payerUserId: 'user-1',
+      payerKind: 'STUDENT' as const,
+      payerNameSnapshot: 'Ahmad',
+      payerCodeSnapshot: '2026001',
+      admissionApplicationId: null,
+      studentId: 'st-1',
+      academicYearId: 'ay-1',
+      semesterId: null,
+      periodYear: 2026,
+      periodMonth: 12,
+      issueDate: NOW,
+      dueDate: null,
+      isOpeningBalance: false,
+      feePackageId: null,
+      totalAmountCents: 150_000_00n,
+      waivedAmountCents: 0n,
+      status: 'OPEN' as const,
+      maxInstallmentSemesters: null,
+      note: null,
+      issueJournalEntryId: 'j-1',
+      createdBy: 'actor-1',
+      items: [],
+      adjustments: [],
+    }
+
+    await expect(repo.createBill(input, tx)).rejects.toThrow(ConflictException)
+    await expect(repo.createBill(input, tx)).rejects.toBe(billNumberP2002)
   })
 
   it('marks bill VOIDED and sets isVoided: true on all bill items', async () => {

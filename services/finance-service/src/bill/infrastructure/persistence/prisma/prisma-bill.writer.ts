@@ -9,6 +9,50 @@ import type {
 } from '../../../domain/repositories/bill.repository.js'
 import { BILL_INCLUDE, toStudentBillRecord } from './prisma-bill.mapper.js'
 
+function isMonthlyUniqueViolation(
+  error: Prisma.PrismaClientKnownRequestError,
+): boolean {
+  const target = error.meta?.target
+  if (
+    typeof target === 'string' &&
+    target.includes('student_bill_items_monthly_unique')
+  ) {
+    return true
+  }
+  if (
+    Array.isArray(target) &&
+    target.includes('payer_user_id') &&
+    target.includes('fee_type_id') &&
+    target.includes('period_year') &&
+    target.includes('period_month')
+  ) {
+    return true
+  }
+  const adapterError = error.meta?.driverAdapterError as
+    | {
+        cause?: {
+          constraint?: { fields?: string[] }
+          originalMessage?: string
+        }
+      }
+    | undefined
+  const fields = adapterError?.cause?.constraint?.fields
+  if (
+    Array.isArray(fields) &&
+    fields.includes('payer_user_id') &&
+    fields.includes('fee_type_id') &&
+    fields.includes('period_year') &&
+    fields.includes('period_month')
+  ) {
+    return true
+  }
+  return (
+    adapterError?.cause?.originalMessage?.includes(
+      'student_bill_items_monthly_unique',
+    ) === true || error.message.includes('student_bill_items_monthly_unique')
+  )
+}
+
 export async function insertBill(
   client: Prisma.TransactionClient,
   input: CreateBillRepoInput,
@@ -83,7 +127,8 @@ export async function insertBill(
   } catch (error: unknown) {
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === 'P2002'
+      error.code === 'P2002' &&
+      isMonthlyUniqueViolation(error)
     ) {
       throw new ConflictException(
         'A bill already exists for this payer, fee type, and period',

@@ -50,11 +50,15 @@ export function selectActiveConcessionForDate(
 }
 
 export function computeBillItemRemainingCents(item: {
+  isVoided?: boolean
   amountCents: bigint
   waivedAmountCents: bigint
   writtenOffAmountCents: bigint
   paidAmountCents: bigint
 }): bigint {
+  if (item.isVoided) {
+    return 0n
+  }
   return (
     item.amountCents -
     item.waivedAmountCents -
@@ -64,11 +68,15 @@ export function computeBillItemRemainingCents(item: {
 }
 
 export function computeBillRemainingCents(bill: {
+  status?: BillStatus
   totalAmountCents: bigint
   waivedAmountCents: bigint
   writtenOffAmountCents: bigint
   paidAmountCents: bigint
 }): bigint {
+  if (bill.status === 'VOIDED') {
+    return 0n
+  }
   return (
     bill.totalAmountCents -
     bill.waivedAmountCents -
@@ -248,8 +256,4 @@ export function monthlyBillLockKey(
   periodMonth: number,
 ): string {
   return `bill_monthly:${payerUserId}:${feeTypeId}:${periodYear}:${String(periodMonth).padStart(2, '0')}`
-}
-
-export function billLockKey(billId: string): string {
-  return `bill:${billId}`
 }

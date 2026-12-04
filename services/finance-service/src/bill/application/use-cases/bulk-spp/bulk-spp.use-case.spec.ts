@@ -329,7 +329,7 @@ function createHarness(options?: {
 
 describe('BulkSppUseCase', () => {
   it('creates bills for target grade, auto-applies 100% concession as WAIVED + BILL_WAIVER, and is idempotent on rerun', async () => {
-    const { useCase, postedJournals, auditLog } = createHarness({
+    const { useCase, bills, postedJournals, auditLog } = createHarness({
       concessions: [
         {
           id: 'conc-u2',
@@ -360,6 +360,7 @@ describe('BulkSppUseCase', () => {
 
     expect(run1.createdCount).toBe(2)
     expect(run1.skippedCount).toBe(0)
+    expect(bills.acquireMonthlyLock).toHaveBeenCalledTimes(2)
     expect(run1.bills.find((b) => b.payerUserId === U1)?.status).toBe('OPEN')
     expect(run1.bills.find((b) => b.payerUserId === U2)?.status).toBe('WAIVED')
     expect(postedJournals.map((j) => j.sourceType)).toEqual([

@@ -119,30 +119,8 @@ export class BulkSppUseCase {
 
     for (const target of candidates) {
       try {
-        const created = await this.ledger.withTransaction(async (tx) => {
-          await this.bills.acquireMonthlyLock(
-            {
-              payerUserId: target.userId,
-              feeTypeId: feeType.id,
-              periodYear: input.periodYear,
-              periodMonth: input.periodMonth,
-            },
-            tx,
-          )
-          const billedInTx = await this.bills.findMonthlyBilledPayerUserIds(
-            {
-              feeTypeId: feeType.id,
-              periodYear: input.periodYear,
-              periodMonth: input.periodMonth,
-              payerUserIds: [target.userId],
-            },
-            tx,
-          )
-          if (billedInTx.has(target.userId)) {
-            return null
-          }
-
-          return this.issuance.issueInTx(tx, {
+        const created = await this.ledger.withTransaction((tx) =>
+          this.issuance.issueInTx(tx, {
             payerUserId: target.userId,
             payerKind: 'STUDENT',
             payerNameSnapshot: target.fullName,
@@ -172,14 +150,10 @@ export class BulkSppUseCase {
               },
             ],
             concessions,
-          })
-        })
+          }),
+        )
 
-        if (created) {
-          createdBills.push(created)
-        } else {
-          skippedCount += 1
-        }
+        createdBills.push(created)
       } catch (error: unknown) {
         if (error instanceof ConflictException && !('code' in error)) {
           skippedCount += 1
@@ -266,15 +240,23 @@ export class BulkSppUseCase {
     }
 
     const uniqueUserIds = [...explicitUserIds]
-    const studentIds = await Promise.all(
-      uniqueUserIds.map(async (userId) => {
-        const studentId = await this.studentLookup.findStudentIdByUserId(userId)
-        if (!studentId) {
-          throw new NotFoundException(`Student not found for userId ${userId}`)
-        }
-        return studentId
-      }),
-    )
+    const studentIds: string[] = []
+    for (let i = 0; i < uniqueUserIds.length; i += 20) {
+      const batch = uniqueUserIds.slice(i, i + 20)
+      const resolvedBatch = await Promise.all(
+        batch.map(async (userId) => {
+          const studentId =
+            await this.studentLookup.findStudentIdByUserId(userId)
+          if (!studentId) {
+            throw new NotFoundException(
+              `Student not found for userId ${userId}`,
+            )
+          }
+          return studentId
+        }),
+      )
+      studentIds.push(...resolvedBatch)
+    }
     const students = await this.studentLookup.listByIds(studentIds)
     const studentsByUserId = new Map(students.map((s) => [s.userId, s]))
     for (const userId of uniqueUserIds) {
