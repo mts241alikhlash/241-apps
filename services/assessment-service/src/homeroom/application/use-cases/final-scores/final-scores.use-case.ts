@@ -138,12 +138,28 @@ export class FinalScoresUseCase {
 
     const subjects = new Map<string, FinalScoreSubject>()
     const rowsBySubject = new Map<string, Map<string, FinalScoreStudent>>()
+    const curriculumPassing = new Map(
+      (
+        await this.academic.findPassingScores(
+          [...(taught?.values() ?? [])]
+            .filter((assignment) => assignment.passingScore === null)
+            .map((assignment) => ({
+              gradeId: assignment.classroomGradeId,
+              academicYearId: assignment.classroomAcademicYearId,
+              subjectId: assignment.subjectId,
+            })),
+        )
+      ).map((row) => [row.subjectId, row.passingScore]),
+    )
     for (const assignment of taught?.values() ?? []) {
       subjects.set(assignment.subjectId, {
         subjectId: assignment.subjectId,
         name: assignment.subjectName,
         code: assignment.subjectCode,
-        passingScore: assignment.passingScore ?? defaultPassingScore,
+        passingScore:
+          assignment.passingScore ??
+          curriculumPassing.get(assignment.subjectId) ??
+          defaultPassingScore,
         canEditManual: false,
         students: [],
       })

@@ -37,9 +37,16 @@ function build(options: {
   teaches?: string[]
   defaultPassingScore?: number
   passingScore?: number | null
+  curriculum?: { subjectId: string; passingScore: number }[]
 }) {
   const academic = {
-    findPassingScores: vi.fn().mockResolvedValue([]),
+    findPassingScores: vi.fn().mockResolvedValue(
+      (options.curriculum ?? []).map((row) => ({
+        ...row,
+        gradeId: 'g7',
+        academicYearId: 'ay',
+      })),
+    ),
     findSetting: vi
       .fn()
       .mockResolvedValue(
@@ -57,6 +64,8 @@ function build(options: {
         subjectId,
         subjectName: subjectId.toUpperCase(),
         subjectCode: null,
+        classroomGradeId: 'g7',
+        classroomAcademicYearId: 'ay',
         passingScore:
           options.passingScore === undefined ? 75 : options.passingScore,
       })),
@@ -129,6 +138,20 @@ describe('FinalScoresUseCase', () => {
     const result = await useCase.forClassroom(caller(), 'cls-1')
 
     expect(result.subjects.map((s) => s.subjectId)).toEqual(['ipa'])
+  })
+
+  it('judges a taught subject with no score yet against its curriculum passing score', async () => {
+    const useCase = build({
+      teaches: ['thf'],
+      passingScore: null,
+      curriculum: [{ subjectId: 'thf', passingScore: 80 }],
+    })
+
+    const result = await useCase.forClassroom(caller(), 'cls-1')
+
+    expect(result.subjects).toEqual([
+      expect.objectContaining({ subjectId: 'thf', passingScore: 80 }),
+    ])
   })
 
   it('shows the homeroom teacher every subject of the class', async () => {
