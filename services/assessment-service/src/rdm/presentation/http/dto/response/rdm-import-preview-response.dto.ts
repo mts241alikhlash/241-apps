@@ -12,6 +12,9 @@ export class RdmImportSheetPreviewDto {
   @ApiProperty({ type: String })
   name!: string
 
+  @ApiProperty({ type: String, nullable: true })
+  material!: string | null
+
   @ApiProperty({ enum: ['create', 'update'] })
   action!: 'create' | 'update'
 
@@ -28,6 +31,7 @@ export class RdmImportSheetPreviewDto {
     const dto = new RdmImportSheetPreviewDto()
     dto.sheetName = domain.sheetName
     dto.name = domain.name
+    dto.material = domain.material
     dto.action = domain.action
     dto.itemId = domain.itemId
     dto.scoresToWrite = domain.scoresToWrite

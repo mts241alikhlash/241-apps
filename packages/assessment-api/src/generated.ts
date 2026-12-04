@@ -514,6 +514,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/exam-scores/adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Original and adjusted score of one exam for every student of a class */
+        get: operations["ExamScoreAdjustmentController_findAll"];
+        /** Set or clear (null) the adjusted score of an exam, which replaces the original in the final score */
+        put: operations["ExamScoreAdjustmentController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/extracurricular-scores": {
         parameters: {
             query?: never;
@@ -593,6 +611,23 @@ export interface paths {
         get?: never;
         /** Set or clear (null) the manual final score of a subject, which replaces the calculated one */
         put: operations["FinalScoreController_saveManual"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Final scores of one subject of a class as a portrait PDF, for the subject teacher to check */
+        get: operations["FinalScoreController_subjectPdf"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1292,6 +1327,8 @@ export interface components {
             total: number;
         };
         BulkStudentScoreRecordDto: {
+            /** @description Changes the score over the original instead of replacing it; the original stays. Null removes the change */
+            adjustedScore?: number | null;
             /** Format: uuid */
             enrollmentId: string;
             note?: string;
@@ -1566,6 +1603,23 @@ export interface components {
         ExamItemImportTitlesResponseDto: {
             titles: string[];
         };
+        ExamScoreAdjustmentInputDto: {
+            adjustedScore?: number | null;
+            /** Format: uuid */
+            studentId: string;
+        };
+        ExamScoreAdjustmentRowDto: {
+            adjustedScore: number | null;
+            /** Format: uuid */
+            enrollmentId: string;
+            originalScore: number | null;
+            /** Format: uuid */
+            studentId: string;
+        };
+        ExamScoreAdjustmentsResponseDto: {
+            canEdit: boolean;
+            rows: components["schemas"]["ExamScoreAdjustmentRowDto"][];
+        };
         ExamScoreDto: {
             /** Format: uuid */
             classroomId: string;
@@ -1645,8 +1699,10 @@ export interface components {
             data: components["schemas"]["ExtracurricularScoreSummaryDto"][];
         };
         FinalScoreItemDto: {
+            adjusted: boolean;
             maxScore: number;
             name: string;
+            originalScore: number | null;
             score: number;
             type: string;
             weight: number;
@@ -1946,6 +2002,7 @@ export interface components {
             /** @enum {string} */
             action: "create" | "update";
             itemId: string | null;
+            material: string | null;
             name: string;
             scoresToWrite: number;
             sheetName: string;
@@ -2175,6 +2232,19 @@ export interface components {
             subjectId: string;
             subjectName: string;
         };
+        SaveExamScoreAdjustmentsDto: {
+            /** Format: uuid */
+            classroomId: string;
+            eventName?: string;
+            examTitle: string;
+            /** @enum {string} */
+            examType?: "MIDTERM" | "FINAL";
+            scores: components["schemas"]["ExamScoreAdjustmentInputDto"][];
+            /** Format: uuid */
+            semesterId: string;
+            /** Format: uuid */
+            subjectId: string;
+        };
         SaveExtracurricularScoresDto: {
             scores: components["schemas"]["ExtracurricularScoreInputDto"][];
         };
@@ -2330,6 +2400,7 @@ export interface components {
             items: components["schemas"]["StudentScoreRosterResponseItemsDto"][];
         };
         StudentScoreRosterResponseItemsDto: {
+            adjustedScore: number | null;
             enrollmentId: string;
             gender?: string | null;
             nis: string;
@@ -3567,6 +3638,59 @@ export interface operations {
             };
         };
     };
+    ExamScoreAdjustmentController_findAll: {
+        parameters: {
+            query: {
+                classroomId: string;
+                eventName?: string;
+                examTitle: string;
+                examType?: "MIDTERM" | "FINAL";
+                semesterId: string;
+                subjectId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ExamScoreAdjustmentsResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ExamScoreAdjustmentController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveExamScoreAdjustmentsDto"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     ExtracurricularScoreController_list: {
         parameters: {
             query?: {
@@ -3738,6 +3862,38 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    FinalScoreController_subjectPdf: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Final score PDF */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StreamableFile"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
             };
         };
     };

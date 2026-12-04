@@ -21,7 +21,7 @@ import { Input } from '@mts241alikhlash/ui/input'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
 import { examGradingService } from '../services/examGradingService'
 import type { GradingItem } from '../types'
-import { answerText, booleanLabel, chosenKeys } from '../types'
+import { answerText, booleanLabel, chosenKeys, isCorrectable } from '../types'
 
 const props = defineProps<{
   open: boolean
@@ -36,6 +36,9 @@ const emit = defineEmits<{
 }>()
 
 const points = computed(() => props.item?.points ?? 0)
+const correcting = computed(
+  () => props.item !== null && isCorrectable(props.item),
+)
 
 const formSchema = toTypedSchema(
   z
@@ -52,6 +55,13 @@ const formSchema = toTypedSchema(
           code: 'custom',
           path: ['score'],
           message: `Poin maksimal ${points.value}`,
+        })
+      }
+      if (correcting.value && value.note.trim() === '') {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['note'],
+          message: 'Alasan koreksi wajib diisi',
         })
       }
     }),
@@ -116,7 +126,7 @@ const options = computed(() => {
 })
 
 const gradable = computed(
-  () => props.item?.manual === true && props.canGrade && hasAnswer.value,
+  () => props.canGrade && (props.item?.manual === true || correcting.value),
 )
 
 const onSubmit = handleSubmit(async (form) => {
@@ -222,7 +232,11 @@ const onSubmit = handleSubmit(async (form) => {
           v-if="options.length > 0 && !hasAnswer"
           class="text-muted-foreground"
         >
-          Tidak dijawab.
+          {{
+            gradable
+              ? 'Tidak dijawab. Isi poin dan alasan jika siswa terkendala saat ujian.'
+              : 'Tidak dijawab.'
+          }}
         </p>
         <dl
           v-if="
@@ -271,7 +285,13 @@ const onSubmit = handleSubmit(async (form) => {
               ]"
               dir="auto"
             >
-              {{ hasAnswer ? answer : 'Tidak dijawab.' }}
+              {{
+                hasAnswer
+                  ? answer
+                  : gradable
+                    ? 'Tidak dijawab di aplikasi. Isi poin jika siswa menjawab di kertas.'
+                    : 'Tidak dijawab.'
+              }}
             </dd>
           </template>
         </dl>
@@ -310,7 +330,8 @@ const onSubmit = handleSubmit(async (form) => {
           <FloatingField
             v-slot="{ componentField }"
             name="note"
-            label="Catatan"
+            :label="correcting ? 'Alasan koreksi' : 'Catatan'"
+            :required="correcting"
           >
             <div class="content-start">
               <FormControl>

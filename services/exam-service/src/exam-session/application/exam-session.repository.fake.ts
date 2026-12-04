@@ -270,12 +270,25 @@ export class FakeExamSessionRepository extends IExamSessionRepository {
     recompute: (answers: ExamAnswerRecord[]) => GradeRecompute,
   ) {
     const session = this.sessions.get(input.sessionId)
-    const existing = [...this.answers.values()].find(
+    if (!session) return Promise.resolve(null)
+    const existing: ExamAnswerRecord = [...this.answers.values()].find(
       (row) =>
         row.sessionId === input.sessionId &&
         row.questionId === input.questionId,
-    )
-    if (!session || !existing) return Promise.resolve(null)
+    ) ?? {
+      id: randomUUID(),
+      sessionId: input.sessionId,
+      questionId: input.questionId,
+      answer: { text: '' },
+      clientId: `paper-${input.questionId}`,
+      receivedAfterDeadline: false,
+      score: null,
+      gradedById: null,
+      gradedAt: null,
+      gradeNote: null,
+      createdAt: input.at,
+      updatedAt: input.at,
+    }
 
     const answer: ExamAnswerRecord = {
       ...existing,

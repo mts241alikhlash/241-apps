@@ -54,12 +54,14 @@ export class BulkUpsertStudentScoresUseCase {
 
     for (const record of input.records) {
       assertScoreInRange(record.score, assessmentItem.maxScore)
+      assertScoreInRange(record.adjustedScore, assessmentItem.maxScore)
     }
 
     return this.studentScoreRepository.bulkUpsert(
       input.assessmentItemId,
       input.records,
       correctedById,
+      input.adjustedById ?? null,
     )
   }
 }

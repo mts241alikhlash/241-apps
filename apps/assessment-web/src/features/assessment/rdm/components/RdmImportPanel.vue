@@ -109,9 +109,8 @@ async function handleConfirm() {
           <Info />
           <AlertTitle>Penting</AlertTitle>
           <AlertDescription class="text-info">
-            Pakai file dari Unduh Template supaya kolom dan daftar siswanya
-            sesuai dengan kelas ini. Nilai yang ada di file akan menimpa nilai
-            yang sudah tersimpan.
+            Bisa pakai file yang diunduh dari RDM atau dari Unduh Template.
+            Nilai yang ada di file akan menimpa nilai yang sudah tersimpan.
           </AlertDescription>
         </Alert>
 
@@ -171,7 +170,16 @@ async function handleConfirm() {
                   <TableCell class="font-medium">{{
                     sheet.sheetName
                   }}</TableCell>
-                  <TableCell>{{ sheet.name }}</TableCell>
+                  <TableCell class="whitespace-normal">
+                    <div>{{ sheet.name }}</div>
+                    <div
+                      v-if="sheet.material"
+                      class="line-clamp-2 text-xs text-muted-foreground"
+                      :title="sheet.material"
+                    >
+                      {{ sheet.material }}
+                    </div>
+                  </TableCell>
                   <TableCell>
                     <Badge
                       :variant="

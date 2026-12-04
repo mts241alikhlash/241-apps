@@ -77,6 +77,7 @@ export interface ImportRdmWorkbookInput {
 export interface RdmImportSheetPreview {
   sheetName: string
   name: string
+  material: string | null
   action: 'create' | 'update'
   itemId: string | null
   scoresToWrite: number

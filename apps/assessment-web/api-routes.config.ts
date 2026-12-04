@@ -34,6 +34,7 @@ export const SERVICE_PREFIXES = {
   academic: [
     '/academic-years',
     '/classrooms',
+    '/extracurriculars',
     '/grades',
     '/semesters',
     '/subjects',

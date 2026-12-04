@@ -65,7 +65,7 @@ export class PrismaAssessmentItemRepository extends IAssessmentItemRepository {
         where: {
           assessmentItemId: { in: rows.map((row) => row.id) },
           deletedAt: null,
-          score: { not: null },
+          OR: [{ score: { not: null } }, { adjustedScore: { not: null } }],
         },
         _count: { _all: true },
       }),

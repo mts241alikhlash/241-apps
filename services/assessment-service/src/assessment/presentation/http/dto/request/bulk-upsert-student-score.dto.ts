@@ -22,6 +22,18 @@ export class BulkStudentScoreRecordDto {
   @Min(0)
   @Max(1000)
   score?: number
+  @ApiPropertyOptional({
+    type: Number,
+    nullable: true,
+    description:
+      'Changes the score over the original instead of replacing it; the original stays. Null removes the change',
+  })
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(0)
+  @Max(1000)
+  adjustedScore?: number | null
   @ApiPropertyOptional() @IsOptional() @IsString() note?: string
 }
 

@@ -12,6 +12,7 @@ import type {
   CreateStudentScoreRepositoryInput,
   UpdateStudentScoreRepositoryInput,
   BulkStudentScoreRecord,
+  ScoreAdjustmentRecord,
 } from '../../../domain/repositories/student-score.repository.js'
 import {
   IStudentScoreRepository,
@@ -27,6 +28,8 @@ import {
 import {
   buildScoreRoster,
   findScoresForItems,
+  listAdjustments,
+  saveAdjustments,
   upsertScores,
 } from './prisma-student-score.roster.js'
 
@@ -76,6 +79,7 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
 
       return {
         ...row,
+        score: row.adjustedScore ?? row.score,
         assessmentItem: {
           ...row.assessmentItem,
           teachingAssignment: assignment
@@ -203,7 +207,9 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
           id: row.id,
           enrollmentId: row.enrollmentId,
           assessmentItemId: row.assessmentItemId,
-          score: row.score,
+          score: row.adjustedScore ?? row.score,
+          originalScore: row.score,
+          adjusted: row.adjustedScore !== null,
           note: row.note,
           assessmentItem: {
             id: row.assessmentItem.id,
@@ -314,8 +320,16 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
     assessmentItemId: string,
     records: BulkStudentScoreRecord[],
     correctedById: string | null = null,
+    adjustedById: string | null = null,
   ) {
-    return upsertScores(this.prisma, assessmentItemId, records, correctedById)
+    return upsertScores(
+      this.prisma,
+      assessmentItemId,
+      records,
+      correctedById,
+      false,
+      adjustedById,
+    )
   }
 
   async findScoresForItems(
@@ -323,6 +337,18 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
     enrollmentIds: string[],
   ) {
     return findScoresForItems(this.prisma, assessmentItemIds, enrollmentIds)
+  }
+
+  async listAdjustments(assessmentItemId: string, enrollmentIds: string[]) {
+    return listAdjustments(this.prisma, assessmentItemId, enrollmentIds)
+  }
+
+  async saveAdjustments(
+    assessmentItemId: string,
+    records: ScoreAdjustmentRecord[],
+    adjustedById: string,
+  ) {
+    await saveAdjustments(this.prisma, assessmentItemId, records, adjustedById)
   }
 }
 

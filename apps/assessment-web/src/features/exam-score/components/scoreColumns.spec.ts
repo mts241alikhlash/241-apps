@@ -72,4 +72,17 @@ describe('buildScoreColumns', () => {
     expect(cell('status', row)).toBe('Terkirim')
     expect(cell('status', { ...row, absent: true })).toBe('Belum ada nilai')
   })
+
+  it('shows a changed score with its mark and tells it apart', () => {
+    const changed = { ...row, adjustedScore: 85 }
+    const meta = columns.find((column) => column.id === 'score')!.meta as {
+      mobileValue: (value: ExamScore) => string
+    }
+
+    expect(cell('score', changed)).toMatchObject({
+      props: { score: '85', original: '76,19' },
+    })
+    expect(meta.mobileValue(changed)).toBe('85 (diubah)')
+    expect(cell('status', changed)).toBe('Nilai diubah')
+  })
 })

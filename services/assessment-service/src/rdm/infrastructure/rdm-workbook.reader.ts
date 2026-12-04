@@ -71,6 +71,23 @@ function parseRdmIntCell(
   return { status: 'invalid' }
 }
 
+function parseRdmKktpCell(
+  cell: ParsedCell | undefined,
+  sharedStrings: string[],
+): RdmParsedCellValue {
+  const parsed = parseRdmIntCell(cell, sharedStrings)
+  if (parsed.status !== 'invalid' || !cell) return parsed
+  const raw = readCellRawValue(cell, sharedStrings)
+  const match =
+    typeof raw === 'string'
+      ? /^\s*(?:>|&gt;|≥)?=?\s*(\d{1,3})\s*(?:\(.*\))?\s*$/.exec(raw)
+      : null
+  const value = match ? Number(match[1]) : NaN
+  return value >= 0 && value <= 100
+    ? { status: 'valid', value }
+    : { status: 'invalid' }
+}
+
 function parseSheetXml(
   sheetName: string,
   sheetXml: string,
@@ -104,7 +121,7 @@ function parseSheetXml(
       const c5Cell = parseCells(parsedRow.innerXml).find(
         (cell) => cell.colNum === 3,
       )
-      kktp = parseRdmIntCell(c5Cell, sharedStrings)
+      kktp = parseRdmKktpCell(c5Cell, sharedStrings)
       continue
     }
     if (parsedRow.rowNumber < FIRST_STUDENT_ROW) continue

@@ -112,11 +112,12 @@ export class ImportRdmWorkbookUseCase {
 
     const workbook = await readRdmWorkbook(input.file)
 
-    const activeSheets = workbook.sheets.filter(
-      (sheet): sheet is ActiveSheet =>
-        sheet.name !== null &&
-        sheet.rows.some((row) => row.score.status !== 'empty'),
-    )
+    const activeSheets: ActiveSheet[] = workbook.sheets
+      .filter((sheet) => sheet.rows.some((row) => row.score.status !== 'empty'))
+      .map((sheet) => ({
+        ...sheet,
+        name: sheet.name?.trim() || sheet.sheetName,
+      }))
 
     if (activeSheets.length === 0) {
       return {
@@ -271,6 +272,7 @@ export class ImportRdmWorkbookUseCase {
       sheetPreviews.push({
         sheetName: sheet.sheetName,
         name: existing ? existing.name : sheet.name,
+        material: sheet.material?.trim() || existing?.material || null,
         action: existing ? 'update' : 'create',
         itemId: existing?.id ?? null,
         scoresToWrite,

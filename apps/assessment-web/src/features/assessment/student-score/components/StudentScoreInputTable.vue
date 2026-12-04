@@ -4,6 +4,7 @@ import { computed, ref } from 'vue'
 import {
   createStudentScoreInputColumns,
   type StudentScoreTableRow,
+  keepsAdjustment,
 } from './studentScoreInputColumns'
 import StudentScoreNoteDialog from './StudentScoreNoteDialog.vue'
 import type { StudentNoteTarget, StudentScoreRosterItem } from '../types'
@@ -37,7 +38,9 @@ function handleScoreChange(enrollmentId: string, value: string) {
   }
 
   const updated = [...props.rows]
-  updated[index] = { ...row, score }
+  updated[index] = keepsAdjustment(row)
+    ? { ...row, adjustedScore: score }
+    : { ...row, score }
   emit('update:rows', updated)
 }
 

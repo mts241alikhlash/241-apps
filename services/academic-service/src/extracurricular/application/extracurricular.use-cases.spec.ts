@@ -1,9 +1,18 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common'
 import type { PrismaService } from '../../core/database/prisma.service.js'
+import type { IEmployeeIdentityReadPort } from '../../platform/employee-identity/employee-identity.port.js'
 import { ExtracurricularUseCases } from './extracurricular.use-cases.js'
 
 function build(
-  options: { existing?: { id: string } | null; clash?: boolean } = {},
+  options: {
+    existing?: { id: string; supervisorEmployeeId?: string | null } | null
+    clash?: boolean
+    employeeId?: string | null
+  } = {},
 ) {
   const prisma = {
     extracurricular: {
@@ -36,9 +45,19 @@ function build(
   }
   return {
     prisma,
-    useCases: new ExtracurricularUseCases(prisma as unknown as PrismaService),
+    useCases: new ExtracurricularUseCases(
+      prisma as unknown as PrismaService,
+      {
+        findEmployeeIdByUserId: vi
+          .fn()
+          .mockResolvedValue(options.employeeId ?? null),
+      } as unknown as IEmployeeIdentityReadPort,
+    ),
   }
 }
+
+const coordinator = { id: 'u-0', permissions: ['extracurriculars.manage'] }
+const coach = { id: 'u-1', permissions: ['extracurricular-members.manage'] }
 
 const input = {
   name: ' Pramuka ',
@@ -92,7 +111,7 @@ describe('ExtracurricularUseCases', () => {
     const { useCases, prisma } = build()
 
     await expect(
-      useCases.saveMembers('ex-1', 'sem-1', ['e1', 'e2', 'e1']),
+      useCases.saveMembers('ex-1', 'sem-1', ['e1', 'e2', 'e1'], coordinator),
     ).resolves.toEqual(['e1', 'e2'])
 
     expect(prisma.extracurricularMember.deleteMany).toHaveBeenCalledWith({
@@ -109,6 +128,25 @@ describe('ExtracurricularUseCases', () => {
       ],
       skipDuplicates: true,
     })
+  })
+
+  it('lets a supervisor change the members of only the extracurricular they supervise', async () => {
+    const own = build({
+      existing: { id: 'ex-1', supervisorEmployeeId: 'emp-1' },
+      employeeId: 'emp-1',
+    })
+    await expect(
+      own.useCases.saveMembers('ex-1', 'sem-1', ['e1'], coach),
+    ).resolves.toEqual(['e1', 'e2'])
+
+    const other = build({
+      existing: { id: 'ex-1', supervisorEmployeeId: 'emp-2' },
+      employeeId: 'emp-1',
+    })
+    await expect(
+      other.useCases.saveMembers('ex-1', 'sem-1', ['e1'], coach),
+    ).rejects.toThrow(ForbiddenException)
+    expect(other.prisma.$transaction).not.toHaveBeenCalled()
   })
 
   it('reports a deleted or unknown extracurricular as not found', async () => {

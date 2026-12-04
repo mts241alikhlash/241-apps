@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, useId, watch } from 'vue'
-import { Filter } from '@lucide/vue'
+import { Filter, Loader2, Pencil, Save } from '@lucide/vue'
+import { toast } from 'vue-sonner'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { useSsoApps } from '@mts241alikhlash/platform/auth'
 import {
@@ -44,10 +45,11 @@ import {
 import type { Classroom } from '@/features/lookup/classroom'
 import { studentApi, type StudentRef } from '@/features/lookup/student'
 import { subjectApi } from '@/features/lookup/subject'
+import { examScoreApi } from '../api/examScoreApi'
 import { buildScoreColumns } from '../components/scoreColumns'
 import { useScoreList } from '../composables/useScoreList'
 import { withAbsentStudents } from '../composables/withAbsentStudents'
-import type { ExamScore } from '../types'
+import type { ExamAdjustments, ExamAdjustmentScope, ExamScore } from '../types'
 
 interface Option {
   value: string
@@ -179,13 +181,51 @@ const isSelectionComplete = computed(
     subjectId.value !== '',
 )
 
-const rows = computed<ExamScore[]>(() => {
+const adjustments = ref<ExamAdjustments | null>(null)
+const editing = ref(false)
+const saving = ref(false)
+const draft = ref<Record<string, string>>({})
+
+const adjustmentScope = computed<ExamAdjustmentScope | null>(() => {
+  if (!isSelectionComplete.value) return null
+  const first = inClassroom.value.find(
+    (row) => row.subjectId === subjectId.value,
+  )
+  if (!first) return null
+  return {
+    classroomId: first.classroomId,
+    subjectId: first.subjectId,
+    semesterId: first.semesterId,
+    examTitle: first.examTitle,
+    eventName: first.eventName ?? undefined,
+    examType: first.examType ?? undefined,
+  }
+})
+
+const adjustedByStudent = computed(
+  () =>
+    new Map(
+      (adjustments.value?.rows ?? []).map((row) => [
+        row.studentId,
+        row.adjustedScore,
+      ]),
+    ),
+)
+
+const selectedRows = computed<ExamScore[]>(() => {
   if (!isSelectionComplete.value) return []
-  const keyword = search.value.trim().toLocaleLowerCase('id')
   return withAbsentStudents(
     inClassroom.value.filter((row) => row.subjectId === subjectId.value),
     roster.value,
-  )
+  ).map((row) => ({
+    ...row,
+    adjustedScore: adjustedByStudent.value.get(row.studentId) ?? null,
+  }))
+})
+
+const rows = computed<ExamScore[]>(() => {
+  const keyword = search.value.trim().toLocaleLowerCase('id')
+  return selectedRows.value
     .filter(
       (row) =>
         !keyword ||
@@ -203,7 +243,72 @@ const nisnByStudent = computed(
   () => new Map(roster.value.map((student) => [student.id, student.nisn])),
 )
 const nisnOf = (row: ExamScore) => nisnByStudent.value.get(row.studentId) || '-'
-const columns = computed(() => buildScoreColumns({ nisn: nisnOf }))
+const columns = computed(() =>
+  buildScoreColumns({
+    nisn: nisnOf,
+    edit: editing.value
+      ? {
+          value: (row) => draft.value[row.studentId] ?? '',
+          set: (row, value) => {
+            draft.value[row.studentId] = value
+          },
+        }
+      : null,
+  }),
+)
+
+async function loadAdjustments() {
+  const scope = adjustmentScope.value
+  editing.value = false
+  if (!scope) {
+    adjustments.value = null
+    return
+  }
+  try {
+    adjustments.value = (await examScoreApi.getAdjustments(scope)).data.data
+  } catch {
+    adjustments.value = null
+  }
+}
+
+watch(
+  () => JSON.stringify(adjustmentScope.value),
+  () => void loadAdjustments(),
+)
+
+function startEditing() {
+  draft.value = Object.fromEntries(
+    selectedRows.value.map((row) => [
+      row.studentId,
+      row.adjustedScore === null || row.adjustedScore === undefined
+        ? ''
+        : String(row.adjustedScore),
+    ]),
+  )
+  editing.value = true
+}
+
+async function saveAdjustments() {
+  const scope = adjustmentScope.value
+  if (!scope) return
+  saving.value = true
+  try {
+    await examScoreApi.saveAdjustments(
+      scope,
+      selectedRows.value.map((row) => {
+        const value = (draft.value[row.studentId] ?? '').trim()
+        return {
+          studentId: row.studentId,
+          adjustedScore: value === '' ? null : Math.min(100, Number(value)),
+        }
+      }),
+    )
+    toast.success('Nilai ubah disimpan.')
+    await loadAdjustments()
+  } finally {
+    saving.value = false
+  }
+}
 
 const emptyMessage = computed(() => {
   if (!semesterId.value) {
@@ -317,14 +422,25 @@ onMounted(() => {
     >
       <CardHeader standard>
         <CardTitle size="lg">Nilai Ujian</CardTitle>
-        <Button
-          v-if="offlineScoresUrl"
-          variant="outline"
-          class="shrink-0"
-          as-child
+        <div
+          v-if="!editing"
+          class="flex shrink-0 gap-2"
         >
-          <a :href="offlineScoresUrl">Isi Nilai Offline</a>
-        </Button>
+          <Button
+            v-if="offlineScoresUrl"
+            variant="outline"
+            as-child
+          >
+            <a :href="offlineScoresUrl">Isi Nilai Offline</a>
+          </Button>
+          <Button
+            v-if="adjustments?.canEdit && selectedRows.length > 0"
+            @click="startEditing"
+          >
+            <Pencil />
+            Ubah
+          </Button>
+        </div>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto pt-2 px-4 pb-4"
@@ -502,7 +618,33 @@ onMounted(() => {
           </template>
         </DataTable>
       </CardContent>
-      <CardFooter plain />
+      <CardFooter
+        v-if="editing"
+        class="justify-end gap-2"
+      >
+        <Button
+          variant="outline"
+          :disabled="saving"
+          @click="editing = false"
+        >
+          Batal
+        </Button>
+        <Button
+          :disabled="saving"
+          @click="saveAdjustments"
+        >
+          <Loader2
+            v-if="saving"
+            class="animate-spin"
+          />
+          <Save v-else />
+          Simpan
+        </Button>
+      </CardFooter>
+      <CardFooter
+        v-else
+        plain
+      />
     </Card>
 
     <Dialog v-model:open="filterOpen">

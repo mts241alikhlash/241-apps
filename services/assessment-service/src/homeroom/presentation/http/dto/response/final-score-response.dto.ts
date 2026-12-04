@@ -11,6 +11,8 @@ export class FinalScoreItemDto {
   @ApiProperty({ type: Number }) score!: number
   @ApiProperty({ type: Number }) maxScore!: number
   @ApiProperty({ type: Number }) weight!: number
+  @ApiProperty({ type: Boolean }) adjusted!: boolean
+  @ApiProperty({ type: Number, nullable: true }) originalScore!: number | null
 }
 
 export class FinalScoreStudentDto {

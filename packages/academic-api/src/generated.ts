@@ -1201,7 +1201,7 @@ export interface paths {
         };
         /** Enrollment ids of the members in a term */
         get: operations["ExtracurricularController_members"];
-        /** Replace the members of an extracurricular in a term */
+        /** Replace the members of an extracurricular in a term; a supervisor only their own */
         put: operations["ExtracurricularController_saveMembers"];
         post?: never;
         delete?: never;

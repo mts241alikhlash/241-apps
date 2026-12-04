@@ -30,5 +30,15 @@ export function answerText(answer: GradingItem['answer']): string {
   return typeof answer?.text === 'string' ? answer.text : ''
 }
 
+export function isAnswered(answer: GradingItem['answer']): boolean {
+  if (answer === null) return false
+  if ('text' in answer) return answerText(answer).trim() !== ''
+  if (Array.isArray(answer.keys)) return answer.keys.length > 0
+  return true
+}
+
+export const isCorrectable = (item: GradingItem): boolean =>
+  !item.manual && !isAnswered(item.answer)
+
 export const formatScore = (value: number): string =>
   value.toLocaleString('id-ID', { maximumFractionDigits: 2 })

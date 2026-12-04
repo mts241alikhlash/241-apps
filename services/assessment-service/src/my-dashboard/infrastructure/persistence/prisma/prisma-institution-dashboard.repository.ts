@@ -42,7 +42,15 @@ export class PrismaInstitutionDashboardRepository extends IInstitutionDashboardR
         teachingAssignmentId: true,
         _count: {
           select: {
-            studentScores: { where: { deletedAt: null, score: { not: null } } },
+            studentScores: {
+              where: {
+                deletedAt: null,
+                OR: [
+                  { score: { not: null } },
+                  { adjustedScore: { not: null } },
+                ],
+              },
+            },
           },
         },
       },

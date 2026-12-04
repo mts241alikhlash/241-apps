@@ -143,10 +143,15 @@ export class PrismaMyDashboardRepository extends IMyDashboardRepository {
     limit: number,
   ): Promise<LatestScoreRow[]> {
     const rows = await this.prisma.studentScore.findMany({
-      where: { enrollmentId, deletedAt: null, score: { not: null } },
+      where: {
+        enrollmentId,
+        deletedAt: null,
+        OR: [{ score: { not: null } }, { adjustedScore: { not: null } }],
+      },
       select: {
         id: true,
         score: true,
+        adjustedScore: true,
         assessmentItem: {
           select: {
             name: true,
@@ -172,7 +177,7 @@ export class PrismaMyDashboardRepository extends IMyDashboardRepository {
       subjectName:
         subjectByAssignment.get(row.assessmentItem.teachingAssignmentId) ?? '',
       assessmentName: row.assessmentItem.name,
-      score: row.score,
+      score: row.adjustedScore ?? row.score,
       maxScore: row.assessmentItem.maxScore,
     }))
   }
@@ -262,7 +267,15 @@ export class PrismaMyDashboardRepository extends IMyDashboardRepository {
         teachingAssignmentId: true,
         _count: {
           select: {
-            studentScores: { where: { deletedAt: null, score: { not: null } } },
+            studentScores: {
+              where: {
+                deletedAt: null,
+                OR: [
+                  { score: { not: null } },
+                  { adjustedScore: { not: null } },
+                ],
+              },
+            },
           },
         },
       },

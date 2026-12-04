@@ -18,10 +18,14 @@ export interface PublishedExamScore {
 const ITEM_NAME_MAX_LENGTH = 100
 const ITEM_MAX_SCORE = 100
 
-export const raporItemNameOf = (score: PublishedExamScore): string =>
+export const raporItemNameOf = (
+  score: Pick<PublishedExamScore, 'eventName' | 'examTitle'>,
+): string =>
   (score.eventName ?? score.examTitle).trim().slice(0, ITEM_NAME_MAX_LENGTH)
 
-export const raporItemTypeOf = (score: PublishedExamScore): AssessmentType =>
+export const raporItemTypeOf = (
+  score: Pick<PublishedExamScore, 'examType'>,
+): AssessmentType =>
   score.examType === 'MIDTERM' ? AssessmentType.MIDTERM : AssessmentType.FINAL
 
 @Injectable()

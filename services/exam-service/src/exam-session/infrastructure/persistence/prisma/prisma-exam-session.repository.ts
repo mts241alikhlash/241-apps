@@ -274,15 +274,24 @@ export class PrismaExamSessionRepository extends IExamSessionRepository {
       const current = await tx.examSession.findUnique({
         where: { id: input.sessionId },
       })
-      const target = await tx.examAnswer.findUnique({
-        where: {
-          sessionId_questionId: {
+      if (current === null) return null
+      const target =
+        (await tx.examAnswer.findUnique({
+          where: {
+            sessionId_questionId: {
+              sessionId: input.sessionId,
+              questionId: input.questionId,
+            },
+          },
+        })) ??
+        (await tx.examAnswer.create({
+          data: {
             sessionId: input.sessionId,
             questionId: input.questionId,
+            answer: { text: '' },
+            clientId: `paper-${input.questionId}`,
           },
-        },
-      })
-      if (current === null || target === null) return null
+        }))
 
       const graded = await tx.examAnswer.update({
         where: { id: target.id },

@@ -72,11 +72,19 @@ const teacher = {
 }
 
 describe('ExtracurricularScoreUseCases', () => {
-  it('lets only the supervisor fill an extracurricular', async () => {
+  it('lists a supervisor only the extracurriculars they supervise', async () => {
     await expect(build('emp-pembina').list(teacher)).resolves.toEqual([
       expect.objectContaining({ id: 'ex-1', canManage: true }),
     ])
-    await expect(build('emp-other').list(teacher)).resolves.toEqual([
+    await expect(build('emp-other').list(teacher)).resolves.toEqual([])
+  })
+
+  it('lists every extracurricular, read-only, to a reader who supervises none', async () => {
+    const reader = {
+      id: 'user-2',
+      permissions: ['extracurricular-scores.read'],
+    }
+    await expect(build('emp-other').list(reader)).resolves.toEqual([
       expect.objectContaining({ id: 'ex-1', canManage: false }),
     ])
   })
