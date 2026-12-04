@@ -54,7 +54,8 @@ describe('RdmImportPanel', () => {
         },
         {
           sheetName: 'SUM 2',
-          name: 'Tugas Baru',
+          name: 'SUM 2',
+          material: 'Sejarah Kelahiran Pancasila',
           action: 'create',
           itemId: null,
           scoresToWrite: 20,
@@ -93,7 +94,7 @@ describe('RdmImportPanel', () => {
     expect(text).toContain('SUM 1')
     expect(text).toContain('UH 1')
     expect(text).toContain('SUM 2')
-    expect(text).toContain('Tugas Baru')
+    expect(text).toContain('Sejarah Kelahiran Pancasila')
     expect(text).toContain('15')
     expect(text).toContain('20')
     expect(text).toContain('baris 11')
