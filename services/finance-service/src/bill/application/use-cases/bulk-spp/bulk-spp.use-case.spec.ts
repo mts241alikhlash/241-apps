@@ -247,7 +247,9 @@ function createHarness(options?: {
   const bills: IBillRepository = {
     findPaginated: vi.fn(),
     findById: vi.fn(),
+    findByIds: vi.fn(),
     findByIdForUpdate: vi.fn(),
+    findByIdsForUpdate: vi.fn(),
     acquireMonthlyLock: vi.fn().mockResolvedValue(undefined),
     findMonthlyBilledPayerUserIds: vi.fn((input, maybeTx) => {
       if (maybeTx) {
@@ -300,6 +302,7 @@ function createHarness(options?: {
       },
     ),
     applyAdjustment: vi.fn(),
+    applyPaidAmounts: vi.fn(),
     markVoided: vi.fn(),
   }
 

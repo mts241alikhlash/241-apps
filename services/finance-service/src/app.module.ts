@@ -40,6 +40,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js'
 import { ReportModule } from './report/report.module.js'
 import { FeeConfigModule } from './fee-config/fee-config.module.js'
 import { BillModule } from './bill/bill.module.js'
+import { PaymentModule } from './payment/payment.module.js'
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { BillModule } from './bill/bill.module.js'
     ReportModule,
     FeeConfigModule,
     BillModule,
+    PaymentModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,

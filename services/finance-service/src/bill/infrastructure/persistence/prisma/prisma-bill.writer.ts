@@ -3,6 +3,7 @@ import { Prisma } from '../../../../generated/prisma/client.js'
 import { centsToDecimalString } from '../../../../shared/domain/money.policy.js'
 import type { StudentBillRecord } from '../../../domain/entities/bill.entity.js'
 import type {
+  BillPaidAmountUpdateInput,
   CreateBillAdjustmentRepoInput,
   CreateBillRepoInput,
   VoidBillRepoInput,
@@ -199,4 +200,29 @@ export async function voidBillRecord(
   })
 
   return toStudentBillRecord(updated)
+}
+
+export async function applyBillPaidAmounts(
+  client: Prisma.TransactionClient,
+  updates: readonly BillPaidAmountUpdateInput[],
+): Promise<StudentBillRecord[]> {
+  const results: StudentBillRecord[] = []
+  for (const update of updates) {
+    for (const item of update.items) {
+      await client.studentBillItem.update({
+        where: { id: item.billItemId },
+        data: { paidAmount: centsToDecimalString(item.newPaidAmountCents) },
+      })
+    }
+    const updated = await client.studentBill.update({
+      where: { id: update.billId },
+      data: {
+        paidAmount: centsToDecimalString(update.newPaidAmountCents),
+        status: update.newStatus,
+      },
+      include: BILL_INCLUDE,
+    })
+    results.push(toStudentBillRecord(updated))
+  }
+  return results
 }

@@ -112,6 +112,18 @@ export interface VoidBillRepoInput {
   voidReason: string
 }
 
+export interface BillItemPaidAmountUpdateInput {
+  billItemId: string
+  newPaidAmountCents: bigint
+}
+
+export interface BillPaidAmountUpdateInput {
+  billId: string
+  newPaidAmountCents: bigint
+  newStatus: BillStatus
+  items: readonly BillItemPaidAmountUpdateInput[]
+}
+
 export abstract class IBillRepository {
   abstract findPaginated(
     filter: ListBillsRepoFilter,
@@ -120,10 +132,18 @@ export abstract class IBillRepository {
     id: string,
     tx?: LedgerTx,
   ): Promise<StudentBillRecord | null>
+  abstract findByIds(
+    ids: readonly string[],
+    tx?: LedgerTx,
+  ): Promise<StudentBillRecord[]>
   abstract findByIdForUpdate(
     id: string,
     tx: LedgerTx,
   ): Promise<StudentBillRecord | null>
+  abstract findByIdsForUpdate(
+    ids: readonly string[],
+    tx: LedgerTx,
+  ): Promise<StudentBillRecord[]>
   abstract acquireMonthlyLock(
     input: {
       payerUserId: string
@@ -150,6 +170,10 @@ export abstract class IBillRepository {
     input: CreateBillAdjustmentRepoInput,
     tx: LedgerTx,
   ): Promise<StudentBillRecord>
+  abstract applyPaidAmounts(
+    updates: readonly BillPaidAmountUpdateInput[],
+    tx: LedgerTx,
+  ): Promise<StudentBillRecord[]>
   abstract markVoided(
     input: VoidBillRepoInput,
     tx: LedgerTx,

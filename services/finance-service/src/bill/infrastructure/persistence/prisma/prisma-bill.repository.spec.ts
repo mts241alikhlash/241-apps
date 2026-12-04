@@ -239,4 +239,73 @@ describe('PrismaBillRepository', () => {
     expect(result.status).toBe('VOIDED')
     expect(result.items[0]?.isVoided).toBe(true)
   })
+
+  it('locks bills in ascending id order in findByIdsForUpdate, reads findByIds, and updates paid amounts via applyPaidAmounts', async () => {
+    const queryRaw = vi.fn().mockResolvedValue([{ id: 'bill-a' }])
+    const findMany = vi
+      .fn()
+      .mockResolvedValue([
+        makeBillRow({ id: 'bill-a' }),
+        makeBillRow({ id: 'bill-b' }),
+      ])
+    const itemUpdate = vi.fn().mockResolvedValue({})
+    const billUpdate = vi
+      .fn()
+      .mockResolvedValue(
+        makeBillRow({
+          id: 'bill-a',
+          status: 'PARTIAL',
+          paidAmount: { toString: () => '50000.00' },
+        }),
+      )
+
+    const tx = {
+      $queryRaw: queryRaw,
+      studentBill: { findMany, update: billUpdate },
+      studentBillItem: { update: itemUpdate },
+    } as unknown as LedgerTx
+
+    const repo = new PrismaBillRepository({
+      studentBill: { findMany },
+    } as unknown as PrismaService)
+
+    const emptyLocked = await repo.findByIdsForUpdate([], tx)
+    expect(emptyLocked).toEqual([])
+    expect(queryRaw).not.toHaveBeenCalled()
+
+    const locked = await repo.findByIdsForUpdate(
+      ['bill-b', 'bill-a', 'bill-b'],
+      tx,
+    )
+    expect(locked).toHaveLength(2)
+    expect(queryRaw).toHaveBeenCalledTimes(2)
+    expect(queryRaw.mock.calls[0]?.[1]).toBe('bill-a')
+    expect(queryRaw.mock.calls[1]?.[1]).toBe('bill-b')
+
+    const found = await repo.findByIds(['bill-a'])
+    expect(found).toHaveLength(2)
+
+    const updated = await repo.applyPaidAmounts(
+      [
+        {
+          billId: 'bill-a',
+          newPaidAmountCents: 50_000_00n,
+          newStatus: 'PARTIAL',
+          items: [{ billItemId: 'item-1', newPaidAmountCents: 50_000_00n }],
+        },
+      ],
+      tx,
+    )
+    expect(itemUpdate).toHaveBeenCalledWith({
+      where: { id: 'item-1' },
+      data: { paidAmount: '50000.00' },
+    })
+    expect(billUpdate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { id: 'bill-a' },
+        data: { paidAmount: '50000.00', status: 'PARTIAL' },
+      }),
+    )
+    expect(updated[0]?.status).toBe('PARTIAL')
+  })
 })

@@ -6,6 +6,7 @@ import type { LedgerTx } from '../../../../ledger/domain/ledger.port.js'
 import type { StudentBillRecord } from '../../../domain/entities/bill.entity.js'
 import { monthlyBillLockKey } from '../../../domain/policies/bill.policy.js'
 import {
+  type BillPaidAmountUpdateInput,
   type CreateBillAdjustmentRepoInput,
   type CreateBillRepoInput,
   IBillRepository,
@@ -15,6 +16,7 @@ import {
 import { BILL_INCLUDE, toStudentBillRecord } from './prisma-bill.mapper.js'
 import { buildBillWhere } from './prisma-bill.where.js'
 import {
+  applyBillPaidAmounts,
   insertAdjustmentAndUpdateBill,
   insertBill,
   voidBillRecord,
@@ -63,6 +65,19 @@ export class PrismaBillRepository extends IBillRepository {
     return row ? toStudentBillRecord(row) : null
   }
 
+  async findByIds(
+    ids: readonly string[],
+    tx?: LedgerTx,
+  ): Promise<StudentBillRecord[]> {
+    const uniqueIds = [...new Set(ids)]
+    if (uniqueIds.length === 0) return []
+    const rows = await this.client(tx).studentBill.findMany({
+      where: { id: { in: uniqueIds } },
+      include: BILL_INCLUDE,
+    })
+    return rows.map(toStudentBillRecord)
+  }
+
   async findByIdForUpdate(
     id: string,
     tx: LedgerTx,
@@ -73,6 +88,21 @@ export class PrismaBillRepository extends IBillRepository {
     `
     if (rows.length === 0) return null
     return this.findById(id, tx)
+  }
+
+  async findByIdsForUpdate(
+    ids: readonly string[],
+    tx: LedgerTx,
+  ): Promise<StudentBillRecord[]> {
+    const sortedIds = [...new Set(ids)].sort()
+    if (sortedIds.length === 0) return []
+    const client = this.txClient(tx)
+    for (const id of sortedIds) {
+      await client.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "student_bills" WHERE "id" = ${id}::uuid FOR UPDATE
+      `
+    }
+    return this.findByIds(sortedIds, tx)
   }
 
   async acquireMonthlyLock(
@@ -133,6 +163,13 @@ export class PrismaBillRepository extends IBillRepository {
     tx: LedgerTx,
   ): Promise<StudentBillRecord> {
     return insertAdjustmentAndUpdateBill(this.txClient(tx), input)
+  }
+
+  async applyPaidAmounts(
+    updates: readonly BillPaidAmountUpdateInput[],
+    tx: LedgerTx,
+  ): Promise<StudentBillRecord[]> {
+    return applyBillPaidAmounts(this.txClient(tx), updates)
   }
 
   async markVoided(

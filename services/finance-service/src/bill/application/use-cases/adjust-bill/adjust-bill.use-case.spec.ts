@@ -147,7 +147,9 @@ function createHarness(bill: StudentBillRecord | null = BASE_BILL) {
   const bills: IBillRepository = {
     findPaginated: vi.fn(),
     findById: vi.fn(),
+    findByIds: vi.fn(),
     findByIdForUpdate: vi.fn().mockResolvedValue(bill),
+    findByIdsForUpdate: vi.fn(),
     acquireMonthlyLock: vi.fn(),
     findMonthlyBilledPayerUserIds: vi.fn(),
     createBill: vi.fn(),
@@ -159,6 +161,7 @@ function createHarness(bill: StudentBillRecord | null = BASE_BILL) {
         status: input.newBillStatus,
       }),
     ),
+    applyPaidAmounts: vi.fn(),
     markVoided: vi.fn(),
   }
 

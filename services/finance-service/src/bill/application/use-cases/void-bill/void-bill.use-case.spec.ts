@@ -88,11 +88,14 @@ function createHarness(bill: StudentBillRecord | null = UNPAID_BILL) {
   const bills: IBillRepository = {
     findPaginated: vi.fn(),
     findById: vi.fn(),
+    findByIds: vi.fn(),
     findByIdForUpdate: vi.fn().mockResolvedValue(bill),
+    findByIdsForUpdate: vi.fn(),
     acquireMonthlyLock: vi.fn(),
     findMonthlyBilledPayerUserIds: vi.fn(),
     createBill: vi.fn(),
     applyAdjustment: vi.fn(),
+    applyPaidAmounts: vi.fn(),
     markVoided: vi.fn().mockResolvedValue({
       ...(bill ?? UNPAID_BILL),
       status: 'VOIDED',
