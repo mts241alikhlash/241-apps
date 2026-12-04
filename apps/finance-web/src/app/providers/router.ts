@@ -9,6 +9,7 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/finance/dashboard/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
+import { reportsRoutes } from '@/features/finance/reports/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
@@ -33,7 +34,6 @@ export function landingPath(permissions: readonly string[]): string {
 }
 
 export const appLayout = () => import('@/layouts/AppLayout.vue')
-const placeholderView = () => import('@/layouts/RoutePlaceholderView.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -44,48 +44,7 @@ export const routes: RouteRecordRaw[] = [
       ...transactionsRoutes,
       ...transfersRoutes,
       ...journalsRoutes,
-      {
-        path: 'reports/cashbook',
-        name: 'finance-report-cashbook',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-reports.read',
-          title: 'Buku Kas Umum',
-          breadcrumbs: [
-            { title: 'Akuntansi & Laporan', href: '#' },
-            { title: 'Buku Kas Umum' },
-          ],
-        },
-      },
-      {
-        path: 'reports/fund-cashbook',
-        name: 'finance-report-fund-cashbook',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-reports.read',
-          title: 'Buku Kas per Pos',
-          breadcrumbs: [
-            { title: 'Akuntansi & Laporan', href: '#' },
-            { title: 'Buku Kas per Pos' },
-          ],
-        },
-      },
-      {
-        path: 'reports/accounting',
-        name: 'finance-report-accounting',
-        component: placeholderView,
-        meta: {
-          requiresAuth: true,
-          requiredPermission: 'finance-reports.read',
-          title: 'Buku Besar & Neraca',
-          breadcrumbs: [
-            { title: 'Akuntansi & Laporan', href: '#' },
-            { title: 'Buku Besar & Neraca' },
-          ],
-        },
-      },
+      ...reportsRoutes,
       ...settingsRoutes,
       ...profileRoutes,
     ],

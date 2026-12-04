@@ -1,0 +1,266 @@
+<script setup lang="ts">
+import { useId } from 'vue'
+import { AlertTriangle, CheckCircle2, Landmark, RefreshCw } from '@lucide/vue'
+import { DatePicker } from '@mts241alikhlash/ui'
+import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from '@mts241alikhlash/ui/empty'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@mts241alikhlash/ui/table'
+import { formatAccountingDate, formatRupiah } from '../../shared/format'
+import type { BalanceSheetReport } from '../../shared/types'
+import Isak35SectionRows from './Isak35SectionRows.vue'
+
+defineProps<{
+  report: BalanceSheetReport | undefined
+  isPending: boolean
+  isError: boolean
+  onRetry: () => void
+}>()
+
+const asOfDate = defineModel<string>('asOfDate', { required: true })
+const asOfId = useId()
+</script>
+
+<template>
+  <div class="space-y-4">
+    <div class="no-print flex flex-wrap items-end gap-3">
+      <FloatingLabelField
+        label="Per Tanggal"
+        :for="asOfId"
+        class="w-full sm:w-52"
+        floating
+      >
+        <DatePicker
+          :id="asOfId"
+          v-model="asOfDate"
+          allow-future-dates
+        />
+      </FloatingLabelField>
+    </div>
+
+    <div
+      v-if="isPending"
+      class="space-y-3"
+    >
+      <Skeleton class="h-14 w-full" />
+      <Skeleton class="h-48 w-full" />
+    </div>
+
+    <Alert
+      v-else-if="isError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertTitle>Gagal memuat Neraca</AlertTitle>
+      <AlertDescription
+        class="flex flex-wrap items-center justify-between gap-2"
+      >
+        <span>Terjadi gangguan saat mengambil laporan posisi keuangan.</span>
+        <Button
+          type="button"
+          variant="outline"
+          @click="onRetry"
+        >
+          <RefreshCw aria-hidden="true" />
+          Muat Ulang
+        </Button>
+      </AlertDescription>
+    </Alert>
+
+    <Empty
+      v-else-if="!report"
+      class="border"
+    >
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Landmark aria-hidden="true" />
+        </EmptyMedia>
+        <EmptyTitle>Data neraca belum tersedia</EmptyTitle>
+        <EmptyDescription>
+          Pilih tanggal posisi untuk menampilkan neraca ISAK 35.
+        </EmptyDescription>
+      </EmptyHeader>
+    </Empty>
+
+    <template v-else>
+      <dl
+        class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
+      >
+        <div class="flex flex-col gap-0.5">
+          <dt class="text-control text-muted-foreground">Total Aset</dt>
+          <dd class="font-semibold tabular-nums">
+            {{ formatRupiah(report.totals.assets.total) }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <dt class="text-control text-muted-foreground">Total Liabilitas</dt>
+          <dd class="font-semibold tabular-nums">
+            {{ formatRupiah(report.totals.liabilities.total) }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <dt class="text-control text-muted-foreground">Total Aset Neto</dt>
+          <dd class="font-semibold tabular-nums">
+            {{ formatRupiah(report.totals.netAssets.total) }}
+          </dd>
+        </div>
+        <div class="flex flex-col gap-0.5">
+          <dt class="text-control text-muted-foreground">Keseimbangan</dt>
+          <dd>
+            <Badge
+              :variant="report.isBalanced ? 'success' : 'destructive'"
+              data-testid="balance-sheet-status-badge"
+            >
+              <CheckCircle2
+                v-if="report.isBalanced"
+                aria-hidden="true"
+              />
+              <AlertTriangle
+                v-else
+                aria-hidden="true"
+              />
+              {{
+                report.isBalanced ? 'Neraca Seimbang' : 'Neraca Tidak Seimbang'
+              }}
+            </Badge>
+          </dd>
+        </div>
+      </dl>
+
+      <Card gap="none">
+        <CardHeader standard>
+          <CardTitle size="md">
+            Laporan Posisi Keuangan (Neraca) per
+            {{ formatAccountingDate(report.asOfDate) }}
+          </CardTitle>
+        </CardHeader>
+        <CardContent variant="flush">
+          <div class="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow class="bg-table-header hover:bg-table-header">
+                  <TableHead class="px-4">Kode</TableHead>
+                  <TableHead class="px-4">Pos Posisi Keuangan</TableHead>
+                  <TableHead class="px-4 text-right"
+                    >Tanpa Pembatasan</TableHead
+                  >
+                  <TableHead class="px-4 text-right"
+                    >Dengan Pembatasan</TableHead
+                  >
+                  <TableHead class="px-4 text-right">Total</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                <Isak35SectionRows
+                  title="Aset"
+                  :items="report.assetItems"
+                  total-label="Total Aset"
+                  :total="report.totals.assets"
+                  empty-label="Tidak ada saldo aset."
+                />
+
+                <Isak35SectionRows
+                  title="Liabilitas"
+                  :items="report.liabilityItems"
+                  total-label="Total Liabilitas"
+                  :total="report.totals.liabilities"
+                  empty-label="Tidak ada saldo liabilitas."
+                />
+
+                <Isak35SectionRows
+                  title="Aset Neto"
+                  :items="report.netAssetItems"
+                  total-label="Total Aset Neto"
+                  :total="report.totals.netAssets"
+                  empty-label="Tidak ada saldo aset neto tercatat."
+                />
+
+                <TableRow class="bg-card hover:bg-table-stripe-hover">
+                  <TableCell
+                    colspan="2"
+                    class="px-4 py-2 text-control text-muted-foreground"
+                  >
+                    Termasuk Surplus / (Defisit) Berjalan
+                  </TableCell>
+                  <TableCell
+                    class="px-4 py-2 text-right text-control text-muted-foreground tabular-nums whitespace-nowrap"
+                  >
+                    {{ formatRupiah(report.accumulatedSurplus.unrestricted) }}
+                  </TableCell>
+                  <TableCell
+                    class="px-4 py-2 text-right text-control text-muted-foreground tabular-nums whitespace-nowrap"
+                  >
+                    {{ formatRupiah(report.accumulatedSurplus.restricted) }}
+                  </TableCell>
+                  <TableCell
+                    class="px-4 py-2 text-right text-control text-muted-foreground tabular-nums whitespace-nowrap"
+                  >
+                    {{ formatRupiah(report.accumulatedSurplus.total) }}
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell
+                    colspan="2"
+                    class="px-4 py-2 font-semibold"
+                  >
+                    Total Liabilitas dan Aset Neto
+                  </TableCell>
+                  <TableCell
+                    class="px-4 py-2 text-right font-semibold tabular-nums whitespace-nowrap"
+                  >
+                    {{
+                      formatRupiah(
+                        report.totals.liabilitiesAndNetAssets.unrestricted,
+                      )
+                    }}
+                  </TableCell>
+                  <TableCell
+                    class="px-4 py-2 text-right font-semibold tabular-nums whitespace-nowrap"
+                  >
+                    {{
+                      formatRupiah(
+                        report.totals.liabilitiesAndNetAssets.restricted,
+                      )
+                    }}
+                  </TableCell>
+                  <TableCell
+                    class="px-4 py-2 text-right font-semibold tabular-nums whitespace-nowrap"
+                  >
+                    {{
+                      formatRupiah(report.totals.liabilitiesAndNetAssets.total)
+                    }}
+                  </TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
+          </div>
+        </CardContent>
+      </Card>
+    </template>
+  </div>
+</template>

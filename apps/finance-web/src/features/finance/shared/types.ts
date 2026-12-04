@@ -1,4 +1,5 @@
 import type { components, operations } from '@mts241alikhlash/finance-api'
+import type { components as IdentityComponents } from '@mts241alikhlash/identity-api'
 import type { PaginationMeta } from '@mts241alikhlash/web-shared/types/api'
 import type { VNodeChild } from 'vue'
 
@@ -102,6 +103,56 @@ export type VoidTransferPayload =
 export type ListTransfersQuery = NonNullable<
   operations['CashTransferController_list']['parameters']['query']
 >
+
+export type CashbookReport = components['schemas']['CashbookReportResponseDto']
+export type CashbookEntry = components['schemas']['CashbookEntryDto']
+export type CashbookQuery = NonNullable<
+  operations['ReportCashController_getCashbook']['parameters']['query']
+>
+export type FundCashbookReport =
+  components['schemas']['FundCashbookReportResponseDto']
+export type FundCashbookCategoryBreakdown =
+  components['schemas']['FundCashbookCategoryBreakdownDto']
+export type FundCashbookQuery = NonNullable<
+  operations['ReportCashController_getFundCashbook']['parameters']['query']
+>
+export type GeneralLedgerReport =
+  components['schemas']['GeneralLedgerReportResponseDto']
+export type GeneralLedgerAccount =
+  components['schemas']['GeneralLedgerAccountDto']
+export type GeneralLedgerEntry = components['schemas']['GeneralLedgerEntryDto']
+export type GeneralLedgerQuery = NonNullable<
+  operations['ReportController_getGeneralLedger']['parameters']['query']
+>
+export type TrialBalanceReport =
+  components['schemas']['TrialBalanceReportResponseDto']
+export type TrialBalanceRow = components['schemas']['TrialBalanceRowDto']
+export type TrialBalanceQuery = NonNullable<
+  operations['ReportController_getTrialBalance']['parameters']['query']
+>
+export type ActivityReport = components['schemas']['ActivityReportResponseDto']
+export type ActivityQuery = NonNullable<
+  operations['ReportController_getActivity']['parameters']['query']
+>
+export type BalanceSheetReport =
+  components['schemas']['BalanceSheetReportResponseDto']
+export type BalanceSheetQuery = NonNullable<
+  operations['ReportController_getBalanceSheet']['parameters']['query']
+>
+export type CashFlowReport = components['schemas']['CashFlowReportResponseDto']
+export type CashFlowItem = components['schemas']['CashFlowItemDto']
+export type CashFlowQuery = NonNullable<
+  operations['ReportCashController_getCashFlow']['parameters']['query']
+>
+export type Isak35AccountRow = components['schemas']['Isak35AccountRowDto']
+export type TriColumnAmount = components['schemas']['TriColumnAmountDto']
+export type ReportType =
+  operations['ReportExportController_exportReport']['parameters']['path']['reportType']
+export type ExportReportQuery = NonNullable<
+  operations['ReportExportController_exportReport']['parameters']['query']
+>
+export type SchoolUnitLetterhead =
+  IdentityComponents['schemas']['SchoolUnitLetterheadResponseDto']
 
 export interface DateRangeValue {
   start: string

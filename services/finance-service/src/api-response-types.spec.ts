@@ -42,8 +42,8 @@ describe('endpoints document what they return', () => {
   )
 
   it('finds the controllers', () => {
-    expect(files.length).toBeGreaterThanOrEqual(0)
-    expect(handlers.length).toBeGreaterThanOrEqual(0)
+    expect(files.length).toBeGreaterThan(0)
+    expect(handlers.length).toBeGreaterThan(0)
   })
 
   it('never adds an endpoint that documents no response type', () => {

@@ -24,9 +24,9 @@ Port 4200 locally; database `finance` (12 Stage 1 models: `Account`, `CashAccoun
 ## Gotchas
 
 - `journal_entries_source_ref_posted_key` is a partial unique index (`WHERE source_ref IS NOT NULL AND status = 'POSTED'`) so voided/reversed imports can be re-posted safely.
-- Initial `route-collisions.spec.ts`, `no-ignored-caller.spec.ts`, and `api-response-types.spec.ts` allow zero controllers during scaffolding and tighten once business controllers are added.
+- `route-collisions.spec.ts`, `route-conflicts.spec.ts`, `no-ignored-caller.spec.ts`, and `api-response-types.spec.ts` enforce non-zero controller/route floors across all Stage 1 controllers.
 
 ## Open work
 
-- Business modules (ledger, fiscal periods, COA, cash accounts, funds, transactions, transfers, journals, reports) are implemented in subsequent Stage 1 tasks.
+- Stage 1 business modules (ledger, fiscal periods, COA, cash accounts, funds, transactions, transfers, journals, dashboard, reports) are implemented and covered by `test/finance-stage1.e2e-spec.ts`.
 - Student billing, installments, savings, admission/payroll pulls, and RAPBM budgets belong to Stages 2–3.

@@ -11,4 +11,4 @@ process.env.S3_SECRET_ACCESS_KEY ??= 'routes-secret'
 import { describeRouteRegistration } from '@mts241alikhlash/nest-core/testing'
 import { AppModule } from './app.module.js'
 
-describeRouteRegistration({ imports: [AppModule], minRoutes: 0 })
+describeRouteRegistration({ imports: [AppModule], minRoutes: 40 })

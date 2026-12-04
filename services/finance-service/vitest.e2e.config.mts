@@ -8,7 +8,6 @@ export default defineConfig({
   test: {
     ...base.test,
     include: ['test/**/*.e2e-spec.ts'],
-    passWithNoTests: true,
     fileParallelism: false,
   },
 })
