@@ -56,9 +56,14 @@ export class CreateCashAccountUseCase {
         if (!coa) {
           throw new NotFoundException('COA account not found')
         }
-        if (coa.type !== 'ASSET' || !coa.isPosting || !coa.isActive) {
+        if (
+          coa.type !== 'ASSET' ||
+          !coa.isPosting ||
+          !coa.isActive ||
+          !coa.code.startsWith('11')
+        ) {
           throw new BadRequestException(
-            'Cash account must map to an active posting ASSET COA account',
+            'Cash account must map to an active posting 11xx ASSET COA account',
           )
         }
         const alreadyBound = await this.cashAccounts.findByCoaAccountId(
@@ -95,6 +100,14 @@ export class CreateCashAccountUseCase {
       )
     })
 
-    return { ...created, balanceCents: 0n }
+    if (!input.coaAccountId) {
+      return { ...created, balanceCents: 0n }
+    }
+
+    const snapshot = await this.ledger.getBalancesSnapshot([created.id], [])
+    return {
+      ...created,
+      balanceCents: snapshot.cashAccountBalances.get(created.id) ?? 0n,
+    }
   }
 }

@@ -54,6 +54,7 @@ function makeCashAccount(overrides: Partial<CashAccount> = {}): CashAccount {
 function buildDeps(options?: {
   coaList?: Account[]
   cashAccounts?: CashAccount[]
+  cashBalanceCents?: bigint
 }) {
   const coaRows = [...(options?.coaList ?? [])]
   const cashRows = [...(options?.cashAccounts ?? [])]
@@ -62,6 +63,14 @@ function buildDeps(options?: {
   const ledger = {
     withTransaction: vi.fn((fn: (tx: LedgerTx) => Promise<unknown>) =>
       fn({ $executeRaw: vi.fn() }),
+    ),
+    getBalancesSnapshot: vi.fn((ids: readonly string[]) =>
+      Promise.resolve({
+        cashAccountBalances: new Map(
+          ids.map((id) => [id, options?.cashBalanceCents ?? 0n]),
+        ),
+        fundCashBalances: new Map(),
+      }),
     ),
   } as unknown as ILedgerPort
 
@@ -106,6 +115,7 @@ function buildDeps(options?: {
     useCase: new CreateCashAccountUseCase(cashAccounts, accounts, ledger),
     accounts,
     cashAccounts,
+    ledger,
   }
 }
 
@@ -194,5 +204,49 @@ describe('CreateCashAccountUseCase', () => {
         coaAccountId: boundCoa.id,
       }),
     ).rejects.toThrow(ConflictException)
+  })
+
+  it('rejects non-cash 12xx ASSET COA and reads live ledger balance when coaAccountId is provided', async () => {
+    const receivableCoa = makeCoa({
+      id: 'coa-1201',
+      code: '1201',
+      name: 'Piutang SPP',
+      type: 'ASSET',
+      isPosting: true,
+      isActive: true,
+    })
+    const cashCoa = makeCoa({
+      id: 'coa-1104',
+      code: '1104',
+      name: 'Bank Mandiri',
+      type: 'ASSET',
+      isPosting: true,
+      isActive: true,
+    })
+
+    const { useCase, ledger } = buildDeps({
+      coaList: [receivableCoa, cashCoa],
+      cashBalanceCents: 450_000_00n,
+    })
+
+    await expect(
+      useCase.execute({
+        code: 'B_AR',
+        name: 'Wrong Asset',
+        type: 'BANK',
+        coaAccountId: receivableCoa.id,
+      }),
+    ).rejects.toThrow(BadRequestException)
+
+    const created = await useCase.execute({
+      code: 'BANK_MANDIRI',
+      name: 'Bank Mandiri',
+      type: 'BANK',
+      coaAccountId: cashCoa.id,
+    })
+
+    expect(created.coaAccountId).toBe(cashCoa.id)
+    expect(created.balanceCents).toBe(450_000_00n)
+    expect(ledger.getBalancesSnapshot).toHaveBeenCalled()
   })
 })

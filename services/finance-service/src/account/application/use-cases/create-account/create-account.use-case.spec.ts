@@ -125,4 +125,24 @@ describe('CreateAccountUseCase', () => {
       }),
     ).rejects.toThrow(BadRequestException)
   })
+
+  it('rejects parent account with mismatched AccountType (400)', async () => {
+    const assetHeader = makeAccount({
+      id: 'hdr-asset',
+      code: '1100',
+      type: 'ASSET',
+      isPosting: false,
+    })
+    const repo = makeFakeRepo([assetHeader])
+    const useCase = new CreateAccountUseCase(repo)
+
+    await expect(
+      useCase.execute({
+        code: '5199',
+        name: 'Wrong Parent Type',
+        type: 'EXPENSE',
+        parentId: assetHeader.id,
+      }),
+    ).rejects.toThrow(BadRequestException)
+  })
 })

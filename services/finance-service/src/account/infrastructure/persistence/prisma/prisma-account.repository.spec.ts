@@ -1,5 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import type { PrismaService } from '../../../../core/database/prisma.service.js'
+import { Prisma } from '../../../../generated/prisma/client.js'
 import { PrismaAccountRepository } from './prisma-account.repository.js'
 
 describe('PrismaAccountRepository.allocateCashPostingAccount', () => {
@@ -97,5 +98,32 @@ describe('PrismaAccountRepository.allocateCashPostingAccount', () => {
     await expect(
       fullRepo.allocateCashPostingAccount('Bank Overflow'),
     ).rejects.toThrow(ConflictException)
+  })
+
+  it('maps P2002 unique violation during 11xx creation to 409 ConflictException', async () => {
+    const p2002 = new Prisma.PrismaClientKnownRequestError('Duplicate', {
+      code: 'P2002',
+      clientVersion: '7.0.0',
+    })
+    const raceTx = {
+      $executeRaw: vi.fn().mockResolvedValue(1),
+      account: {
+        findFirst: vi.fn().mockResolvedValue({ id: 'coa-1100', code: '1100' }),
+        findMany: vi
+          .fn()
+          .mockResolvedValue([{ code: '1100' }, { code: '1101' }]),
+        create: vi.fn().mockRejectedValue(p2002),
+      },
+    }
+    const repo = new PrismaAccountRepository({
+      ...raceTx,
+      $transaction: vi.fn((fn: (c: typeof raceTx) => Promise<unknown>) =>
+        fn(raceTx),
+      ),
+    } as unknown as PrismaService)
+
+    await expect(repo.allocateCashPostingAccount('Bank Race')).rejects.toThrow(
+      ConflictException,
+    )
   })
 })

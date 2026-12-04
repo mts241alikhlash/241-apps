@@ -53,6 +53,11 @@ export class CreateAccountUseCase {
           'Parent account must be a non-posting header account',
         )
       }
+      if (parent.type !== input.type) {
+        throw new BadRequestException(
+          'Child account type must match parent account type',
+        )
+      }
     }
 
     return this.accounts.create({

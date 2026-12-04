@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common'
 import type { ILedgerPort } from '../../../../ledger/domain/ledger.port.js'
 import type { Fund } from '../../../domain/entities/fund.entity.js'
 import type { IFundRepository } from '../../../domain/repositories/fund.repository.js'
@@ -84,5 +88,47 @@ describe('UpdateFundUseCase', () => {
     await expect(useCase.execute('missing', { name: 'X' })).rejects.toThrow(
       NotFoundException,
     )
+  })
+
+  it('rejects duplicate code (409) and changing restriction when fund has journal lines (409)', async () => {
+    const opFund = makeFund({
+      id: 'fund-op',
+      code: 'EKSTRA',
+      kind: 'OPERATIONAL',
+      restriction: 'RESTRICTED',
+      isSystem: false,
+    })
+    const otherFund = makeFund({
+      id: 'fund-spp',
+      code: 'SPP',
+      kind: 'OPERATIONAL',
+      restriction: 'UNRESTRICTED',
+      isSystem: false,
+    })
+    const repo = {
+      findById: vi.fn((id: string) =>
+        Promise.resolve(id === opFund.id ? opFund : null),
+      ),
+      findByCode: vi.fn((code: string) =>
+        Promise.resolve(code === 'SPP' ? otherFund : null),
+      ),
+      getUsage: vi.fn().mockResolvedValue({
+        hasCategories: false,
+        hasJournalLines: true,
+        hasCashTransactions: false,
+        hasCashTransfers: false,
+        hasFundTransfers: false,
+      }),
+    } as unknown as IFundRepository
+    const ledger = { getBalancesSnapshot: vi.fn() } as unknown as ILedgerPort
+    const useCase = new UpdateFundUseCase(repo, ledger)
+
+    await expect(useCase.execute(opFund.id, { code: 'SPP' })).rejects.toThrow(
+      ConflictException,
+    )
+
+    await expect(
+      useCase.execute(opFund.id, { restriction: 'UNRESTRICTED' }),
+    ).rejects.toThrow(ConflictException)
   })
 })

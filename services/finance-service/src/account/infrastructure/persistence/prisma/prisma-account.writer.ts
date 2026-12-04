@@ -44,18 +44,23 @@ export async function allocateCashPostingCoa(
     throw new ConflictException('No available 11xx COA account code under 1100')
   }
 
-  return client.account.create({
-    data: {
-      id: randomUUID(),
-      code: nextCode,
-      name,
-      type: 'ASSET',
-      normalBalance: 'DEBIT',
-      restriction: null,
-      parentId: header.id,
-      isPosting: true,
-      isSystem: false,
-      isActive: true,
-    },
-  })
+  try {
+    return await client.account.create({
+      data: {
+        id: randomUUID(),
+        code: nextCode,
+        name,
+        type: 'ASSET',
+        normalBalance: 'DEBIT',
+        restriction: null,
+        parentId: header.id,
+        isPosting: true,
+        isSystem: false,
+        isActive: true,
+      },
+    })
+  } catch (error: unknown) {
+    rethrowAccountUnique(error, nextCode)
+    throw error
+  }
 }

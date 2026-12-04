@@ -81,11 +81,18 @@ export class UpdateAccountUseCase {
     existing: Account,
     input: UpdateAccountInput,
   ): Promise<void> {
-    if (input.parentId !== undefined && input.parentId !== existing.parentId) {
+    const effectiveType = input.type ?? existing.type
+    const parentChanged =
+      input.parentId !== undefined && input.parentId !== existing.parentId
+    const typeChanged = input.type !== undefined && input.type !== existing.type
+    const postingChanged =
+      input.isPosting !== undefined && input.isPosting !== existing.isPosting
+
+    if (parentChanged) {
       if (input.parentId === id) {
         throw new BadRequestException('Account cannot be its own parent')
       }
-      if (input.parentId !== null) {
+      if (input.parentId !== null && input.parentId !== undefined) {
         const parent = await this.accounts.findById(input.parentId)
         if (!parent) {
           throw new NotFoundException('Parent account not found')
@@ -95,17 +102,26 @@ export class UpdateAccountUseCase {
             'Parent account must be a non-posting header account',
           )
         }
+        if (parent.type !== effectiveType) {
+          throw new BadRequestException(
+            'Child account type must match parent account type',
+          )
+        }
         if (await this.accounts.wouldCreateCycle(id, input.parentId)) {
           throw new BadRequestException(
             'Circular parent hierarchy is not allowed',
           )
         }
       }
+    } else if (typeChanged && existing.parentId !== null) {
+      const parent = await this.accounts.findById(existing.parentId)
+      if (parent && parent.type !== effectiveType) {
+        throw new BadRequestException(
+          'Child account type must match parent account type',
+        )
+      }
     }
 
-    const typeChanged = input.type !== undefined && input.type !== existing.type
-    const postingChanged =
-      input.isPosting !== undefined && input.isPosting !== existing.isPosting
     if (!typeChanged && !postingChanged) return
 
     const usage = await this.accounts.getUsage(id)

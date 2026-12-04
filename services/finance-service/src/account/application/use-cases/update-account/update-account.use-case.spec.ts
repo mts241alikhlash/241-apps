@@ -1,6 +1,13 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common'
 import { ApiConflictException } from '../../../../core/filters/api-exception.js'
-import type { Account } from '../../../domain/entities/account.entity.js'
+import type {
+  Account,
+  AccountUsage,
+} from '../../../domain/entities/account.entity.js'
 import type { IAccountRepository } from '../../../domain/repositories/account.repository.js'
 import { UpdateAccountUseCase } from './update-account.use-case.js'
 
@@ -23,7 +30,10 @@ function makeAccount(overrides: Partial<Account> = {}): Account {
   }
 }
 
-function makeFakeRepo(seed: Account[]): IAccountRepository {
+function makeFakeRepo(
+  seed: Account[],
+  usage?: Partial<AccountUsage>,
+): IAccountRepository {
   const rows = [...seed]
   return {
     findAll: vi.fn().mockResolvedValue(rows),
@@ -37,7 +47,13 @@ function makeFakeRepo(seed: Account[]): IAccountRepository {
     create: vi.fn(),
     update: vi.fn((id, data) => {
       const target = rows.find((row) => row.id === id)!
-      return Promise.resolve({ ...target, ...data })
+      const definedEntries = Object.entries(data).filter(
+        ([, value]) => value !== undefined,
+      )
+      return Promise.resolve({
+        ...target,
+        ...Object.fromEntries(definedEntries),
+      })
     }),
     setStatus: vi.fn(),
     softDelete: vi.fn(),
@@ -55,6 +71,7 @@ function makeFakeRepo(seed: Account[]): IAccountRepository {
       hasCashAccount: false,
       hasCategories: false,
       hasJournalLines: false,
+      ...usage,
     }),
   }
 }
@@ -117,5 +134,91 @@ describe('UpdateAccountUseCase', () => {
     await expect(
       useCase.execute('missing', { name: 'Updated' }),
     ).rejects.toThrow(NotFoundException)
+  })
+
+  it('rejects missing parent (404), posting parent (400), and parent-type mismatches on parentId or type change (400)', async () => {
+    const assetHeader = makeAccount({
+      id: 'hdr-asset',
+      code: '1100',
+      type: 'ASSET',
+      isPosting: false,
+      parentId: null,
+    })
+    const postingPeer = makeAccount({
+      id: 'post-peer',
+      code: '1102',
+      type: 'ASSET',
+      isPosting: true,
+      parentId: 'hdr-asset',
+    })
+    const expenseChild = makeAccount({
+      id: 'exp-child',
+      code: '5199',
+      type: 'EXPENSE',
+      isPosting: true,
+      parentId: null,
+    })
+    const assetChild = makeAccount({
+      id: 'asset-child',
+      code: '1105',
+      type: 'ASSET',
+      isPosting: true,
+      parentId: 'hdr-asset',
+    })
+    const repo = makeFakeRepo([
+      assetHeader,
+      postingPeer,
+      expenseChild,
+      assetChild,
+    ])
+    const useCase = new UpdateAccountUseCase(repo)
+
+    await expect(
+      useCase.execute(expenseChild.id, { parentId: 'missing-parent' }),
+    ).rejects.toThrow(NotFoundException)
+
+    await expect(
+      useCase.execute(assetChild.id, { parentId: postingPeer.id }),
+    ).rejects.toThrow(BadRequestException)
+
+    await expect(
+      useCase.execute(expenseChild.id, { parentId: assetHeader.id }),
+    ).rejects.toThrow(BadRequestException)
+
+    await expect(
+      useCase.execute(assetChild.id, { type: 'EXPENSE' }),
+    ).rejects.toThrow(BadRequestException)
+  })
+
+  it('rejects type or isPosting mutations when account is in use (409)', async () => {
+    const postingInUse = makeAccount({
+      id: 'in-use-post',
+      isPosting: true,
+      parentId: null,
+    })
+    const useCasePosting = new UpdateAccountUseCase(
+      makeFakeRepo([postingInUse], { hasJournalLines: true }),
+    )
+
+    await expect(
+      useCasePosting.execute(postingInUse.id, { type: 'EXPENSE' }),
+    ).rejects.toThrow(ConflictException)
+
+    await expect(
+      useCasePosting.execute(postingInUse.id, { isPosting: false }),
+    ).rejects.toThrow(ConflictException)
+
+    const headerWithKids = makeAccount({
+      id: 'in-use-hdr',
+      isPosting: false,
+      parentId: null,
+    })
+    const useCaseHeader = new UpdateAccountUseCase(
+      makeFakeRepo([headerWithKids], { hasChildren: true }),
+    )
+
+    await expect(
+      useCaseHeader.execute(headerWithKids.id, { isPosting: true }),
+    ).rejects.toThrow(ConflictException)
   })
 })
