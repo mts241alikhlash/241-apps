@@ -37,6 +37,31 @@ export interface CategorySeedItem {
   coaCode: string
 }
 
+export interface FeeTypeSeedItem {
+  code: string
+  name: string
+  fundCode: string
+  categoryCode: string
+  receivableCoaCode: string
+  revenueCoaCode: string
+  billingCycle: 'MONTHLY' | 'SEMESTER' | 'ONE_TIME'
+  defaultAmount: string
+}
+
+export interface FeePackageItemSeedItem {
+  feeTypeCode: string
+  amount: string
+  sortOrder: number
+}
+
+export interface FeePackageSeedItem {
+  code: string
+  name: string
+  description: string | null
+  maxInstallmentSemesters: number
+  items: readonly FeePackageItemSeedItem[]
+}
+
 export interface FinanceSeedStore {
   account: {
     upsert: (args: {
@@ -125,6 +150,68 @@ export interface FinanceSeedStore {
         coaAccountId: string
       }
     }) => Promise<{ id: string; code: string }>
+  }
+  feeType: {
+    upsert: (args: {
+      where: { code: string }
+      create: {
+        id: string
+        code: string
+        name: string
+        fundId: string
+        categoryId: string
+        receivableCoaId: string
+        revenueCoaId: string
+        billingCycle: FeeTypeSeedItem['billingCycle']
+        defaultAmount: string
+        isActive: boolean
+      }
+      update: {
+        name: string
+        fundId: string
+        categoryId: string
+        receivableCoaId: string
+        revenueCoaId: string
+        billingCycle: FeeTypeSeedItem['billingCycle']
+        defaultAmount: string
+      }
+    }) => Promise<{ id: string; code: string }>
+  }
+  feePackage: {
+    upsert: (args: {
+      where: { code: string }
+      create: {
+        id: string
+        code: string
+        name: string
+        description: string | null
+        maxInstallmentSemesters: number
+        isActive: boolean
+      }
+      update: {
+        name: string
+        description: string | null
+        maxInstallmentSemesters: number
+      }
+    }) => Promise<{ id: string; code: string }>
+  }
+  feePackageItem: {
+    upsert: (args: {
+      where: {
+        feePackageId_feeTypeId: { feePackageId: string; feeTypeId: string }
+      }
+      create: {
+        id: string
+        feePackageId: string
+        feeTypeId: string
+        amount: string
+        sortOrder: number
+      }
+      update: {
+        amount: string
+        sortOrder: number
+      }
+    }) => Promise<{ id: string }>
   }
 }
 
@@ -705,6 +792,74 @@ export const DEFAULT_TRANSACTION_CATEGORIES: readonly CategorySeedItem[] = [
   },
 ]
 
+export const DEFAULT_FEE_TYPES: readonly FeeTypeSeedItem[] = [
+  {
+    code: 'SPP_BULANAN',
+    name: 'SPP Bulanan',
+    fundCode: 'SPP',
+    categoryCode: 'UANG_SPP',
+    receivableCoaCode: '1201',
+    revenueCoaCode: '4101',
+    billingCycle: 'MONTHLY',
+    defaultAmount: '150000.00',
+  },
+  {
+    code: 'PPDB_GEDUNG',
+    name: 'Biaya Gedung PPDB',
+    fundCode: 'PPDB',
+    categoryCode: 'GEDUNG_PPDB',
+    receivableCoaCode: '1202',
+    revenueCoaCode: '4102',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '900000.00',
+  },
+  {
+    code: 'PPDB_SERAGAM',
+    name: 'Biaya Seragam PPDB',
+    fundCode: 'PPDB',
+    categoryCode: 'SERAGAM_PPDB',
+    receivableCoaCode: '1202',
+    revenueCoaCode: '4102',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '400000.00',
+  },
+  {
+    code: 'PPDB_BUKU',
+    name: 'Biaya Buku PPDB',
+    fundCode: 'PPDB',
+    categoryCode: 'BUKU_PPDB',
+    receivableCoaCode: '1202',
+    revenueCoaCode: '4102',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '200000.00',
+  },
+  {
+    code: 'UJIAN',
+    name: 'Biaya Ujian Semester',
+    fundCode: 'UJIAN',
+    categoryCode: 'UANG_UJIAN',
+    receivableCoaCode: '1203',
+    revenueCoaCode: '4103',
+    billingCycle: 'SEMESTER',
+    defaultAmount: '100000.00',
+  },
+]
+
+export const DEFAULT_FEE_PACKAGES: readonly FeePackageSeedItem[] = [
+  {
+    code: 'PAKET_PPDB_DAFTAR_ULANG',
+    name: 'Paket Daftar Ulang PPDB',
+    description:
+      'Paket biaya daftar ulang PPDB meliputi gedung, seragam, dan buku.',
+    maxInstallmentSemesters: 4,
+    items: [
+      { feeTypeCode: 'PPDB_GEDUNG', amount: '900000.00', sortOrder: 1 },
+      { feeTypeCode: 'PPDB_SERAGAM', amount: '400000.00', sortOrder: 2 },
+      { feeTypeCode: 'PPDB_BUKU', amount: '200000.00', sortOrder: 3 },
+    ],
+  },
+]
+
 export async function seedFinance(store: FinanceSeedStore): Promise<void> {
   const accountIds = new Map<string, string>()
 
@@ -822,6 +977,7 @@ export async function seedFinance(store: FinanceSeedStore): Promise<void> {
     fundIds.set(saved.code, saved.id)
   }
 
+  const categoryIds = new Map<string, string>()
   for (const category of DEFAULT_TRANSACTION_CATEGORIES) {
     const fundId = fundIds.get(category.fundCode)
     const coaAccountId = accountIds.get(category.coaCode)
@@ -831,7 +987,7 @@ export async function seedFinance(store: FinanceSeedStore): Promise<void> {
     if (!coaAccountId) {
       throw new Error(`Missing COA account ${category.coaCode}`)
     }
-    await store.transactionCategory.upsert({
+    const saved = await store.transactionCategory.upsert({
       where: { fundId_code: { fundId, code: category.code } },
       create: {
         id: randomUUID(),
@@ -850,5 +1006,85 @@ export async function seedFinance(store: FinanceSeedStore): Promise<void> {
         coaAccountId,
       },
     })
+    categoryIds.set(`${category.fundCode}:${category.code}`, saved.id)
+  }
+
+  const feeTypeIds = new Map<string, string>()
+  for (const feeType of DEFAULT_FEE_TYPES) {
+    const fundId = fundIds.get(feeType.fundCode)
+    const categoryId = categoryIds.get(
+      `${feeType.fundCode}:${feeType.categoryCode}`,
+    )
+    const receivableCoaId = accountIds.get(feeType.receivableCoaCode)
+    const revenueCoaId = accountIds.get(feeType.revenueCoaCode)
+    if (!fundId || !categoryId || !receivableCoaId || !revenueCoaId) {
+      throw new Error(`Missing references for fee type ${feeType.code}`)
+    }
+    const saved = await store.feeType.upsert({
+      where: { code: feeType.code },
+      create: {
+        id: randomUUID(),
+        code: feeType.code,
+        name: feeType.name,
+        fundId,
+        categoryId,
+        receivableCoaId,
+        revenueCoaId,
+        billingCycle: feeType.billingCycle,
+        defaultAmount: feeType.defaultAmount,
+        isActive: true,
+      },
+      update: {
+        name: feeType.name,
+        fundId,
+        categoryId,
+        receivableCoaId,
+        revenueCoaId,
+        billingCycle: feeType.billingCycle,
+        defaultAmount: feeType.defaultAmount,
+      },
+    })
+    feeTypeIds.set(saved.code, saved.id)
+  }
+
+  for (const pkg of DEFAULT_FEE_PACKAGES) {
+    const savedPkg = await store.feePackage.upsert({
+      where: { code: pkg.code },
+      create: {
+        id: randomUUID(),
+        code: pkg.code,
+        name: pkg.name,
+        description: pkg.description,
+        maxInstallmentSemesters: pkg.maxInstallmentSemesters,
+        isActive: true,
+      },
+      update: {
+        name: pkg.name,
+        description: pkg.description,
+        maxInstallmentSemesters: pkg.maxInstallmentSemesters,
+      },
+    })
+    for (const item of pkg.items) {
+      const feeTypeId = feeTypeIds.get(item.feeTypeCode)
+      if (!feeTypeId) {
+        throw new Error(`Missing fee type ${item.feeTypeCode}`)
+      }
+      await store.feePackageItem.upsert({
+        where: {
+          feePackageId_feeTypeId: { feePackageId: savedPkg.id, feeTypeId },
+        },
+        create: {
+          id: randomUUID(),
+          feePackageId: savedPkg.id,
+          feeTypeId,
+          amount: item.amount,
+          sortOrder: item.sortOrder,
+        },
+        update: {
+          amount: item.amount,
+          sortOrder: item.sortOrder,
+        },
+      })
+    }
   }
 }

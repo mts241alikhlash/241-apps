@@ -7,6 +7,10 @@ process.env.IDENTITY_SERVICE_URL =
   process.env.IDENTITY_SERVICE_URL || 'http://identity-service:3000'
 process.env.ACADEMIC_SERVICE_URL =
   process.env.ACADEMIC_SERVICE_URL || 'http://academic-service:3200'
+process.env.STUDENT_SERVICE_URL =
+  process.env.STUDENT_SERVICE_URL || 'http://student-service:3900'
+process.env.ADMISSION_SERVICE_URL =
+  process.env.ADMISSION_SERVICE_URL || 'http://admission-service:3700'
 process.env.PROVISIONING_SERVICE_TOKEN =
   process.env.PROVISIONING_SERVICE_TOKEN ||
   'provisioning-token-min-16-chars-here'

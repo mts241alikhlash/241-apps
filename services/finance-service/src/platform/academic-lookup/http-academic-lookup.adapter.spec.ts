@@ -85,4 +85,74 @@ describe('HttpAcademicLookupAdapter', () => {
       ServiceUnavailableException,
     )
   })
+
+  it('returns active grades and fails closed on malformed payload', async () => {
+    const { adapter, getData } = build({
+      '/grades/active': [
+        { id: 'g1', level: 7, name: 'Kelas VII' },
+        { id: 'g2', level: 8, name: null },
+      ],
+    })
+
+    await expect(adapter.listGrades()).resolves.toEqual([
+      { id: 'g1', level: 7, name: 'Kelas VII' },
+      { id: 'g2', level: 8, name: null },
+    ])
+    expect(getData).toHaveBeenCalledWith(
+      'ACADEMIC_SERVICE_URL',
+      '/grades/active',
+    )
+
+    const bad = build({ '/grades/active': [{ id: 'g1', level: 'seven' }] })
+    await expect(bad.adapter.listGrades()).rejects.toThrow(
+      ServiceUnavailableException,
+    )
+  })
+
+  it('lists classrooms with optional filters and fails closed on malformed payload', async () => {
+    const { adapter, getData } = build({
+      '/classrooms/list': [
+        {
+          id: 'c1',
+          code: '7A',
+          name: 'VII A',
+          gradeId: 'g1',
+          academicYearId: 'y1',
+          capacity: 30,
+          gradeLevel: 7,
+          gradeName: 'Kelas VII',
+        },
+      ],
+    })
+
+    await expect(
+      adapter.listClassrooms({ academicYearId: 'y1', gradeId: 'g1' }),
+    ).resolves.toEqual([
+      {
+        id: 'c1',
+        code: '7A',
+        name: 'VII A',
+        gradeId: 'g1',
+        academicYearId: 'y1',
+        capacity: 30,
+        gradeLevel: 7,
+        gradeName: 'Kelas VII',
+      },
+    ])
+    expect(getData).toHaveBeenCalledWith(
+      'ACADEMIC_SERVICE_URL',
+      '/classrooms/list?academicYearId=y1&gradeId=g1',
+    )
+
+    await expect(adapter.listClassrooms()).resolves.toHaveLength(1)
+    expect(getData).toHaveBeenCalledWith(
+      'ACADEMIC_SERVICE_URL',
+      '/classrooms/list',
+    )
+
+    const bad = build({ '/classrooms/list': [{ id: 'c1', code: 123 }] })
+    await expect(bad.adapter.listClassrooms()).rejects.toThrow(
+      ServiceUnavailableException,
+    )
+  })
 })

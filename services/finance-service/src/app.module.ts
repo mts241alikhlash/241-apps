@@ -24,7 +24,9 @@ import { PrismaService } from './core/database/prisma.service.js'
 import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
 import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup.module.js'
+import { AdmissionLookupModule } from './platform/admission-lookup/admission-lookup.module.js'
 import { SchoolProfileModule } from './platform/school-profile/school-profile.module.js'
+import { StudentLookupModule } from './platform/student-lookup/student-lookup.module.js'
 import { FiscalPeriodModule } from './fiscal-period/fiscal-period.module.js'
 import { LedgerModule } from './ledger/ledger.module.js'
 import { AccountModule } from './account/account.module.js'
@@ -45,6 +47,8 @@ import { ReportModule } from './report/report.module.js'
     StorageModule,
     SchoolProfileModule,
     AcademicLookupModule,
+    StudentLookupModule,
+    AdmissionLookupModule,
     LedgerModule,
     FiscalPeriodModule,
     AccountModule,

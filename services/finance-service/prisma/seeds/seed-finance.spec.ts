@@ -1,6 +1,8 @@
 import {
   DEFAULT_CASH_ACCOUNT,
   DEFAULT_COA_ACCOUNTS,
+  DEFAULT_FEE_PACKAGES,
+  DEFAULT_FEE_TYPES,
   DEFAULT_FUNDS,
   DEFAULT_TRANSACTION_CATEGORIES,
   seedFinance,
@@ -12,6 +14,28 @@ function createFakeStore(): FinanceSeedStore & {
   cashAccounts: { id: string; code: string; coaAccountId: string }[]
   funds: { id: string; code: string }[]
   categories: { id: string; fundId: string; code: string }[]
+  feeTypes: {
+    id: string
+    code: string
+    fundId: string
+    categoryId: string
+    receivableCoaId: string
+    revenueCoaId: string
+    billingCycle: string
+    defaultAmount: string
+  }[]
+  feePackages: {
+    id: string
+    code: string
+    maxInstallmentSemesters: number
+  }[]
+  feePackageItems: {
+    id: string
+    feePackageId: string
+    feeTypeId: string
+    amount: string
+    sortOrder: number
+  }[]
 } {
   let seq = 0
   const nextId = () => `id-${++seq}`
@@ -52,12 +76,40 @@ function createFakeStore(): FinanceSeedStore & {
     scope: string
     coaAccountId: string
   }[] = []
+  const feeTypes: {
+    id: string
+    code: string
+    name: string
+    fundId: string
+    categoryId: string
+    receivableCoaId: string
+    revenueCoaId: string
+    billingCycle: string
+    defaultAmount: string
+  }[] = []
+  const feePackages: {
+    id: string
+    code: string
+    name: string
+    description: string | null
+    maxInstallmentSemesters: number
+  }[] = []
+  const feePackageItems: {
+    id: string
+    feePackageId: string
+    feeTypeId: string
+    amount: string
+    sortOrder: number
+  }[] = []
 
   return {
     accounts,
     cashAccounts,
     funds,
     categories,
+    feeTypes,
+    feePackages,
+    feePackageItems,
     account: {
       upsert: ({ where, create, update }) => {
         const existing = accounts.find((a) => a.code === where.code)
@@ -143,6 +195,68 @@ function createFakeStore(): FinanceSeedStore & {
         return Promise.resolve({ id: created.id, code: created.code })
       },
     },
+    feeType: {
+      upsert: ({ where, create, update }) => {
+        const existing = feeTypes.find((f) => f.code === where.code)
+        if (existing) {
+          Object.assign(existing, update)
+          return Promise.resolve({ id: existing.id, code: existing.code })
+        }
+        const created = {
+          id: nextId(),
+          code: create.code,
+          name: create.name,
+          fundId: create.fundId,
+          categoryId: create.categoryId,
+          receivableCoaId: create.receivableCoaId,
+          revenueCoaId: create.revenueCoaId,
+          billingCycle: create.billingCycle,
+          defaultAmount: create.defaultAmount,
+        }
+        feeTypes.push(created)
+        return Promise.resolve({ id: created.id, code: created.code })
+      },
+    },
+    feePackage: {
+      upsert: ({ where, create, update }) => {
+        const existing = feePackages.find((p) => p.code === where.code)
+        if (existing) {
+          Object.assign(existing, update)
+          return Promise.resolve({ id: existing.id, code: existing.code })
+        }
+        const created = {
+          id: nextId(),
+          code: create.code,
+          name: create.name,
+          description: create.description ?? null,
+          maxInstallmentSemesters: create.maxInstallmentSemesters,
+        }
+        feePackages.push(created)
+        return Promise.resolve({ id: created.id, code: created.code })
+      },
+    },
+    feePackageItem: {
+      upsert: ({ where, create, update }) => {
+        const existing = feePackageItems.find(
+          (item) =>
+            item.feePackageId === where.feePackageId_feeTypeId.feePackageId &&
+            item.feeTypeId === where.feePackageId_feeTypeId.feeTypeId,
+        )
+        if (existing) {
+          Object.assign(existing, update)
+          return Promise.resolve({ id: existing.id })
+        }
+        const created = {
+          id: nextId(),
+          feePackageId: create.feePackageId,
+          feeTypeId: create.feeTypeId,
+          amount: create.amount,
+          sortOrder: create.sortOrder,
+        }
+        feePackageItems.push(created)
+        return Promise.resolve({ id: created.id })
+      },
+    },
   }
 }
 
@@ -213,6 +327,48 @@ describe('finance seed integrity', () => {
     }
   })
 
+  it('defines default Stage 2 fee types and PAKET_PPDB_DAFTAR_ULANG package', () => {
+    const coaByCode = new Map(DEFAULT_COA_ACCOUNTS.map((a) => [a.code, a]))
+    const categoryKeys = new Set(
+      DEFAULT_TRANSACTION_CATEGORIES.filter(
+        (c) => c.direction === 'INFLOW',
+      ).map((c) => `${c.fundCode}:${c.code}`),
+    )
+
+    expect(DEFAULT_FEE_TYPES.map((f) => f.code)).toEqual([
+      'SPP_BULANAN',
+      'PPDB_GEDUNG',
+      'PPDB_SERAGAM',
+      'PPDB_BUKU',
+      'UJIAN',
+    ])
+
+    for (const feeType of DEFAULT_FEE_TYPES) {
+      expect(
+        categoryKeys.has(`${feeType.fundCode}:${feeType.categoryCode}`),
+      ).toBe(true)
+      const receivable = coaByCode.get(feeType.receivableCoaCode)
+      const revenue = coaByCode.get(feeType.revenueCoaCode)
+      expect(receivable?.type).toBe('ASSET')
+      expect(receivable?.isPosting).toBe(true)
+      expect(revenue?.type).toBe('REVENUE')
+      expect(revenue?.isPosting).toBe(true)
+    }
+
+    const ppdbPkg = DEFAULT_FEE_PACKAGES.find(
+      (p) => p.code === 'PAKET_PPDB_DAFTAR_ULANG',
+    )
+    expect(ppdbPkg).toBeDefined()
+    expect(ppdbPkg?.maxInstallmentSemesters).toBe(4)
+    expect(ppdbPkg?.items.map((i) => i.feeTypeCode)).toEqual([
+      'PPDB_GEDUNG',
+      'PPDB_SERAGAM',
+      'PPDB_BUKU',
+    ])
+    const total = ppdbPkg?.items.reduce((sum, i) => sum + Number(i.amount), 0)
+    expect(total).toBe(1_500_000)
+  })
+
   it('seeds idempotently across repeated runs', async () => {
     const store = createFakeStore()
 
@@ -223,5 +379,8 @@ describe('finance seed integrity', () => {
     expect(store.cashAccounts).toHaveLength(1)
     expect(store.funds).toHaveLength(7)
     expect(store.categories).toHaveLength(DEFAULT_TRANSACTION_CATEGORIES.length)
+    expect(store.feeTypes).toHaveLength(5)
+    expect(store.feePackages).toHaveLength(1)
+    expect(store.feePackageItems).toHaveLength(3)
   })
 })

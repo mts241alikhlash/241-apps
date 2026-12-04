@@ -72,3 +72,41 @@ export const DOC_PREFIXES = [
   'TAB',
 ] as const
 export type DocPrefix = (typeof DOC_PREFIXES)[number]
+
+export const BILLING_CYCLES = ['MONTHLY', 'SEMESTER', 'ONE_TIME'] as const
+export type BillingCycle = (typeof BILLING_CYCLES)[number]
+
+export const PAYER_KINDS = ['APPLICANT', 'STUDENT'] as const
+export type PayerKind = (typeof PAYER_KINDS)[number]
+
+export const DISCOUNT_TYPES = ['PERCENTAGE', 'FIXED_AMOUNT'] as const
+export type DiscountType = (typeof DISCOUNT_TYPES)[number]
+
+export const BILL_STATUSES = [
+  'OPEN',
+  'PARTIAL',
+  'PAID',
+  'WAIVED',
+  'WRITTEN_OFF',
+  'VOIDED',
+] as const
+export type BillStatus = (typeof BILL_STATUSES)[number]
+
+export const BILL_ADJUSTMENT_KINDS = ['WAIVER', 'WRITEOFF'] as const
+export type BillAdjustmentKind = (typeof BILL_ADJUSTMENT_KINDS)[number]
+
+export const PAYMENT_METHODS = ['CASH', 'TRANSFER'] as const
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number]
+
+export const PAYMENT_STATUSES = ['POSTED', 'VOIDED'] as const
+export type PaymentStatus = (typeof PAYMENT_STATUSES)[number]
+
+export const SAVINGS_TX_TYPES = [
+  'DEPOSIT',
+  'WITHDRAWAL',
+  'OPENING_BALANCE',
+] as const
+export type SavingsTxType = (typeof SAVINGS_TX_TYPES)[number]
+
+export const SAVINGS_TX_STATUSES = ['POSTED', 'VOIDED'] as const
+export type SavingsTxStatus = (typeof SAVINGS_TX_STATUSES)[number]

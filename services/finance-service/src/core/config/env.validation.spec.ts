@@ -8,6 +8,8 @@ const base = {
   FRONTEND_URL: 'https://finance.mts241alikhlash.sch.id',
   IDENTITY_SERVICE_URL: 'http://identity-service:3000',
   ACADEMIC_SERVICE_URL: 'http://academic-service:3200',
+  STUDENT_SERVICE_URL: 'http://student-service:3900',
+  ADMISSION_SERVICE_URL: 'http://admission-service:3700',
   PROVISIONING_SERVICE_TOKEN: 'a-strong-provisioning-token-0123456789',
   S3_ENDPOINT: 'http://localhost:9000',
   S3_BUCKET: '241-apps',
@@ -27,6 +29,23 @@ describe('envSchema', () => {
   it('rejects missing SCHOOL_TIME_ZONE', () => {
     const { SCHOOL_TIME_ZONE: _, ...withoutZone } = base
     expect(envSchema.safeParse(withoutZone).success).toBe(false)
+  })
+
+  it('rejects missing or invalid STUDENT_SERVICE_URL and ADMISSION_SERVICE_URL', () => {
+    const { STUDENT_SERVICE_URL: _s, ...withoutStudent } = base
+    expect(envSchema.safeParse(withoutStudent).success).toBe(false)
+
+    const { ADMISSION_SERVICE_URL: _a, ...withoutAdmission } = base
+    expect(envSchema.safeParse(withoutAdmission).success).toBe(false)
+
+    expect(
+      envSchema.safeParse({ ...base, STUDENT_SERVICE_URL: 'not-a-url' })
+        .success,
+    ).toBe(false)
+    expect(
+      envSchema.safeParse({ ...base, ADMISSION_SERVICE_URL: 'not-a-url' })
+        .success,
+    ).toBe(false)
   })
 
   it('rejects placeholder secrets and wildcard origins in production', () => {

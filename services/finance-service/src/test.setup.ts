@@ -17,3 +17,6 @@ class FrozenDate extends RealDate {
 }
 
 globalThis.Date = FrozenDate as DateConstructor
+
+process.env.STUDENT_SERVICE_URL ??= 'http://localhost:3900'
+process.env.ADMISSION_SERVICE_URL ??= 'http://localhost:3700'
