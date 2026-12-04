@@ -43,12 +43,20 @@ export interface ClassroomDetailRow {
   grade: { level: number; name: string } | null
 }
 
+export interface ClassroomDetailListQueryInput {
+  academicYearId?: string
+  gradeId?: string
+}
+
 export abstract class IClassroomRepository {
   abstract findAll(
     query: ClassroomQueryInput,
   ): Promise<PaginatedResult<ClassroomWithDetails>>
   abstract findById(id: string): Promise<ClassroomWithDetails | null>
   abstract findDetailsByIds(ids: string[]): Promise<ClassroomDetailRow[]>
+  abstract listDetails(
+    query: ClassroomDetailListQueryInput,
+  ): Promise<ClassroomDetailRow[]>
   abstract findByCode(
     code: string,
     excludeId?: string,

@@ -99,12 +99,16 @@ const MODULE_APP: Record<string, PermissionApp> = {
   'payroll-salaries': 'payroll',
 
   'finance-accounts': 'finance',
+  'finance-bills': 'finance',
   'finance-dashboards': 'finance',
+  'finance-fee-configs': 'finance',
   'finance-fund-transfers': 'finance',
   'finance-funds': 'finance',
   'finance-journals': 'finance',
+  'finance-payments': 'finance',
   'finance-periods': 'finance',
   'finance-reports': 'finance',
+  'finance-savings': 'finance',
   'finance-transactions': 'finance',
 
   'admission-announcements': 'admission',

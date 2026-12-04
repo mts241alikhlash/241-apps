@@ -17,6 +17,7 @@ import type { AdmissionStatus } from '../../../../shared/domain/enums/admission-
 import type { AdmissionDocumentTypeRow } from '../../../document/index.js'
 
 export type {
+  AdmissionApplicationListRow,
   AdmissionStatsFilter,
   AdmissionStatusCount,
   AdmissionWaveAcceptedCount,
@@ -77,6 +78,9 @@ export abstract class IAdmissionApplicationRepository {
   abstract findAll(
     query: AdmissionApplicationQueryInput,
   ): Promise<PaginatedResult<AdmissionApplicationListRow>>
+  abstract findManyByUserIds(
+    userIds: string[],
+  ): Promise<AdmissionApplicationListRow[]>
   abstract findById(id: string): Promise<ApplicationWithParentsAndUser | null>
   abstract findActiveById(
     id: string,

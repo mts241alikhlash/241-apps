@@ -96,6 +96,10 @@ describe('permission applications', () => {
       'finance-fund-transfers',
       'finance-journals',
       'finance-reports',
+      'finance-fee-configs',
+      'finance-bills',
+      'finance-payments',
+      'finance-savings',
     ]) {
       expect(appForModule(module)).toBe('finance')
       expect(isModuleClassified(module)).toBe(true)

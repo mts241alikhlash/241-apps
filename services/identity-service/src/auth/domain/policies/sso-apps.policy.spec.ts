@@ -207,6 +207,29 @@ describe('canOpenApp', () => {
       }),
     ).toBe(false)
   })
+
+  it('opens finance for STUDENT holding Stage 2 read-own grants without opening academic or admin', () => {
+    const studentGrants = {
+      roles: ['STUDENT'],
+      permissions: resolveGrants('STUDENT'),
+    }
+
+    expect(studentGrants.permissions).toContain('finance-bills.read-own')
+    expect(studentGrants.permissions).toContain('finance-savings.read-own')
+    expect(canOpenApp('finance', studentGrants)).toBe(true)
+    expect(
+      canOpenApp('academic', {
+        roles: ['STUDENT'],
+        permissions: ['finance-bills.read-own', 'finance-savings.read-own'],
+      }),
+    ).toBe(false)
+    expect(
+      canOpenApp('admin', {
+        roles: ['STUDENT'],
+        permissions: ['finance-bills.read-own', 'finance-savings.read-own'],
+      }),
+    ).toBe(false)
+  })
 })
 
 describe('safeRelativePath', () => {

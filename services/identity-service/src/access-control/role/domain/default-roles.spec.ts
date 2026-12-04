@@ -715,7 +715,7 @@ describe('default roles', () => {
   })
 
   describe('finance permissions', () => {
-    const financeCodes = [
+    const stage1FinanceCodes = [
       'finance-dashboards.read',
       'finance-accounts.read',
       'finance-accounts.manage',
@@ -736,6 +736,37 @@ describe('default roles', () => {
       'finance-reports.read',
       'finance-reports.export',
     ]
+
+    const stage2StaffFinanceCodes = [
+      'finance-fee-configs.read',
+      'finance-bills.read',
+      'finance-bills.create',
+      'finance-payments.read',
+      'finance-payments.create',
+      'finance-savings.read',
+      'finance-savings.transact',
+    ]
+
+    const stage2TreasurerOnlyCodes = [
+      'finance-fee-configs.manage',
+      'finance-bills.adjust',
+      'finance-bills.void',
+      'finance-payments.void',
+      'finance-savings.void',
+    ]
+
+    const stage2StudentCodes = [
+      'finance-bills.read-own',
+      'finance-savings.read-own',
+    ]
+
+    const stage2FinanceCodes = [
+      ...stage2StaffFinanceCodes,
+      ...stage2TreasurerOnlyCodes,
+      ...stage2StudentCodes,
+    ]
+
+    const financeCodes = [...stage1FinanceCodes, ...stage2FinanceCodes]
 
     const staffFinanceCodes = [
       'finance-dashboards.read',
@@ -749,6 +780,7 @@ describe('default roles', () => {
       'finance-journals.read',
       'finance-reports.read',
       'finance-reports.export',
+      ...stage2StaffFinanceCodes,
     ]
 
     const treasurerOnlyFinanceCodes = [
@@ -760,9 +792,10 @@ describe('default roles', () => {
       'finance-transactions.void',
       'finance-fund-transfers.manage',
       'finance-journals.manage',
+      ...stage2TreasurerOnlyCodes,
     ]
 
-    it('marks every Stage 1 finance permission as EXPLICIT_ONLY', () => {
+    it('marks every Stage 1 and Stage 2 finance permission as EXPLICIT_ONLY', () => {
       for (const code of financeCodes) {
         expect(isExplicitOnly(code)).toBe(true)
       }
@@ -774,7 +807,7 @@ describe('default roles', () => {
       ).toEqual([])
     })
 
-    it('gives PRINCIPAL read and export finance permissions without write or approval codes', () => {
+    it('gives PRINCIPAL read and export finance permissions without write, approval, or read-own codes', () => {
       const principal = codesOf('PRINCIPAL')
       for (const code of financeCodes.filter((c) => c.endsWith('.read'))) {
         expect(principal.has(code)).toBe(true)
@@ -782,33 +815,50 @@ describe('default roles', () => {
       expect(principal.has('finance-reports.export')).toBe(true)
       for (const code of [
         ...treasurerOnlyFinanceCodes,
+        ...stage2StudentCodes,
         'finance-transactions.create',
         'finance-transactions.submit',
+        'finance-bills.create',
+        'finance-payments.create',
+        'finance-savings.transact',
       ]) {
         expect(principal.has(code)).toBe(false)
       }
     })
 
-    it('gives FINANCE_STAFF maker and read finance permissions without academic or student reads', () => {
+    it('gives FINANCE_STAFF maker and read finance permissions without academic, student reads, or read-own codes', () => {
       const staff = codesOf('FINANCE_STAFF')
       for (const code of staffFinanceCodes) {
         expect(staff.has(code)).toBe(true)
       }
-      for (const code of treasurerOnlyFinanceCodes) {
+      for (const code of [
+        ...treasurerOnlyFinanceCodes,
+        ...stage2StudentCodes,
+      ]) {
         expect(staff.has(code)).toBe(false)
       }
       expect(staff.has('academic-years.read')).toBe(false)
       expect(staff.has('students.read')).toBe(false)
     })
 
-    it('gives TREASURER all FINANCE_STAFF permissions plus finance management and approvals', () => {
+    it('gives TREASURER all FINANCE_STAFF permissions plus finance management and approvals without read-own codes', () => {
       expect(contains('TREASURER', 'FINANCE_STAFF')).toBe(true)
       const treasurer = codesOf('TREASURER')
-      for (const code of financeCodes) {
+      for (const code of [...staffFinanceCodes, ...treasurerOnlyFinanceCodes]) {
         expect(treasurer.has(code)).toBe(true)
+      }
+      for (const code of stage2StudentCodes) {
+        expect(treasurer.has(code)).toBe(false)
       }
       expect(treasurer.has('academic-years.read')).toBe(false)
       expect(treasurer.has('students.read')).toBe(false)
+    })
+
+    it('gives STUDENT only finance-bills.read-own and finance-savings.read-own', () => {
+      const studentFinance = [...codesOf('STUDENT')].filter((code) =>
+        code.startsWith('finance-'),
+      )
+      expect(studentFinance.sort()).toEqual([...stage2StudentCodes].sort())
     })
 
     it('keeps finance permissions away from non-finance roles', () => {
@@ -823,7 +873,6 @@ describe('default roles', () => {
         'PORTAL_ADMIN',
         'SYSTEM_ADMIN',
         'TEACHER',
-        'STUDENT',
         'APPLICANT',
         'EMPLOYEE',
         'PARENT',

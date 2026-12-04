@@ -169,6 +169,15 @@ export class PrismaAdmissionApplicationRepository extends IAdmissionApplicationR
     return { data, total, page, limit }
   }
 
+  async findManyByUserIds(userIds: string[]): Promise<ApplicationListItem[]> {
+    if (userIds.length === 0) return []
+    return this.prisma.admissionApplication.findMany({
+      where: { userId: { in: userIds }, deletedAt: null },
+      include: applicationListInclude,
+      orderBy: { createdAt: 'desc' },
+    })
+  }
+
   async findAdminDetailById(
     id: string,
   ): Promise<ApplicationAdminDetail | null> {

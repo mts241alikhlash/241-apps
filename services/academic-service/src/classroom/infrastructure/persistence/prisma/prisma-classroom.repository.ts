@@ -15,6 +15,7 @@ import {
   classroomWithDetailsInclude,
 } from './prisma-classroom.includes.js'
 import type {
+  ClassroomDetailListQueryInput,
   ClassroomDetailRow,
   ClassroomQueryInput,
   CopyClassroomsResult,
@@ -131,6 +132,36 @@ export class PrismaClassroomRepository extends IClassroomRepository {
         capacity: true,
         grade: { select: { level: true, name: true } },
       },
+    })
+  }
+
+  async listDetails(
+    query: ClassroomDetailListQueryInput,
+  ): Promise<ClassroomDetailRow[]> {
+    const resolvedAcademicYearId = await resolveAcademicYearId(
+      this.prisma,
+      query.academicYearId,
+    )
+
+    return this.prisma.classroom.findMany({
+      where: {
+        deletedAt: null,
+        isActive: true,
+        ...(resolvedAcademicYearId && {
+          academicYearId: resolvedAcademicYearId,
+        }),
+        ...(query.gradeId && { gradeId: query.gradeId }),
+      },
+      select: {
+        id: true,
+        code: true,
+        name: true,
+        gradeId: true,
+        academicYearId: true,
+        capacity: true,
+        grade: { select: { level: true, name: true } },
+      },
+      orderBy: [{ grade: { level: 'asc' } }, { code: 'asc' }],
     })
   }
 

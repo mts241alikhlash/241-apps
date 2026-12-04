@@ -2664,4 +2664,90 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
     code: 'finance-reports.export',
     description: 'Export finance reports to Excel',
   },
+  {
+    module: 'finance-fee-configs',
+    action: 'read',
+    code: 'finance-fee-configs.read',
+    description: 'Read fee types, packages, and student fee concessions',
+  },
+  {
+    module: 'finance-fee-configs',
+    action: 'manage',
+    code: 'finance-fee-configs.manage',
+    description:
+      'Create and update fee types, packages, and student concessions',
+  },
+  {
+    module: 'finance-bills',
+    action: 'read',
+    code: 'finance-bills.read',
+    description: 'Read student and applicant bills',
+  },
+  {
+    module: 'finance-bills',
+    action: 'create',
+    code: 'finance-bills.create',
+    description: 'Issue student, applicant, and bulk SPP bills',
+  },
+  {
+    module: 'finance-bills',
+    action: 'adjust',
+    code: 'finance-bills.adjust',
+    description: 'Apply waivers and write-offs to student bills',
+  },
+  {
+    module: 'finance-bills',
+    action: 'void',
+    code: 'finance-bills.void',
+    description: 'Void unpaid student and applicant bills',
+  },
+  {
+    module: 'finance-bills',
+    action: 'read-own',
+    code: 'finance-bills.read-own',
+    description:
+      'Read your own bills, installment balances, and payment receipts',
+  },
+  {
+    module: 'finance-payments',
+    action: 'read',
+    code: 'finance-payments.read',
+    description: 'Read counter payments and receipts',
+  },
+  {
+    module: 'finance-payments',
+    action: 'create',
+    code: 'finance-payments.create',
+    description: 'Record counter bill payments and upload payment proofs',
+  },
+  {
+    module: 'finance-payments',
+    action: 'void',
+    code: 'finance-payments.void',
+    description: 'Void recorded bill payments',
+  },
+  {
+    module: 'finance-savings',
+    action: 'read',
+    code: 'finance-savings.read',
+    description: 'Read student savings accounts and mutation ledgers',
+  },
+  {
+    module: 'finance-savings',
+    action: 'transact',
+    code: 'finance-savings.transact',
+    description: 'Record student savings deposits and withdrawals',
+  },
+  {
+    module: 'finance-savings',
+    action: 'void',
+    code: 'finance-savings.void',
+    description: 'Void student savings transactions',
+  },
+  {
+    module: 'finance-savings',
+    action: 'read-own',
+    code: 'finance-savings.read-own',
+    description: 'Read your own savings balance and mutation history',
+  },
 ]

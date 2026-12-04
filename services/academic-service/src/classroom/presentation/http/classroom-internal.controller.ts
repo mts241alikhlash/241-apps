@@ -27,7 +27,11 @@ import { Public } from '@mts241alikhlash/nest-core/decorators'
 import { withDisplayName } from '../../../shared/utils/classroom-display-name.helper.js'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
 import { SkipThrottle } from '@nestjs/throttler'
-import { IClassroomRepository } from '../../domain/repositories/classroom.repository.js'
+import {
+  ClassroomDetailRow,
+  IClassroomRepository,
+} from '../../domain/repositories/classroom.repository.js'
+import { ClassroomInternalListQueryDto } from './dto/request/classroom-internal-list-query.dto.js'
 import { IClassroomStructureRepository } from '../../domain/repositories/classroom-structure.repository.js'
 import { IClassroomSupervisorRepository } from '../../domain/repositories/classroom-supervisor.repository.js'
 import { ITeachingAssignmentRepository } from '../../../teaching-assignment/domain/repositories/teaching-assignment.repository.js'
@@ -92,6 +96,27 @@ export class ClassroomDetailDto {
   @ApiProperty() capacity!: number
   @ApiProperty({ nullable: true }) gradeLevel!: number | null
   @ApiProperty({ nullable: true }) gradeName!: string | null
+
+  static fromDomain(classroom: {
+    id: string
+    code: string
+    name?: string | null
+    gradeId: string
+    academicYearId: string
+    capacity: number
+    grade?: { level: number; name: string } | null
+  }): ClassroomDetailDto {
+    const dto = new ClassroomDetailDto()
+    dto.id = classroom.id
+    dto.code = classroom.code
+    dto.name = classroom.name ?? null
+    dto.gradeId = classroom.gradeId
+    dto.academicYearId = classroom.academicYearId
+    dto.capacity = classroom.capacity
+    dto.gradeLevel = classroom.grade?.level ?? null
+    dto.gradeName = classroom.grade?.name ?? null
+    return dto
+  }
 }
 
 export class ClassroomDetailResponseDto {
@@ -129,6 +154,16 @@ export class ClassroomIdsDto {
 export class ClassroomDetailListResponseDto {
   @ApiProperty({ type: [ClassroomDetailDto] })
   data!: ClassroomDetailDto[]
+
+  static fromDomain(
+    classrooms: ClassroomDetailRow[],
+  ): ClassroomDetailListResponseDto {
+    const dto = new ClassroomDetailListResponseDto()
+    dto.data = classrooms.map((classroom) =>
+      ClassroomDetailDto.fromDomain(classroom),
+    )
+    return dto
+  }
 }
 
 export class ClassroomSummaryResponseDto {
@@ -148,6 +183,25 @@ export class ClassroomInternalController {
     private readonly supervisorRepository: IClassroomSupervisorRepository,
     private readonly teachingAssignmentRepository: ITeachingAssignmentRepository,
   ) {}
+
+  @Get('list')
+  @ApiOperation({
+    summary: 'Active classrooms filtered by academic year and grade',
+  })
+  @ApiResponse({ status: 200, type: ClassroomDetailListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async list(
+    @Query() query: ClassroomInternalListQueryDto,
+  ): Promise<ClassroomDetailListResponseDto> {
+    const classrooms = await this.classroomRepository.listDetails({
+      ...(query.academicYearId && { academicYearId: query.academicYearId }),
+      ...(query.gradeId && { gradeId: query.gradeId }),
+    })
+    return ClassroomDetailListResponseDto.fromDomain(classrooms)
+  }
 
   @Get('codes')
   @ApiOperation({
@@ -328,7 +382,7 @@ export class ClassroomInternalController {
     @Body() dto: ClassroomIdsDto,
   ): Promise<ClassroomDetailListResponseDto> {
     const classrooms = await this.classroomRepository.findDetailsByIds(dto.ids)
-    return { data: classrooms.map(toDetail) }
+    return ClassroomDetailListResponseDto.fromDomain(classrooms)
   }
 
   @Get('by-academic-year/:academicYearId')
@@ -348,7 +402,11 @@ export class ClassroomInternalController {
       limit: 1000,
       academicYearId,
     })
-    return { data: data.map(toDetail).sort(byGradeThenCode) }
+    return {
+      data: data
+        .map((row) => ClassroomDetailDto.fromDomain(row))
+        .sort(byGradeThenCode),
+    }
   }
 
   @Get(':id/detail')
@@ -362,7 +420,9 @@ export class ClassroomInternalController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<ClassroomDetailResponseDto> {
     const classroom = await this.classroomRepository.findById(id)
-    return { data: classroom ? toDetail(classroom) : null }
+    return {
+      data: classroom ? ClassroomDetailDto.fromDomain(classroom) : null,
+    }
   }
 
   @Get(':id/summary')
@@ -389,27 +449,6 @@ function toSummary(classroom: {
     id: classroom.id,
     code: classroom.code,
     name: classroom.name ?? null,
-  }
-}
-
-function toDetail(classroom: {
-  id: string
-  code: string
-  name?: string | null
-  gradeId: string
-  academicYearId: string
-  capacity: number
-  grade?: { level: number; name: string } | null
-}): ClassroomDetailDto {
-  return {
-    id: classroom.id,
-    code: classroom.code,
-    name: classroom.name ?? null,
-    gradeId: classroom.gradeId,
-    academicYearId: classroom.academicYearId,
-    capacity: classroom.capacity,
-    gradeLevel: classroom.grade?.level ?? null,
-    gradeName: classroom.grade?.name ?? null,
   }
 }
 

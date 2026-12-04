@@ -30,6 +30,9 @@ import { ListParticipantNumbersResponseDto } from './dto/response/list-participa
 import { ParticipantNumberResponseDto } from './dto/response/participant-number-response.dto.js'
 import { GetStudentBiodataUseCase } from '../../application/use-cases/get-student-biodata/get-student-biodata.use-case.js'
 import { IStudentIdentityReadPort } from '../../domain/repositories/student-identity-read.port.js'
+import { IStudentRepository } from '../../domain/repositories/student.repository.js'
+import { StudentInternalSearchQueryDto } from './dto/request/student-internal-search.dto.js'
+import { StudentInternalSearchResponseDto } from './dto/response/student-internal-search-response.dto.js'
 
 export class StudentIdByUserDataDto {
   @ApiProperty({ type: String, nullable: true })
@@ -131,11 +134,35 @@ export class IssueParticipantNumbersResponseDto {
 export class StudentInternalController {
   constructor(
     private readonly studentIdentityRead: IStudentIdentityReadPort,
+    private readonly studentRepository: IStudentRepository,
     private readonly getBiodata: GetStudentBiodataUseCase,
     private readonly getParticipantNumber: GetParticipantNumberUseCase,
     private readonly issueNumbers: IssueParticipantNumbersUseCase,
     private readonly listParticipantNumbers: ListParticipantNumbersUseCase,
   ) {}
+
+  @Get('internal/search')
+  @ApiOperation({
+    summary: 'Search students for internal services',
+  })
+  @ApiResponse({ status: 200, type: StudentInternalSearchResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async search(
+    @Query() query: StudentInternalSearchQueryDto,
+  ): Promise<StudentInternalSearchResponseDto> {
+    const { data } = await this.studentRepository.findAll({
+      page: 1,
+      limit: query.limit ?? 50,
+      ...(query.search && { search: query.search }),
+      ...(query.status && { status: query.status }),
+      ...(query.gradeId && { gradeId: query.gradeId }),
+      ...(query.classroomId && { classroomId: query.classroomId }),
+    })
+    return StudentInternalSearchResponseDto.fromDomain(data)
+  }
 
   @Post('by-ids')
   @HttpCode(HttpStatus.OK)

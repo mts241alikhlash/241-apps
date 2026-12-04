@@ -270,4 +270,94 @@ describe('syncPermissions grants brand-new codes to existing default roles', () 
       'TREASURER',
     ])
   })
+
+  it('grants Stage 2 finance codes to FINANCE_STAFF, TREASURER, PRINCIPAL, STUDENT, and SUPER_ADMIN without OPERATOR', async () => {
+    const stage2Codes = [
+      'finance-fee-configs.read',
+      'finance-fee-configs.manage',
+      'finance-bills.read',
+      'finance-bills.create',
+      'finance-bills.adjust',
+      'finance-bills.void',
+      'finance-bills.read-own',
+      'finance-payments.read',
+      'finance-payments.create',
+      'finance-payments.void',
+      'finance-savings.read',
+      'finance-savings.transact',
+      'finance-savings.void',
+      'finance-savings.read-own',
+    ]
+    const beforeStage2 = catalog.filter((code) => !stage2Codes.includes(code))
+    const { prisma, grantedTo } = fakePrisma(beforeStage2, allRoles)
+    await syncPermissions(prisma as never)
+
+    expect(grantedTo('finance-fee-configs.read')).toEqual([
+      'FINANCE_STAFF',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-bills.read')).toEqual([
+      'FINANCE_STAFF',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-payments.read')).toEqual([
+      'FINANCE_STAFF',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-savings.read')).toEqual([
+      'FINANCE_STAFF',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-bills.create')).toEqual([
+      'FINANCE_STAFF',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-payments.create')).toEqual([
+      'FINANCE_STAFF',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-savings.transact')).toEqual([
+      'FINANCE_STAFF',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-fee-configs.manage')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-bills.adjust')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-bills.void')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-payments.void')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-savings.void')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-bills.read-own')).toEqual([
+      'STUDENT',
+      'SUPER_ADMIN',
+    ])
+    expect(grantedTo('finance-savings.read-own')).toEqual([
+      'STUDENT',
+      'SUPER_ADMIN',
+    ])
+  })
 })
