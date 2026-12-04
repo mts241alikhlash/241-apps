@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, watch } from 'vue'
 import { useForm } from 'vee-validate'
 import { AppCombobox } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -78,9 +78,20 @@ const filteredAccountOptions = computed(() => {
     }))
 })
 
+let syncingForm = false
+
 watch(
   () => values.direction,
-  () => {
+  (nextDirection, prevDirection) => {
+    if (
+      !props.open ||
+      syncingForm ||
+      !prevDirection ||
+      nextDirection === prevDirection ||
+      props.accounts.length === 0
+    ) {
+      return
+    }
     if (
       values.coaAccountId &&
       !filteredAccountOptions.value.some(
@@ -94,8 +105,9 @@ watch(
 
 watch(
   () => [props.open, props.editing] as const,
-  ([isOpen, editing]) => {
+  async ([isOpen, editing]) => {
     if (!isOpen) return
+    syncingForm = true
     resetForm({
       values: {
         code: editing?.code ?? '',
@@ -105,6 +117,8 @@ watch(
         coaAccountId: editing?.coaAccountId ?? '',
       },
     })
+    await nextTick()
+    syncingForm = false
   },
   { immediate: true },
 )

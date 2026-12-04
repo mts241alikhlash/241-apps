@@ -4,12 +4,6 @@ import { Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import { extractFinanceError } from '../../shared/format'
 import type {
   CreateCategoryPayload,
@@ -163,12 +157,36 @@ const columns = computed(() =>
 
 <template>
   <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Card
-      gap="none"
-      class="overflow-visible rounded-none border-0 bg-transparent shadow-none ring-0"
+    <Alert
+      v-if="fundsError"
+      variant="destructive"
+      role="alert"
     >
-      <CardHeader plain>
-        <CardTitle size="lg">Daftar Pos Dana</CardTitle>
+      <AlertTitle>Gagal memuat daftar pos</AlertTitle>
+      <AlertDescription class="flex items-center justify-between gap-2">
+        <span>Terjadi kesalahan saat mengambil data pos dana.</span>
+        <Button
+          type="button"
+          variant="outline"
+          @click="() => void refetchFunds()"
+        >
+          Muat Ulang
+        </Button>
+      </AlertDescription>
+    </Alert>
+
+    <DataTable
+      v-else
+      mobile="cards"
+      :columns="columns"
+      :data="funds"
+      :is-loading="fundsPending"
+      hide-pagination
+      hide-per-page
+      item-label="pos dana"
+      @row-click="selectedFundId = $event.id"
+    >
+      <template #header-left>
         <Button
           type="button"
           data-testid="add-fund-button"
@@ -177,45 +195,14 @@ const columns = computed(() =>
           <Plus aria-hidden="true" />
           Tambah
         </Button>
-      </CardHeader>
-      <CardContent class="p-0 sm:px-0">
-        <Alert
-          v-if="fundsError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat daftar pos</AlertTitle>
-          <AlertDescription class="flex items-center justify-between gap-2">
-            <span>Terjadi kesalahan saat mengambil data pos dana.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetchFunds()"
-            >
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
+      </template>
 
-        <DataTable
-          v-else
-          mobile="cards"
-          :columns="columns"
-          :data="funds"
-          :is-loading="fundsPending"
-          hide-pagination
-          hide-per-page
-          item-label="pos dana"
-          @row-click="selectedFundId = $event.id"
-        >
-          <template #empty>
-            <DataTableEmpty
-              message="Belum ada pos dana yang terdaftar. Tambahkan pos operasional untuk mulai mengelola kategori transaksi."
-            />
-          </template>
-        </DataTable>
-      </CardContent>
-    </Card>
+      <template #empty>
+        <DataTableEmpty
+          message="Belum ada pos dana yang terdaftar. Tambahkan pos operasional untuk mulai mengelola kategori transaksi."
+        />
+      </template>
+    </DataTable>
 
     <FundCategoriesPanel
       v-if="selectedFund"

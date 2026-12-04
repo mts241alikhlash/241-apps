@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { accountsApi } from '../api/accountsApi'
 import { fundsApi } from '../api/fundsApi'
+import CategoryFormDialog from '../components/CategoryFormDialog.vue'
 import FundsView from './FundsView.vue'
 
 vi.mock('../api/fundsApi', () => ({
@@ -203,11 +204,18 @@ describe('FundsView', () => {
     expect(wrapper.text()).toContain('1.200.000')
     expect(wrapper.text()).toContain('Terikat')
 
-    const tabRow = wrapper.find('[data-fund-code="TABUNGAN"]')
-    expect(tabRow.exists()).toBe(true)
-    expect(tabRow.find('[data-testid="delete-fund-TABUNGAN"]').exists()).toBe(
-      false,
+    const actionCells = wrapper.findAllComponents(ActionCell)
+    const tabCell = actionCells.find(
+      (cell) => cell.attributes('data-fund-code') === 'TABUNGAN',
     )
+    const sppCell = actionCells.find(
+      (cell) => cell.attributes('data-fund-code') === 'SPP',
+    )
+    expect(tabCell).toBeDefined()
+    expect(sppCell).toBeDefined()
+    expect(tabCell!.props('hideDelete')).toBe(true)
+    expect(tabCell!.props('items')).toEqual([])
+    expect(sppCell!.props('hideDelete')).toBe(false)
 
     await wrapper.get('[data-testid="add-fund-button"]').trigger('click')
     await flushPromises()
@@ -273,6 +281,11 @@ describe('FundsView', () => {
         .disabled,
     ).toBe(true)
     expect(
+      fundDialog
+        .findComponent({ name: 'SelectStub' })
+        .attributes('data-disabled'),
+    ).toBe('true')
+    expect(
       (fundDialog.get('input[name="name"]').element as HTMLInputElement)
         .disabled,
     ).toBe(false)
@@ -298,5 +311,36 @@ describe('FundsView', () => {
 
     expect((coaSelect.element as HTMLSelectElement).value).toBe('')
     wrapper.unmount()
+  })
+
+  it('preserves editing category coaAccountId when accounts populate after CategoryFormDialog opens', async () => {
+    const dialogWrapper = mount(CategoryFormDialog, {
+      props: {
+        open: true,
+        fundId: 'fund-spp',
+        accounts: [],
+        editing: {
+          id: 'cat-out',
+          fundId: 'fund-spp',
+          code: 'ATK',
+          name: 'Belanja ATK',
+          direction: 'OUTFLOW',
+          scope: 'GENERAL',
+          coaAccountId: 'coa-exp',
+          isActive: true,
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+        },
+      },
+      global: { stubs },
+    })
+    await flushPromises()
+
+    await dialogWrapper.setProps({ accounts: sampleAccounts })
+    await flushPromises()
+
+    const coaSelect = dialogWrapper.get('select')
+    expect((coaSelect.element as HTMLSelectElement).value).toBe('coa-exp')
+    dialogWrapper.unmount()
   })
 })

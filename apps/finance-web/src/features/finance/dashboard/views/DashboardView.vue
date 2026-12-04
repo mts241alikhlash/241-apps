@@ -90,13 +90,15 @@ const { canViewApprovals, dashboard, isPending, isError, refetch } =
         <Card gap="none">
           <CardHeader standard>
             <CardTitle size="md">Total Saldo Kas &amp; Bank</CardTitle>
-            <span class="text-control text-muted-foreground tabular-nums">
-              Total Pos: {{ formatRupiah(dashboard.totalFundCashBalance) }}
-            </span>
           </CardHeader>
           <CardContent variant="standard">
             <p class="text-2xl font-semibold text-foreground tabular-nums">
               {{ formatRupiah(dashboard.totalCashBalance) }}
+            </p>
+            <p
+              class="mt-1 text-control font-medium text-foreground tabular-nums"
+            >
+              Total Pos: {{ formatRupiah(dashboard.totalFundCashBalance) }}
             </p>
             <p class="mt-1 text-control text-muted-foreground">
               Akumulasi saldo buku seluruh akun kas tunai dan rekening bank

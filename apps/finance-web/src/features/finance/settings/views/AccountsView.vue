@@ -148,6 +148,7 @@ async function handleUpdateCashAccount(payload: {
           :accounts="accounts"
           :is-loading="accountsPending"
           :is-error="accountsError"
+          :delete-account="(acc) => removeAccountMutation.mutateAsync(acc.id)"
           @add="openCreateAccount"
           @edit="openEditAccount"
           @toggle-status="
@@ -157,7 +158,6 @@ async function handleUpdateCashAccount(payload: {
                 isActive: !acc.isActive,
               })
           "
-          @remove="(acc) => void removeAccountMutation.mutateAsync(acc.id)"
           @retry="() => void refetchAccounts()"
         />
       </TabsContent>

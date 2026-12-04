@@ -59,7 +59,7 @@ export function usePeriodsSettings() {
     onSuccess: async (closed) => {
       toast.success(`Periode ${closed.month}/${closed.year} berhasil ditutup.`)
       await queryClient.invalidateQueries({
-        queryKey: ['finance', 'periods', selectedYear.value],
+        queryKey: ['finance', 'periods'],
       })
     },
     onError: (error: unknown) => {
@@ -82,7 +82,7 @@ export function usePeriodsSettings() {
         `Periode ${reopened.month}/${reopened.year} dibuka kembali.`,
       )
       await queryClient.invalidateQueries({
-        queryKey: ['finance', 'periods', selectedYear.value],
+        queryKey: ['finance', 'periods'],
       })
     },
     onError: (error: unknown) => {
@@ -100,6 +100,9 @@ export function usePeriodsSettings() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['finance', 'dashboard'] }),
         queryClient.invalidateQueries({ queryKey: ['finance', 'accounts'] }),
+        queryClient.invalidateQueries({
+          queryKey: ['finance', 'cash-accounts'],
+        }),
         queryClient.invalidateQueries({ queryKey: ['finance', 'funds'] }),
       ])
     },

@@ -25,19 +25,20 @@ const props = defineProps<{
   accounts: AccountItem[]
   isLoading: boolean
   isError: boolean
+  deleteAccount: (account: AccountItem) => Promise<unknown>
 }>()
 
 const emit = defineEmits<{
   add: []
   edit: [account: AccountItem]
   toggleStatus: [account: AccountItem]
-  remove: [account: AccountItem]
   retry: []
 }>()
 
 const typeFilter = ref<'ALL' | AccountItem['type']>('ALL')
 const search = ref('')
 const filterFieldId = useId()
+const mobileFilterFieldId = useId()
 
 const filteredAccounts = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')
@@ -154,9 +155,21 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
               },
             ],
         onEdit: () => emit('edit', row.original),
-        onDelete: ({ closeAlert }: { closeAlert: () => void }) => {
-          emit('remove', row.original)
-          closeAlert()
+        onDelete: async ({
+          closeAlert,
+          setLoading,
+        }: {
+          closeAlert: () => void
+          setLoading: (state: boolean) => void
+        }) => {
+          setLoading(true)
+          try {
+            await props.deleteAccount(row.original)
+            setLoading(false)
+            closeAlert()
+          } catch {
+            setLoading(false)
+          }
         },
       }),
   },
@@ -237,6 +250,35 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
           class="sm:w-44"
           label="Cari kode atau nama akun"
         />
+      </template>
+
+      <template #mobile-filter>
+        <FloatingLabelField
+          label="Tipe Akun"
+          :for="mobileFilterFieldId"
+          class="w-fit min-w-32"
+          data-testid="coa-mobile-type-filter"
+          floating
+        >
+          <Select v-model="typeFilter">
+            <SelectTrigger
+              :id="mobileFilterFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua Tipe</SelectItem>
+              <SelectItem
+                v-for="(label, key) in ACCOUNT_TYPE_LABELS"
+                :key="key"
+                :value="key"
+              >
+                {{ label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
       </template>
 
       <template #mobile-toolbar>

@@ -55,7 +55,7 @@ defineProps<{
         <li
           v-for="fund in funds"
           :key="fund.id"
-          class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+          class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
         >
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1.5">

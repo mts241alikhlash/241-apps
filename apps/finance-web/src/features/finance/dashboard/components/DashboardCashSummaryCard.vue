@@ -55,7 +55,7 @@ defineProps<{
         <li
           v-for="account in cashAccounts"
           :key="account.id"
-          class="flex items-center justify-between gap-3 py-2.5 first:pt-0 last:pb-0"
+          class="flex items-center justify-between gap-3 py-2 first:pt-0 last:pb-0"
         >
           <div class="flex min-w-0 items-center gap-2">
             <component

@@ -136,8 +136,9 @@ export function createFundColumns(
             setLoading(true)
             try {
               await handlers.onDelete(row.original)
+              setLoading(false)
               closeAlert()
-            } finally {
+            } catch {
               setLoading(false)
             }
           },

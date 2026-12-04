@@ -134,9 +134,6 @@ defineExpose({ resetEntry })
   >
     <CardHeader standard>
       <CardTitle size="md">Input Jurnal Saldo Awal</CardTitle>
-      <span class="text-control text-muted-foreground">
-        Ekuitas penyeimbang 3101/3201 dihitung otomatis oleh sistem.
-      </span>
     </CardHeader>
 
     <form @submit.prevent="onSubmit">
@@ -144,6 +141,9 @@ defineExpose({ resetEntry })
         variant="standard"
         class="space-y-4"
       >
+        <p class="text-control text-muted-foreground">
+          Ekuitas penyeimbang 3101/3201 dihitung otomatis oleh sistem.
+        </p>
         <Alert
           v-if="errorMessage"
           variant="destructive"

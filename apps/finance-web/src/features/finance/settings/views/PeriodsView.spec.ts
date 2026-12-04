@@ -250,21 +250,17 @@ const sampleFunds = [
 ]
 
 function mountPeriods() {
-  return mount(PeriodsView, {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+  const wrapper = mount(PeriodsView, {
     global: {
-      plugins: [
-        [
-          VueQueryPlugin,
-          {
-            queryClient: new QueryClient({
-              defaultOptions: { queries: { retry: false } },
-            }),
-          },
-        ],
-      ],
+      plugins: [[VueQueryPlugin, { queryClient }]],
       stubs,
     },
   })
+  return { wrapper, invalidateSpy }
 }
 
 describe('PeriodsView', () => {
@@ -280,7 +276,7 @@ describe('PeriodsView', () => {
   })
 
   it('disables reopen button unless finance-periods.reopen permission is held and requires reopenReason via zod', async () => {
-    const withoutReopen = mountPeriods()
+    const { wrapper: withoutReopen } = mountPeriods()
     await flushPromises()
 
     const disabledReopenBtn = withoutReopen.get(
@@ -300,7 +296,7 @@ describe('PeriodsView', () => {
       reopenReason: 'Koreksi bukti kas',
     })
 
-    const withReopen = mountPeriods()
+    const { wrapper: withReopen, invalidateSpy } = mountPeriods()
     await flushPromises()
 
     const reopenBtn = withReopen.get('[data-testid="reopen-month-1"]')
@@ -327,6 +323,9 @@ describe('PeriodsView', () => {
     expect(periodsApi.reopenPeriod).toHaveBeenCalledWith(currentYear, 1, {
       reopenReason: 'Koreksi bukti kas',
     })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'periods'],
+    })
     withReopen.unmount()
   })
 
@@ -352,7 +351,7 @@ describe('PeriodsView', () => {
       lines: [],
     })
 
-    const wrapper = mountPeriods()
+    const { wrapper, invalidateSpy } = mountPeriods()
     await flushPromises()
 
     const openingTab = wrapper
@@ -420,6 +419,18 @@ describe('PeriodsView', () => {
         ]),
       }),
     )
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'dashboard'],
+    })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'accounts'],
+    })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'cash-accounts'],
+    })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'funds'],
+    })
     wrapper.unmount()
   })
 
@@ -431,8 +442,12 @@ describe('PeriodsView', () => {
       closedBy: 'u-1',
     })
 
-    const wrapper = mountPeriods()
+    const { wrapper, invalidateSpy } = mountPeriods()
     await flushPromises()
+
+    expect(
+      wrapper.find('[data-testid="periods-mobile-year-filter"]').exists(),
+    ).toBe(true)
 
     const tabTitles = wrapper.findAll('[role="tab"]').map((tab) => tab.text())
     expect(tabTitles.some((text) => text.includes('Saldo Awal'))).toBe(false)
@@ -444,6 +459,12 @@ describe('PeriodsView', () => {
     await flushPromises()
 
     expect(periodsApi.closePeriod).toHaveBeenCalledWith(currentYear, 2)
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'periods'],
+    })
+    expect(invalidateSpy).not.toHaveBeenCalledWith({
+      queryKey: ['finance', 'periods', currentYear],
+    })
     wrapper.unmount()
   })
 })

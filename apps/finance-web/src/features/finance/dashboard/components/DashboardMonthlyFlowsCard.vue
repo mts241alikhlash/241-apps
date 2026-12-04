@@ -46,11 +46,11 @@ function barWidth(amount: number): string {
   <Card gap="none">
     <CardHeader standard>
       <CardTitle size="md">Ringkasan Arus Kas Bulanan</CardTitle>
-      <span class="text-control text-muted-foreground">
-        Pemasukan vs Pengeluaran (12 bulan terakhir)
-      </span>
     </CardHeader>
     <CardContent variant="flush">
+      <p class="border-b px-4 py-2 text-control text-muted-foreground">
+        Pemasukan vs Pengeluaran (12 bulan terakhir)
+      </p>
       <div
         v-if="monthlySeries.length === 0"
         class="p-4"
@@ -115,7 +115,10 @@ function barWidth(amount: number): string {
                 {{ formatRupiah(point.net) }}
               </TableCell>
               <TableCell class="hidden px-4 py-2 sm:table-cell">
-                <div class="flex min-w-28 flex-col gap-1">
+                <div
+                  aria-hidden="true"
+                  class="flex min-w-28 flex-col gap-1"
+                >
                   <div
                     class="h-1.5 w-full overflow-hidden rounded-full bg-muted"
                   >

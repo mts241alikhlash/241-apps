@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import {
@@ -11,6 +11,7 @@ import {
   AlertDialogTitle,
 } from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
+import { FloatingLabelField } from '@mts241alikhlash/ui/form'
 import {
   Select,
   SelectContent,
@@ -67,6 +68,9 @@ const yearSelectValue = computed({
     selectedYear.value = Number(value)
   },
 })
+
+const desktopYearFieldId = useId()
+const mobileYearFieldId = useId()
 
 const monthRows = computed<PeriodMonthRow[]>(() => {
   const byMonth = new Map(periods.value.map((item) => [item.month, item]))
@@ -201,20 +205,58 @@ const columns = computed(() =>
           item-label="periode fiskal"
         >
           <template #filters>
-            <Select v-model="yearSelectValue">
-              <SelectTrigger class="w-28">
-                <SelectValue placeholder="Tahun" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem
-                  v-for="yearOption in YEAR_OPTIONS"
-                  :key="yearOption"
-                  :value="String(yearOption)"
+            <FloatingLabelField
+              label="Tahun"
+              :for="desktopYearFieldId"
+              class="w-fit min-w-28"
+              floating
+            >
+              <Select v-model="yearSelectValue">
+                <SelectTrigger
+                  :id="desktopYearFieldId"
+                  class="w-full"
                 >
-                  {{ yearOption }}
-                </SelectItem>
-              </SelectContent>
-            </Select>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="yearOption in YEAR_OPTIONS"
+                    :key="yearOption"
+                    :value="String(yearOption)"
+                  >
+                    {{ yearOption }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
+          </template>
+
+          <template #mobile-filter>
+            <FloatingLabelField
+              label="Tahun"
+              :for="mobileYearFieldId"
+              class="w-fit min-w-28"
+              data-testid="periods-mobile-year-filter"
+              floating
+            >
+              <Select v-model="yearSelectValue">
+                <SelectTrigger
+                  :id="mobileYearFieldId"
+                  class="w-full"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="yearOption in YEAR_OPTIONS"
+                    :key="yearOption"
+                    :value="String(yearOption)"
+                  >
+                    {{ yearOption }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
           </template>
 
           <template #empty>

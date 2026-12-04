@@ -192,6 +192,9 @@ describe('AccountsView', () => {
     expect(wrapper.text()).toContain('Kas & Bank')
     expect(wrapper.text()).toContain('1101')
     expect(wrapper.text()).toContain('Beban ATK')
+    expect(
+      wrapper.find('[data-testid="coa-mobile-type-filter"]').exists(),
+    ).toBe(true)
 
     const sysCell = wrapper
       .findAllComponents(ActionCell)
@@ -292,6 +295,44 @@ describe('AccountsView', () => {
     expect(dialog.get('[role="alert"]').text()).toContain(
       'Data tersebut sudah terdaftar atau digunakan.',
     )
+    wrapper.unmount()
+  })
+
+  it('awaits account deletion with loading state and preserves alert if deletion rejects', async () => {
+    vi.mocked(accountsApi.removeAccount)
+      .mockResolvedValueOnce(undefined)
+      .mockRejectedValueOnce(new Error('in use'))
+
+    const wrapper = mountAccounts()
+    await flushPromises()
+
+    const customCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-coa-code') === '5101')
+    expect(customCell).toBeDefined()
+
+    const closeOk = vi.fn()
+    const loadingOk = vi.fn()
+    customCell!.vm.$emit('delete', {
+      closeAlert: closeOk,
+      setLoading: loadingOk,
+    })
+    await flushPromises()
+    expect(accountsApi.removeAccount).toHaveBeenCalledWith('coa-5101')
+    expect(loadingOk).toHaveBeenNthCalledWith(1, true)
+    expect(loadingOk).toHaveBeenLastCalledWith(false)
+    expect(closeOk).toHaveBeenCalledTimes(1)
+
+    const closeErr = vi.fn()
+    const loadingErr = vi.fn()
+    customCell!.vm.$emit('delete', {
+      closeAlert: closeErr,
+      setLoading: loadingErr,
+    })
+    await flushPromises()
+    expect(loadingErr).toHaveBeenNthCalledWith(1, true)
+    expect(loadingErr).toHaveBeenLastCalledWith(false)
+    expect(closeErr).not.toHaveBeenCalled()
     wrapper.unmount()
   })
 })
