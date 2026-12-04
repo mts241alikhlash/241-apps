@@ -25,6 +25,7 @@ import { ProfileLookupModule } from './platform/profile-lookup/profile-lookup.mo
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { PermissionGuard } from '@mts241alikhlash/nest-core/access-control'
 import { AcademicSettingModule } from './academic-setting/academic-setting.module.js'
+import { AcademicPublicModule } from './academic-public/academic-public.module.js'
 import { AcademicYearModule } from './academic-year/academic-year.module.js'
 import { CalendarModule } from './calendar/calendar.module.js'
 import { ClassroomModule } from './classroom/classroom.module.js'
@@ -72,6 +73,7 @@ import { SemesterRolloverModule } from './semester-rollover/semester-rollover.mo
     StudentIdentityModule,
     ProfileLookupModule,
     AcademicSettingModule,
+    AcademicPublicModule,
     AcademicYearModule,
     CalendarModule,
     ClassroomModule,

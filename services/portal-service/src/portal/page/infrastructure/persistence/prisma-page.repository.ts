@@ -120,6 +120,24 @@ export class PrismaPageRepository extends IPageRepository {
     })
   }
 
+  async searchPublic(
+    query: string,
+    take: number,
+    now: Date = new Date(),
+  ): Promise<PortalPageEntity[]> {
+    return this.prisma.portalPage.findMany({
+      where: {
+        ...visiblePageWhere(now),
+        OR: [
+          { title: { contains: query, mode: 'insensitive' } },
+          { metaDescription: { contains: query, mode: 'insensitive' } },
+        ],
+      },
+      take,
+      orderBy: [{ updatedAt: 'desc' }],
+    })
+  }
+
   private updateIfVersionMatches(
     id: string,
     expectedVersion: number,

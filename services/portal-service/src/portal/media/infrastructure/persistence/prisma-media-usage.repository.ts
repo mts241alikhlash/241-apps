@@ -37,6 +37,7 @@ export class PrismaMediaUsageRepository extends IMediaUsageRepository {
           agendaId: usage.agendaId ?? null,
           albumId: usage.albumId ?? null,
           pageId: usage.pageId ?? null,
+          profileId: usage.profileId ?? null,
         })),
       }),
     ])
@@ -47,7 +48,13 @@ export class PrismaMediaUsageRepository extends IMediaUsageRepository {
     now: Date = new Date(),
   ): Promise<boolean> {
     const match = await this.prisma.portalMediaUsage.findFirst({
-      where: { fileId, post: visibleOwnerFilter(now) },
+      where: {
+        fileId,
+        OR: [
+          { post: visibleOwnerFilter(now) },
+          { profile: { published: { not: Prisma.AnyNull } } },
+        ],
+      },
       select: { id: true },
     })
     return match !== null
@@ -71,23 +78,44 @@ export class PrismaMediaUsageRepository extends IMediaUsageRepository {
             deletedAt: true,
           },
         },
+        profileId: true,
+        profile: {
+          select: {
+            id: true,
+            published: true,
+          },
+        },
       },
     })
 
-    return rows
-      .filter((row) => row.post !== null)
-      .map((row) => ({
-        kind: row.kind,
-        ownerType: 'post' as const,
-        ownerId: row.post!.id,
-        title: row.post!.title,
-        isPublic:
-          row.post!.deletedAt === null &&
-          (row.post!.status === ContentStatus.PUBLISHED ||
-            row.post!.status === ContentStatus.SCHEDULED) &&
-          row.post!.publishedAt !== null &&
-          row.post!.publishedAt <= now,
-      }))
+    const owners: MediaUsageOwner[] = []
+    for (const row of rows) {
+      if (row.post !== null) {
+        owners.push({
+          kind: row.kind,
+          ownerType: 'post',
+          ownerId: row.post.id,
+          title: row.post.title,
+          isPublic:
+            row.post.deletedAt === null &&
+            (row.post.status === ContentStatus.PUBLISHED ||
+              row.post.status === ContentStatus.SCHEDULED) &&
+            row.post.publishedAt !== null &&
+            row.post.publishedAt <= now,
+        })
+      }
+      if (row.profile !== null) {
+        owners.push({
+          kind: row.kind,
+          ownerType: 'profile',
+          ownerId: row.profile.id,
+          title: 'Profil Madrasah',
+          isPublic: row.profile.published !== null,
+        })
+      }
+    }
+
+    return owners
   }
 
   async countUsagesForFile(fileId: string): Promise<number> {

@@ -102,7 +102,7 @@ describe('GetPageMetaUseCase', () => {
     const meta = await useCase.execute('/')
 
     expect(meta.type).toBe('website')
-    expect(meta.title).toBe('Portal MTs Persis 241 Al-Ikhlash')
+    expect(meta.title).toBe('MTs Persis 241 Al-Ikhlash')
     expect(bySlug.executeOrThrow).not.toHaveBeenCalled()
   })
 

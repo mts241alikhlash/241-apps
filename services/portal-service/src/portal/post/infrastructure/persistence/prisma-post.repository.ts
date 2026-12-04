@@ -25,6 +25,7 @@ import {
   findRelatedPosts,
   findTakenPostSlugs,
   findVisiblePostsForSitemap,
+  searchPublicPosts,
 } from './post.reader.js'
 import {
   buildArchiveData,
@@ -92,6 +93,20 @@ export class PrismaPostRepository extends IPostRepository {
       this.prisma,
       this.profileLookupPort,
       type,
+      take,
+      now,
+    )
+  }
+
+  async searchPublic(
+    query: string,
+    take: number,
+    now: Date = new Date(),
+  ): Promise<PostWithDetails[]> {
+    return searchPublicPosts(
+      this.prisma,
+      this.profileLookupPort,
+      query,
       take,
       now,
     )

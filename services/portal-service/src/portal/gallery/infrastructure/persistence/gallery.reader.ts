@@ -82,6 +82,27 @@ export async function findLatestPublicAlbums(
   return rows.map(withCount)
 }
 
+export async function searchPublicAlbums(
+  prisma: PrismaService,
+  query: string,
+  take: number,
+  now: Date,
+): Promise<GalleryAlbumWithCount[]> {
+  const rows = await prisma.galleryAlbum.findMany({
+    where: {
+      ...visibleAlbumWhere(now),
+      OR: [
+        { title: { contains: query, mode: 'insensitive' } },
+        { description: { contains: query, mode: 'insensitive' } },
+      ],
+    },
+    include: WITH_PHOTO_COUNT,
+    take,
+    orderBy: [{ eventDate: 'desc' }],
+  })
+  return rows.map(withCount)
+}
+
 export async function findPhotos(
   prisma: PrismaService,
   albumId: string,

@@ -1,107 +1,174 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
-import { RouterLink } from 'vue-router'
-import { Button } from '@mts241alikhlash/ui/button'
-import { AgendaCard, type PublicAgendaEntry } from '@/features/agenda'
-import PostCard from '@/features/post/components/PostCard.vue'
-import type { PostSummary } from '@/features/post'
+import {
+  buildGravityPills,
+  DEFAULT_MEDIA_BASE,
+  LandingContactSection,
+  LandingCtaSection,
+  LandingCurriculumSection,
+  LandingGravityStage,
+  LandingHeroSection,
+  LandingMetricsBand,
+  LandingPortalFeedSection,
+  LandingProfileSection,
+  useSchoolProfileStore,
+  type LandingHomepageSection,
+  type PublicSchoolProfile,
+} from '@/features/landing'
+import '@/features/landing/styles/landing.css'
 import { homepageService } from '../services/homepageService'
 import { useHomepageStore } from '../stores/homepageStore'
-import { SECTION_LINKS, SECTION_TITLES } from '../types'
 
-const store = useHomepageStore()
+const props = withDefaults(
+  defineProps<{
+    draftOverride?: PublicSchoolProfile | null
+    mediaUrlBase?: string
+    mediaUrls?: Record<string, string>
+    mode?: 'published' | 'draft'
+  }>(),
+  {
+    draftOverride: null,
+    mediaUrlBase: DEFAULT_MEDIA_BASE,
+    mode: 'published',
+  },
+)
+
+const schoolProfileStore = useSchoolProfileStore()
+const homepageStore = useHomepageStore()
 
 onMounted(() => {
+  if (props.mode !== 'draft' && !props.draftOverride) {
+    void schoolProfileStore.load()
+  }
   void homepageService.fetchPublic()
 })
 
-const sections = computed(() =>
-  [...store.sections]
-    .sort((a, b) => a.displayOrder - b.displayOrder)
-    .map((section) => ({
-      ...section,
-      title: SECTION_TITLES[section.key] ?? section.key,
-      link: SECTION_LINKS[section.key] ?? null,
-    })),
+const activeProfile = computed<PublicSchoolProfile | null>(
+  () =>
+    props.draftOverride ??
+    (props.mode === 'draft' ? null : schoolProfileStore.profile),
 )
+
+const gravityPills = computed(() =>
+  activeProfile.value ? buildGravityPills(activeProfile.value) : [],
+)
+
+const isProfileLoading = computed(
+  () =>
+    props.mode !== 'draft' &&
+    !props.draftOverride &&
+    schoolProfileStore.loading &&
+    !schoolProfileStore.profile,
+)
+
+const isProfileError = computed(
+  () =>
+    props.mode !== 'draft' &&
+    !props.draftOverride &&
+    schoolProfileStore.error &&
+    !schoolProfileStore.profile,
+)
+
+const homepageSections = computed<LandingHomepageSection[]>(
+  () => homepageStore.sections,
+)
+
+function retryProfile() {
+  void schoolProfileStore.load(true)
+}
+
+function retryHomepage() {
+  void homepageService.fetchPublic()
+}
 </script>
 
 <template>
-  <div class="space-y-6">
-    <section class="space-y-4 text-center">
-      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">
-        MTs Persis 241
-        <span class="block text-primary">Al-Ikhlash</span>
-      </h1>
-      <p class="mx-auto max-w-2xl text-muted-foreground">
-        Berita, artikel, agenda, dan informasi resmi madrasah.
-      </p>
-    </section>
-
-    <p
-      v-if="store.loading"
-      class="text-center text-sm text-muted-foreground"
-    >
-      Memuat konten…
-    </p>
-
+  <div class="landing-home-canvas">
     <div
-      v-else-if="store.unavailable"
-      class="rounded-lg border border-dashed p-8 text-center text-muted-foreground"
+      v-if="isProfileLoading"
+      role="status"
+      class="landing-state-shell"
     >
-      Konten sedang tidak dapat dimuat. Silakan coba beberapa saat lagi.
+      <div class="landing-state-card">
+        <p class="landing-state-title">
+          Memuat profil MTs Persis 241 Al-Ikhlash...
+        </p>
+        <div class="landing-skeleton-line" />
+        <div class="landing-skeleton-line" />
+      </div>
     </div>
 
-    <template v-else>
-      <section
-        v-for="section in sections"
-        :key="section.key"
-        class="space-y-4"
-      >
-        <div class="flex items-baseline justify-between gap-4">
-          <h2 class="text-xl font-semibold">
-            {{ section.title }}
-          </h2>
-          <RouterLink
-            v-if="section.items.length > 0 && section.link"
-            :to="section.link"
-          >
-            <Button
-              variant="ghost"
-              size="sm"
-            >
-              Lihat semua
-            </Button>
-          </RouterLink>
-        </div>
-
-        <div
-          v-if="section.items.length === 0"
-          class="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground"
+    <div
+      v-else-if="isProfileError"
+      class="landing-state-shell"
+    >
+      <div class="landing-state-card">
+        <p class="landing-state-title">
+          Profil madrasah sedang tidak dapat dimuat.
+        </p>
+        <p class="landing-state-text">
+          Periksa koneksi Anda lalu muat ulang halaman untuk melihat profil
+          terbaru.
+        </p>
+        <button
+          type="button"
+          class="landing-state-retry"
+          @click="retryProfile"
         >
-          Belum ada {{ section.title.toLowerCase() }}.
-        </div>
+          Muat ulang
+        </button>
+      </div>
+    </div>
 
-        <div
-          v-else
-          class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-        >
-          <template v-if="section.kind === 'agenda'">
-            <AgendaCard
-              v-for="item in section.items as PublicAgendaEntry[]"
-              :key="item.id"
-              :entry="item"
-            />
-          </template>
-          <template v-else>
-            <PostCard
-              v-for="item in section.items as PostSummary[]"
-              :key="item.id"
-              :post="item"
-            />
-          </template>
-        </div>
-      </section>
+    <template v-else-if="activeProfile">
+      <LandingHeroSection
+        :editorial="activeProfile.editorial"
+        :identity="activeProfile.identity"
+        :academic="activeProfile.academic"
+        :media-url-base="mediaUrlBase"
+        :media-urls="mediaUrls"
+      />
+
+      <LandingGravityStage :pills="gravityPills" />
+
+      <LandingMetricsBand
+        :student="activeProfile.student"
+        :hr="activeProfile.hr"
+        :academic="activeProfile.academic"
+      />
+
+      <LandingProfileSection
+        :editorial="activeProfile.editorial"
+        :identity="activeProfile.identity"
+        :academic="activeProfile.academic"
+        :hr="activeProfile.hr"
+        :media-url-base="mediaUrlBase"
+        :media-urls="mediaUrls"
+      />
+
+      <LandingCurriculumSection
+        :academic="activeProfile.academic"
+        :loading="false"
+        :error="false"
+        @retry="retryProfile"
+      />
+
+      <LandingPortalFeedSection
+        :sections="homepageSections"
+        :loading="homepageStore.loading"
+        :unavailable="homepageStore.unavailable"
+        @retry="retryHomepage"
+      />
+
+      <LandingContactSection
+        :identity="activeProfile.identity"
+        :service-hours="activeProfile.editorial.about.serviceHours"
+      />
+
+      <LandingCtaSection
+        :cta-label="activeProfile.editorial.hero.primaryCtaLabel"
+        :cta-url="activeProfile.editorial.hero.primaryCtaUrl"
+      />
     </template>
   </div>
 </template>

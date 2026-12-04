@@ -32,6 +32,8 @@ export class UploadFileUseCase {
     appKey: AppKey,
     categoryId?: string,
     uploadedBy?: string,
+    allowedMimeTypes: readonly string[] = ALLOWED_UPLOAD_MIME_TYPES,
+    acceptedFormatsLabel: string = ACCEPTED_UPLOAD_FORMATS_LABEL,
   ) {
     if (file.buffer.length > MAX_UPLOAD_BYTES) {
       throw new BadRequestException(
@@ -40,14 +42,9 @@ export class UploadFileUseCase {
     }
 
     const detectedType = await fileTypeFromBuffer(file.buffer)
-    if (
-      !detectedType ||
-      !ALLOWED_UPLOAD_MIME_TYPES.includes(
-        detectedType.mime as (typeof ALLOWED_UPLOAD_MIME_TYPES)[number],
-      )
-    ) {
+    if (!detectedType || !allowedMimeTypes.includes(detectedType.mime)) {
       throw new BadRequestException(
-        `File type is not allowed. Accepted formats: ${ACCEPTED_UPLOAD_FORMATS_LABEL}`,
+        `File type is not allowed. Accepted formats: ${acceptedFormatsLabel}`,
       )
     }
 

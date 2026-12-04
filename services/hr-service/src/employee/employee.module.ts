@@ -16,6 +16,7 @@ import { CreateEmployeeUseCase } from './application/use-cases/create-employee/c
 import { DeleteEmployeeUseCase } from './application/use-cases/delete-employee/delete-employee.use-case.js'
 import { GetEmployeeByIdUseCase } from './application/use-cases/get-employee-by-id/get-employee-by-id.use-case.js'
 import { GetEmployeeSummaryUseCase } from './application/use-cases/get-employee-summary/get-employee-summary.use-case.js'
+import { GetEmployeePublicSummaryUseCase } from './application/use-cases/get-employee-public-summary/get-employee-public-summary.use-case.js'
 import { IEmployeeSummaryReadPort } from './domain/repositories/employee-summary-read.port.js'
 import { PrismaEmployeeSummaryReadPort } from './infrastructure/persistence/prisma/prisma-employee-summary.read-port.js'
 import { GetMyEmployeeUseCase } from './application/use-cases/get-my-employee/get-my-employee.use-case.js'
@@ -52,6 +53,7 @@ import { EmployeePositionUseCase } from './application/use-cases/employee-positi
     GetEmployeeByIdUseCase,
     GetMyEmployeeUseCase,
     GetEmployeeSummaryUseCase,
+    GetEmployeePublicSummaryUseCase,
     {
       provide: IEmployeeSummaryReadPort,
       useClass: PrismaEmployeeSummaryReadPort,

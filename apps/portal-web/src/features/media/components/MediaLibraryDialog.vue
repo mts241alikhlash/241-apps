@@ -69,6 +69,7 @@ function confirm() {
   emit('select', {
     fileId: selected.value.id,
     publicUrl: selected.value.publicUrl,
+    previewUrl: selected.value.previewUrl,
     altText: altText.value.trim(),
     ...(props.withCaption && caption.value.trim()
       ? { caption: caption.value.trim() }

@@ -16,6 +16,7 @@ enum MediaUsageKind {
   BODY
   ATTACHMENT
   ALBUM_PHOTO
+  PROFILE
 }
 
 /// Berita, Artikel, and Pengumuman share one model and one lifecycle; only the
@@ -308,21 +309,24 @@ model PortalMediaUsage {
   fileId String         @map("file_id") @db.Uuid
   kind   MediaUsageKind
 
-  postId   String? @map("post_id") @db.Uuid
-  agendaId String? @map("agenda_id") @db.Uuid
-  albumId  String? @map("album_id") @db.Uuid
-  pageId   String? @map("page_id") @db.Uuid
+  postId    String? @map("post_id") @db.Uuid
+  agendaId  String? @map("agenda_id") @db.Uuid
+  albumId   String? @map("album_id") @db.Uuid
+  pageId    String? @map("page_id") @db.Uuid
+  profileId String? @map("profile_id") @db.Uuid
 
   createdAt DateTime @default(now()) @map("created_at")
 
-  file File  @relation("PortalMediaUsageFile", fields: [fileId], references: [id], onDelete: Restrict)
-  post Post? @relation(fields: [postId], references: [id], onDelete: Cascade)
+  file    File                 @relation("PortalMediaUsageFile", fields: [fileId], references: [id], onDelete: Restrict)
+  post    Post?                @relation(fields: [postId], references: [id], onDelete: Cascade)
+  profile PortalSchoolProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@index([fileId])
   @@index([postId])
   @@index([agendaId])
   @@index([albumId])
   @@index([pageId])
+  @@index([profileId])
   @@map("portal_media_usages")
 }
 
@@ -339,4 +343,21 @@ model PortalHomepageSection {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   @@map("portal_homepage_sections")
+}
+
+model PortalSchoolProfile {
+  id               String    @id @default(uuid()) @db.Uuid
+  key              String    @unique @db.VarChar(40)
+  published        Json?
+  draft            Json?
+  publishedAt      DateTime? @map("published_at") @db.Timestamptz()
+  publishedById    String?   @map("published_by_id") @db.Uuid
+  draftUpdatedAt   DateTime? @map("draft_updated_at") @db.Timestamptz()
+  draftUpdatedById String?   @map("draft_updated_by_id") @db.Uuid
+  createdAt        DateTime  @default(now()) @map("created_at")
+  updatedAt        DateTime  @updatedAt @map("updated_at")
+
+  mediaUsages PortalMediaUsage[]
+
+  @@map("portal_school_profiles")
 }

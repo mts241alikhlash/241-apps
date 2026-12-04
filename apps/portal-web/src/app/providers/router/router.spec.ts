@@ -1,9 +1,10 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, afterEach } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import type { RouteRecordRaw } from 'vue-router'
+import type { RouteLocationNormalized, RouteRecordRaw } from 'vue-router'
 import { portalHomeRoutes } from '@/features/homepage'
 import { portalPublicPageRoutes } from '@/features/page'
 import { portalPublicPostRoutes } from '@/features/post'
+import { portalScrollBehavior } from './scrollBehavior'
 
 const Stub = { render: () => null }
 const AdminLayout = { render: () => null }
@@ -106,6 +107,102 @@ describe('portal route tree', () => {
 
     for (const route of publicChildren) {
       expect(requiresAuth(route), `${route.path} is gated`).toBe(false)
+    }
+  })
+})
+
+describe('portalScrollBehavior', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+  })
+
+  it('returns savedPosition when available', async () => {
+    const fakeRoute = { hash: '#kurikulum' } as RouteLocationNormalized
+    const saved = { left: 0, top: 240 }
+    const result = await portalScrollBehavior(fakeRoute, fakeRoute, saved)
+    expect(result).toEqual(saved)
+  })
+
+  it('scrolls to hash target with header offset and smooth behavior when reduced motion is off', async () => {
+    vi.stubGlobal('window', {
+      matchMedia: vi.fn().mockReturnValue({ matches: false }),
+    })
+    vi.stubGlobal('document', {
+      querySelector: vi.fn().mockReturnValue({}),
+    })
+
+    const fakeRoute = { hash: '#kurikulum' } as RouteLocationNormalized
+    const result = await portalScrollBehavior(fakeRoute, fakeRoute, null)
+    expect(result).toEqual({
+      el: '#kurikulum',
+      behavior: 'smooth',
+      top: 80,
+    })
+  })
+
+  it('uses auto behavior when prefers-reduced-motion is reduce and falls back to top 0 without hash', async () => {
+    vi.stubGlobal('window', {
+      matchMedia: vi.fn().mockReturnValue({ matches: true }),
+    })
+    vi.stubGlobal('document', {
+      querySelector: vi.fn().mockReturnValue({}),
+    })
+
+    const hashRoute = { hash: '#profil' } as RouteLocationNormalized
+    expect(await portalScrollBehavior(hashRoute, hashRoute, null)).toEqual({
+      el: '#profil',
+      behavior: 'auto',
+      top: 80,
+    })
+
+    const plainRoute = { hash: '' } as RouteLocationNormalized
+    expect(await portalScrollBehavior(plainRoute, plainRoute, null)).toEqual({
+      top: 0,
+    })
+  })
+
+  it('waits briefly for async hash element rendered after navigation', async () => {
+    vi.useFakeTimers()
+    vi.stubGlobal('window', {
+      matchMedia: vi.fn().mockReturnValue({ matches: false }),
+    })
+    let ready = false
+    vi.stubGlobal('document', {
+      querySelector: vi.fn(() => (ready ? {} : null)),
+    })
+
+    const fakeRoute = { hash: '#kontak' } as RouteLocationNormalized
+    const pending = portalScrollBehavior(fakeRoute, fakeRoute, null)
+    ready = true
+    await vi.advanceTimersByTimeAsync(60)
+    const result = await pending
+    expect(result).toEqual({
+      el: '#kontak',
+      behavior: 'smooth',
+      top: 80,
+    })
+    vi.useRealTimers()
+  })
+
+  it('ignores malformed hash selectors without throwing SyntaxError', async () => {
+    vi.stubGlobal('window', {
+      matchMedia: vi.fn().mockReturnValue({ matches: false }),
+    })
+    vi.stubGlobal('document', {
+      querySelector: vi.fn((selector: string) => {
+        throw new DOMException(
+          `Failed to execute 'querySelector' on 'Document': '${selector}' is not a valid selector.`,
+          'SyntaxError',
+        )
+      }),
+    })
+
+    for (const hash of ['#123', '#[bad']) {
+      const route = { hash } as RouteLocationNormalized
+      await expect(portalScrollBehavior(route, route, null)).resolves.toEqual({
+        top: 0,
+      })
     }
   })
 })

@@ -33,4 +33,22 @@ describe('menu', () => {
       expect(read(id, key), `id is missing ${key}`).toBeTypeOf('string')
     }
   })
+
+  it('registers Profil Madrasah under portal-settings within the 26-char limit', () => {
+    const settings = menuSections.find(
+      (section) => section.key === 'portal-settings',
+    )
+    expect(settings).toBeDefined()
+    const profileItem = settings?.items.find(
+      (item) => item.url === '/admin/profile',
+    )
+    expect(profileItem).toEqual(
+      expect.objectContaining({
+        title: 'menu.schoolProfile',
+        url: '/admin/profile',
+        requiredPermission: 'portal-settings.read',
+      }),
+    )
+    expect(id.menu.schoolProfile.length).toBeLessThanOrEqual(26)
+  })
 })

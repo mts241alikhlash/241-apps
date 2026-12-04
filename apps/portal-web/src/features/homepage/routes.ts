@@ -5,6 +5,6 @@ export const portalHomeRoutes: RouteRecordRaw[] = [
     path: '',
     name: 'portal-home',
     component: () => import('./views/HomeView.vue'),
-    meta: { title: 'Portal MTs Persis 241 Al-Ikhlash' },
+    meta: { title: 'MTs Persis 241 Al-Ikhlash', fullBleed: true },
   },
 ]

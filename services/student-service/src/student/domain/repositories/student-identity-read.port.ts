@@ -21,8 +21,14 @@ export interface StudentBiodataRow {
   }[]
 }
 
+export interface StudentPublicSummary {
+  activeStudentCount: number
+  graduatedStudentCount: number
+}
+
 export abstract class IStudentIdentityReadPort {
   abstract findStudentIdByUserId(userId: string): Promise<string | null>
   abstract listRefsByIds(ids: string[]): Promise<StudentRefRow[]>
   abstract listBiodataByIds(ids: string[]): Promise<StudentBiodataRow[]>
+  abstract countPublicSummary(): Promise<StudentPublicSummary>
 }

@@ -24,6 +24,6 @@ import { DeleteFileUseCase } from './use-cases/delete-file.use-case.js'
     GetFilesUseCase,
     DeleteFileUseCase,
   ],
-  exports: [IFileRepository, ImageOptimizerService],
+  exports: [IFileRepository, ImageOptimizerService, UploadFileUseCase],
 })
 export class FileModule {}

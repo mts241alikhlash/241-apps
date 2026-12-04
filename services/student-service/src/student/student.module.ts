@@ -1,5 +1,6 @@
 import { GetMyClassroomUseCase } from './application/use-cases/get-my-classroom/get-my-classroom.use-case.js'
 import { GetStudentBiodataUseCase } from './application/use-cases/get-student-biodata/get-student-biodata.use-case.js'
+import { GetStudentPublicSummaryUseCase } from './application/use-cases/get-student-public-summary/get-student-public-summary.use-case.js'
 import { GetParticipantNumberUseCase } from './application/use-cases/get-participant-number/get-participant-number.use-case.js'
 import { IssueParticipantNumbersUseCase } from './application/use-cases/issue-participant-numbers/issue-participant-numbers.use-case.js'
 import { ListParticipantNumbersUseCase } from './application/use-cases/list-participant-numbers/list-participant-numbers.use-case.js'
@@ -51,6 +52,7 @@ import { EnrollExistingAccountUseCase } from './application/use-cases/enroll-exi
     GetMyClassroomUseCase,
     GetParticipantNumberUseCase,
     GetStudentBiodataUseCase,
+    GetStudentPublicSummaryUseCase,
     IssueParticipantNumbersUseCase,
     ListParticipantNumbersUseCase,
     { provide: IStudentRepository, useClass: PrismaStudentRepository },

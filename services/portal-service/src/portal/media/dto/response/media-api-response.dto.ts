@@ -44,11 +44,13 @@ export class MediaLibraryItemResponseDto {
 }
 
 export class MediaUsageResponseUsedByDto {
-  @ApiProperty({ enum: ['COVER', 'BODY', 'ATTACHMENT', 'ALBUM_PHOTO'] })
-  kind!: 'COVER' | 'BODY' | 'ATTACHMENT' | 'ALBUM_PHOTO'
+  @ApiProperty({
+    enum: ['COVER', 'BODY', 'ATTACHMENT', 'ALBUM_PHOTO', 'PROFILE'],
+  })
+  kind!: 'COVER' | 'BODY' | 'ATTACHMENT' | 'ALBUM_PHOTO' | 'PROFILE'
 
-  @ApiProperty({ enum: ['post', 'agenda', 'album', 'page'] })
-  ownerType!: 'post' | 'agenda' | 'album' | 'page'
+  @ApiProperty({ enum: ['post', 'agenda', 'album', 'page', 'profile'] })
+  ownerType!: 'post' | 'agenda' | 'album' | 'page' | 'profile'
 
   @ApiProperty({ type: String })
   ownerId!: string
