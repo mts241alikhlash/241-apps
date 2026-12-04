@@ -1,6 +1,6 @@
 {
   "name": "exam-service",
-  "version": "0.11.2",
+  "version": "0.12.0",
   "description": "241 Academic — exams: question bank, exam packages, sessions and scoring",
   "author": "mhrmnvl",
   "private": true,

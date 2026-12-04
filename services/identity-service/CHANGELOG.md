@@ -1,5 +1,16 @@
 # identity-service
 
+## 0.6.0
+
+### Minor Changes
+
+- b5033ef: An extracurricular coach manages the members of the extracurricular they supervise from the extracurricular scores page (Manage Members button), without waiting for the coordinator. The new permission `extracurricular-members.manage` goes to the extracurricular coach role with `classrooms.read` and `enrollments.read`; academic-service lets it change only the members of an extracurricular whose supervisor is the caller. The extracurricular scores page lists a coach only the extracurriculars they supervise; the coordinator and admin still see every one.
+- 82a24df: Turn the portal into the public school profile website. The portal service keeps an editorial school profile with draft, preview, publish and discard, protects the media it uses, and serves a cached snapshot of live school data gathered from the identity, academic, HR and student services through new internal summary endpoints, along with a public search. The portal web app gets a new public landing with the school profile sections and an admin profile editor, and the account launcher names the portal as the school website.
+
+### Patch Changes
+
+- b5033ef: An exam score sent from Istiqra can be adjusted, such as after a remedial. The original stays; the adjusted score counts in the final scores, the legger, the report card, RDM, the dashboards and a student's own scores, and the exam scores, final scores and score entry pages mark it the same way. Score entry edits an adjusted score as an adjustment, so the original is never overwritten. The curriculum vice principal may now change any score, like the academic admin.
+
 ## 0.5.3
 
 ### Patch Changes
