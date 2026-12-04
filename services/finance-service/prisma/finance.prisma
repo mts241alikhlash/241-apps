@@ -1,0 +1,368 @@
+enum AccountType {
+  ASSET
+  LIABILITY
+  NET_ASSET
+  REVENUE
+  EXPENSE
+}
+
+enum NormalBalance {
+  DEBIT
+  CREDIT
+}
+
+enum FundRestriction {
+  UNRESTRICTED
+  RESTRICTED
+}
+
+enum FundKind {
+  OPERATIONAL
+  SAVINGS
+}
+
+enum CashAccountType {
+  CASH
+  BANK
+}
+
+enum CategoryDirection {
+  INFLOW
+  OUTFLOW
+}
+
+enum CategoryScope {
+  INTERNAL
+  EXTERNAL
+  GENERAL
+}
+
+enum FiscalPeriodStatus {
+  OPEN
+  CLOSED
+}
+
+enum JournalSourceType {
+  OPENING_BALANCE
+  CASH_INFLOW
+  CASH_OUTFLOW
+  CASH_TRANSFER
+  FUND_TRANSFER
+  BILL_ISSUE
+  BILL_PAYMENT
+  BILL_WAIVER
+  BILL_WRITEOFF
+  SAVINGS_DEPOSIT
+  SAVINGS_WITHDRAWAL
+  ADMISSION_IMPORT
+  PAYROLL_IMPORT
+  MANUAL_ADJUSTMENT
+  REVERSAL
+}
+
+enum JournalStatus {
+  POSTED
+  REVERSED
+}
+
+enum CashTransactionStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  VOIDED
+}
+
+enum TransferStatus {
+  POSTED
+  VOIDED
+}
+
+model Account {
+  id            String           @id @default(uuid()) @db.Uuid
+  code          String           @unique @db.VarChar(20)
+  name          String           @db.VarChar(150)
+  type          AccountType
+  normalBalance NormalBalance    @map("normal_balance")
+  restriction   FundRestriction?
+  parentId      String?          @map("parent_id") @db.Uuid
+  isPosting     Boolean          @default(true) @map("is_posting")
+  isSystem      Boolean          @default(false) @map("is_system")
+  isActive      Boolean          @default(true) @map("is_active")
+  deletedAt     DateTime?        @map("deleted_at")
+  createdAt     DateTime         @default(now()) @map("created_at")
+  updatedAt     DateTime         @updatedAt @map("updated_at")
+
+  parent       Account?              @relation("AccountHierarchy", fields: [parentId], references: [id])
+  children     Account[]             @relation("AccountHierarchy")
+  cashAccount  CashAccount?
+  categories   TransactionCategory[]
+  journalLines JournalLine[]
+
+  @@index([parentId])
+  @@index([type, isActive])
+  @@map("accounts")
+}
+
+model CashAccount {
+  id            String          @id @default(uuid()) @db.Uuid
+  code          String          @unique @db.VarChar(30)
+  name          String          @db.VarChar(150)
+  type          CashAccountType
+  bankName      String?         @map("bank_name") @db.VarChar(100)
+  accountNumber String?         @map("account_number") @db.VarChar(50)
+  accountHolder String?         @map("account_holder") @db.VarChar(150)
+  coaAccountId  String          @unique @map("coa_account_id") @db.Uuid
+  isDefault     Boolean         @default(false) @map("is_default")
+  isActive      Boolean         @default(true) @map("is_active")
+  deletedAt     DateTime?       @map("deleted_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  coaAccount            Account           @relation(fields: [coaAccountId], references: [id])
+  cashTransactions      CashTransaction[]
+  outgoingCashTransfers CashTransfer[]    @relation("FromCashAccount")
+  incomingCashTransfers CashTransfer[]    @relation("ToCashAccount")
+  fundTransfers         FundTransfer[]
+
+  @@map("cash_accounts")
+}
+
+model Fund {
+  id          String          @id @default(uuid()) @db.Uuid
+  code        String          @unique @db.VarChar(30)
+  name        String          @db.VarChar(150)
+  restriction FundRestriction
+  kind        FundKind        @default(OPERATIONAL)
+  description String?         @db.Text
+  isSystem    Boolean         @default(false) @map("is_system")
+  isActive    Boolean         @default(true) @map("is_active")
+  sortOrder   Int             @default(0) @map("sort_order")
+  deletedAt   DateTime?       @map("deleted_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  categories            TransactionCategory[]
+  journalLines          JournalLine[]
+  cashTransactions      CashTransaction[]
+  cashTransfers         CashTransfer[]
+  outgoingFundTransfers FundTransfer[]        @relation("FromFund")
+  incomingFundTransfers FundTransfer[]        @relation("ToFund")
+
+  @@map("funds")
+}
+
+model TransactionCategory {
+  id           String            @id @default(uuid()) @db.Uuid
+  fundId       String            @map("fund_id") @db.Uuid
+  code         String            @db.VarChar(50)
+  name         String            @db.VarChar(150)
+  direction    CategoryDirection
+  scope        CategoryScope     @default(GENERAL)
+  coaAccountId String            @map("coa_account_id") @db.Uuid
+  isActive     Boolean           @default(true) @map("is_active")
+  deletedAt    DateTime?         @map("deleted_at")
+  createdAt    DateTime          @default(now()) @map("created_at")
+  updatedAt    DateTime          @updatedAt @map("updated_at")
+
+  fund             Fund              @relation(fields: [fundId], references: [id])
+  coaAccount       Account           @relation(fields: [coaAccountId], references: [id])
+  journalLines     JournalLine[]
+  cashTransactions CashTransaction[]
+
+  @@unique([fundId, code])
+  @@index([fundId, direction, isActive])
+  @@index([coaAccountId])
+  @@map("transaction_categories")
+}
+
+model FiscalPeriod {
+  id           String             @id @default(uuid()) @db.Uuid
+  year         Int
+  month        Int
+  status       FiscalPeriodStatus @default(OPEN)
+  closedBy     String?            @map("closed_by") @db.Uuid
+  closedAt     DateTime?          @map("closed_at")
+  reopenReason String?            @map("reopen_reason") @db.Text
+  reopenedBy   String?            @map("reopened_by") @db.Uuid
+  reopenedAt   DateTime?          @map("reopened_at")
+  createdAt    DateTime           @default(now()) @map("created_at")
+  updatedAt    DateTime           @updatedAt @map("updated_at")
+
+  @@unique([year, month])
+  @@map("fiscal_periods")
+}
+
+model DocumentSequence {
+  id        String   @id @default(uuid()) @db.Uuid
+  prefix    String   @db.VarChar(16)
+  periodKey String   @map("period_key") @db.VarChar(16)
+  lastValue Int      @default(0) @map("last_value")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@unique([prefix, periodKey])
+  @@map("document_sequences")
+}
+
+model JournalEntry {
+  id                String            @id @default(uuid()) @db.Uuid
+  entryNumber       String            @unique @map("entry_number") @db.VarChar(30)
+  entryDate         DateTime          @map("entry_date") @db.Date
+  description       String            @db.Text
+  sourceType        JournalSourceType @map("source_type")
+  sourceId          String?           @map("source_id") @db.Uuid
+  sourceRef         String?           @map("source_ref") @db.VarChar(150)
+  status            JournalStatus     @default(POSTED)
+  reversesEntryId   String?           @unique @map("reverses_entry_id") @db.Uuid
+  reversedByEntryId String?           @unique @map("reversed_by_entry_id") @db.Uuid
+  createdBy         String            @map("created_by") @db.Uuid
+  createdAt         DateTime          @default(now()) @map("created_at")
+
+  reversesEntry    JournalEntry?     @relation("JournalReversesEntry", fields: [reversesEntryId], references: [id])
+  reversedEntryOf  JournalEntry?     @relation("JournalReversesEntry")
+  reversedByEntry  JournalEntry?     @relation("JournalReversedByEntry", fields: [reversedByEntryId], references: [id])
+  reversingEntryOf JournalEntry?     @relation("JournalReversedByEntry")
+  lines            JournalLine[]
+  cashTransactions CashTransaction[]
+  cashTransfers    CashTransfer[]
+  fundTransfers    FundTransfer[]
+
+  @@unique([sourceRef], map: "journal_entries_source_ref_posted_key", where: { sourceRef: { not: null }, status: "POSTED" })
+  @@index([entryDate])
+  @@index([sourceType, sourceId])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id             String  @id @default(uuid()) @db.Uuid
+  journalEntryId String  @map("journal_entry_id") @db.Uuid
+  lineOrder      Int     @map("line_order")
+  accountId      String  @map("account_id") @db.Uuid
+  fundId         String? @map("fund_id") @db.Uuid
+  categoryId     String? @map("category_id") @db.Uuid
+  debit          Decimal @db.Decimal(15, 2)
+  credit         Decimal @db.Decimal(15, 2)
+  memo           String? @db.Text
+
+  journalEntry JournalEntry         @relation(fields: [journalEntryId], references: [id])
+  account      Account              @relation(fields: [accountId], references: [id])
+  fund         Fund?                @relation(fields: [fundId], references: [id])
+  category     TransactionCategory? @relation(fields: [categoryId], references: [id])
+
+  @@unique([journalEntryId, lineOrder])
+  @@index([accountId])
+  @@index([fundId])
+  @@index([categoryId])
+  @@map("journal_lines")
+}
+
+model FinanceProofFile {
+  id           String   @id @default(uuid()) @db.Uuid
+  originalName String   @map("original_name") @db.VarChar(255)
+  mimeType     String   @map("mime_type") @db.VarChar(100)
+  sizeBytes    Int      @map("size_bytes")
+  storageKey   String   @unique @map("storage_key") @db.VarChar(255)
+  uploadedBy   String   @map("uploaded_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  cashTransactions CashTransaction[]
+
+  @@map("finance_proof_files")
+}
+
+model CashTransaction {
+  id                     String                @id @default(uuid()) @db.Uuid
+  documentNumber         String                @unique @map("document_number") @db.VarChar(30)
+  direction              CategoryDirection
+  transactionDate        DateTime              @map("transaction_date") @db.Date
+  cashAccountId          String                @map("cash_account_id") @db.Uuid
+  fundId                 String                @map("fund_id") @db.Uuid
+  categoryId             String                @map("category_id") @db.Uuid
+  amount                 Decimal               @db.Decimal(15, 2)
+  description            String                @db.Text
+  counterparty           String?               @db.VarChar(150)
+  proofFileId            String?               @map("proof_file_id") @db.Uuid
+  status                 CashTransactionStatus @default(DRAFT)
+  budgetWarningConfirmed Boolean               @default(false) @map("budget_warning_confirmed")
+  createdBy              String                @map("created_by") @db.Uuid
+  submittedAt            DateTime?             @map("submitted_at")
+  approvedBy             String?               @map("approved_by") @db.Uuid
+  approvedAt             DateTime?             @map("approved_at")
+  rejectionReason        String?               @map("rejection_reason") @db.Text
+  voidReason             String?               @map("void_reason") @db.Text
+  journalEntryId         String?               @map("journal_entry_id") @db.Uuid
+  createdAt              DateTime              @default(now()) @map("created_at")
+  updatedAt              DateTime              @updatedAt @map("updated_at")
+
+  cashAccount  CashAccount         @relation(fields: [cashAccountId], references: [id])
+  fund         Fund                @relation(fields: [fundId], references: [id])
+  category     TransactionCategory @relation(fields: [categoryId], references: [id])
+  proofFile    FinanceProofFile?   @relation(fields: [proofFileId], references: [id])
+  journalEntry JournalEntry?       @relation(fields: [journalEntryId], references: [id])
+
+  @@index([transactionDate])
+  @@index([status, transactionDate])
+  @@index([cashAccountId])
+  @@index([fundId])
+  @@index([categoryId])
+  @@index([journalEntryId])
+  @@map("cash_transactions")
+}
+
+model CashTransfer {
+  id                String         @id @default(uuid()) @db.Uuid
+  documentNumber    String         @unique @map("document_number") @db.VarChar(30)
+  transferDate      DateTime       @map("transfer_date") @db.Date
+  fromCashAccountId String         @map("from_cash_account_id") @db.Uuid
+  toCashAccountId   String         @map("to_cash_account_id") @db.Uuid
+  fundId            String         @map("fund_id") @db.Uuid
+  amount            Decimal        @db.Decimal(15, 2)
+  description       String         @db.Text
+  status            TransferStatus @default(POSTED)
+  createdBy         String         @map("created_by") @db.Uuid
+  voidReason        String?        @map("void_reason") @db.Text
+  journalEntryId    String?        @map("journal_entry_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
+
+  fromCashAccount CashAccount   @relation("FromCashAccount", fields: [fromCashAccountId], references: [id])
+  toCashAccount   CashAccount   @relation("ToCashAccount", fields: [toCashAccountId], references: [id])
+  fund            Fund          @relation(fields: [fundId], references: [id])
+  journalEntry    JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([transferDate])
+  @@index([fromCashAccountId])
+  @@index([toCashAccountId])
+  @@index([fundId])
+  @@index([journalEntryId])
+  @@map("cash_transfers")
+}
+
+model FundTransfer {
+  id             String         @id @default(uuid()) @db.Uuid
+  documentNumber String         @unique @map("document_number") @db.VarChar(30)
+  transferDate   DateTime       @map("transfer_date") @db.Date
+  cashAccountId  String         @map("cash_account_id") @db.Uuid
+  fromFundId     String         @map("from_fund_id") @db.Uuid
+  toFundId       String         @map("to_fund_id") @db.Uuid
+  amount         Decimal        @db.Decimal(15, 2)
+  description    String         @db.Text
+  status         TransferStatus @default(POSTED)
+  createdBy      String         @map("created_by") @db.Uuid
+  voidReason     String?        @map("void_reason") @db.Text
+  journalEntryId String?        @map("journal_entry_id") @db.Uuid
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  cashAccount  CashAccount   @relation(fields: [cashAccountId], references: [id])
+  fromFund     Fund          @relation("FromFund", fields: [fromFundId], references: [id])
+  toFund       Fund          @relation("ToFund", fields: [toFundId], references: [id])
+  journalEntry JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  @@index([transferDate])
+  @@index([cashAccountId])
+  @@index([fromFundId])
+  @@index([toFundId])
+  @@index([journalEntryId])
+  @@map("fund_transfers")
+}

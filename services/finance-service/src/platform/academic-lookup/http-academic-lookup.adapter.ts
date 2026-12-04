@@ -1,0 +1,80 @@
+import { Injectable } from '@nestjs/common'
+import { ServiceClient } from '@mts241alikhlash/nest-core/service-client'
+import {
+  IAcademicLookupPort,
+  type AcademicYearRef,
+  type SemesterRef,
+} from './academic-lookup.port.js'
+
+const URL_KEY = 'ACADEMIC_SERVICE_URL'
+
+@Injectable()
+export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
+  constructor(private readonly client: ServiceClient) {
+    super()
+  }
+
+  async activeAcademicYear(): Promise<AcademicYearRef | null> {
+    const data = await this.client.getData(URL_KEY, '/academic-years/active')
+    if (data === null) return null
+    if (
+      !isRecord(data) ||
+      typeof data.id !== 'string' ||
+      typeof data.name !== 'string'
+    ) {
+      return this.client.malformed(URL_KEY)
+    }
+    return { id: data.id, name: data.name }
+  }
+
+  async listAcademicYears(): Promise<AcademicYearRef[]> {
+    const data = await this.client.getData(URL_KEY, '/academic-years/list')
+    if (!Array.isArray(data)) return this.client.malformed(URL_KEY)
+
+    return (data as unknown[]).map((row) => {
+      if (
+        !isRecord(row) ||
+        typeof row.id !== 'string' ||
+        typeof row.name !== 'string'
+      ) {
+        return this.client.malformed(URL_KEY)
+      }
+      return { id: row.id, name: row.name }
+    })
+  }
+
+  async listSemesters(): Promise<SemesterRef[]> {
+    const data = await this.client.getData(URL_KEY, '/semesters/list')
+    if (!Array.isArray(data)) return this.client.malformed(URL_KEY)
+
+    return (data as unknown[]).map((row) => {
+      if (
+        !isRecord(row) ||
+        typeof row.id !== 'string' ||
+        typeof row.academicYearId !== 'string' ||
+        typeof row.isActive !== 'boolean' ||
+        typeof row.sequence !== 'number'
+      ) {
+        return this.client.malformed(URL_KEY)
+      }
+      return {
+        id: row.id,
+        academicYearId: row.academicYearId,
+        academicYearName:
+          typeof row.academicYearName === 'string'
+            ? row.academicYearName
+            : null,
+        typeId: typeof row.typeId === 'string' ? row.typeId : null,
+        typeName: typeof row.typeName === 'string' ? row.typeName : null,
+        isActive: row.isActive,
+        startDate: typeof row.startDate === 'string' ? row.startDate : null,
+        endDate: typeof row.endDate === 'string' ? row.endDate : null,
+        sequence: row.sequence,
+      }
+    })
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object'
+}
