@@ -118,6 +118,18 @@ export function writeFundCashbookSheet(
     ]),
   )
 
+  styleTotalRow(
+    sheet.addRow([
+      '',
+      'Saldo Awal Pos',
+      '',
+      0,
+      0,
+      moneyValue(report.openingBalanceCents),
+    ]),
+    [4, 5, 6],
+  )
+
   for (const item of report.categoryBreakdown) {
     const row = sheet.addRow([
       item.categoryCode ?? '-',

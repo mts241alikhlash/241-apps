@@ -28,7 +28,7 @@ import type { AuthenticatedUser } from '@mts241alikhlash/nest-core/types'
 import { UPLOAD_LIMITS } from '@mts241alikhlash/nest-core/upload'
 import { DownloadCashTransactionProofUseCase } from '../../application/use-cases/download-cash-transaction-proof/download-cash-transaction-proof.use-case.js'
 import { UploadCashTransactionProofUseCase } from '../../application/use-cases/upload-cash-transaction-proof/upload-cash-transaction-proof.use-case.js'
-import { attachmentDisposition } from './content-disposition.js'
+import { attachmentDisposition } from '../../../core/http/content-disposition.js'
 import { CashTransactionResponseDto } from './dto/cash-transaction-response.dto.js'
 
 @ApiTags('Finance Cash Transactions')

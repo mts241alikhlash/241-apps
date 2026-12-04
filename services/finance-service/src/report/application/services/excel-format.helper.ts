@@ -11,7 +11,7 @@ export function appendLetterhead(
   title: string,
   subtitle: string,
   columnCount: number,
-): number {
+): void {
   const schoolName = profile?.name?.trim() || DEFAULT_SCHOOL_NAME
   const metaParts = [
     profile?.address?.trim() || null,
@@ -41,7 +41,6 @@ export function appendLetterhead(
   sheet.mergeCells(4, 1, 4, columnCount)
 
   sheet.addRow([])
-  return 6
 }
 
 export function styleHeaderRow(row: ExcelJS.Row): void {

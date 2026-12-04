@@ -147,4 +147,175 @@ describe('FinanceExcelBuilder', () => {
       expect(sheet.getCell(2, 1).text).toContain('20277777')
     }
   })
+
+  it('foots Activity netAssetOtherChanges and Fund Cashbook Saldo Awal Pos to printed totals', async () => {
+    const builder = new FinanceExcelBuilder()
+
+    const activity = buildActivityReport({
+      fromDate: FROM,
+      toDate: TO,
+      beginningNetAssets: {
+        unrestrictedCents: 100_000_00n,
+        restrictedCents: 0n,
+      },
+      aggregates: [
+        {
+          accountId: 'a-4101',
+          accountCode: '4101',
+          accountName: 'Pendapatan SPP',
+          accountType: 'REVENUE',
+          normalBalance: 'CREDIT',
+          restriction: 'UNRESTRICTED',
+          effectiveSourceType: 'CASH_INFLOW',
+          debitCents: 0n,
+          creditCents: 500_000_00n,
+        },
+        {
+          accountId: 'a-3101',
+          accountCode: '3101',
+          accountName: 'Aset Neto Tanpa Pembatasan',
+          accountType: 'NET_ASSET',
+          normalBalance: 'CREDIT',
+          restriction: 'UNRESTRICTED',
+          effectiveSourceType: 'OPENING_BALANCE',
+          debitCents: 0n,
+          creditCents: 1_000_000_00n,
+        },
+        {
+          accountId: 'a-3101',
+          accountCode: '3101',
+          accountName: 'Aset Neto Tanpa Pembatasan',
+          accountType: 'NET_ASSET',
+          normalBalance: 'CREDIT',
+          restriction: 'UNRESTRICTED',
+          effectiveSourceType: 'FUND_TRANSFER',
+          debitCents: 200_000_00n,
+          creditCents: 0n,
+        },
+        {
+          accountId: 'a-3201',
+          accountCode: '3201',
+          accountName: 'Aset Neto Dengan Pembatasan',
+          accountType: 'NET_ASSET',
+          normalBalance: 'CREDIT',
+          restriction: 'RESTRICTED',
+          effectiveSourceType: 'FUND_TRANSFER',
+          debitCents: 0n,
+          creditCents: 200_000_00n,
+        },
+      ],
+    })
+
+    const activityBuf = await builder.build(
+      { reportType: 'activity', data: activity },
+      PROFILE,
+    )
+    const actWb = new ExcelJS.Workbook()
+    await actWb.xlsx.load(activityBuf as unknown as ExcelJS.Buffer)
+    const actSheet = actWb.worksheets[0]
+    const actRows = new Map<string, [number, number, number]>()
+    actSheet.eachRow((row) => {
+      const label = row.getCell(2).text
+      if (label) {
+        actRows.set(label, [
+          Number(row.getCell(3).value ?? 0),
+          Number(row.getCell(4).value ?? 0),
+          Number(row.getCell(5).value ?? 0),
+        ])
+      }
+    })
+    const surplus = actRows.get('SURPLUS / (DEFISIT)')!
+    const reclass = actRows.get('Reklasifikasi Antar Pembatasan')!
+    const other = actRows.get(
+      'Perubahan Aset Neto Lainnya (Saldo Awal / Penyesuaian)',
+    )!
+    const change = actRows.get('Kenaikan / (Penurunan) Aset Neto')!
+    expect(other).toEqual([1_000_000, 0, 1_000_000])
+    expect(surplus[0] + reclass[0] + other[0]).toBe(change[0])
+    expect(surplus[1] + reclass[1] + other[1]).toBe(change[1])
+    expect(surplus[2] + reclass[2] + other[2]).toBe(change[2])
+
+    const fundCashbook = buildFundCashbookReport({
+      fromDate: FROM,
+      toDate: TO,
+      fund: {
+        id: 'f-1',
+        code: 'SPP',
+        name: 'SPP & Operasional',
+        restriction: 'UNRESTRICTED',
+        kind: 'OPERATIONAL',
+      },
+      openingBalanceCents: 2_000_000_00n,
+      lines: [
+        {
+          journalEntryId: 'je-1',
+          entryNumber: 'KM-202612-0001',
+          entryDate: new Date('2026-12-02T00:00:00.000Z'),
+          sourceType: 'CASH_INFLOW',
+          status: 'POSTED',
+          description: 'SPP Desember',
+          memo: null,
+          cashAccountId: 'ca-1',
+          cashAccountCode: 'KAS_TUNAI',
+          cashAccountName: 'Kas Tunai',
+          fundId: 'f-1',
+          fundCode: 'SPP',
+          fundName: 'SPP',
+          categoryId: 'cat-1',
+          categoryCode: 'UANG_SPP',
+          categoryName: 'Uang SPP',
+          categoryDirection: 'INFLOW',
+          categoryScope: 'GENERAL',
+          debitCents: 500_000_00n,
+          creditCents: 0n,
+        },
+        {
+          journalEntryId: 'je-2',
+          entryNumber: 'KK-202612-0001',
+          entryDate: new Date('2026-12-04T00:00:00.000Z'),
+          sourceType: 'CASH_OUTFLOW',
+          status: 'POSTED',
+          description: 'Transport',
+          memo: null,
+          cashAccountId: 'ca-1',
+          cashAccountCode: 'KAS_TUNAI',
+          cashAccountName: 'Kas Tunai',
+          fundId: 'f-1',
+          fundCode: 'SPP',
+          fundName: 'SPP',
+          categoryId: 'cat-2',
+          categoryCode: 'TRANSPORT',
+          categoryName: 'Transport',
+          categoryDirection: 'OUTFLOW',
+          categoryScope: 'EXTERNAL',
+          debitCents: 0n,
+          creditCents: 150_000_00n,
+        },
+      ],
+    })
+
+    const fcBuf = await builder.build(
+      { reportType: 'fund-cashbook', data: fundCashbook },
+      PROFILE,
+    )
+    const fcWb = new ExcelJS.Workbook()
+    await fcWb.xlsx.load(fcBuf as unknown as ExcelJS.Buffer)
+    const fcSheet = fcWb.worksheets[0]
+    const fcRows = new Map<string, number>()
+    fcSheet.eachRow((row) => {
+      const label = row.getCell(2).text
+      if (label) {
+        fcRows.set(label, Number(row.getCell(6).value ?? 0))
+      }
+    })
+    expect(fcRows.get('Saldo Awal Pos')).toBe(2_000_000)
+    expect(fcRows.get('Uang SPP')).toBe(500_000)
+    expect(fcRows.get('Transport')).toBe(-150_000)
+    expect(fcRows.get('Saldo Akhir Pos')).toBe(2_350_000)
+    expect(
+      fcRows.get('Saldo Awal Pos')! +
+        fcRows.get('Uang SPP')! +
+        fcRows.get('Transport')!,
+    ).toBe(fcRows.get('Saldo Akhir Pos'))
+  })
 })

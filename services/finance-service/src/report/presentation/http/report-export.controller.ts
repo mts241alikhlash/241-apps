@@ -18,7 +18,7 @@ import {
 import type { Response } from 'express'
 import { RequirePermissions } from '@mts241alikhlash/nest-core/access-control'
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
-import { attachmentDisposition } from '../../../cash-transaction/presentation/http/content-disposition.js'
+import { attachmentDisposition } from '../../../core/http/content-disposition.js'
 import { parseAccountingDate } from '../../../core/time/parse-accounting-date.js'
 import { ExportReportUseCase } from '../../application/use-cases/export-report/export-report.use-case.js'
 import { REPORT_TYPES } from '../../domain/entities/report.entity.js'

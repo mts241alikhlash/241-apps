@@ -29,8 +29,17 @@ export class GetTrialBalanceReportUseCase {
     input: GetTrialBalanceReportInput,
   ): Promise<TrialBalanceReport> {
     const timeZone = this.config.get<string>('SCHOOL_TIME_ZONE', 'Asia/Jakarta')
+    if (
+      input.asOfDate &&
+      input.toDate &&
+      input.asOfDate.getTime() !== input.toDate.getTime()
+    ) {
+      throw new BadRequestException(
+        'asOfDate and toDate cannot differ when both are provided',
+      )
+    }
     const asOfDate = resolveAsOfDate({
-      asOfDate: input.toDate ?? input.asOfDate,
+      asOfDate: input.asOfDate ?? input.toDate,
       timeZone,
     })
     const fromDate = input.fromDate ?? null

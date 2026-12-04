@@ -90,6 +90,12 @@ export function writeActivitySheet(
   addTriRow(
     sheet,
     '',
+    'Perubahan Aset Neto Lainnya (Saldo Awal / Penyesuaian)',
+    report.netAssetOtherChanges,
+  )
+  addTriRow(
+    sheet,
+    '',
     'Kenaikan / (Penurunan) Aset Neto',
     report.changeInNetAssets,
     true,

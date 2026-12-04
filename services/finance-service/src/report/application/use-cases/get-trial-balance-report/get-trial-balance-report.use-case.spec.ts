@@ -29,6 +29,13 @@ describe('GetTrialBalanceReportUseCase', () => {
         fundId: 'missing-fund',
       }),
     ).rejects.toThrow(NotFoundException)
+
+    await expect(
+      useCase.execute({
+        asOfDate: new Date('2026-12-31T00:00:00Z'),
+        toDate: new Date('2026-12-15T00:00:00Z'),
+      }),
+    ).rejects.toThrow(BadRequestException)
   })
 
   it('returns balanced trial balance from repository rows', async () => {
