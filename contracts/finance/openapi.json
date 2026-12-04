@@ -2880,6 +2880,298 @@
         ]
       }
     },
+    "/finance-references/grades": {
+      "get": {
+        "operationId": "FinanceReferencesController_listGrades",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GradeRefResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active grades proxied from academic-service",
+        "tags": [
+          "Finance References"
+        ]
+      }
+    },
+    "/finance-references/classrooms": {
+      "get": {
+        "operationId": "FinanceReferencesController_listClassrooms",
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "gradeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClassroomRefResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List classrooms proxied from academic-service",
+        "tags": [
+          "Finance References"
+        ]
+      }
+    },
+    "/finance-references/students": {
+      "get": {
+        "operationId": "FinanceReferencesController_listStudents",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by name, NIS, or NISN",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "TRANSFERRED",
+                "DROPPED",
+                "GRADUATED"
+              ]
+            }
+          },
+          {
+            "name": "gradeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "classroomId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentRefResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search students proxied from student-service",
+        "tags": [
+          "Finance References"
+        ]
+      }
+    },
+    "/finance-references/applicants": {
+      "get": {
+        "operationId": "FinanceReferencesController_listApplicants",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by name, registration number, or email",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "SUBMITTED",
+                "REVISION_NEEDED",
+                "VERIFIED",
+                "ACCEPTED",
+                "ENROLLING",
+                "REJECTED",
+                "ENROLLED"
+              ]
+            }
+          },
+          {
+            "name": "waveId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ApplicantRefResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search admission applicants proxied from admission-service",
+        "tags": [
+          "Finance References"
+        ]
+      }
+    },
     "/finance-dashboard": {
       "get": {
         "operationId": "DashboardController_getDashboard",
@@ -2941,6 +3233,1440 @@
         "summary": "Get finance dashboard summary with cash accounts, funds, approvals, and monthly flows",
         "tags": [
           "Finance Dashboard"
+        ]
+      }
+    },
+    "/finance-bills": {
+      "get": {
+        "operationId": "BillController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "issueDate",
+              "type": "string",
+              "enum": [
+                "issueDate",
+                "dueDate",
+                "billNumber",
+                "totalAmount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "payerUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "payerKind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "APPLICANT",
+                "STUDENT"
+              ]
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "PARTIAL",
+                "PAID",
+                "WAIVED",
+                "WRITTEN_OFF",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "overdueOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "isOpeningBalance",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "periodYear",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "periodMonth",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 12,
+              "example": 12,
+              "type": "number"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentBillResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/StudentBillListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student and applicant bills",
+        "tags": [
+          "Finance Bills"
+        ]
+      },
+      "post": {
+        "operationId": "BillController_issue",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssueBillRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentBillResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue an individual, package, or opening-balance bill for a student or applicant",
+        "tags": [
+          "Finance Bills"
+        ]
+      }
+    },
+    "/finance-bills/bulk-spp": {
+      "post": {
+        "operationId": "BillController_bulkSpp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkSppRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BulkSppResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Generate monthly SPP bills idempotently with auto-concessions",
+        "tags": [
+          "Finance Bills"
+        ]
+      }
+    },
+    "/finance-bills/{id}": {
+      "get": {
+        "operationId": "BillController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentBillResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single bill with items and adjustments",
+        "tags": [
+          "Finance Bills"
+        ]
+      }
+    },
+    "/finance-bills/{id}/adjust": {
+      "post": {
+        "operationId": "BillWorkflowController_adjust",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdjustBillRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentBillResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Apply a WAIVER or WRITEOFF to a bill item",
+        "tags": [
+          "Finance Bills"
+        ]
+      }
+    },
+    "/finance-bills/{id}/void": {
+      "post": {
+        "operationId": "BillWorkflowController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidBillRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentBillResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void an unpaid bill via journal reversal",
+        "tags": [
+          "Finance Bills"
+        ]
+      }
+    },
+    "/finance-fee-configs/types": {
+      "get": {
+        "operationId": "FeeTypeController_list",
+        "parameters": [
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "billingCycle",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MONTHLY",
+                "SEMESTER",
+                "ONE_TIME"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FeeTypeResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student/applicant fee types",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      },
+      "post": {
+        "operationId": "FeeTypeController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeeTypeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FeeTypeResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a fee type",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      }
+    },
+    "/finance-fee-configs/types/{id}": {
+      "patch": {
+        "operationId": "FeeTypeController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFeeTypeRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FeeTypeResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a fee type",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      }
+    },
+    "/finance-fee-configs/packages": {
+      "get": {
+        "operationId": "FeePackageController_list",
+        "parameters": [
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FeePackageResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List multi-semester fee packages",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      },
+      "post": {
+        "operationId": "FeePackageController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateFeePackageRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FeePackageResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a fee package",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      }
+    },
+    "/finance-fee-configs/packages/{id}": {
+      "patch": {
+        "operationId": "FeePackageController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateFeePackageRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/FeePackageResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a fee package",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      }
+    },
+    "/finance-fee-configs/concessions": {
+      "get": {
+        "operationId": "StudentFeeConcessionController_list",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "feeTypeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentFeeConcessionResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List recurring student fee concessions",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      },
+      "post": {
+        "operationId": "StudentFeeConcessionController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateStudentFeeConcessionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentFeeConcessionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a recurring student fee concession",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      }
+    },
+    "/finance-fee-configs/concessions/{id}": {
+      "patch": {
+        "operationId": "StudentFeeConcessionController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateStudentFeeConcessionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentFeeConcessionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a recurring student fee concession",
+        "tags": [
+          "Finance Fee Configs"
+        ]
+      }
+    },
+    "/finance-savings": {
+      "get": {
+        "operationId": "SavingsController_listAccounts",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "updatedAt",
+              "type": "string",
+              "enum": [
+                "currentBalance",
+                "updatedAt",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentSavingsAccountResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/StudentSavingsAccountListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student savings accounts with balances",
+        "tags": [
+          "Finance Savings"
+        ]
+      }
+    },
+    "/finance-savings/{userId}/transactions": {
+      "get": {
+        "operationId": "SavingsController_listTransactions",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "transactionDate",
+              "type": "string",
+              "enum": [
+                "transactionDate",
+                "slipNumber",
+                "amount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DEPOSIT",
+                "WITHDRAWAL",
+                "OPENING_BALANCE"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/StudentSavingsTransactionsMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List savings transactions and running balance for a student",
+        "tags": [
+          "Finance Savings"
+        ]
+      }
+    },
+    "/finance-savings/deposit": {
+      "post": {
+        "operationId": "SavingsController_deposit",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DepositSavingsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deposit or record opening balance into student savings (TAB-YYYYMM-NNNN)",
+        "tags": [
+          "Finance Savings"
+        ]
+      }
+    },
+    "/finance-savings/withdraw": {
+      "post": {
+        "operationId": "SavingsController_withdraw",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WithdrawSavingsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Withdraw from student savings with atomic row & cash pool balance checks",
+        "tags": [
+          "Finance Savings"
+        ]
+      }
+    },
+    "/finance-savings/transactions/{id}/void": {
+      "post": {
+        "operationId": "SavingsController_voidTransaction",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidSavingsTransactionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a savings transaction, reverse its journal, and recalculate running balances",
+        "tags": [
+          "Finance Savings"
         ]
       }
     },
@@ -3420,6 +5146,333 @@
         ]
       }
     },
+    "/finance-reports/arrears": {
+      "get": {
+        "operationId": "ReportBillingSavingsController_getArrears",
+        "parameters": [
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "payerKind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "APPLICANT",
+                "STUDENT"
+              ]
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "overdueOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ArrearsReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get open bills & arrears report grouped by payer (running installments vs overdue)",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/student-bills/{userId}": {
+      "get": {
+        "operationId": "ReportBillingSavingsController_getStudentBills",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fundId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentBillsReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get full individual bill and payment ledger for a student or applicant",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/savings-recap": {
+      "get": {
+        "operationId": "ReportBillingSavingsController_getSavingsRecap",
+        "parameters": [
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SavingsRecapReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student savings recap report with deposits, withdrawals, balances, and liability total",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
+    "/finance-reports/savings-card/{userId}": {
+      "get": {
+        "operationId": "ReportBillingSavingsController_getSavingsCard",
+        "parameters": [
+          {
+            "name": "userId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "asOfDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/SavingsCardReportResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get individual student savings card with chronological transactions",
+        "tags": [
+          "Finance Reports"
+        ]
+      }
+    },
     "/finance-reports/{reportType}/export": {
       "get": {
         "operationId": "ReportExportController_exportReport",
@@ -3436,7 +5489,9 @@
                 "trial-balance",
                 "activity",
                 "balance-sheet",
-                "cash-flow"
+                "cash-flow",
+                "arrears",
+                "savings-recap"
               ],
               "type": "string"
             }
@@ -3506,6 +5561,61 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "payerKind",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "APPLICANT",
+                "STUDENT"
+              ]
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "overdueOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -3529,6 +5639,948 @@
         "summary": "Export financial report to Excel",
         "tags": [
           "Finance Reports"
+        ]
+      }
+    },
+    "/finance-payments/{id}/proof": {
+      "get": {
+        "operationId": "PaymentProofController_downloadProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download payment proof attachment",
+        "tags": [
+          "Finance Payments"
+        ]
+      },
+      "put": {
+        "operationId": "PaymentProofController_uploadProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentPaymentResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Attach or replace payment proof file (PDF/JPG/PNG)",
+        "tags": [
+          "Finance Payments"
+        ]
+      }
+    },
+    "/finance-payments": {
+      "get": {
+        "operationId": "PaymentController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "paymentDate",
+              "type": "string",
+              "enum": [
+                "paymentDate",
+                "receiptNumber",
+                "totalAmount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "payerUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentPaymentResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/StudentPaymentListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student and applicant payments",
+        "tags": [
+          "Finance Payments"
+        ]
+      },
+      "post": {
+        "operationId": "PaymentController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePaymentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentPaymentResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record counter multi-item bill payment and post BILL_PAYMENT",
+        "tags": [
+          "Finance Payments"
+        ]
+      }
+    },
+    "/finance-payments/{id}/receipt": {
+      "get": {
+        "operationId": "PaymentController_getReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReceiptResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get payment receipt payload with school letterhead and balances",
+        "tags": [
+          "Finance Payments"
+        ]
+      }
+    },
+    "/finance-payments/{id}": {
+      "get": {
+        "operationId": "PaymentController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentPaymentResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single payment with allocations and proof",
+        "tags": [
+          "Finance Payments"
+        ]
+      }
+    },
+    "/finance-payments/{id}/void": {
+      "post": {
+        "operationId": "PaymentWorkflowController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidPaymentRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentPaymentResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a payment, reverse BILL_PAYMENT journal, and restore bills",
+        "tags": [
+          "Finance Payments"
+        ]
+      }
+    },
+    "/me/finance/summary": {
+      "get": {
+        "operationId": "MeFinanceController_getSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MeFinanceSummaryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get student self-service summary of unpaid bills, recent payments, and savings balance",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/me/finance/bills": {
+      "get": {
+        "operationId": "MeFinanceController_listBills",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "issueDate",
+              "type": "string",
+              "enum": [
+                "issueDate",
+                "dueDate",
+                "billNumber",
+                "totalAmount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "OPEN",
+                "PARTIAL",
+                "PAID",
+                "WAIVED",
+                "WRITTEN_OFF",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "overdueOnly",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentBillResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/StudentBillListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own student bills with remaining balances",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/me/finance/payments": {
+      "get": {
+        "operationId": "MeFinanceController_listPayments",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "paymentDate",
+              "type": "string",
+              "enum": [
+                "paymentDate",
+                "receiptNumber",
+                "totalAmount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentPaymentResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/StudentPaymentListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own bill payment history",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/me/finance/payments/{id}/receipt": {
+      "get": {
+        "operationId": "MeFinanceController_getPaymentReceipt",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentReceiptResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get receipt for own payment (returns 404 if owned by another user)",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/me/finance/savings": {
+      "get": {
+        "operationId": "MeFinanceController_getSavings",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "transactionDate",
+              "type": "string",
+              "enum": [
+                "transactionDate",
+                "slipNumber",
+                "amount",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DEPOSIT",
+                "WITHDRAWAL",
+                "OPENING_BALANCE"
+              ]
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "POSTED",
+                "VOIDED"
+              ]
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/MeSavingsMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get own savings balance and transaction history",
+        "tags": [
+          "My Finance (Student Self-Service)"
         ]
       }
     },
@@ -5654,6 +8706,174 @@
           "sequence"
         ]
       },
+      "GradeRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "level": {
+            "type": "number",
+            "example": 7
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "Kelas VII"
+          }
+        },
+        "required": [
+          "id",
+          "level",
+          "name"
+        ]
+      },
+      "ClassroomRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "7A"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "VII A"
+          },
+          "gradeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "capacity": {
+            "type": "number",
+            "example": 32
+          },
+          "gradeLevel": {
+            "type": "number",
+            "nullable": true,
+            "example": 7
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true,
+            "example": "Kelas VII"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "gradeId",
+          "academicYearId",
+          "capacity",
+          "gradeLevel",
+          "gradeName"
+        ]
+      },
+      "StudentRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nis": {
+            "type": "string"
+          },
+          "nisn": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "TRANSFERRED",
+              "DROPPED",
+              "GRADUATED"
+            ],
+            "type": "string"
+          },
+          "gradeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "nis",
+          "nisn",
+          "status",
+          "gradeId",
+          "gradeName",
+          "fullName"
+        ]
+      },
+      "ApplicantRefResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "waveId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "waveName": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetGradeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "registrationNumber",
+          "fullName",
+          "status",
+          "waveId",
+          "waveName",
+          "targetGradeId"
+        ]
+      },
       "DashboardCashAccountDto": {
         "type": "object",
         "properties": {
@@ -5796,6 +9016,18 @@
             "type": "number",
             "example": 2
           },
+          "totalReceivables": {
+            "type": "number",
+            "example": 1500000
+          },
+          "overdueReceivables": {
+            "type": "number",
+            "example": 300000
+          },
+          "totalSavingsLiability": {
+            "type": "number",
+            "example": 450000
+          },
           "cashAccounts": {
             "type": "array",
             "items": {
@@ -5819,9 +9051,1469 @@
           "totalCashBalance",
           "totalFundCashBalance",
           "pendingApprovalCount",
+          "totalReceivables",
+          "overdueReceivables",
+          "totalSavingsLiability",
           "cashAccounts",
           "funds",
           "monthlySeries"
+        ]
+      },
+      "BillItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivableCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revenueCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "periodYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "periodMonth": {
+            "type": "number",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          },
+          "waivedAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "writtenOffAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "paidAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "isVoided": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "billId",
+          "payerUserId",
+          "feeTypeId",
+          "fundId",
+          "categoryId",
+          "receivableCoaId",
+          "revenueCoaId",
+          "description",
+          "periodYear",
+          "periodMonth",
+          "amount",
+          "waivedAmount",
+          "writtenOffAmount",
+          "paidAmount",
+          "remainingAmount",
+          "isVoided",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "BillAdjustmentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "enum": [
+              "WAIVER",
+              "WRITEOFF"
+            ],
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "example": 50000
+          },
+          "reason": {
+            "type": "string"
+          },
+          "approvedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "billId",
+          "billItemId",
+          "kind",
+          "amount",
+          "reason",
+          "approvedBy",
+          "journalEntryId",
+          "createdAt"
+        ]
+      },
+      "StudentBillResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billNumber": {
+            "type": "string",
+            "example": "INV-202612-0001"
+          },
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerKind": {
+            "enum": [
+              "APPLICANT",
+              "STUDENT"
+            ],
+            "type": "string"
+          },
+          "payerNameSnapshot": {
+            "type": "string"
+          },
+          "payerCodeSnapshot": {
+            "type": "string"
+          },
+          "admissionApplicationId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "periodYear": {
+            "type": "number",
+            "nullable": true
+          },
+          "periodMonth": {
+            "type": "number",
+            "nullable": true
+          },
+          "issueDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "isOpeningBalance": {
+            "type": "boolean"
+          },
+          "feePackageId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "waivedAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "writtenOffAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "paidAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "PARTIAL",
+              "PAID",
+              "WAIVED",
+              "WRITTEN_OFF",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "maxInstallmentSemesters": {
+            "type": "number",
+            "nullable": true
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "issueJournalEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillItemResponseDto"
+            }
+          },
+          "adjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BillAdjustmentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "billNumber",
+          "payerUserId",
+          "payerKind",
+          "payerNameSnapshot",
+          "payerCodeSnapshot",
+          "admissionApplicationId",
+          "studentId",
+          "academicYearId",
+          "semesterId",
+          "periodYear",
+          "periodMonth",
+          "issueDate",
+          "dueDate",
+          "isOpeningBalance",
+          "feePackageId",
+          "totalAmount",
+          "waivedAmount",
+          "writtenOffAmount",
+          "paidAmount",
+          "remainingAmount",
+          "status",
+          "maxInstallmentSemesters",
+          "note",
+          "voidReason",
+          "issueJournalEntryId",
+          "createdBy",
+          "createdAt",
+          "updatedAt",
+          "items",
+          "adjustments"
+        ]
+      },
+      "StudentBillListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "StudentBillListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentBillResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/StudentBillListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "BulkSppRequestDto": {
+        "type": "object",
+        "properties": {
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "periodYear": {
+            "type": "number",
+            "minimum": 2000,
+            "maximum": 2100,
+            "example": 2026
+          },
+          "periodMonth": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 12,
+            "example": 12
+          },
+          "issueDate": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10"
+          },
+          "gradeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "classroomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userIds": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "feeTypeId",
+          "academicYearId",
+          "periodYear",
+          "periodMonth"
+        ]
+      },
+      "BulkSppResponseDto": {
+        "type": "object",
+        "properties": {
+          "createdCount": {
+            "type": "number"
+          },
+          "skippedCount": {
+            "type": "number"
+          },
+          "bills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentBillResponseDto"
+            }
+          }
+        },
+        "required": [
+          "createdCount",
+          "skippedCount",
+          "bills"
+        ]
+      },
+      "IssueBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "payerKind": {
+            "enum": [
+              "APPLICANT",
+              "STUDENT"
+            ],
+            "type": "string"
+          },
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "periodYear": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 2000,
+            "maximum": 2100,
+            "example": 2026
+          },
+          "periodMonth": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 1,
+            "maximum": 12,
+            "example": 12
+          },
+          "issueDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10"
+          },
+          "isOpeningBalance": {
+            "type": "boolean",
+            "default": false
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 150000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "payerKind",
+          "payerUserId",
+          "academicYearId",
+          "issueDate"
+        ]
+      },
+      "AdjustBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "WAIVER",
+              "WRITEOFF"
+            ],
+            "type": "string"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 50000
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Keringanan biaya santri"
+          },
+          "adjustmentDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "kind",
+          "itemId",
+          "amount",
+          "reason"
+        ]
+      },
+      "VoidBillRequestDto": {
+        "type": "object",
+        "properties": {
+          "voidReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Salah nominal tagihan"
+          },
+          "reversalDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "voidReason"
+        ]
+      },
+      "FeeTypeResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "SPP_BULANAN"
+          },
+          "name": {
+            "type": "string",
+            "example": "SPP Bulanan"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivableCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revenueCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billingCycle": {
+            "enum": [
+              "MONTHLY",
+              "SEMESTER",
+              "ONE_TIME"
+            ],
+            "type": "string"
+          },
+          "defaultAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "fundId",
+          "categoryId",
+          "receivableCoaId",
+          "revenueCoaId",
+          "billingCycle",
+          "defaultAmount",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateFeeTypeRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "SPP_MAHAD"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "SPP Ma'had Bulanan"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivableCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revenueCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billingCycle": {
+            "enum": [
+              "MONTHLY",
+              "SEMESTER",
+              "ONE_TIME"
+            ],
+            "type": "string"
+          },
+          "defaultAmount": {
+            "type": "number",
+            "minimum": 0,
+            "example": 150000
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "fundId",
+          "categoryId",
+          "receivableCoaId",
+          "revenueCoaId",
+          "billingCycle",
+          "defaultAmount"
+        ]
+      },
+      "UpdateFeeTypeRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receivableCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revenueCoaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billingCycle": {
+            "enum": [
+              "MONTHLY",
+              "SEMESTER",
+              "ONE_TIME"
+            ],
+            "type": "string"
+          },
+          "defaultAmount": {
+            "type": "number",
+            "minimum": 0,
+            "example": 150000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FeePackageItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feePackageId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "example": 900000
+          },
+          "sortOrder": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "feePackageId",
+          "feeTypeId",
+          "amount",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "FeePackageResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string",
+            "example": "PAKET_PPDB_DAFTAR_ULANG"
+          },
+          "name": {
+            "type": "string",
+            "example": "Paket Daftar Ulang PPDB"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "maxInstallmentSemesters": {
+            "type": "number",
+            "example": 4
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeePackageItemResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "description",
+          "maxInstallmentSemesters",
+          "isActive",
+          "createdAt",
+          "updatedAt",
+          "items"
+        ]
+      },
+      "FeePackageItemInputDto": {
+        "type": "object",
+        "properties": {
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 900000
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "default": 0
+          }
+        },
+        "required": [
+          "feeTypeId",
+          "amount"
+        ]
+      },
+      "CreateFeePackageRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 50,
+            "example": "PAKET_PPDB_DAFTAR_ULANG"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Paket Daftar Ulang PPDB"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "maxInstallmentSemesters": {
+            "type": "number",
+            "minimum": 1,
+            "default": 1
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeePackageItemInputDto"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "items"
+        ]
+      },
+      "UpdateFeePackageRequestDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          },
+          "maxInstallmentSemesters": {
+            "type": "number",
+            "minimum": 1
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeePackageItemInputDto"
+            }
+          }
+        }
+      },
+      "StudentFeeConcessionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "discountType": {
+            "enum": [
+              "PERCENTAGE",
+              "FIXED_AMOUNT"
+            ],
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number",
+            "example": 50
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "approvedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "feeTypeId",
+          "discountType",
+          "discountValue",
+          "effectiveFrom",
+          "effectiveTo",
+          "reason",
+          "isActive",
+          "approvedBy",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateStudentFeeConcessionRequestDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "discountType": {
+            "enum": [
+              "PERCENTAGE",
+              "FIXED_AMOUNT"
+            ],
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 50
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-06-30"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000,
+            "example": "Anak Guru"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "userId",
+          "feeTypeId",
+          "discountType",
+          "discountValue",
+          "effectiveFrom",
+          "reason"
+        ]
+      },
+      "UpdateStudentFeeConcessionRequestDto": {
+        "type": "object",
+        "properties": {
+          "discountType": {
+            "enum": [
+              "PERCENTAGE",
+              "FIXED_AMOUNT"
+            ],
+            "type": "string"
+          },
+          "discountValue": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 50
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "example": "2026-12-01"
+          },
+          "effectiveTo": {
+            "type": "string",
+            "nullable": true,
+            "example": "2027-06-30"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StudentSavingsAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "currentBalance": {
+            "type": "number",
+            "example": 100000
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "studentId",
+          "studentNis",
+          "studentName",
+          "currentBalance",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "StudentSavingsAccountListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          },
+          "totalSavingsLiability": {
+            "type": "number",
+            "example": 330000
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "totalSavingsLiability"
+        ]
+      },
+      "StudentSavingsAccountListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentSavingsAccountResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/StudentSavingsAccountListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "StudentSavingsTransactionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slipNumber": {
+            "type": "string",
+            "example": "TAB-202612-0001"
+          },
+          "savingsAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "type": {
+            "enum": [
+              "DEPOSIT",
+              "WITHDRAWAL",
+              "OPENING_BALANCE"
+            ],
+            "type": "string"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "example": 100000
+          },
+          "balanceAfter": {
+            "type": "number",
+            "example": 100000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "processedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "slipNumber",
+          "savingsAccountId",
+          "transactionDate",
+          "type",
+          "cashAccountId",
+          "amount",
+          "balanceAfter",
+          "note",
+          "status",
+          "voidReason",
+          "processedBy",
+          "journalEntryId",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "StudentSavingsTransactionsMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "studentNis": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "currentBalance": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "accountId",
+          "userId",
+          "studentId",
+          "studentNis",
+          "studentName",
+          "currentBalance",
+          "isActive"
+        ]
+      },
+      "StudentSavingsTransactionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/StudentSavingsTransactionsMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "DepositSavingsRequestDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 100000
+          },
+          "isOpeningBalance": {
+            "type": "boolean",
+            "default": false
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "userId",
+          "transactionDate",
+          "cashAccountId",
+          "amount"
+        ]
+      },
+      "WithdrawSavingsRequestDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 50000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "userId",
+          "transactionDate",
+          "cashAccountId",
+          "amount"
+        ]
+      },
+      "VoidSavingsTransactionRequestDto": {
+        "type": "object",
+        "properties": {
+          "voidReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Salah nominal transaksi tabungan"
+          },
+          "reversalDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "voidReason"
         ]
       },
       "CashbookEntryDto": {
@@ -6816,6 +11508,1170 @@
           "accumulatedSurplus",
           "totals",
           "isBalanced"
+        ]
+      },
+      "ArrearsPayerItemDto": {
+        "type": "object",
+        "properties": {
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerKind": {
+            "enum": [
+              "APPLICANT",
+              "STUDENT"
+            ],
+            "type": "string"
+          },
+          "payerName": {
+            "type": "string"
+          },
+          "nis": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "payerCode": {
+            "type": "string"
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "waveName": {
+            "type": "string",
+            "nullable": true
+          },
+          "openBillCount": {
+            "type": "number"
+          },
+          "runningInstallmentRemaining": {
+            "type": "number",
+            "example": 1200000
+          },
+          "overdueAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "totalRemaining": {
+            "type": "number",
+            "example": 1350000
+          }
+        },
+        "required": [
+          "payerUserId",
+          "payerKind",
+          "payerName",
+          "nis",
+          "registrationNumber",
+          "payerCode",
+          "gradeName",
+          "waveName",
+          "openBillCount",
+          "runningInstallmentRemaining",
+          "overdueAmount",
+          "totalRemaining"
+        ]
+      },
+      "ArrearsReportTotalsDto": {
+        "type": "object",
+        "properties": {
+          "payerCount": {
+            "type": "number"
+          },
+          "openBillCount": {
+            "type": "number"
+          },
+          "runningInstallmentRemaining": {
+            "type": "number",
+            "example": 1200000
+          },
+          "overdueAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "totalRemaining": {
+            "type": "number",
+            "example": 1350000
+          }
+        },
+        "required": [
+          "payerCount",
+          "openBillCount",
+          "runningInstallmentRemaining",
+          "overdueAmount",
+          "totalRemaining"
+        ]
+      },
+      "ArrearsReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArrearsPayerItemDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/ArrearsReportTotalsDto"
+          }
+        },
+        "required": [
+          "asOfDate",
+          "items",
+          "totals"
+        ]
+      },
+      "PayerDirectoryEntryDto": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerKind": {
+            "enum": [
+              "APPLICANT",
+              "STUDENT"
+            ],
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nis": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "payerCode": {
+            "type": "string"
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "waveName": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "admissionApplicationId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "userId",
+          "payerKind",
+          "name",
+          "nis",
+          "registrationNumber",
+          "payerCode",
+          "gradeName",
+          "waveName",
+          "studentId",
+          "admissionApplicationId"
+        ]
+      },
+      "StudentBillsSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalBilled": {
+            "type": "number",
+            "example": 350000
+          },
+          "totalWaived": {
+            "type": "number",
+            "example": 50000
+          },
+          "totalWrittenOff": {
+            "type": "number",
+            "example": 0
+          },
+          "totalPaid": {
+            "type": "number",
+            "example": 40000
+          },
+          "runningInstallmentRemaining": {
+            "type": "number",
+            "example": 0
+          },
+          "overdueAmount": {
+            "type": "number",
+            "example": 260000
+          },
+          "totalRemaining": {
+            "type": "number",
+            "example": 260000
+          },
+          "billCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "totalBilled",
+          "totalWaived",
+          "totalWrittenOff",
+          "totalPaid",
+          "runningInstallmentRemaining",
+          "overdueAmount",
+          "totalRemaining",
+          "billCount"
+        ]
+      },
+      "StudentLedgerBillDto": {
+        "type": "object",
+        "properties": {
+          "bill": {
+            "$ref": "#/components/schemas/StudentBillResponseDto"
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "isOverdue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "bill",
+          "remainingAmount",
+          "isOverdue"
+        ]
+      },
+      "PaymentProofFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "storageKey": {
+            "type": "string"
+          },
+          "uploadedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "originalName",
+          "mimeType",
+          "sizeBytes",
+          "storageKey",
+          "uploadedBy",
+          "createdAt"
+        ]
+      },
+      "StudentPaymentAllocationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "paymentId",
+          "billId",
+          "billItemId",
+          "amount",
+          "createdAt"
+        ]
+      },
+      "StudentPaymentResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptNumber": {
+            "type": "string",
+            "example": "KWT-202612-0001"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentMethod": {
+            "enum": [
+              "CASH",
+              "TRANSFER"
+            ],
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "proofFileId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "proofFile": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PaymentProofFileResponseDto"
+              }
+            ]
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentPaymentAllocationResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "receiptNumber",
+          "paymentDate",
+          "payerUserId",
+          "cashAccountId",
+          "paymentMethod",
+          "totalAmount",
+          "proofFileId",
+          "proofFile",
+          "note",
+          "status",
+          "voidReason",
+          "receivedBy",
+          "journalEntryId",
+          "createdAt",
+          "updatedAt",
+          "allocations"
+        ]
+      },
+      "StudentBillsPaymentsSummaryDto": {
+        "type": "object",
+        "properties": {
+          "totalPostedAmount": {
+            "type": "number",
+            "example": 40000
+          },
+          "postedCount": {
+            "type": "number"
+          },
+          "voidedCount": {
+            "type": "number"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentPaymentResponseDto"
+            }
+          }
+        },
+        "required": [
+          "totalPostedAmount",
+          "postedCount",
+          "voidedCount",
+          "payments"
+        ]
+      },
+      "StudentBillsReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "payerInfo": {
+            "$ref": "#/components/schemas/PayerDirectoryEntryDto"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/StudentBillsSummaryDto"
+          },
+          "bills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentLedgerBillDto"
+            }
+          },
+          "paymentsSummary": {
+            "$ref": "#/components/schemas/StudentBillsPaymentsSummaryDto"
+          }
+        },
+        "required": [
+          "asOfDate",
+          "payerInfo",
+          "summary",
+          "bills",
+          "paymentsSummary"
+        ]
+      },
+      "SavingsRecapItemDto": {
+        "type": "object",
+        "properties": {
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "nis": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "totalDeposits": {
+            "type": "number",
+            "example": 400000
+          },
+          "totalWithdrawals": {
+            "type": "number",
+            "example": 75000
+          },
+          "currentBalance": {
+            "type": "number",
+            "example": 325000
+          }
+        },
+        "required": [
+          "accountId",
+          "userId",
+          "studentId",
+          "studentName",
+          "nis",
+          "gradeName",
+          "isActive",
+          "totalDeposits",
+          "totalWithdrawals",
+          "currentBalance"
+        ]
+      },
+      "SavingsRecapTotalsDto": {
+        "type": "object",
+        "properties": {
+          "accountCount": {
+            "type": "number"
+          },
+          "totalDeposits": {
+            "type": "number",
+            "example": 400000
+          },
+          "totalWithdrawals": {
+            "type": "number",
+            "example": 75000
+          },
+          "totalSavingsLiability": {
+            "type": "number",
+            "example": 325000
+          }
+        },
+        "required": [
+          "accountCount",
+          "totalDeposits",
+          "totalWithdrawals",
+          "totalSavingsLiability"
+        ]
+      },
+      "SavingsRecapReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SavingsRecapItemDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/SavingsRecapTotalsDto"
+          }
+        },
+        "required": [
+          "asOfDate",
+          "items",
+          "totals"
+        ]
+      },
+      "SavingsCardReportResponseDto": {
+        "type": "object",
+        "properties": {
+          "asOfDate": {
+            "type": "string",
+            "example": "2026-12-31"
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "studentName": {
+            "type": "string",
+            "nullable": true
+          },
+          "nis": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "totalDeposits": {
+            "type": "number",
+            "example": 400000
+          },
+          "totalWithdrawals": {
+            "type": "number",
+            "example": 75000
+          },
+          "currentBalance": {
+            "type": "number",
+            "example": 325000
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+            }
+          }
+        },
+        "required": [
+          "asOfDate",
+          "accountId",
+          "userId",
+          "studentId",
+          "studentName",
+          "nis",
+          "gradeName",
+          "isActive",
+          "totalDeposits",
+          "totalWithdrawals",
+          "currentBalance",
+          "transactions"
+        ]
+      },
+      "StudentPaymentListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "StudentPaymentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentPaymentResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/StudentPaymentListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "ReceiptSchoolLetterheadDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "nsm": {
+            "type": "string",
+            "nullable": true
+          },
+          "npsn": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "nsm",
+          "npsn",
+          "address"
+        ]
+      },
+      "PaymentReceiptItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "allocationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billNumber": {
+            "type": "string",
+            "example": "INV-202612-0001"
+          },
+          "billItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          },
+          "billItemTotalAmount": {
+            "type": "number",
+            "example": 900000
+          },
+          "billItemPaidAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "billItemRemainingAmount": {
+            "type": "number",
+            "example": 750000
+          }
+        },
+        "required": [
+          "allocationId",
+          "billId",
+          "billNumber",
+          "billItemId",
+          "description",
+          "amount",
+          "billItemTotalAmount",
+          "billItemPaidAmount",
+          "billItemRemainingAmount"
+        ]
+      },
+      "PaymentReceiptBillResponseDto": {
+        "type": "object",
+        "properties": {
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billNumber": {
+            "type": "string",
+            "example": "INV-202612-0001"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 1500000
+          },
+          "waivedAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "writtenOffAmount": {
+            "type": "number",
+            "example": 0
+          },
+          "paidAmount": {
+            "type": "number",
+            "example": 250000
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 1250000
+          },
+          "status": {
+            "enum": [
+              "OPEN",
+              "PARTIAL",
+              "PAID",
+              "WAIVED",
+              "WRITTEN_OFF",
+              "VOIDED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "billId",
+          "billNumber",
+          "totalAmount",
+          "waivedAmount",
+          "writtenOffAmount",
+          "paidAmount",
+          "remainingAmount",
+          "status"
+        ]
+      },
+      "PaymentReceiptResponseDto": {
+        "type": "object",
+        "properties": {
+          "school": {
+            "$ref": "#/components/schemas/ReceiptSchoolLetterheadDto"
+          },
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "receiptNumber": {
+            "type": "string",
+            "example": "KWT-202612-0001"
+          },
+          "paymentDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerKind": {
+            "nullable": true,
+            "enum": [
+              "APPLICANT",
+              "STUDENT"
+            ],
+            "type": "string"
+          },
+          "payerName": {
+            "type": "string"
+          },
+          "payerCode": {
+            "type": "string"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cashAccountName": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentMethod": {
+            "enum": [
+              "CASH",
+              "TRANSFER"
+            ],
+            "type": "string"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 250000
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 1250000
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "VOIDED"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "receivedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "journalEntryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentReceiptItemResponseDto"
+            }
+          },
+          "bills": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentReceiptBillResponseDto"
+            }
+          }
+        },
+        "required": [
+          "school",
+          "paymentId",
+          "receiptNumber",
+          "paymentDate",
+          "payerUserId",
+          "payerKind",
+          "payerName",
+          "payerCode",
+          "cashAccountId",
+          "cashAccountName",
+          "paymentMethod",
+          "totalAmount",
+          "remainingAmount",
+          "status",
+          "note",
+          "voidReason",
+          "receivedBy",
+          "journalEntryId",
+          "createdAt",
+          "items",
+          "bills"
+        ]
+      },
+      "PaymentAllocationInputDto": {
+        "type": "object",
+        "properties": {
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 150000
+          }
+        },
+        "required": [
+          "billId",
+          "billItemId",
+          "amount"
+        ]
+      },
+      "CreatePaymentRequestDto": {
+        "type": "object",
+        "properties": {
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentMethod": {
+            "enum": [
+              "CASH",
+              "TRANSFER"
+            ],
+            "type": "string"
+          },
+          "allocations": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocationInputDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "payerUserId",
+          "paymentDate",
+          "cashAccountId",
+          "paymentMethod",
+          "allocations"
+        ]
+      },
+      "VoidPaymentRequestDto": {
+        "type": "object",
+        "properties": {
+          "voidReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Salah nominal pembayaran"
+          },
+          "reversalDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "voidReason"
+        ]
+      },
+      "MeFinanceSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "runningInstallmentRemaining": {
+            "type": "number",
+            "example": 1200000
+          },
+          "overdueAmount": {
+            "type": "number",
+            "example": 150000
+          },
+          "totalRemaining": {
+            "type": "number",
+            "example": 1350000
+          },
+          "unpaidBillCount": {
+            "type": "number",
+            "example": 2
+          },
+          "totalPaidAmount": {
+            "type": "number",
+            "example": 300000
+          },
+          "paymentCount": {
+            "type": "number",
+            "example": 1
+          },
+          "recentPayments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentPaymentResponseDto"
+            }
+          },
+          "savingsAccountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "savingsBalance": {
+            "type": "number",
+            "example": 250000
+          }
+        },
+        "required": [
+          "runningInstallmentRemaining",
+          "overdueAmount",
+          "totalRemaining",
+          "unpaidBillCount",
+          "totalPaidAmount",
+          "paymentCount",
+          "recentPayments",
+          "savingsAccountId",
+          "savingsBalance"
+        ]
+      },
+      "MeSavingsMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          },
+          "accountId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currentBalance": {
+            "type": "number"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages",
+          "accountId",
+          "userId",
+          "currentBalance",
+          "isActive"
+        ]
+      },
+      "MeSavingsListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentSavingsTransactionResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/MeSavingsMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ]
       }
     }

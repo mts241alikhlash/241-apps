@@ -588,6 +588,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/classrooms/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active classrooms filtered by academic year and grade */
+        get: operations["ClassroomInternalController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/classrooms/supervised": {
         parameters: {
             query?: never;
@@ -8654,6 +8671,41 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["GradeLevelRefDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    ClassroomInternalController_list: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                gradeId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ClassroomDetailDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

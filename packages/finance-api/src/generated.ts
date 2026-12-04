@@ -57,6 +57,92 @@ export interface paths {
         patch: operations["AccountController_setStatus"];
         trace?: never;
     };
+    "/finance-bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student and applicant bills */
+        get: operations["BillController_list"];
+        put?: never;
+        /** Issue an individual, package, or opening-balance bill for a student or applicant */
+        post: operations["BillController_issue"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-bills/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single bill with items and adjustments */
+        get: operations["BillController_getById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-bills/{id}/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Apply a WAIVER or WRITEOFF to a bill item */
+        post: operations["BillWorkflowController_adjust"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-bills/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void an unpaid bill via journal reversal */
+        post: operations["BillWorkflowController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-bills/bulk-spp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Generate monthly SPP bills idempotently with auto-concessions */
+        post: operations["BillController_bulkSpp"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/finance-cash-accounts": {
         parameters: {
             query?: never;
@@ -159,6 +245,111 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/finance-fee-configs/concessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List recurring student fee concessions */
+        get: operations["StudentFeeConcessionController_list"];
+        put?: never;
+        /** Create a recurring student fee concession */
+        post: operations["StudentFeeConcessionController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-fee-configs/concessions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a recurring student fee concession */
+        patch: operations["StudentFeeConcessionController_update"];
+        trace?: never;
+    };
+    "/finance-fee-configs/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List multi-semester fee packages */
+        get: operations["FeePackageController_list"];
+        put?: never;
+        /** Create a fee package */
+        post: operations["FeePackageController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-fee-configs/packages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a fee package */
+        patch: operations["FeePackageController_update"];
+        trace?: never;
+    };
+    "/finance-fee-configs/types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student/applicant fee types */
+        get: operations["FeeTypeController_list"];
+        put?: never;
+        /** Create a fee type */
+        post: operations["FeeTypeController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-fee-configs/types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a fee type */
+        patch: operations["FeeTypeController_update"];
         trace?: never;
     };
     "/finance-fund-transfers": {
@@ -370,6 +561,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/finance-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student and applicant payments */
+        get: operations["PaymentController_list"];
+        put?: never;
+        /** Record counter multi-item bill payment and post BILL_PAYMENT */
+        post: operations["PaymentController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single payment with allocations and proof */
+        get: operations["PaymentController_getById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/{id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download payment proof attachment */
+        get: operations["PaymentProofController_downloadProof"];
+        /** Attach or replace payment proof file (PDF/JPG/PNG) */
+        put: operations["PaymentProofController_uploadProof"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get payment receipt payload with school letterhead and balances */
+        get: operations["PaymentController_getReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a payment, reverse BILL_PAYMENT journal, and restore bills */
+        post: operations["PaymentWorkflowController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/finance-periods": {
         parameters: {
             query?: never;
@@ -438,6 +716,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/finance-references/applicants": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search admission applicants proxied from admission-service */
+        get: operations["FinanceReferencesController_listApplicants"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-references/classrooms": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List classrooms proxied from academic-service */
+        get: operations["FinanceReferencesController_listClassrooms"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-references/grades": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active grades proxied from academic-service */
+        get: operations["FinanceReferencesController_listGrades"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/finance-references/semesters": {
         parameters: {
             query?: never;
@@ -447,6 +776,23 @@ export interface paths {
         };
         /** List semesters proxied from academic-service */
         get: operations["FinanceReferencesController_listSemesters"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-references/students": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search students proxied from student-service */
+        get: operations["FinanceReferencesController_listStudents"];
         put?: never;
         post?: never;
         delete?: never;
@@ -481,6 +827,23 @@ export interface paths {
         };
         /** Get ISAK 35 Activity Statement report */
         get: operations["ReportController_getActivity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-reports/arrears": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get open bills & arrears report grouped by payer (running installments vs overdue) */
+        get: operations["ReportBillingSavingsController_getArrears"];
         put?: never;
         post?: never;
         delete?: never;
@@ -574,6 +937,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/finance-reports/savings-card/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get individual student savings card with chronological transactions */
+        get: operations["ReportBillingSavingsController_getSavingsCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-reports/savings-recap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get student savings recap report with deposits, withdrawals, balances, and liability total */
+        get: operations["ReportBillingSavingsController_getSavingsRecap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-reports/student-bills/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get full individual bill and payment ledger for a student or applicant */
+        get: operations["ReportBillingSavingsController_getStudentBills"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/finance-reports/trial-balance": {
         parameters: {
             query?: never;
@@ -585,6 +999,91 @@ export interface paths {
         get: operations["ReportController_getTrialBalance"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-savings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student savings accounts with balances */
+        get: operations["SavingsController_listAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-savings/{userId}/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List savings transactions and running balance for a student */
+        get: operations["SavingsController_listTransactions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-savings/deposit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Deposit or record opening balance into student savings (TAB-YYYYMM-NNNN) */
+        post: operations["SavingsController_deposit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-savings/transactions/{id}/void": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Void a savings transaction, reverse its journal, and recalculate running balances */
+        post: operations["SavingsController_voidTransaction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-savings/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Withdraw from student savings with atomic row & cash pool balance checks */
+        post: operations["SavingsController_withdraw"];
         delete?: never;
         options?: never;
         head?: never;
@@ -730,6 +1229,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/finance/bills": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List own student bills with remaining balances */
+        get: operations["MeFinanceController_listBills"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/finance/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List own bill payment history */
+        get: operations["MeFinanceController_listPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/finance/payments/{id}/receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get receipt for own payment (returns 404 if owned by another user) */
+        get: operations["MeFinanceController_getPaymentReceipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/finance/savings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get own savings balance and transaction history */
+        get: operations["MeFinanceController_getSavings"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/finance/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get student self-service summary of unpaid bills, recent payments, and savings balance */
+        get: operations["MeFinanceController_getSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -782,9 +1366,69 @@ export interface components {
             totalExpense: components["schemas"]["TriColumnAmountDto"];
             totalRevenue: components["schemas"]["TriColumnAmountDto"];
         };
+        AdjustBillRequestDto: {
+            /** @example 2026-12-04 */
+            adjustmentDate?: string;
+            /** @example 50000 */
+            amount: number;
+            /** Format: uuid */
+            itemId: string;
+            /** @enum {string} */
+            kind: "WAIVER" | "WRITEOFF";
+            /** @example Keringanan biaya santri */
+            reason: string;
+        };
+        ApplicantRefResponseDto: {
+            fullName: string;
+            /** Format: uuid */
+            id: string;
+            registrationNumber: string;
+            status: string;
+            /** Format: uuid */
+            targetGradeId: string | null;
+            userId: string;
+            /** Format: uuid */
+            waveId: string;
+            waveName: string | null;
+        };
         ApproveCashTransactionRequestDto: {
             /** @default false */
             confirmOverBudget: boolean;
+        };
+        ArrearsPayerItemDto: {
+            gradeName: string | null;
+            nis: string | null;
+            openBillCount: number;
+            /** @example 150000 */
+            overdueAmount: number;
+            payerCode: string;
+            /** @enum {string} */
+            payerKind: "APPLICANT" | "STUDENT";
+            payerName: string;
+            /** Format: uuid */
+            payerUserId: string;
+            registrationNumber: string | null;
+            /** @example 1200000 */
+            runningInstallmentRemaining: number;
+            /** @example 1350000 */
+            totalRemaining: number;
+            waveName: string | null;
+        };
+        ArrearsReportResponseDto: {
+            /** @example 2026-12-31 */
+            asOfDate: string;
+            items: components["schemas"]["ArrearsPayerItemDto"][];
+            totals: components["schemas"]["ArrearsReportTotalsDto"];
+        };
+        ArrearsReportTotalsDto: {
+            openBillCount: number;
+            /** @example 150000 */
+            overdueAmount: number;
+            payerCount: number;
+            /** @example 1200000 */
+            runningInstallmentRemaining: number;
+            /** @example 1350000 */
+            totalRemaining: number;
         };
         BalanceSheetReportResponseDto: {
             accumulatedSurplus: components["schemas"]["TriColumnAmountDto"];
@@ -801,6 +1445,88 @@ export interface components {
             liabilities: components["schemas"]["TriColumnAmountDto"];
             liabilitiesAndNetAssets: components["schemas"]["TriColumnAmountDto"];
             netAssets: components["schemas"]["TriColumnAmountDto"];
+        };
+        BillAdjustmentResponseDto: {
+            /** @example 50000 */
+            amount: number;
+            /** Format: uuid */
+            approvedBy: string;
+            /** Format: uuid */
+            billId: string;
+            /** Format: uuid */
+            billItemId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journalEntryId: string;
+            /** @enum {string} */
+            kind: "WAIVER" | "WRITEOFF";
+            reason: string;
+        };
+        BillItemResponseDto: {
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            billId: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** Format: date-time */
+            createdAt: string;
+            description: string;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** Format: uuid */
+            fundId: string;
+            /** Format: uuid */
+            id: string;
+            isVoided: boolean;
+            /** @example 0 */
+            paidAmount: number;
+            /** Format: uuid */
+            payerUserId: string;
+            periodMonth: number | null;
+            periodYear: number | null;
+            /** Format: uuid */
+            receivableCoaId: string;
+            /** @example 150000 */
+            remainingAmount: number;
+            /** Format: uuid */
+            revenueCoaId: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example 0 */
+            waivedAmount: number;
+            /** @example 0 */
+            writtenOffAmount: number;
+        };
+        BulkSppRequestDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: uuid */
+            classroomId?: string;
+            /** @example 2026-12-10 */
+            dueDate?: string | null;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** Format: uuid */
+            gradeId?: string;
+            /** @example 2026-12-01 */
+            issueDate?: string;
+            note?: string | null;
+            /** @example 12 */
+            periodMonth: number;
+            /** @example 2026 */
+            periodYear: number;
+            /** Format: uuid */
+            semesterId?: string | null;
+            userIds?: string[];
+        };
+        BulkSppResponseDto: {
+            bills: components["schemas"]["StudentBillResponseDto"][];
+            createdCount: number;
+            skippedCount: number;
         };
         CashAccountResponseDto: {
             accountHolder: string | null;
@@ -997,6 +1723,24 @@ export interface components {
             updatedAt: string;
             voidReason: string | null;
         };
+        ClassroomRefResponseDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** @example 32 */
+            capacity: number;
+            /** @example 7A */
+            code: string;
+            /** Format: uuid */
+            gradeId: string;
+            /** @example 7 */
+            gradeLevel: number | null;
+            /** @example Kelas VII */
+            gradeName: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example VII A */
+            name: string | null;
+        };
         CreateAccountRequestDto: {
             /** @example 1105 */
             code: string;
@@ -1069,6 +1813,38 @@ export interface components {
             /** @example 2026-12-04 */
             transferDate: string;
         };
+        CreateFeePackageRequestDto: {
+            /** @example PAKET_PPDB_DAFTAR_ULANG */
+            code: string;
+            description?: string | null;
+            /** @default true */
+            isActive: boolean;
+            items: components["schemas"]["FeePackageItemInputDto"][];
+            /** @default 1 */
+            maxInstallmentSemesters: number;
+            /** @example Paket Daftar Ulang PPDB */
+            name: string;
+        };
+        CreateFeeTypeRequestDto: {
+            /** @enum {string} */
+            billingCycle: "MONTHLY" | "SEMESTER" | "ONE_TIME";
+            /** Format: uuid */
+            categoryId: string;
+            /** @example SPP_MAHAD */
+            code: string;
+            /** @example 150000 */
+            defaultAmount: number;
+            /** Format: uuid */
+            fundId: string;
+            /** @default true */
+            isActive: boolean;
+            /** @example SPP Ma'had Bulanan */
+            name: string;
+            /** Format: uuid */
+            receivableCoaId: string;
+            /** Format: uuid */
+            revenueCoaId: string;
+        };
         CreateFundRequestDto: {
             /** @example EKSTRA */
             code: string;
@@ -1100,6 +1876,36 @@ export interface components {
             toFundId: string;
             /** @example 2026-12-04 */
             transferDate: string;
+        };
+        CreatePaymentRequestDto: {
+            allocations: components["schemas"]["PaymentAllocationInputDto"][];
+            /** Format: uuid */
+            cashAccountId: string;
+            note?: string | null;
+            /** Format: uuid */
+            payerUserId: string;
+            /** @example 2026-12-04 */
+            paymentDate: string;
+            /** @enum {string} */
+            paymentMethod: "CASH" | "TRANSFER";
+        };
+        CreateStudentFeeConcessionRequestDto: {
+            /** @enum {string} */
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            /** @example 50 */
+            discountValue: number;
+            /** @example 2026-12-01 */
+            effectiveFrom: string;
+            /** @example 2027-06-30 */
+            effectiveTo?: string | null;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** @default true */
+            isActive: boolean;
+            /** @example Anak Guru */
+            reason: string;
+            /** Format: uuid */
+            userId: string;
         };
         CreateTransactionCategoryRequestDto: {
             /** Format: uuid */
@@ -1165,12 +1971,96 @@ export interface components {
             cashAccounts: components["schemas"]["DashboardCashAccountDto"][];
             funds: components["schemas"]["DashboardFundDto"][];
             monthlySeries: components["schemas"]["DashboardMonthlyPointDto"][];
+            /** @example 300000 */
+            overdueReceivables: number;
             /** @example 2 */
             pendingApprovalCount: number;
             /** @example 4100000 */
             totalCashBalance: number;
             /** @example 4100000 */
             totalFundCashBalance: number;
+            /** @example 1500000 */
+            totalReceivables: number;
+            /** @example 450000 */
+            totalSavingsLiability: number;
+        };
+        DepositSavingsRequestDto: {
+            /** @example 100000 */
+            amount: number;
+            /** Format: uuid */
+            cashAccountId: string;
+            /** @default false */
+            isOpeningBalance: boolean;
+            note?: string | null;
+            /** @example 2026-12-04 */
+            transactionDate: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        FeePackageItemInputDto: {
+            /** @example 900000 */
+            amount: number;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** @default 0 */
+            sortOrder: number;
+        };
+        FeePackageItemResponseDto: {
+            /** @example 900000 */
+            amount: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            feePackageId: string;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** Format: uuid */
+            id: string;
+            sortOrder: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FeePackageResponseDto: {
+            /** @example PAKET_PPDB_DAFTAR_ULANG */
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            description: string | null;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            items: components["schemas"]["FeePackageItemResponseDto"][];
+            /** @example 4 */
+            maxInstallmentSemesters: number;
+            /** @example Paket Daftar Ulang PPDB */
+            name: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        FeeTypeResponseDto: {
+            /** @enum {string} */
+            billingCycle: "MONTHLY" | "SEMESTER" | "ONE_TIME";
+            /** Format: uuid */
+            categoryId: string;
+            /** @example SPP_BULANAN */
+            code: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 150000 */
+            defaultAmount: number;
+            /** Format: uuid */
+            fundId: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** @example SPP Bulanan */
+            name: string;
+            /** Format: uuid */
+            receivableCoaId: string;
+            /** Format: uuid */
+            revenueCoaId: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
         FinanceProofFileResponseDto: {
             /** Format: date-time */
@@ -1360,6 +2250,14 @@ export interface components {
             /** @example 2026-12-31 */
             toDate: string;
         };
+        GradeRefResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** @example 7 */
+            level: number;
+            /** @example Kelas VII */
+            name: string | null;
+        };
         Isak35AccountRowDto: {
             /** @example 4101 */
             accountCode: string;
@@ -1373,6 +2271,33 @@ export interface components {
             total: number;
             /** @example 500000 */
             unrestricted: number;
+        };
+        IssueBillRequestDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** @example 150000 */
+            amount?: number;
+            /** @example 2026-12-10 */
+            dueDate?: string | null;
+            /** Format: uuid */
+            feePackageId?: string;
+            /** Format: uuid */
+            feeTypeId?: string;
+            /** @default false */
+            isOpeningBalance: boolean;
+            /** @example 2026-12-04 */
+            issueDate: string;
+            note?: string | null;
+            /** @enum {string} */
+            payerKind: "APPLICANT" | "STUDENT";
+            /** Format: uuid */
+            payerUserId: string;
+            /** @example 12 */
+            periodMonth?: number | null;
+            /** @example 2026 */
+            periodYear?: number | null;
+            /** Format: uuid */
+            semesterId?: string | null;
         };
         JournalEntryResponseDto: {
             /** Format: date-time */
@@ -1445,6 +2370,41 @@ export interface components {
             total: number;
             totalPages: number;
         };
+        MeFinanceSummaryResponseDto: {
+            /** @example 150000 */
+            overdueAmount: number;
+            /** @example 1 */
+            paymentCount: number;
+            recentPayments: components["schemas"]["StudentPaymentResponseDto"][];
+            /** @example 1200000 */
+            runningInstallmentRemaining: number;
+            /** Format: uuid */
+            savingsAccountId: string | null;
+            /** @example 250000 */
+            savingsBalance: number;
+            /** @example 300000 */
+            totalPaidAmount: number;
+            /** @example 1350000 */
+            totalRemaining: number;
+            /** @example 2 */
+            unpaidBillCount: number;
+        };
+        MeSavingsListResponseDto: {
+            data: components["schemas"]["StudentSavingsTransactionResponseDto"][];
+            meta: components["schemas"]["MeSavingsMetaDto"];
+        };
+        MeSavingsMetaDto: {
+            /** Format: uuid */
+            accountId: string | null;
+            currentBalance: number;
+            isActive: boolean;
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+            /** Format: uuid */
+            userId: string;
+        };
         OpeningBalanceLineRequestDto: {
             /** Format: uuid */
             accountId: string;
@@ -1462,6 +2422,115 @@ export interface components {
             fundId?: string | null;
             memo?: string | null;
         };
+        PayerDirectoryEntryDto: {
+            /** Format: uuid */
+            admissionApplicationId: string | null;
+            gradeName: string | null;
+            name: string;
+            nis: string | null;
+            payerCode: string;
+            /** @enum {string} */
+            payerKind: "APPLICANT" | "STUDENT";
+            registrationNumber: string | null;
+            /** Format: uuid */
+            studentId: string | null;
+            /** Format: uuid */
+            userId: string;
+            waveName: string | null;
+        };
+        PaymentAllocationInputDto: {
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            billId: string;
+            /** Format: uuid */
+            billItemId: string;
+        };
+        PaymentProofFileResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            mimeType: string;
+            originalName: string;
+            sizeBytes: number;
+            storageKey: string;
+            /** Format: uuid */
+            uploadedBy: string;
+        };
+        PaymentReceiptBillResponseDto: {
+            /** Format: uuid */
+            billId: string;
+            /** @example INV-202612-0001 */
+            billNumber: string;
+            /** @example 250000 */
+            paidAmount: number;
+            /** @example 1250000 */
+            remainingAmount: number;
+            /** @enum {string} */
+            status: "OPEN" | "PARTIAL" | "PAID" | "WAIVED" | "WRITTEN_OFF" | "VOIDED";
+            /** @example 1500000 */
+            totalAmount: number;
+            /** @example 0 */
+            waivedAmount: number;
+            /** @example 0 */
+            writtenOffAmount: number;
+        };
+        PaymentReceiptItemResponseDto: {
+            /** Format: uuid */
+            allocationId: string;
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            billId: string;
+            /** Format: uuid */
+            billItemId: string;
+            /** @example 150000 */
+            billItemPaidAmount: number;
+            /** @example 750000 */
+            billItemRemainingAmount: number;
+            /** @example 900000 */
+            billItemTotalAmount: number;
+            /** @example INV-202612-0001 */
+            billNumber: string;
+            description: string;
+        };
+        PaymentReceiptResponseDto: {
+            bills: components["schemas"]["PaymentReceiptBillResponseDto"][];
+            /** Format: uuid */
+            cashAccountId: string;
+            cashAccountName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            items: components["schemas"]["PaymentReceiptItemResponseDto"][];
+            /** Format: uuid */
+            journalEntryId: string;
+            note: string | null;
+            payerCode: string;
+            /** @enum {string|null} */
+            payerKind: "APPLICANT" | "STUDENT" | null;
+            payerName: string;
+            /** Format: uuid */
+            payerUserId: string;
+            /** Format: date-time */
+            paymentDate: string;
+            /** Format: uuid */
+            paymentId: string;
+            /** @enum {string} */
+            paymentMethod: "CASH" | "TRANSFER";
+            /** @example KWT-202612-0001 */
+            receiptNumber: string;
+            /** Format: uuid */
+            receivedBy: string;
+            /** @example 1250000 */
+            remainingAmount: number;
+            school: components["schemas"]["ReceiptSchoolLetterheadDto"];
+            /** @enum {string} */
+            status: "POSTED" | "VOIDED";
+            /** @example 250000 */
+            totalAmount: number;
+            voidReason: string | null;
+        };
         PostManualJournalRequestDto: {
             /** @example Penyesuaian beban listrik Desember */
             description: string;
@@ -1476,6 +2545,14 @@ export interface components {
             entryDate: string;
             lines: components["schemas"]["OpeningBalanceLineRequestDto"][];
         };
+        ReceiptSchoolLetterheadDto: {
+            address: string | null;
+            email: string | null;
+            name: string;
+            npsn: string | null;
+            nsm: string | null;
+            phone: string | null;
+        };
         RejectCashTransactionRequestDto: {
             /** @example Nota tidak lengkap */
             rejectionReason: string;
@@ -1488,6 +2565,60 @@ export interface components {
             reason: string;
             /** @example 2026-12-04 */
             reversalDate?: string;
+        };
+        SavingsCardReportResponseDto: {
+            /** Format: uuid */
+            accountId: string | null;
+            /** @example 2026-12-31 */
+            asOfDate: string;
+            /** @example 325000 */
+            currentBalance: number;
+            gradeName: string | null;
+            isActive: boolean;
+            nis: string | null;
+            /** Format: uuid */
+            studentId: string | null;
+            studentName: string | null;
+            /** @example 400000 */
+            totalDeposits: number;
+            /** @example 75000 */
+            totalWithdrawals: number;
+            transactions: components["schemas"]["StudentSavingsTransactionResponseDto"][];
+            /** Format: uuid */
+            userId: string;
+        };
+        SavingsRecapItemDto: {
+            /** Format: uuid */
+            accountId: string;
+            /** @example 325000 */
+            currentBalance: number;
+            gradeName: string | null;
+            isActive: boolean;
+            nis: string | null;
+            /** Format: uuid */
+            studentId: string | null;
+            studentName: string | null;
+            /** @example 400000 */
+            totalDeposits: number;
+            /** @example 75000 */
+            totalWithdrawals: number;
+            /** Format: uuid */
+            userId: string;
+        };
+        SavingsRecapReportResponseDto: {
+            /** @example 2026-12-31 */
+            asOfDate: string;
+            items: components["schemas"]["SavingsRecapItemDto"][];
+            totals: components["schemas"]["SavingsRecapTotalsDto"];
+        };
+        SavingsRecapTotalsDto: {
+            accountCount: number;
+            /** @example 400000 */
+            totalDeposits: number;
+            /** @example 325000 */
+            totalSavingsLiability: number;
+            /** @example 75000 */
+            totalWithdrawals: number;
         };
         SemesterRefResponseDto: {
             /** Format: uuid */
@@ -1516,6 +2647,281 @@ export interface components {
         };
         SetTransactionCategoryStatusRequestDto: {
             isActive: boolean;
+        };
+        StudentBillListMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        StudentBillListResponseDto: {
+            data: components["schemas"]["StudentBillResponseDto"][];
+            meta: components["schemas"]["StudentBillListMetaDto"];
+        };
+        StudentBillResponseDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            adjustments: components["schemas"]["BillAdjustmentResponseDto"][];
+            /** Format: uuid */
+            admissionApplicationId: string | null;
+            /** @example INV-202612-0001 */
+            billNumber: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdBy: string;
+            /** Format: date-time */
+            dueDate: string | null;
+            /** Format: uuid */
+            feePackageId: string | null;
+            /** Format: uuid */
+            id: string;
+            isOpeningBalance: boolean;
+            /** Format: date-time */
+            issueDate: string;
+            /** Format: uuid */
+            issueJournalEntryId: string | null;
+            items: components["schemas"]["BillItemResponseDto"][];
+            maxInstallmentSemesters: number | null;
+            note: string | null;
+            /** @example 0 */
+            paidAmount: number;
+            payerCodeSnapshot: string;
+            /** @enum {string} */
+            payerKind: "APPLICANT" | "STUDENT";
+            payerNameSnapshot: string;
+            /** Format: uuid */
+            payerUserId: string;
+            periodMonth: number | null;
+            periodYear: number | null;
+            /** @example 150000 */
+            remainingAmount: number;
+            /** Format: uuid */
+            semesterId: string | null;
+            /** @enum {string} */
+            status: "OPEN" | "PARTIAL" | "PAID" | "WAIVED" | "WRITTEN_OFF" | "VOIDED";
+            /** Format: uuid */
+            studentId: string | null;
+            /** @example 150000 */
+            totalAmount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            voidReason: string | null;
+            /** @example 0 */
+            waivedAmount: number;
+            /** @example 0 */
+            writtenOffAmount: number;
+        };
+        StudentBillsPaymentsSummaryDto: {
+            payments: components["schemas"]["StudentPaymentResponseDto"][];
+            postedCount: number;
+            /** @example 40000 */
+            totalPostedAmount: number;
+            voidedCount: number;
+        };
+        StudentBillsReportResponseDto: {
+            /** @example 2026-12-31 */
+            asOfDate: string;
+            bills: components["schemas"]["StudentLedgerBillDto"][];
+            payerInfo: components["schemas"]["PayerDirectoryEntryDto"];
+            paymentsSummary: components["schemas"]["StudentBillsPaymentsSummaryDto"];
+            summary: components["schemas"]["StudentBillsSummaryDto"];
+        };
+        StudentBillsSummaryDto: {
+            billCount: number;
+            /** @example 260000 */
+            overdueAmount: number;
+            /** @example 0 */
+            runningInstallmentRemaining: number;
+            /** @example 350000 */
+            totalBilled: number;
+            /** @example 40000 */
+            totalPaid: number;
+            /** @example 260000 */
+            totalRemaining: number;
+            /** @example 50000 */
+            totalWaived: number;
+            /** @example 0 */
+            totalWrittenOff: number;
+        };
+        StudentFeeConcessionResponseDto: {
+            /** Format: uuid */
+            approvedBy: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            discountType: "PERCENTAGE" | "FIXED_AMOUNT";
+            /** @example 50 */
+            discountValue: number;
+            /** Format: date-time */
+            effectiveFrom: string;
+            /** Format: date-time */
+            effectiveTo: string | null;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            reason: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        StudentLedgerBillDto: {
+            bill: components["schemas"]["StudentBillResponseDto"];
+            isOverdue: boolean;
+            /** @example 150000 */
+            remainingAmount: number;
+        };
+        StudentPaymentAllocationResponseDto: {
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            billId: string;
+            /** Format: uuid */
+            billItemId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            paymentId: string;
+        };
+        StudentPaymentListMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        StudentPaymentListResponseDto: {
+            data: components["schemas"]["StudentPaymentResponseDto"][];
+            meta: components["schemas"]["StudentPaymentListMetaDto"];
+        };
+        StudentPaymentResponseDto: {
+            allocations: components["schemas"]["StudentPaymentAllocationResponseDto"][];
+            /** Format: uuid */
+            cashAccountId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journalEntryId: string;
+            note: string | null;
+            /** Format: uuid */
+            payerUserId: string;
+            /** Format: date-time */
+            paymentDate: string;
+            /** @enum {string} */
+            paymentMethod: "CASH" | "TRANSFER";
+            proofFile: components["schemas"]["PaymentProofFileResponseDto"] | null;
+            /** Format: uuid */
+            proofFileId: string | null;
+            /** @example KWT-202612-0001 */
+            receiptNumber: string;
+            /** Format: uuid */
+            receivedBy: string;
+            /** @enum {string} */
+            status: "POSTED" | "VOIDED";
+            /** @example 150000 */
+            totalAmount: number;
+            /** Format: date-time */
+            updatedAt: string;
+            voidReason: string | null;
+        };
+        StudentRefResponseDto: {
+            fullName: string | null;
+            /** Format: uuid */
+            gradeId: string | null;
+            gradeName: string | null;
+            /** Format: uuid */
+            id: string;
+            nis: string;
+            nisn: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
+            /** Format: uuid */
+            userId: string;
+        };
+        StudentSavingsAccountListMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+            /** @example 330000 */
+            totalSavingsLiability: number;
+        };
+        StudentSavingsAccountListResponseDto: {
+            data: components["schemas"]["StudentSavingsAccountResponseDto"][];
+            meta: components["schemas"]["StudentSavingsAccountListMetaDto"];
+        };
+        StudentSavingsAccountResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 100000 */
+            currentBalance: number;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** Format: uuid */
+            studentId: string | null;
+            studentName: string | null;
+            studentNis: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            userId: string;
+        };
+        StudentSavingsTransactionListResponseDto: {
+            data: components["schemas"]["StudentSavingsTransactionResponseDto"][];
+            meta: components["schemas"]["StudentSavingsTransactionsMetaDto"];
+        };
+        StudentSavingsTransactionResponseDto: {
+            /** @example 100000 */
+            amount: number;
+            /** @example 100000 */
+            balanceAfter: number;
+            /** Format: uuid */
+            cashAccountId: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            journalEntryId: string;
+            note: string | null;
+            /** Format: uuid */
+            processedBy: string;
+            /** Format: uuid */
+            savingsAccountId: string;
+            /** @example TAB-202612-0001 */
+            slipNumber: string;
+            /** @enum {string} */
+            status: "POSTED" | "VOIDED";
+            /** Format: date-time */
+            transactionDate: string;
+            /** @enum {string} */
+            type: "DEPOSIT" | "WITHDRAWAL" | "OPENING_BALANCE";
+            /** Format: date-time */
+            updatedAt: string;
+            voidReason: string | null;
+        };
+        StudentSavingsTransactionsMetaDto: {
+            /** Format: uuid */
+            accountId: string | null;
+            currentBalance: number;
+            isActive: boolean;
+            limit: number;
+            page: number;
+            /** Format: uuid */
+            studentId: string | null;
+            studentName: string | null;
+            studentNis: string | null;
+            total: number;
+            totalPages: number;
+            /** Format: uuid */
+            userId: string;
         };
         TransactionCategoryResponseDto: {
             /** Format: uuid */
@@ -1637,6 +3043,31 @@ export interface components {
             /** @example 2026-12-04 */
             transactionDate?: string;
         };
+        UpdateFeePackageRequestDto: {
+            code?: string;
+            description?: string | null;
+            isActive?: boolean;
+            items?: components["schemas"]["FeePackageItemInputDto"][];
+            maxInstallmentSemesters?: number;
+            name?: string;
+        };
+        UpdateFeeTypeRequestDto: {
+            /** @enum {string} */
+            billingCycle?: "MONTHLY" | "SEMESTER" | "ONE_TIME";
+            /** Format: uuid */
+            categoryId?: string;
+            code?: string;
+            /** @example 150000 */
+            defaultAmount?: number;
+            /** Format: uuid */
+            fundId?: string;
+            isActive?: boolean;
+            name?: string;
+            /** Format: uuid */
+            receivableCoaId?: string;
+            /** Format: uuid */
+            revenueCoaId?: string;
+        };
         UpdateFundRequestDto: {
             code?: string;
             description?: string | null;
@@ -1647,6 +3078,18 @@ export interface components {
             /** @enum {string} */
             restriction?: "UNRESTRICTED" | "RESTRICTED";
             sortOrder?: number;
+        };
+        UpdateStudentFeeConcessionRequestDto: {
+            /** @enum {string} */
+            discountType?: "PERCENTAGE" | "FIXED_AMOUNT";
+            /** @example 50 */
+            discountValue?: number;
+            /** @example 2026-12-01 */
+            effectiveFrom?: string;
+            /** @example 2027-06-30 */
+            effectiveTo?: string | null;
+            isActive?: boolean;
+            reason?: string;
         };
         UpdateTransactionCategoryRequestDto: {
             /** Format: uuid */
@@ -1659,10 +3102,28 @@ export interface components {
             /** @enum {string} */
             scope?: "INTERNAL" | "EXTERNAL" | "GENERAL";
         };
+        VoidBillRequestDto: {
+            /** @example 2026-12-04 */
+            reversalDate?: string;
+            /** @example Salah nominal tagihan */
+            voidReason: string;
+        };
         VoidCashTransactionRequestDto: {
             /** @example 2026-12-04 */
             reversalDate?: string;
             /** @example Salah input nominal */
+            voidReason: string;
+        };
+        VoidPaymentRequestDto: {
+            /** @example 2026-12-04 */
+            reversalDate?: string;
+            /** @example Salah nominal pembayaran */
+            voidReason: string;
+        };
+        VoidSavingsTransactionRequestDto: {
+            /** @example 2026-12-04 */
+            reversalDate?: string;
+            /** @example Salah nominal transaksi tabungan */
             voidReason: string;
         };
         VoidTransferRequestDto: {
@@ -1670,6 +3131,17 @@ export interface components {
             reversalDate?: string;
             /** @example Koreksi salah nominal transfer */
             voidReason: string;
+        };
+        WithdrawSavingsRequestDto: {
+            /** @example 50000 */
+            amount: number;
+            /** Format: uuid */
+            cashAccountId: string;
+            note?: string | null;
+            /** @example 2026-12-04 */
+            transactionDate: string;
+            /** Format: uuid */
+            userId: string;
         };
     };
     responses: never;
@@ -1812,6 +3284,195 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["AccountResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BillController_list: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                fundId?: string;
+                isOpeningBalance?: boolean;
+                limit?: number;
+                overdueOnly?: boolean;
+                page?: number;
+                payerKind?: "APPLICANT" | "STUDENT";
+                payerUserId?: string;
+                periodMonth?: number;
+                periodYear?: number;
+                search?: string;
+                semesterId?: string;
+                sortBy?: "issueDate" | "dueDate" | "billNumber" | "totalAmount" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                status?: "OPEN" | "PARTIAL" | "PAID" | "WAIVED" | "WRITTEN_OFF" | "VOIDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["StudentBillListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BillController_issue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueBillRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BillController_getById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BillWorkflowController_adjust: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdjustBillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BillWorkflowController_void: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidBillRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BillController_bulkSpp: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkSppRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BulkSppResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -2055,6 +3716,273 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["DashboardResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    StudentFeeConcessionController_list: {
+        parameters: {
+            query?: {
+                feeTypeId?: string;
+                isActive?: boolean;
+                userId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentFeeConcessionResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    StudentFeeConcessionController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateStudentFeeConcessionRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentFeeConcessionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    StudentFeeConcessionController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateStudentFeeConcessionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentFeeConcessionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FeePackageController_list: {
+        parameters: {
+            query?: {
+                isActive?: boolean;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["FeePackageResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FeePackageController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeePackageRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["FeePackageResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FeePackageController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeePackageRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["FeePackageResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FeeTypeController_list: {
+        parameters: {
+            query?: {
+                billingCycle?: "MONTHLY" | "SEMESTER" | "ONE_TIME";
+                fundId?: string;
+                isActive?: boolean;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["FeeTypeResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FeeTypeController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateFeeTypeRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["FeeTypeResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FeeTypeController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateFeeTypeRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["FeeTypeResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -2579,6 +4507,212 @@ export interface operations {
             };
         };
     };
+    PaymentController_list: {
+        parameters: {
+            query?: {
+                cashAccountId?: string;
+                fromDate?: string;
+                limit?: number;
+                page?: number;
+                payerUserId?: string;
+                sortBy?: "paymentDate" | "receiptNumber" | "totalAmount" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                status?: "POSTED" | "VOIDED";
+                toDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPaymentResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["StudentPaymentListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PaymentController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePaymentRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPaymentResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PaymentController_getById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPaymentResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PaymentProofController_downloadProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proof file bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    PaymentProofController_uploadProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPaymentResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PaymentController_getReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PaymentReceiptResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PaymentWorkflowController_void: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidPaymentRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPaymentResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     FiscalPeriodController_list: {
         parameters: {
             query?: {
@@ -2691,6 +4825,90 @@ export interface operations {
             };
         };
     };
+    FinanceReferencesController_listApplicants: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Search by name, registration number, or email */
+                search?: string;
+                status?: "DRAFT" | "SUBMITTED" | "REVISION_NEEDED" | "VERIFIED" | "ACCEPTED" | "ENROLLING" | "REJECTED" | "ENROLLED";
+                waveId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ApplicantRefResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinanceReferencesController_listClassrooms: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                gradeId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ClassroomRefResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinanceReferencesController_listGrades: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["GradeRefResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     FinanceReferencesController_listSemesters: {
         parameters: {
             query?: never;
@@ -2716,20 +4934,58 @@ export interface operations {
             };
         };
     };
+    FinanceReferencesController_listStudents: {
+        parameters: {
+            query?: {
+                classroomId?: string;
+                gradeId?: string;
+                limit?: number;
+                /** @description Search by name, NIS, or NISN */
+                search?: string;
+                status?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentRefResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     ReportExportController_exportReport: {
         parameters: {
             query?: {
+                academicYearId?: string;
                 accountId?: string;
                 asOfDate?: string;
                 cashAccountId?: string;
                 format?: "xlsx";
                 fromDate?: string;
                 fundId?: string;
+                isActive?: boolean;
+                overdueOnly?: boolean;
+                payerKind?: "APPLICANT" | "STUDENT";
+                search?: string;
+                semesterId?: string;
                 toDate?: string;
             };
             header?: never;
             path: {
-                reportType: "cashbook" | "fund-cashbook" | "general-ledger" | "trial-balance" | "activity" | "balance-sheet" | "cash-flow";
+                reportType: "cashbook" | "fund-cashbook" | "general-ledger" | "trial-balance" | "activity" | "balance-sheet" | "cash-flow" | "arrears" | "savings-recap";
             };
             cookie?: never;
         };
@@ -2765,6 +5021,39 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["ActivityReportResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ReportBillingSavingsController_getArrears: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                asOfDate?: string;
+                fundId?: string;
+                overdueOnly?: boolean;
+                payerKind?: "APPLICANT" | "STUDENT";
+                search?: string;
+                semesterId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ArrearsReportResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -2919,6 +5208,97 @@ export interface operations {
             };
         };
     };
+    ReportBillingSavingsController_getSavingsCard: {
+        parameters: {
+            query?: {
+                asOfDate?: string;
+                fromDate?: string;
+                toDate?: string;
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SavingsCardReportResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ReportBillingSavingsController_getSavingsRecap: {
+        parameters: {
+            query?: {
+                asOfDate?: string;
+                isActive?: boolean;
+                search?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["SavingsRecapReportResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    ReportBillingSavingsController_getStudentBills: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                asOfDate?: string;
+                fundId?: string;
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillsReportResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     ReportController_getTrialBalance: {
         parameters: {
             query?: {
@@ -2940,6 +5320,165 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["TrialBalanceReportResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SavingsController_listAccounts: {
+        parameters: {
+            query?: {
+                isActive?: boolean;
+                limit?: number;
+                page?: number;
+                search?: string;
+                sortBy?: "currentBalance" | "updatedAt" | "createdAt";
+                sortOrder?: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentSavingsAccountResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["StudentSavingsAccountListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SavingsController_listTransactions: {
+        parameters: {
+            query?: {
+                fromDate?: string;
+                limit?: number;
+                page?: number;
+                sortBy?: "transactionDate" | "slipNumber" | "amount" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                status?: "POSTED" | "VOIDED";
+                toDate?: string;
+                type?: "DEPOSIT" | "WITHDRAWAL" | "OPENING_BALANCE";
+            };
+            header?: never;
+            path: {
+                userId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentSavingsTransactionResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["StudentSavingsTransactionsMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SavingsController_deposit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepositSavingsRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentSavingsTransactionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SavingsController_voidTransaction: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoidSavingsTransactionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentSavingsTransactionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SavingsController_withdraw: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WithdrawSavingsRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentSavingsTransactionResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -3408,6 +5947,161 @@ export interface operations {
                          * @enum {string}
                          */
                         status?: "error" | "shutting_down";
+                    };
+                };
+            };
+        };
+    };
+    MeFinanceController_listBills: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                limit?: number;
+                overdueOnly?: boolean;
+                page?: number;
+                sortBy?: "issueDate" | "dueDate" | "billNumber" | "totalAmount" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                status?: "OPEN" | "PARTIAL" | "PAID" | "WAIVED" | "WRITTEN_OFF" | "VOIDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentBillResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["StudentBillListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MeFinanceController_listPayments: {
+        parameters: {
+            query?: {
+                fromDate?: string;
+                limit?: number;
+                page?: number;
+                sortBy?: "paymentDate" | "receiptNumber" | "totalAmount" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                status?: "POSTED" | "VOIDED";
+                toDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentPaymentResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["StudentPaymentListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MeFinanceController_getPaymentReceipt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PaymentReceiptResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MeFinanceController_getSavings: {
+        parameters: {
+            query?: {
+                fromDate?: string;
+                limit?: number;
+                page?: number;
+                sortBy?: "transactionDate" | "slipNumber" | "amount" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                status?: "POSTED" | "VOIDED";
+                toDate?: string;
+                type?: "DEPOSIT" | "WITHDRAWAL" | "OPENING_BALANCE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentSavingsTransactionResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["MeSavingsMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MeFinanceController_getSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MeFinanceSummaryResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
                     };
                 };
             };
