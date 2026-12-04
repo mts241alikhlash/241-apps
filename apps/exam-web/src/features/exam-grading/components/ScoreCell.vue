@@ -44,9 +44,7 @@ const answered = computed(() => {
   )
 })
 
-const editable = computed(
-  () => props.item.manual && props.canGrade && answered.value,
-)
+const editable = computed(() => props.item.manual && props.canGrade)
 
 const valid = computed(
   () =>

@@ -45,7 +45,8 @@ export const isManual = (type: string): type is 'SHORT_ANSWER' | 'ESSAY' =>
 
 export const isBlankAnswer = (answer: ExamAnswerRecord | null): boolean =>
   answer === null ||
-  ('text' in answer.answer && answer.answer.text.trim() === '')
+  ('text' in answer.answer && answer.answer.text.trim() === '') ||
+  ('keys' in answer.answer && answer.answer.keys.length === 0)
 
 export function toGradingItem(
   source: PaperSource,

@@ -327,23 +327,35 @@ suite('Prisma queries against a real database', () => {
     expect((await sessions.findById(row.id))?.rawScore).toBe(9)
   })
 
-  it('returns null when the answer does not exist', async () => {
+  it('creates a blank answer to grade when the student answered on paper', async () => {
     const s = await schedule()
     const row = await session(s.scheduleId)
 
+    const graded = await sessions.applyGrade(
+      {
+        sessionId: row.id,
+        questionId: s.questionId,
+        score: 3,
+        note: 'Dijawab di kertas',
+        gradedById: id(),
+        at: NOW,
+      },
+      (rows) => ({
+        rawScore: rows.reduce((sum, item) => sum + (item.score ?? 0), 0),
+        maxScore: 10,
+        pendingManual: 0,
+      }),
+    )
+
+    expect(graded?.answer).toMatchObject({
+      answer: { text: '' },
+      score: 3,
+      gradeNote: 'Dijawab di kertas',
+    })
+    expect(graded?.session).toMatchObject({ status: 'GRADED', rawScore: 3 })
     expect(
-      await sessions.applyGrade(
-        {
-          sessionId: row.id,
-          questionId: s.questionId,
-          score: 1,
-          note: null,
-          gradedById: id(),
-          at: NOW,
-        },
-        () => ({ rawScore: 0, maxScore: 0, pendingManual: 0 }),
-      ),
-    ).toBeNull()
+      await prisma.examAnswer.count({ where: { sessionId: row.id } }),
+    ).toBe(1)
   })
 
   it('keeps one publication and the right total when two grades race', async () => {

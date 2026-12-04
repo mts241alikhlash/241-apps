@@ -22,6 +22,8 @@ import {
   type GradingUser,
 } from '../../grading-scope.service.js'
 
+const PAPER_NOTE = 'Dijawab di kertas'
+
 @Injectable()
 export class GradeAnswerUseCase {
   constructor(
@@ -72,8 +74,18 @@ export class GradeAnswerUseCase {
     if (index < 0) {
       throw new BadRequestException('Soal bukan bagian dari ujian ini')
     }
+    const existing = (await this.sessions.listAnswers(session.id)).find(
+      (row) => row.questionId === questionId,
+    )
+    const blank = isBlankAnswer(existing ?? null)
+    const reason = grade.note?.trim() ?? ''
     if (!isManual(source.type)) {
-      throw new BadRequestException('Soal ini dinilai otomatis')
+      if (!blank) throw new BadRequestException('Soal ini dinilai otomatis')
+      if (reason === '') {
+        throw new BadRequestException(
+          'Isi alasan koreksi untuk soal yang tidak dijawab',
+        )
+      }
     }
     if (
       !Number.isFinite(grade.score) ||
@@ -83,19 +95,14 @@ export class GradeAnswerUseCase {
       throw new BadRequestException(`Nilai harus antara 0 dan ${source.points}`)
     }
 
-    const existing = (await this.sessions.listAnswers(session.id)).find(
-      (row) => row.questionId === questionId,
-    )
-    if (isBlankAnswer(existing ?? null)) {
-      throw new BadRequestException('Jawaban kosong tidak perlu dinilai')
-    }
+    const note = reason || (blank ? PAPER_NOTE : null)
 
     const applied = await this.sessions.applyGrade(
       {
         sessionId: session.id,
         questionId,
         score: grade.score,
-        note: grade.note?.trim() ? grade.note.trim() : null,
+        note,
         gradedById: user.id,
         at: now,
       },

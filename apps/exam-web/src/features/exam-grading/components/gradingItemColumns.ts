@@ -9,7 +9,14 @@ import {
 } from '@mts241alikhlash/ui/tooltip'
 import { Check, X } from '@lucide/vue'
 import type { GradingItem } from '../types'
-import { answerText, booleanLabel, chosenKeys, itemTypeLabel } from '../types'
+import {
+  answerText,
+  booleanLabel,
+  chosenKeys,
+  isAnswered,
+  isCorrectable,
+  itemTypeLabel,
+} from '../types'
 import ScoreCell from './ScoreCell.vue'
 
 const plain = (html: string): string =>
@@ -38,9 +45,7 @@ const tip = (text: string, full: string, block = false) =>
         ),
       ])
 
-const hasAnswer = (item: GradingItem): boolean =>
-  item.answer !== null &&
-  (!('text' in item.answer) || answerText(item.answer).trim() !== '')
+const hasAnswer = (item: GradingItem): boolean => isAnswered(item.answer)
 
 function studentText(item: GradingItem): string {
   if (!hasAnswer(item)) return '-'
@@ -146,10 +151,13 @@ export function buildGradingItemColumns(
       },
       cell: ({ row }) => {
         const item = row.original
+        if (!item.manual && item.gradedAt !== null) {
+          return h(Badge, { variant: 'warning' }, () => 'Dikoreksi')
+        }
         if (item.needsGrading) {
           return h(Badge, { variant: 'destructive' }, () => 'Belum dinilai')
         }
-        if (!hasAnswer(item)) {
+        if (!hasAnswer(item) && item.gradedAt === null) {
           return h(Badge, { variant: 'outline' }, () => 'Tidak dijawab')
         }
         const score = item.score ?? 0
@@ -184,8 +192,13 @@ export function buildGradingItemColumns(
       meta: { align: 'center' },
       cell: ({ row }) =>
         h(ActionCell, {
-          viewLabel:
-            row.original.manual && options.canGrade ? 'Nilai' : 'Lihat',
+          viewLabel: !options.canGrade
+            ? 'Lihat'
+            : row.original.manual
+              ? 'Nilai'
+              : isCorrectable(row.original)
+                ? 'Koreksi'
+                : 'Lihat',
           hideEdit: true,
           hideDelete: true,
           onView: () => options.onOpen(row.original),
