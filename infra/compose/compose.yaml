@@ -102,7 +102,7 @@ services:
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:4d42846441aa57382c3ca9925626b301c9cb1b2224359bc5d34f62d95a70ce6e
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:7e332e220613f91710598cdbb26470e7703d6ffe9069079e2887a4e03cc14604
 
   hr-web:
     <<: *web-defaults
@@ -237,7 +237,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:07ad281b2eaa454ed6b5b96828713b8c3038faed99cd3e6de662483d0daeabd3
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:93aff20ce48f3555bf8cf8a95c375981a4070b43fc37ae3f92af33408953a1b5
     env_file:
       - path: env/assessment-service.env
     expose:
@@ -330,7 +330,7 @@ services:
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:07ad281b2eaa454ed6b5b96828713b8c3038faed99cd3e6de662483d0daeabd3
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:93aff20ce48f3555bf8cf8a95c375981a4070b43fc37ae3f92af33408953a1b5
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
