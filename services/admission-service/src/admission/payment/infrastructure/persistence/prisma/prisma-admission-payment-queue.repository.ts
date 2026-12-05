@@ -3,6 +3,8 @@ import { PrismaService } from '../../../../../core/database/prisma.service.js'
 import {
   IAdmissionPaymentQueueRepository,
   type EligibleApplicationRow,
+  type InternalPaymentRow,
+  type InternalPaymentsQuery,
   type PaymentQueueQuery,
   type PaymentQueueResult,
   type PaymentQueueRow,
@@ -48,6 +50,30 @@ const ROW_SELECT = {
       fullName: true,
       status: true,
       wave: { select: { id: true, name: true } },
+    },
+  },
+} as const
+
+const INTERNAL_SELECT = {
+  id: true,
+  amount: true,
+  status: true,
+  transferDate: true,
+  verifiedAt: true,
+  bankAccount: {
+    select: {
+      id: true,
+      bankName: true,
+      accountNumber: true,
+      accountHolder: true,
+    },
+  },
+  application: {
+    select: {
+      id: true,
+      registrationNumber: true,
+      fullName: true,
+      wave: { select: { name: true } },
     },
   },
 } as const
@@ -140,6 +166,36 @@ export class PrismaAdmissionPaymentQueueRepository extends IAdmissionPaymentQueu
       applicationStatus: row.status,
       waveName: row.wave.name,
       amount: row.payment?.amount ?? 0,
+    }))
+  }
+
+  async findInternal(
+    query: InternalPaymentsQuery,
+  ): Promise<InternalPaymentRow[]> {
+    const records = await this.prisma.admissionPayment.findMany({
+      where: {
+        application: { is: { deletedAt: null } },
+        ...(query.statuses &&
+          query.statuses.length > 0 && {
+            status: { in: query.statuses },
+          }),
+      },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+      take: query.limit,
+      select: INTERNAL_SELECT,
+    })
+
+    return records.map((record) => ({
+      paymentId: record.id,
+      applicationId: record.application.id,
+      registrationNumber: record.application.registrationNumber,
+      applicantName: record.application.fullName,
+      waveName: record.application.wave.name,
+      amount: record.amount,
+      status: record.status,
+      transferDate: record.transferDate,
+      verifiedAt: record.verifiedAt,
+      bankAccount: record.bankAccount,
     }))
   }
 

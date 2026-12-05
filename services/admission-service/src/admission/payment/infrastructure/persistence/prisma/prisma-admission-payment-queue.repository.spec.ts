@@ -214,3 +214,81 @@ describe('PrismaAdmissionPaymentQueueRepository.findEligibleApplications', () =>
     )
   })
 })
+
+describe('PrismaAdmissionPaymentQueueRepository.findInternal', () => {
+  it('filters by statuses when provided and excludes soft-deleted applications', async () => {
+    const prisma = makePrisma()
+    prisma.admissionPayment.findMany.mockResolvedValue([
+      {
+        id: 'pay-v1',
+        amount: 200000,
+        status: 'VERIFIED',
+        transferDate: new Date('2026-10-01T00:00:00.000Z'),
+        verifiedAt: new Date('2026-10-02T10:00:00.000Z'),
+        bankAccount: {
+          id: 'acc-1',
+          bankName: 'BSI',
+          accountNumber: '7123456789',
+          accountHolder: 'MTs Al-Ikhlash',
+        },
+        application: {
+          id: 'app-1',
+          registrationNumber: 'PSB-001',
+          fullName: 'Ahmad Fauzi',
+          wave: { name: 'Gelombang 1' },
+        },
+      },
+    ])
+    const repo = new PrismaAdmissionPaymentQueueRepository(prisma as never)
+
+    const rows = await repo.findInternal({
+      statuses: ['VERIFIED', 'PENDING'],
+      limit: 50,
+    })
+
+    expect(prisma.admissionPayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          application: { is: { deletedAt: null } },
+          status: { in: ['VERIFIED', 'PENDING'] },
+        },
+        orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+        take: 50,
+      }),
+    )
+    expect(rows).toEqual([
+      {
+        paymentId: 'pay-v1',
+        applicationId: 'app-1',
+        registrationNumber: 'PSB-001',
+        applicantName: 'Ahmad Fauzi',
+        waveName: 'Gelombang 1',
+        amount: 200000,
+        status: 'VERIFIED',
+        transferDate: new Date('2026-10-01T00:00:00.000Z'),
+        verifiedAt: new Date('2026-10-02T10:00:00.000Z'),
+        bankAccount: {
+          id: 'acc-1',
+          bankName: 'BSI',
+          accountNumber: '7123456789',
+          accountHolder: 'MTs Al-Ikhlash',
+        },
+      },
+    ])
+  })
+
+  it('omits status filter when statuses is undefined', async () => {
+    const prisma = makePrisma()
+    prisma.admissionPayment.findMany.mockResolvedValue([])
+    const repo = new PrismaAdmissionPaymentQueueRepository(prisma as never)
+
+    await repo.findInternal({ limit: 200 })
+
+    expect(prisma.admissionPayment.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: { application: { is: { deletedAt: null } } },
+        take: 200,
+      }),
+    )
+  })
+})

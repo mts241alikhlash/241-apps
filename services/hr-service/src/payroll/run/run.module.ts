@@ -6,6 +6,7 @@ import { PayrollAccessFilter } from '../shared/filters/payroll-access.filter.js'
 import { IPayrollRunRepository } from './domain/interfaces/payroll-run-repository.interface.js'
 import { PrismaPayrollRunRepository } from './infrastructure/persistence/prisma-payroll-run.repository.js'
 import { PayrollRunController } from './presentation/payroll-run.controller.js'
+import { PayrollRunInternalController } from './presentation/payroll-run-internal.controller.js'
 import { AttendanceDriverService } from './services/attendance-driver.service.js'
 import { PayrollRosterService } from './services/payroll-roster.service.js'
 import { PayslipComposerService } from './services/payslip-composer.service.js'
@@ -22,7 +23,7 @@ import { SubmitPayrollRunUseCase } from './use-cases/submit-payroll-run.use-case
 
 @Module({
   imports: [SalaryAssignmentModule, IntegrationModule, PayrollSharedModule],
-  controllers: [PayrollRunController],
+  controllers: [PayrollRunInternalController, PayrollRunController],
   providers: [
     { provide: IPayrollRunRepository, useClass: PrismaPayrollRunRepository },
     PayrollAccessFilter,

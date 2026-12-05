@@ -13,10 +13,13 @@ import { SkipThrottle } from '@nestjs/throttler'
 import { Public } from '@mts241alikhlash/nest-core/decorators'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
 import { IAdmissionApplicationRepository } from '../application/domain/repositories/admission-application-repository.js'
+import { IAdmissionPaymentQueueRepository } from '../payment/domain/repositories/admission-payment-queue-repository.js'
 import {
   AdmissionInternalApplicationListResponseDto,
   AdmissionInternalApplicationsQueryDto,
   AdmissionInternalByUsersDto,
+  AdmissionInternalPaymentListResponseDto,
+  AdmissionInternalPaymentsQueryDto,
 } from './dto/admission-internal.dto.js'
 
 @ApiTags('Admission — Internal')
@@ -27,6 +30,7 @@ import {
 export class AdmissionInternalController {
   constructor(
     private readonly applicationRepository: IAdmissionApplicationRepository,
+    private readonly paymentQueueRepository: IAdmissionPaymentQueueRepository,
   ) {}
 
   @Get('applications')
@@ -70,5 +74,27 @@ export class AdmissionInternalController {
   ): Promise<AdmissionInternalApplicationListResponseDto> {
     const rows = await this.applicationRepository.findManyByUserIds(dto.userIds)
     return AdmissionInternalApplicationListResponseDto.fromDomain(rows)
+  }
+
+  @Get('payments')
+  @ApiOperation({
+    summary: 'List admission payments for internal services',
+  })
+  @ApiResponse({
+    status: 200,
+    type: AdmissionInternalPaymentListResponseDto,
+  })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async listPayments(
+    @Query() query: AdmissionInternalPaymentsQueryDto,
+  ): Promise<AdmissionInternalPaymentListResponseDto> {
+    const rows = await this.paymentQueueRepository.findInternal({
+      limit: query.limit ?? 200,
+      ...(query.statuses && { statuses: query.statuses }),
+    })
+    return AdmissionInternalPaymentListResponseDto.fromDomain(rows)
   }
 }

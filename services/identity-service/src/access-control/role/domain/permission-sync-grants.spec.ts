@@ -360,4 +360,42 @@ describe('syncPermissions grants brand-new codes to existing default roles', () 
       'SUPER_ADMIN',
     ])
   })
+
+  it('grants Stage 3 finance codes to FINANCE_STAFF, TREASURER, PRINCIPAL, and SUPER_ADMIN without OPERATOR or STUDENT', async () => {
+    const stage3Codes = [
+      'finance-integrations.read',
+      'finance-integrations.post',
+      'finance-budgets.read',
+      'finance-budgets.manage',
+      'finance-budgets.approve',
+    ]
+    const beforeStage3 = catalog.filter((code) => !stage3Codes.includes(code))
+    const { prisma, grantedTo } = fakePrisma(beforeStage3, allRoles)
+    await syncPermissions(prisma as never)
+
+    expect(grantedTo('finance-integrations.read')).toEqual([
+      'FINANCE_STAFF',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-budgets.read')).toEqual([
+      'FINANCE_STAFF',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-integrations.post')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-budgets.manage')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+    expect(grantedTo('finance-budgets.approve')).toEqual([
+      'SUPER_ADMIN',
+      'TREASURER',
+    ])
+  })
 })

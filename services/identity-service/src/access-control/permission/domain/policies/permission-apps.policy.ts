@@ -100,10 +100,12 @@ const MODULE_APP: Record<string, PermissionApp> = {
 
   'finance-accounts': 'finance',
   'finance-bills': 'finance',
+  'finance-budgets': 'finance',
   'finance-dashboards': 'finance',
   'finance-fee-configs': 'finance',
   'finance-fund-transfers': 'finance',
   'finance-funds': 'finance',
+  'finance-integrations': 'finance',
   'finance-journals': 'finance',
   'finance-payments': 'finance',
   'finance-periods': 'finance',

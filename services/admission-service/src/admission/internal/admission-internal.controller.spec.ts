@@ -3,6 +3,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common'
 import { Test } from '@nestjs/testing'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
 import { IAdmissionApplicationRepository } from '../application/domain/repositories/admission-application-repository.js'
+import { IAdmissionPaymentQueueRepository } from '../payment/domain/repositories/admission-payment-queue-repository.js'
 import { AdmissionInternalController } from './admission-internal.controller.js'
 
 describe('AdmissionInternalController', () => {
@@ -10,6 +11,7 @@ describe('AdmissionInternalController', () => {
   let baseUrl: string
   const findAll = vi.fn()
   const findManyByUserIds = vi.fn()
+  const findInternal = vi.fn()
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -18,6 +20,10 @@ describe('AdmissionInternalController', () => {
         {
           provide: IAdmissionApplicationRepository,
           useValue: { findAll, findManyByUserIds },
+        },
+        {
+          provide: IAdmissionPaymentQueueRepository,
+          useValue: { findInternal },
         },
       ],
     })
@@ -45,6 +51,7 @@ describe('AdmissionInternalController', () => {
   beforeEach(() => {
     findAll.mockReset()
     findManyByUserIds.mockReset()
+    findInternal.mockReset()
   })
 
   it('lists applications with optional filters and maps response shape', async () => {
@@ -209,5 +216,108 @@ describe('AdmissionInternalController', () => {
     await expect(emptyRes.json()).resolves.toEqual({ data: [] })
     expect(badUuidRes.status).toBe(400)
     expect(tooManyRes.status).toBe(400)
+  })
+
+  it('lists payments filtered by comma-separated or repeated statuses and maps ISO dates & bankAccount', async () => {
+    const paymentId = randomUUID()
+    const applicationId = randomUUID()
+    const bankAccountId = randomUUID()
+    findInternal.mockResolvedValue([
+      {
+        paymentId,
+        applicationId,
+        registrationNumber: 'PPDB-2026-010',
+        applicantName: 'Ahmad Fauzi',
+        waveName: 'Gelombang 1',
+        amount: {
+          toNumber: () => 250000,
+          toFixed: () => '250000',
+          toString: () => '250000',
+        },
+        status: 'VERIFIED',
+        transferDate: new Date('2026-10-01T00:00:00.000Z'),
+        verifiedAt: new Date('2026-10-02T08:30:00.000Z'),
+        bankAccount: {
+          id: bankAccountId,
+          bankName: 'BSI',
+          accountNumber: '7123456789',
+          accountHolder: 'MTs Persis 241',
+        },
+      },
+    ])
+
+    const commaRes = await fetch(
+      `${baseUrl}/admissions/internal/payments?statuses=VERIFIED,%20PENDING&limit=100`,
+    )
+
+    expect(commaRes.status).toBe(200)
+    await expect(commaRes.json()).resolves.toEqual({
+      data: [
+        {
+          paymentId,
+          applicationId,
+          registrationNumber: 'PPDB-2026-010',
+          applicantName: 'Ahmad Fauzi',
+          waveName: 'Gelombang 1',
+          amount: 250000,
+          status: 'VERIFIED',
+          transferDate: '2026-10-01T00:00:00.000Z',
+          verifiedAt: '2026-10-02T08:30:00.000Z',
+          bankAccount: {
+            id: bankAccountId,
+            bankName: 'BSI',
+            accountNumber: '7123456789',
+            accountHolder: 'MTs Persis 241',
+          },
+        },
+      ],
+    })
+    expect(findInternal).toHaveBeenCalledWith({
+      statuses: ['VERIFIED', 'PENDING'],
+      limit: 100,
+    })
+
+    findInternal.mockClear()
+    const repeatedRes = await fetch(
+      `${baseUrl}/admissions/internal/payments?statuses=VERIFIED&statuses=REJECTED`,
+    )
+    expect(repeatedRes.status).toBe(200)
+    expect(findInternal).toHaveBeenCalledWith({
+      statuses: ['VERIFIED', 'REJECTED'],
+      limit: 200,
+    })
+  })
+
+  it('defaults limit to 200 and ignores empty/whitespace statuses and limit', async () => {
+    findInternal.mockResolvedValue([])
+
+    const res = await fetch(
+      `${baseUrl}/admissions/internal/payments?statuses=%20%20&limit=%20`,
+    )
+
+    expect(res.status).toBe(200)
+    await expect(res.json()).resolves.toEqual({ data: [] })
+    expect(findInternal).toHaveBeenCalledWith({ limit: 200 })
+  })
+
+  it('rejects invalid payment statuses or out-of-range limit', async () => {
+    const badStatus = await fetch(
+      `${baseUrl}/admissions/internal/payments?statuses=VERIFIED,BOGUS`,
+    )
+    const badLimitZero = await fetch(
+      `${baseUrl}/admissions/internal/payments?limit=0`,
+    )
+    const badLimitHigh = await fetch(
+      `${baseUrl}/admissions/internal/payments?limit=1001`,
+    )
+    const badLimitText = await fetch(
+      `${baseUrl}/admissions/internal/payments?limit=abc`,
+    )
+
+    expect(badStatus.status).toBe(400)
+    expect(badLimitZero.status).toBe(400)
+    expect(badLimitHigh.status).toBe(400)
+    expect(badLimitText.status).toBe(400)
+    expect(findInternal).not.toHaveBeenCalled()
   })
 })

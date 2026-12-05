@@ -477,6 +477,8 @@ export const DEFAULT_ROLES: DefaultRole[] = [
         'finance-payments.create',
         'finance-savings.read',
         'finance-savings.transact',
+        'finance-integrations.read',
+        'finance-budgets.read',
       ],
     },
   ]),
@@ -508,6 +510,9 @@ export const DEFAULT_ROLES: DefaultRole[] = [
         'finance-bills.void',
         'finance-payments.void',
         'finance-savings.void',
+        'finance-integrations.post',
+        'finance-budgets.manage',
+        'finance-budgets.approve',
       ],
     },
   ]),
@@ -727,6 +732,11 @@ const EXPLICIT_ONLY = new Set([
   'finance-savings.transact',
   'finance-savings.void',
   'finance-savings.read-own',
+  'finance-integrations.read',
+  'finance-integrations.post',
+  'finance-budgets.read',
+  'finance-budgets.manage',
+  'finance-budgets.approve',
 ])
 
 function broad(catalog: SystemPermission[]): SystemPermission[] {

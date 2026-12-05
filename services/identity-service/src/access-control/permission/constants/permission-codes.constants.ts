@@ -2750,4 +2750,36 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
     code: 'finance-savings.read-own',
     description: 'Read your own savings balance and mutation history',
   },
+  {
+    module: 'finance-integrations',
+    action: 'read',
+    code: 'finance-integrations.read',
+    description:
+      'Read verified PPDB payments and approved payroll runs for import',
+  },
+  {
+    module: 'finance-integrations',
+    action: 'post',
+    code: 'finance-integrations.post',
+    description:
+      'Post verified PPDB payments and approved payroll runs to cash',
+  },
+  {
+    module: 'finance-budgets',
+    action: 'read',
+    code: 'finance-budgets.read',
+    description: 'Read RAPBM budget plans and realization reports',
+  },
+  {
+    module: 'finance-budgets',
+    action: 'manage',
+    code: 'finance-budgets.manage',
+    description: 'Create, edit, and revise RAPBM budget plans',
+  },
+  {
+    module: 'finance-budgets',
+    action: 'approve',
+    code: 'finance-budgets.approve',
+    description: 'Approve RAPBM budget plans',
+  },
 ]

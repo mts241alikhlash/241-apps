@@ -760,13 +760,33 @@ describe('default roles', () => {
       'finance-savings.read-own',
     ]
 
+    const stage3StaffFinanceCodes = [
+      'finance-integrations.read',
+      'finance-budgets.read',
+    ]
+
+    const stage3TreasurerOnlyCodes = [
+      'finance-integrations.post',
+      'finance-budgets.manage',
+      'finance-budgets.approve',
+    ]
+
     const stage2FinanceCodes = [
       ...stage2StaffFinanceCodes,
       ...stage2TreasurerOnlyCodes,
       ...stage2StudentCodes,
     ]
 
-    const financeCodes = [...stage1FinanceCodes, ...stage2FinanceCodes]
+    const stage3FinanceCodes = [
+      ...stage3StaffFinanceCodes,
+      ...stage3TreasurerOnlyCodes,
+    ]
+
+    const financeCodes = [
+      ...stage1FinanceCodes,
+      ...stage2FinanceCodes,
+      ...stage3FinanceCodes,
+    ]
 
     const staffFinanceCodes = [
       'finance-dashboards.read',
@@ -781,6 +801,7 @@ describe('default roles', () => {
       'finance-reports.read',
       'finance-reports.export',
       ...stage2StaffFinanceCodes,
+      ...stage3StaffFinanceCodes,
     ]
 
     const treasurerOnlyFinanceCodes = [
@@ -793,9 +814,10 @@ describe('default roles', () => {
       'finance-fund-transfers.manage',
       'finance-journals.manage',
       ...stage2TreasurerOnlyCodes,
+      ...stage3TreasurerOnlyCodes,
     ]
 
-    it('marks every Stage 1 and Stage 2 finance permission as EXPLICIT_ONLY', () => {
+    it('marks every Stage 1, Stage 2, and Stage 3 finance permission as EXPLICIT_ONLY', () => {
       for (const code of financeCodes) {
         expect(isExplicitOnly(code)).toBe(true)
       }
