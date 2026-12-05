@@ -11,6 +11,8 @@ describe('DashboardController', () => {
         totalReceivablesCents: 1_350_000_00n,
         overdueReceivablesCents: 150_000_00n,
         totalSavingsLiabilityCents: 450_000_00n,
+        activeBudgetAbsorptionPercent: 42.5,
+        overBudgetCategoriesCount: 1,
         cashAccounts: [
           {
             id: 'ca-1',
@@ -54,6 +56,8 @@ describe('DashboardController', () => {
     expect(dto.totalReceivables).toBe(1_350_000)
     expect(dto.overdueReceivables).toBe(150_000)
     expect(dto.totalSavingsLiability).toBe(450_000)
+    expect(dto.activeBudgetAbsorptionPercent).toBe(42.5)
+    expect(dto.overBudgetCategoriesCount).toBe(1)
     expect(dto.cashAccounts[0].balance).toBe(1_500_000)
     expect(dto.funds[0].cashBalance).toBe(1_500_000)
     expect(dto.monthlySeries[0]).toEqual({

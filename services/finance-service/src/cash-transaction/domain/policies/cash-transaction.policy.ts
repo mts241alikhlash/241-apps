@@ -3,6 +3,7 @@ import {
   ConflictException,
   NotFoundException,
 } from '@nestjs/common'
+import type { BudgetCheckResult } from '../../../budget/domain/repositories/budget-check.port.js'
 import type { CashAccount } from '../../../cash-account/domain/entities/cash-account.entity.js'
 import { ApiConflictException } from '../../../core/filters/api-exception.js'
 import type { Fund } from '../../../fund/domain/entities/fund.entity.js'
@@ -12,7 +13,10 @@ import type {
   CashTransactionStatus,
   CategoryDirection,
 } from '../../../shared/domain/enums.js'
-import { assertPositiveCents } from '../../../shared/domain/money.policy.js'
+import {
+  assertPositiveCents,
+  centsToNumber,
+} from '../../../shared/domain/money.policy.js'
 
 export interface ValidatedCashTransactionRefs {
   cashAccount: CashAccount
@@ -198,5 +202,33 @@ export function assertProofAttachableStatus(
     throw new ConflictException(
       'Cannot attach proof file to a VOIDED cash transaction',
     )
+  }
+}
+
+export function assertOverBudgetConfirmed(
+  budgetCheck: BudgetCheckResult,
+  confirmOverBudget?: boolean,
+): void {
+  if (budgetCheck.exceeded && !confirmOverBudget) {
+    throw new ApiConflictException(
+      'OVER_BUDGET_CONFIRMATION_REQUIRED',
+      `Outflow exceeds RAPBM budget line limit (planned: ${centsToNumber(budgetCheck.plannedAmountCents ?? 0n)}, realized: ${centsToNumber(budgetCheck.realizedBeforeCents)}, projected: ${centsToNumber(budgetCheck.projectedAmountCents)}, overage: ${centsToNumber(budgetCheck.overageCents)}). Confirm with confirmOverBudget: true to proceed.`,
+    )
+  }
+}
+
+export function buildOverBudgetAuditMetadata(
+  budgetCheck: BudgetCheckResult | null,
+): Record<string, unknown> {
+  if (!budgetCheck?.exceeded) {
+    return {}
+  }
+  return {
+    budgetPlanId: budgetCheck.budgetPlanId,
+    budgetLineId: budgetCheck.budgetLineId,
+    plannedAmount: centsToNumber(budgetCheck.plannedAmountCents ?? 0n),
+    realizedBefore: centsToNumber(budgetCheck.realizedBeforeCents),
+    projectedAmount: centsToNumber(budgetCheck.projectedAmountCents),
+    overageAmount: centsToNumber(budgetCheck.overageCents),
   }
 }

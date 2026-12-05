@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { BillModule } from '../bill/bill.module.js'
+import { BudgetModule } from '../budget/budget.module.js'
 import { CashAccountModule } from '../cash-account/cash-account.module.js'
 import { FundModule } from '../fund/fund.module.js'
 import { LedgerModule } from '../ledger/ledger.module.js'
@@ -16,6 +17,7 @@ import { DashboardController } from './presentation/http/dashboard.controller.js
     LedgerModule,
     BillModule,
     SavingsModule,
+    BudgetModule,
   ],
   controllers: [DashboardController],
   providers: [

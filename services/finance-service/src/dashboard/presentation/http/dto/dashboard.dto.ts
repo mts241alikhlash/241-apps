@@ -106,6 +106,9 @@ export class DashboardResponseDto {
   @ApiProperty({ example: 1500000 }) totalReceivables!: number
   @ApiProperty({ example: 300000 }) overdueReceivables!: number
   @ApiProperty({ example: 450000 }) totalSavingsLiability!: number
+  @ApiProperty({ type: Number, example: 42.5, nullable: true })
+  activeBudgetAbsorptionPercent!: number | null
+  @ApiProperty({ example: 0 }) overBudgetCategoriesCount!: number
   @ApiProperty({ type: () => [DashboardCashAccountDto] })
   cashAccounts!: DashboardCashAccountDto[]
   @ApiProperty({ type: () => [DashboardFundDto] })
@@ -123,6 +126,8 @@ export class DashboardResponseDto {
     dto.totalSavingsLiability = centsToNumber(
       summary.totalSavingsLiabilityCents,
     )
+    dto.activeBudgetAbsorptionPercent = summary.activeBudgetAbsorptionPercent
+    dto.overBudgetCategoriesCount = summary.overBudgetCategoriesCount
     dto.cashAccounts = summary.cashAccounts.map((item) =>
       DashboardCashAccountDto.fromDomain(item),
     )

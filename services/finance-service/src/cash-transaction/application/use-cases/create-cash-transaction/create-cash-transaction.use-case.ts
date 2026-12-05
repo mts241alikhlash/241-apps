@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { ForbiddenException, Injectable, Logger } from '@nestjs/common'
 import { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
+import {
+  type BudgetCheckResult,
+  IBudgetCheckPort,
+} from '../../../../budget/domain/repositories/budget-check.port.js'
 import { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import { safeWriteAudit } from '../../../../core/audit/safe-audit.helper.js'
 import { IFundRepository } from '../../../../fund/domain/repositories/fund.repository.js'
@@ -13,7 +17,9 @@ import type {
 } from '../../../../shared/domain/enums.js'
 import type { CashTransactionRecord } from '../../../domain/entities/cash-transaction.entity.js'
 import {
+  assertOverBudgetConfirmed,
   buildCashTransactionJournalLines,
+  buildOverBudgetAuditMetadata,
   validateCashTransactionRefs,
 } from '../../../domain/policies/cash-transaction.policy.js'
 import { ICashTransactionRepository } from '../../../domain/repositories/cash-transaction.repository.js'
@@ -45,6 +51,7 @@ export class CreateCashTransactionUseCase {
     private readonly cashAccounts: ICashAccountRepository,
     private readonly funds: IFundRepository,
     private readonly categories: ITransactionCategoryRepository,
+    private readonly budgetCheck: IBudgetCheckPort,
     private readonly auditLog: IAuditLogPort,
   ) {}
 
@@ -71,61 +78,110 @@ export class CreateCashTransactionUseCase {
       )
     }
 
-    const created = await this.ledger.withTransaction(async (tx) => {
-      const [cashAccount, fund, category] = await Promise.all([
-        this.cashAccounts.findById(input.cashAccountId, tx),
-        this.funds.findById(input.fundId, tx),
-        this.categories.findById(input.categoryId, tx),
-      ])
+    const { created, overBudgetCheck } = await this.ledger.withTransaction(
+      async (tx) => {
+        const [cashAccount, fund, category] = await Promise.all([
+          this.cashAccounts.findById(input.cashAccountId, tx),
+          this.funds.findById(input.fundId, tx),
+          this.categories.findById(input.categoryId, tx),
+        ])
 
-      const refs = validateCashTransactionRefs({
-        direction: input.direction,
-        amountCents: input.amountCents,
-        description: input.description,
-        counterparty: input.counterparty,
-        cashAccount,
-        fund,
-        category,
-      })
+        const refs = validateCashTransactionRefs({
+          direction: input.direction,
+          amountCents: input.amountCents,
+          description: input.description,
+          counterparty: input.counterparty,
+          cashAccount,
+          fund,
+          category,
+        })
 
-      const txId = randomUUID()
-      const prefix = input.direction === 'INFLOW' ? 'KM' : 'KK'
-      const shouldPostImmediately =
-        input.direction === 'INFLOW' || Boolean(input.approveImmediately)
+        const txId = randomUUID()
+        const prefix = input.direction === 'INFLOW' ? 'KM' : 'KK'
+        const shouldPostImmediately =
+          input.direction === 'INFLOW' || Boolean(input.approveImmediately)
 
-      if (shouldPostImmediately) {
+        if (shouldPostImmediately) {
+          let check: BudgetCheckResult | null = null
+          if (input.direction === 'OUTFLOW') {
+            check = await this.budgetCheck.checkOutflow({
+              transactionDate: input.transactionDate,
+              fundId: refs.fund.id,
+              categoryId: refs.category.id,
+              amountCents: input.amountCents,
+              tx,
+            })
+            assertOverBudgetConfirmed(check, input.confirmOverBudget)
+          }
+
+          const documentNumber = await this.ledger.nextDocumentNumber(
+            tx,
+            prefix,
+            input.transactionDate,
+          )
+          const now = new Date()
+          const entry = await this.ledger.postJournal({
+            entryDate: input.transactionDate,
+            entryNumber: documentNumber,
+            description: refs.description,
+            sourceType:
+              input.direction === 'INFLOW' ? 'CASH_INFLOW' : 'CASH_OUTFLOW',
+            sourceId: txId,
+            createdBy: input.actorId,
+            checkBalances: input.direction === 'OUTFLOW',
+            tx,
+            lines: buildCashTransactionJournalLines({
+              direction: input.direction,
+              cashCoaAccountId: refs.cashAccount.coaAccountId,
+              categoryCoaAccountId: refs.category.coaAccountId,
+              fundId: refs.fund.id,
+              categoryId: refs.category.id,
+              amountCents: input.amountCents,
+              description: refs.description,
+              counterparty: refs.counterparty,
+            }),
+          })
+
+          const budgetWarningConfirmed =
+            input.direction === 'OUTFLOW' && Boolean(input.confirmOverBudget)
+
+          const record = await this.transactions.create(
+            {
+              id: txId,
+              documentNumber,
+              direction: input.direction,
+              transactionDate: input.transactionDate,
+              cashAccountId: refs.cashAccount.id,
+              fundId: refs.fund.id,
+              categoryId: refs.category.id,
+              amountCents: input.amountCents,
+              description: refs.description,
+              counterparty: refs.counterparty,
+              status: 'APPROVED',
+              budgetWarningConfirmed,
+              createdBy: input.actorId,
+              submittedAt: null,
+              approvedBy: input.actorId,
+              approvedAt: now,
+              journalEntryId: entry.id,
+            },
+            tx,
+          )
+
+          return { created: record, overBudgetCheck: check }
+        }
+
+        await this.ledger.assertOpenPeriod(tx, input.transactionDate)
         const documentNumber = await this.ledger.nextDocumentNumber(
           tx,
           prefix,
           input.transactionDate,
         )
-        const now = new Date()
-        const entry = await this.ledger.postJournal({
-          entryDate: input.transactionDate,
-          entryNumber: documentNumber,
-          description: refs.description,
-          sourceType:
-            input.direction === 'INFLOW' ? 'CASH_INFLOW' : 'CASH_OUTFLOW',
-          sourceId: txId,
-          createdBy: input.actorId,
-          checkBalances: input.direction === 'OUTFLOW',
-          tx,
-          lines: buildCashTransactionJournalLines({
-            direction: input.direction,
-            cashCoaAccountId: refs.cashAccount.coaAccountId,
-            categoryCoaAccountId: refs.category.coaAccountId,
-            fundId: refs.fund.id,
-            categoryId: refs.category.id,
-            amountCents: input.amountCents,
-            description: refs.description,
-            counterparty: refs.counterparty,
-          }),
-        })
+        const status: CashTransactionStatus = input.submitImmediately
+          ? 'PENDING_APPROVAL'
+          : 'DRAFT'
 
-        const budgetWarningConfirmed =
-          input.direction === 'OUTFLOW' && Boolean(input.confirmOverBudget)
-
-        return this.transactions.create(
+        const record = await this.transactions.create(
           {
             id: txId,
             documentNumber,
@@ -137,51 +193,20 @@ export class CreateCashTransactionUseCase {
             amountCents: input.amountCents,
             description: refs.description,
             counterparty: refs.counterparty,
-            status: 'APPROVED',
-            budgetWarningConfirmed,
+            status,
+            budgetWarningConfirmed: false,
             createdBy: input.actorId,
-            submittedAt: null,
-            approvedBy: input.actorId,
-            approvedAt: now,
-            journalEntryId: entry.id,
+            submittedAt: input.submitImmediately ? new Date() : null,
+            approvedBy: null,
+            approvedAt: null,
+            journalEntryId: null,
           },
           tx,
         )
-      }
 
-      await this.ledger.assertOpenPeriod(tx, input.transactionDate)
-      const documentNumber = await this.ledger.nextDocumentNumber(
-        tx,
-        prefix,
-        input.transactionDate,
-      )
-      const status: CashTransactionStatus = input.submitImmediately
-        ? 'PENDING_APPROVAL'
-        : 'DRAFT'
-
-      return this.transactions.create(
-        {
-          id: txId,
-          documentNumber,
-          direction: input.direction,
-          transactionDate: input.transactionDate,
-          cashAccountId: refs.cashAccount.id,
-          fundId: refs.fund.id,
-          categoryId: refs.category.id,
-          amountCents: input.amountCents,
-          description: refs.description,
-          counterparty: refs.counterparty,
-          status,
-          budgetWarningConfirmed: false,
-          createdBy: input.actorId,
-          submittedAt: input.submitImmediately ? new Date() : null,
-          approvedBy: null,
-          approvedAt: null,
-          journalEntryId: null,
-        },
-        tx,
-      )
-    })
+        return { created: record, overBudgetCheck: null }
+      },
+    )
 
     const approvedOutflow =
       created.status === 'APPROVED' && created.direction === 'OUTFLOW'
@@ -201,6 +226,7 @@ export class CreateCashTransactionUseCase {
         ...(approvedOutflow && {
           journalEntryId: created.journalEntryId,
           budgetWarningConfirmed: created.budgetWarningConfirmed,
+          ...buildOverBudgetAuditMetadata(overBudgetCheck),
         }),
       },
     })

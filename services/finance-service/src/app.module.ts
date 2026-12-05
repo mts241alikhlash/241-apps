@@ -46,6 +46,7 @@ import { MeFinanceModule } from './me-finance/me-finance.module.js'
 import { PaymentModule } from './payment/payment.module.js'
 import { SavingsModule } from './savings/savings.module.js'
 import { IntegrationModule } from './integration/integration.module.js'
+import { BudgetModule } from './budget/budget.module.js'
 
 @Module({
   imports: [
@@ -76,6 +77,7 @@ import { IntegrationModule } from './integration/integration.module.js'
     SavingsModule,
     MeFinanceModule,
     IntegrationModule,
+    BudgetModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,

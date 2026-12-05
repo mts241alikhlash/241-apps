@@ -1,6 +1,6 @@
 import type ExcelJS from 'exceljs'
-import type { SchoolProfile } from '../../../platform/school-profile/school-profile.port.js'
-import { centsToNumber } from '../../../shared/domain/money.policy.js'
+import type { SchoolProfile } from '../../platform/school-profile/school-profile.port.js'
+import { centsToNumber } from '../../shared/domain/money.policy.js'
 
 export const IDR_FORMAT = '#,##0;(#,##0);"-"'
 const DEFAULT_SCHOOL_NAME = 'MTs Persis 241 Al-Ikhlash'

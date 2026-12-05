@@ -6,6 +6,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common'
 import type { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
+import type {
+  BudgetCheckResult,
+  IBudgetCheckPort,
+} from '../../../../budget/domain/repositories/budget-check.port.js'
 import type { CashAccount } from '../../../../cash-account/domain/entities/cash-account.entity.js'
 import type { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import { ApiConflictException } from '../../../../core/filters/api-exception.js'
@@ -107,7 +111,7 @@ const CAT_OUTFLOW: TransactionCategory = {
   updatedAt: NOW,
 }
 
-function createHarness() {
+function createHarness(budgetResult: Partial<BudgetCheckResult> = {}) {
   const tx = { $executeRaw: vi.fn() } as unknown as LedgerTx
   const postedInputs: PostJournalInput[] = []
   const createdRecords: CreateCashTransactionRepoInput[] = []
@@ -230,12 +234,27 @@ function createHarness() {
     create: vi.fn().mockResolvedValue(undefined),
   }
 
+  const budgetCheck: IBudgetCheckPort = {
+    checkOutflow: vi.fn().mockResolvedValue({
+      hasActiveBudget: false,
+      budgetPlanId: null,
+      budgetLineId: null,
+      plannedAmountCents: null,
+      realizedBeforeCents: 0n,
+      projectedAmountCents: 0n,
+      overageCents: 0n,
+      exceeded: false,
+      ...budgetResult,
+    }),
+  }
+
   const useCase = new CreateCashTransactionUseCase(
     ledger,
     cashTransactions,
     cashAccounts,
     funds,
     categories,
+    budgetCheck,
     auditLog,
   )
 
@@ -246,6 +265,7 @@ function createHarness() {
     cashAccounts,
     funds,
     categories,
+    budgetCheck,
     auditLog,
     postedInputs,
     createdRecords,
@@ -553,5 +573,82 @@ describe('CreateCashTransactionUseCase', () => {
     } finally {
       errorSpy.mockRestore()
     }
+  })
+
+  it('rejects immediate-approve OUTFLOW with 409 OVER_BUDGET_CONFIRMATION_REQUIRED without confirmOverBudget, allows DRAFT without check, and succeeds with confirmOverBudget: true', async () => {
+    const exceeded = {
+      hasActiveBudget: true,
+      budgetPlanId: 'plan-1',
+      budgetLineId: 'line-1',
+      plannedAmountCents: 100_000_00n,
+      realizedBeforeCents: 0n,
+      projectedAmountCents: 175_000_00n,
+      overageCents: 75_000_00n,
+      exceeded: true,
+    }
+    const { useCase, ledger, cashTransactions, budgetCheck, auditLog } =
+      createHarness(exceeded)
+
+    await expect(
+      useCase.execute({
+        direction: 'OUTFLOW',
+        transactionDate: TX_DATE,
+        cashAccountId: CASH_ACCOUNT_ID,
+        fundId: FUND_SPP_ID,
+        categoryId: CAT_OUTFLOW_ID,
+        amountCents: 175_000_00n,
+        description: 'Over budget immediate',
+        approveImmediately: true,
+        actorId: ACTOR_ID,
+        canApprove: true,
+        canSubmit: true,
+      }),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
+    })
+    expect(ledger.postJournal).not.toHaveBeenCalled()
+    expect(cashTransactions.create).not.toHaveBeenCalled()
+
+    const draft = await useCase.execute({
+      direction: 'OUTFLOW',
+      transactionDate: TX_DATE,
+      cashAccountId: CASH_ACCOUNT_ID,
+      fundId: FUND_SPP_ID,
+      categoryId: CAT_OUTFLOW_ID,
+      amountCents: 175_000_00n,
+      description: 'Draft not blocked',
+      actorId: ACTOR_ID,
+      canApprove: false,
+      canSubmit: true,
+    })
+    expect(draft.status).toBe('DRAFT')
+    expect(budgetCheck.checkOutflow).toHaveBeenCalledTimes(1)
+
+    const confirmed = await useCase.execute({
+      direction: 'OUTFLOW',
+      transactionDate: TX_DATE,
+      cashAccountId: CASH_ACCOUNT_ID,
+      fundId: FUND_SPP_ID,
+      categoryId: CAT_OUTFLOW_ID,
+      amountCents: 175_000_00n,
+      description: 'Confirmed over budget',
+      approveImmediately: true,
+      confirmOverBudget: true,
+      actorId: ACTOR_ID,
+      canApprove: true,
+      canSubmit: true,
+    })
+    expect(confirmed.status).toBe('APPROVED')
+    expect(confirmed.budgetWarningConfirmed).toBe(true)
+    expect(auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'finance-transactions.approve',
+        metadata: expect.objectContaining({
+          budgetWarningConfirmed: true,
+          budgetPlanId: 'plan-1',
+        }),
+      }),
+    )
   })
 })

@@ -1,5 +1,6 @@
 import { ConfigService } from '@nestjs/config'
 import type { IBillReadPort } from '../../../../bill/domain/repositories/bill-read.port.js'
+import type { IBudgetSummaryPort } from '../../../../budget/domain/repositories/budget-summary.port.js'
 import type { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import type { IFundRepository } from '../../../../fund/domain/repositories/fund.repository.js'
 import type { ILedgerPort } from '../../../../ledger/domain/ledger.port.js'
@@ -112,6 +113,14 @@ describe('GetDashboardUseCase', () => {
       sumTotalLiability: vi.fn().mockResolvedValue(450_000_00n),
     } as unknown as ISavingsRepository
 
+    const budgetSummary: IBudgetSummaryPort = {
+      getActiveSummary: vi.fn().mockResolvedValue({
+        activeBudgetPlanId: 'plan-1',
+        activeBudgetAbsorptionPercent: 42.5,
+        overBudgetCategoriesCount: 1,
+      }),
+    }
+
     const config = new ConfigService({ SCHOOL_TIME_ZONE: 'Asia/Jakarta' })
     const useCase = new GetDashboardUseCase(
       cashAccounts,
@@ -120,6 +129,7 @@ describe('GetDashboardUseCase', () => {
       dashboardRepo,
       billReads,
       savings,
+      budgetSummary,
       config,
     )
 
@@ -131,6 +141,8 @@ describe('GetDashboardUseCase', () => {
     expect(result.totalReceivablesCents).toBe(1_350_000_00n)
     expect(result.overdueReceivablesCents).toBe(150_000_00n)
     expect(result.totalSavingsLiabilityCents).toBe(450_000_00n)
+    expect(result.activeBudgetAbsorptionPercent).toBe(42.5)
+    expect(result.overBudgetCategoriesCount).toBe(1)
     expect(result.cashAccounts).toHaveLength(2)
     expect(result.funds).toHaveLength(2)
     expect(result.monthlySeries).toHaveLength(12)

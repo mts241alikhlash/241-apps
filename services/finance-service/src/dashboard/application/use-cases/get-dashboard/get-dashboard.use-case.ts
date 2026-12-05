@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { schoolYearMonth } from '@mts241alikhlash/nest-core/time'
 import { IBillReadPort } from '../../../../bill/domain/repositories/bill-read.port.js'
+import { IBudgetSummaryPort } from '../../../../budget/domain/repositories/budget-summary.port.js'
 import { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import { IFundRepository } from '../../../../fund/domain/repositories/fund.repository.js'
 import { ILedgerPort } from '../../../../ledger/domain/ledger.port.js'
@@ -33,6 +34,7 @@ export class GetDashboardUseCase {
     private readonly dashboardQueries: IDashboardQueryRepository,
     private readonly billReads: IBillReadPort,
     private readonly savings: ISavingsRepository,
+    private readonly budgetSummary: IBudgetSummaryPort,
     private readonly config: ConfigService,
   ) {}
 
@@ -60,6 +62,7 @@ export class GetDashboardUseCase {
       flowRows,
       receivables,
       totalSavingsLiabilityCents,
+      budgetSummary,
     ] = await Promise.all([
       this.cashAccounts.findAll(),
       this.funds.findAll(),
@@ -67,6 +70,7 @@ export class GetDashboardUseCase {
       this.dashboardQueries.getMonthlyCashFlows(fromDate, toExclusiveDate),
       this.billReads.getReceivablesSummary(todayWib),
       this.savings.sumTotalLiability(),
+      this.budgetSummary.getActiveSummary(todayWib),
     ])
 
     const snapshot = await this.ledger.getBalancesSnapshot(
@@ -105,6 +109,9 @@ export class GetDashboardUseCase {
       totalReceivablesCents: receivables.totalReceivablesCents,
       overdueReceivablesCents: receivables.overdueReceivablesCents,
       totalSavingsLiabilityCents,
+      activeBudgetAbsorptionPercent:
+        budgetSummary.activeBudgetAbsorptionPercent,
+      overBudgetCategoriesCount: budgetSummary.overBudgetCategoriesCount,
       cashAccounts,
       funds,
       monthlySeries: buildMonthlySeries(slots, flowRows),

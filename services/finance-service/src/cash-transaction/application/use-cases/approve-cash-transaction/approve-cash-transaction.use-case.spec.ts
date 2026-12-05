@@ -4,6 +4,10 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common'
 import type { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
+import type {
+  BudgetCheckResult,
+  IBudgetCheckPort,
+} from '../../../../budget/domain/repositories/budget-check.port.js'
 import type { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import { ApiConflictException } from '../../../../core/filters/api-exception.js'
 import type { IFundRepository } from '../../../../fund/domain/repositories/fund.repository.js'
@@ -57,7 +61,10 @@ function pendingTx(
   }
 }
 
-function createHarness(initial: CashTransactionRecord) {
+function createHarness(
+  initial: CashTransactionRecord,
+  budgetResult: Partial<BudgetCheckResult> = {},
+) {
   const tx = { $executeRaw: vi.fn() } as unknown as LedgerTx
   const postedInputs: PostJournalInput[] = []
 
@@ -131,16 +138,38 @@ function createHarness(initial: CashTransactionRecord) {
     create: vi.fn().mockResolvedValue(undefined),
   }
 
+  const budgetCheck: IBudgetCheckPort = {
+    checkOutflow: vi.fn().mockResolvedValue({
+      hasActiveBudget: false,
+      budgetPlanId: null,
+      budgetLineId: null,
+      plannedAmountCents: null,
+      realizedBeforeCents: 0n,
+      projectedAmountCents: initial.amountCents,
+      overageCents: 0n,
+      exceeded: false,
+      ...budgetResult,
+    }),
+  }
+
   const useCase = new ApproveCashTransactionUseCase(
     ledger,
     cashTransactions,
     cashAccounts,
     funds,
     categories,
+    budgetCheck,
     auditLog,
   )
 
-  return { useCase, ledger, cashTransactions, auditLog, postedInputs }
+  return {
+    useCase,
+    ledger,
+    cashTransactions,
+    budgetCheck,
+    auditLog,
+    postedInputs,
+  }
 }
 
 describe('ApproveCashTransactionUseCase', () => {
@@ -243,5 +272,58 @@ describe('ApproveCashTransactionUseCase', () => {
     } finally {
       errorSpy.mockRestore()
     }
+  })
+
+  it('throws 409 OVER_BUDGET_CONFIRMATION_REQUIRED when OUTFLOW exceeds BudgetLine without confirmOverBudget', async () => {
+    const { useCase, ledger, cashTransactions } = createHarness(pendingTx(), {
+      hasActiveBudget: true,
+      budgetPlanId: 'plan-1',
+      budgetLineId: 'line-1',
+      plannedAmountCents: 200_000_00n,
+      realizedBeforeCents: 0n,
+      projectedAmountCents: 300_000_00n,
+      overageCents: 100_000_00n,
+      exceeded: true,
+    })
+
+    await expect(
+      useCase.execute({ id: 'tx-1', actorId: ACTOR_ID }),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
+    })
+    expect(ledger.postJournal).not.toHaveBeenCalled()
+    expect(cashTransactions.approve).not.toHaveBeenCalled()
+  })
+
+  it('approves over-budget OUTFLOW with budgetWarningConfirmed = true and writes AuditLog when confirmOverBudget is true', async () => {
+    const { useCase, auditLog } = createHarness(pendingTx(), {
+      hasActiveBudget: true,
+      budgetPlanId: 'plan-1',
+      budgetLineId: 'line-1',
+      plannedAmountCents: 200_000_00n,
+      realizedBeforeCents: 0n,
+      projectedAmountCents: 300_000_00n,
+      overageCents: 100_000_00n,
+      exceeded: true,
+    })
+
+    const approved = await useCase.execute({
+      id: 'tx-1',
+      actorId: ACTOR_ID,
+      confirmOverBudget: true,
+    })
+
+    expect(approved.status).toBe('APPROVED')
+    expect(approved.budgetWarningConfirmed).toBe(true)
+    expect(auditLog.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: 'finance-transactions.approve',
+        metadata: expect.objectContaining({
+          budgetWarningConfirmed: true,
+          budgetPlanId: 'plan-1',
+        }),
+      }),
+    )
   })
 })

@@ -46,6 +46,8 @@ export interface DashboardSummary {
   totalReceivablesCents: bigint
   overdueReceivablesCents: bigint
   totalSavingsLiabilityCents: bigint
+  activeBudgetAbsorptionPercent: number | null
+  overBudgetCategoriesCount: number
   cashAccounts: DashboardCashAccountItem[]
   funds: DashboardFundItem[]
   monthlySeries: DashboardMonthlyPoint[]

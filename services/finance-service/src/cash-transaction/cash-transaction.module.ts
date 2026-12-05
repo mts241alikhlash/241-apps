@@ -3,6 +3,7 @@ import {
   HttpAuditLogAdapter,
   IAuditLogPort,
 } from '@mts241alikhlash/nest-core/audit-log'
+import { BudgetModule } from '../budget/budget.module.js'
 import { CashAccountModule } from '../cash-account/cash-account.module.js'
 import { FundModule } from '../fund/fund.module.js'
 import { LedgerModule } from '../ledger/ledger.module.js'
@@ -23,7 +24,7 @@ import { CashTransactionWorkflowController } from './presentation/http/cash-tran
 import { CashTransactionController } from './presentation/http/cash-transaction.controller.js'
 
 @Module({
-  imports: [LedgerModule, CashAccountModule, FundModule],
+  imports: [LedgerModule, CashAccountModule, FundModule, BudgetModule],
   controllers: [
     CashTransactionProofController,
     CashTransactionController,
