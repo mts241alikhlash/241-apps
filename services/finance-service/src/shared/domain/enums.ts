@@ -110,3 +110,6 @@ export type SavingsTxType = (typeof SAVINGS_TX_TYPES)[number]
 
 export const SAVINGS_TX_STATUSES = ['POSTED', 'VOIDED'] as const
 export type SavingsTxStatus = (typeof SAVINGS_TX_STATUSES)[number]
+
+export const BUDGET_PLAN_STATUSES = ['DRAFT', 'APPROVED', 'SUPERSEDED'] as const
+export type BudgetPlanStatus = (typeof BUDGET_PLAN_STATUSES)[number]

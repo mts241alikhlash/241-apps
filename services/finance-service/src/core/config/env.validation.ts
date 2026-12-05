@@ -44,6 +44,7 @@ export const envSchema = z
     ADMISSION_SERVICE_URL: z
       .string()
       .url('ADMISSION_SERVICE_URL must be a valid URL'),
+    HR_SERVICE_URL: z.string().url('HR_SERVICE_URL must be a valid URL'),
     PROVISIONING_SERVICE_TOKEN: z
       .string()
       .min(16, 'PROVISIONING_SERVICE_TOKEN must be at least 16 characters'),

@@ -11,6 +11,8 @@ process.env.STUDENT_SERVICE_URL =
   process.env.STUDENT_SERVICE_URL || 'http://student-service:3900'
 process.env.ADMISSION_SERVICE_URL =
   process.env.ADMISSION_SERVICE_URL || 'http://admission-service:3700'
+process.env.HR_SERVICE_URL =
+  process.env.HR_SERVICE_URL || 'http://hr-service:3800'
 process.env.PROVISIONING_SERVICE_TOKEN =
   process.env.PROVISIONING_SERVICE_TOKEN ||
   'provisioning-token-min-16-chars-here'

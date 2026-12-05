@@ -25,6 +25,8 @@ import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
 import { AcademicLookupModule } from './platform/academic-lookup/academic-lookup.module.js'
 import { AdmissionLookupModule } from './platform/admission-lookup/admission-lookup.module.js'
+import { AdmissionPaymentsModule } from './platform/admission-payments/admission-payments.module.js'
+import { PayrollRunsModule } from './platform/payroll-runs/payroll-runs.module.js'
 import { SchoolProfileModule } from './platform/school-profile/school-profile.module.js'
 import { StudentLookupModule } from './platform/student-lookup/student-lookup.module.js'
 import { FiscalPeriodModule } from './fiscal-period/fiscal-period.module.js'
@@ -54,6 +56,8 @@ import { SavingsModule } from './savings/savings.module.js'
     AcademicLookupModule,
     StudentLookupModule,
     AdmissionLookupModule,
+    AdmissionPaymentsModule,
+    PayrollRunsModule,
     LedgerModule,
     FiscalPeriodModule,
     AccountModule,

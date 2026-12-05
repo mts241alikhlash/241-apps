@@ -129,6 +129,12 @@ enum SavingsTxStatus {
   VOIDED
 }
 
+enum BudgetPlanStatus {
+  DRAFT
+  APPROVED
+  SUPERSEDED
+}
+
 model Account {
   id            String           @id @default(uuid()) @db.Uuid
   code          String           @unique @db.VarChar(20)
@@ -207,6 +213,7 @@ model Fund {
   incomingFundTransfers FundTransfer[]        @relation("ToFund")
   feeTypes              FeeType[]
   studentBillItems      StudentBillItem[]
+  budgetLines           BudgetLine[]
 
   @@map("funds")
 }
@@ -230,6 +237,7 @@ model TransactionCategory {
   cashTransactions CashTransaction[]
   feeTypes         FeeType[]
   studentBillItems StudentBillItem[]
+  budgetLines      BudgetLine[]
 
   @@unique([fundId, code])
   @@index([fundId, direction, isActive])
@@ -711,4 +719,48 @@ model StudentSavingsTransaction {
   @@index([cashAccountId])
   @@index([journalEntryId])
   @@map("student_savings_transactions")
+}
+
+model BudgetPlan {
+  id             String           @id @default(uuid()) @db.Uuid
+  academicYearId String           @map("academic_year_id") @db.Uuid
+  name           String           @db.VarChar(150)
+  startDate      DateTime         @map("start_date") @db.Date
+  endDate        DateTime         @map("end_date") @db.Date
+  version        Int              @default(1)
+  status         BudgetPlanStatus @default(DRAFT)
+  approvedBy     String?          @map("approved_by") @db.Uuid
+  approvedAt     DateTime?        @map("approved_at")
+  createdBy      String?          @map("created_by") @db.Uuid
+  createdAt      DateTime         @default(now()) @map("created_at")
+  updatedAt      DateTime         @updatedAt @map("updated_at")
+
+  lines BudgetLine[]
+
+  @@unique([academicYearId, version])
+  @@unique([academicYearId], map: "budget_plans_approved_academic_year_key", where: { status: "APPROVED" })
+  @@index([academicYearId, status])
+  @@index([startDate, endDate])
+  @@map("budget_plans")
+}
+
+model BudgetLine {
+  id            String   @id @default(uuid()) @db.Uuid
+  budgetPlanId  String   @map("budget_plan_id") @db.Uuid
+  fundId        String   @map("fund_id") @db.Uuid
+  categoryId    String   @map("category_id") @db.Uuid
+  plannedAmount Decimal  @map("planned_amount") @db.Decimal(15, 2)
+  note          String?  @db.Text
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  budgetPlan BudgetPlan          @relation(fields: [budgetPlanId], references: [id])
+  fund       Fund                @relation(fields: [fundId], references: [id])
+  category   TransactionCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([budgetPlanId, fundId, categoryId])
+  @@index([budgetPlanId])
+  @@index([fundId])
+  @@index([categoryId])
+  @@map("budget_lines")
 }

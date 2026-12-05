@@ -10,6 +10,7 @@ const base = {
   ACADEMIC_SERVICE_URL: 'http://academic-service:3200',
   STUDENT_SERVICE_URL: 'http://student-service:3900',
   ADMISSION_SERVICE_URL: 'http://admission-service:3700',
+  HR_SERVICE_URL: 'http://hr-service:3800',
   PROVISIONING_SERVICE_TOKEN: 'a-strong-provisioning-token-0123456789',
   S3_ENDPOINT: 'http://localhost:9000',
   S3_BUCKET: '241-apps',
@@ -31,12 +32,15 @@ describe('envSchema', () => {
     expect(envSchema.safeParse(withoutZone).success).toBe(false)
   })
 
-  it('rejects missing or invalid STUDENT_SERVICE_URL and ADMISSION_SERVICE_URL', () => {
+  it('rejects missing or invalid STUDENT_SERVICE_URL, ADMISSION_SERVICE_URL and HR_SERVICE_URL', () => {
     const { STUDENT_SERVICE_URL: _s, ...withoutStudent } = base
     expect(envSchema.safeParse(withoutStudent).success).toBe(false)
 
     const { ADMISSION_SERVICE_URL: _a, ...withoutAdmission } = base
     expect(envSchema.safeParse(withoutAdmission).success).toBe(false)
+
+    const { HR_SERVICE_URL: _h, ...withoutHr } = base
+    expect(envSchema.safeParse(withoutHr).success).toBe(false)
 
     expect(
       envSchema.safeParse({ ...base, STUDENT_SERVICE_URL: 'not-a-url' })
@@ -45,6 +49,9 @@ describe('envSchema', () => {
     expect(
       envSchema.safeParse({ ...base, ADMISSION_SERVICE_URL: 'not-a-url' })
         .success,
+    ).toBe(false)
+    expect(
+      envSchema.safeParse({ ...base, HR_SERVICE_URL: 'not-a-url' }).success,
     ).toBe(false)
   })
 
