@@ -175,13 +175,34 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
     const assignmentIds = [
       ...new Set(rows.map((row) => row.assessmentItem.teachingAssignmentId)),
     ]
-    const [assignments, weights] = await Promise.all([
+    const [assignments, weights, assessed] = await Promise.all([
       this.academicLookup.listTeachingAssignments(assignmentIds),
       this.prisma.assessmentWeight.findMany({
         where: { teachingAssignmentId: { in: assignmentIds } },
         select: { teachingAssignmentId: true, type: true, weight: true },
       }),
+      this.prisma.assessmentItem.findMany({
+        where: {
+          teachingAssignmentId: { in: assignmentIds },
+          deletedAt: null,
+          isFinalOverride: false,
+          studentScores: {
+            some: {
+              deletedAt: null,
+              OR: [{ score: { not: null } }, { adjustedScore: { not: null } }],
+            },
+          },
+        },
+        select: { teachingAssignmentId: true, type: true },
+        distinct: ['teachingAssignmentId', 'type'],
+      }),
     ])
+    const assessedByAssignment = new Map<string, AssessmentType[]>()
+    for (const row of assessed) {
+      const list = assessedByAssignment.get(row.teachingAssignmentId) ?? []
+      list.push(AssessmentType[row.type])
+      assessedByAssignment.set(row.teachingAssignmentId, list)
+    }
 
     const assignmentById = new Map(
       assignments.map((assignment) => [assignment.id, assignment]),
@@ -232,6 +253,7 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
                 academicYearId: assignment.classroomAcademicYearId,
               },
               assessmentWeights: weightsByAssignment.get(assignment.id) ?? [],
+              assessedTypes: assessedByAssignment.get(assignment.id) ?? [],
             },
           },
         },

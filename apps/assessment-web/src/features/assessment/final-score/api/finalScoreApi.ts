@@ -28,6 +28,7 @@ export interface FinalScoreStudent {
   manualScore?: number | null
   calculatedScore?: number | null
   typeWeights: Record<string, number>
+  missingTypes?: string[]
   items: FinalScoreItem[]
 }
 

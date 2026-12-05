@@ -1718,6 +1718,8 @@ export interface components {
             items: components["schemas"]["FinalScoreItemDto"][];
             manualScore: number | null;
             midterm: number | null;
+            /** @description Weighted types the class was assessed in but this student has no score for; each counts as zero */
+            missingTypes: string[];
             practical: number | null;
             predicate: string | null;
             score: number | null;
