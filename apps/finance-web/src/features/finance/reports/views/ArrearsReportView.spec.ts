@@ -1,0 +1,335 @@
+// @vitest-environment happy-dom
+import { flushPromises, mount } from '@vue/test-utils'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { defineComponent } from 'vue'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'vue-sonner'
+import { fundsApi } from '../../settings/api/fundsApi'
+import { referencesApi } from '../../shared/api/referencesApi'
+import { reportsApi } from '../api/reportsApi'
+import ArrearsReportView from './ArrearsReportView.vue'
+
+const held = vi.hoisted(() => ({
+  codes: ['finance-reports.read', 'finance-reports.export'],
+}))
+
+vi.mock('@mts241alikhlash/platform/auth', () => ({
+  useAuthSession: () => ({
+    hasPermission: (code: string) => held.codes.includes(code),
+  }),
+}))
+
+vi.mock('../api/reportsApi', () => ({
+  reportsApi: {
+    getArrears: vi.fn(),
+    getStudentBills: vi.fn(),
+    exportReport: vi.fn(),
+    getLetterhead: vi.fn(),
+    listAcademicYears: vi.fn(),
+    listSemesters: vi.fn(),
+  },
+}))
+
+vi.mock('../../settings/api/fundsApi', () => ({
+  fundsApi: {
+    listFunds: vi.fn(),
+  },
+}))
+
+vi.mock('../../shared/api/referencesApi', () => ({
+  referencesApi: {
+    listAcademicYears: vi.fn(),
+  },
+}))
+
+vi.mock('vue-sonner', () => ({
+  toast: { success: vi.fn(), error: vi.fn() },
+}))
+
+const passthrough = defineComponent({ template: '<div><slot /></div>' })
+const dialogStub = defineComponent({
+  props: { open: Boolean },
+  emits: ['update:open'],
+  template: '<div v-if="open"><slot /></div>',
+})
+const selectStub = defineComponent({
+  props: { modelValue: String },
+  emits: ['update:modelValue'],
+  template:
+    '<select :value="modelValue" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+})
+const selectItemStub = defineComponent({
+  props: { value: String },
+  template: '<option :value="value"><slot /></option>',
+})
+const datePickerStub = defineComponent({
+  props: { modelValue: String, id: String },
+  emits: ['update:modelValue'],
+  template:
+    '<input type="date" :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+})
+
+const stubs = {
+  Dialog: dialogStub,
+  DialogContent: passthrough,
+  DialogHeader: passthrough,
+  DialogTitle: passthrough,
+  DialogDescription: passthrough,
+  DialogBody: passthrough,
+  DialogFooter: passthrough,
+  Select: selectStub,
+  SelectTrigger: passthrough,
+  SelectValue: passthrough,
+  SelectContent: passthrough,
+  SelectItem: selectItemStub,
+  DatePicker: datePickerStub,
+}
+
+const sampleArrearsItems = Array.from({ length: 12 }, (_, idx) => ({
+  payerUserId: `user-${idx + 1}`,
+  payerKind: idx === 11 ? ('APPLICANT' as const) : ('STUDENT' as const),
+  payerName: idx === 0 ? 'Ahmad Fauzan' : `Santri Ke-${idx + 1}`,
+  payerCode: `241${String(idx + 1).padStart(3, '0')}`,
+  nis: idx === 11 ? null : `241${String(idx + 1).padStart(3, '0')}`,
+  gradeName: idx === 11 ? null : 'VII-A',
+  registrationNumber: idx === 11 ? 'PSB-001' : null,
+  waveName: idx === 11 ? 'Gelombang 1' : null,
+  openBillCount: 2,
+  runningInstallmentRemaining: 500000,
+  overdueAmount: idx === 0 ? 150000 : 0,
+  totalRemaining: idx === 0 ? 650000 : 500000,
+}))
+
+function mountView() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return mount(ArrearsReportView, {
+    global: {
+      plugins: [[VueQueryPlugin, { queryClient }]],
+      stubs,
+    },
+  })
+}
+
+describe('ArrearsReportView', () => {
+  const originalPrint = window.print
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    document.body.className = ''
+    held.codes = ['finance-reports.read', 'finance-reports.export']
+
+    vi.mocked(fundsApi.listFunds).mockResolvedValue([
+      {
+        id: 'fund-spp',
+        code: 'SPP',
+        name: 'SPP & Operasional',
+        restriction: 'UNRESTRICTED',
+        kind: 'OPERATIONAL',
+        description: null,
+        isSystem: false,
+        isActive: true,
+        sortOrder: 1,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+        cashBalance: 1000000,
+      },
+    ])
+    vi.mocked(reportsApi.getLetterhead).mockResolvedValue({
+      name: 'MTs Persis 241 Al-Ikhlash',
+      address: 'Garut',
+      npsn: '20277777',
+      nsm: '121232050001',
+    })
+    const refsApi = reportsApi as unknown as {
+      listAcademicYears: ReturnType<typeof vi.fn>
+      listSemesters: ReturnType<typeof vi.fn>
+    }
+    refsApi.listAcademicYears.mockResolvedValue([
+      { id: 'ay-1', name: '2026/2027' },
+    ])
+    refsApi.listSemesters.mockResolvedValue([])
+    vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
+      { id: 'ay-1', name: '2026/2027' },
+    ])
+
+    const api = reportsApi as unknown as {
+      getArrears: ReturnType<typeof vi.fn>
+      getStudentBills: ReturnType<typeof vi.fn>
+    }
+    api.getArrears.mockResolvedValue({
+      asOfDate: '2026-12-31',
+      totals: {
+        payerCount: 12,
+        openBillCount: 24,
+        runningInstallmentRemaining: 6000000,
+        overdueAmount: 150000,
+        totalRemaining: 6150000,
+      },
+      items: sampleArrearsItems,
+    })
+    api.getStudentBills.mockResolvedValue({
+      asOfDate: '2026-12-31',
+      payerInfo: {
+        userId: 'user-1',
+        payerKind: 'STUDENT',
+        name: 'Ahmad Fauzan',
+        payerCode: '241001',
+        studentId: 'stu-1',
+        admissionApplicationId: null,
+        nis: '241001',
+        gradeName: 'VII-A',
+        registrationNumber: null,
+        waveName: null,
+      },
+      summary: {
+        billCount: 2,
+        totalBilled: 800000,
+        totalPaid: 150000,
+        totalWaived: 0,
+        totalWrittenOff: 0,
+        runningInstallmentRemaining: 500000,
+        overdueAmount: 150000,
+        totalRemaining: 650000,
+      },
+      bills: [
+        {
+          isOverdue: true,
+          remainingAmount: 150000,
+          bill: {
+            id: 'bill-1',
+            billNumber: 'INV-202611-0001',
+            payerUserId: 'user-1',
+            payerKind: 'STUDENT',
+            payerNameSnapshot: 'Ahmad Fauzan',
+            payerCodeSnapshot: '241001',
+            studentId: 'stu-1',
+            admissionApplicationId: null,
+            feePackageId: null,
+            academicYearId: 'ay-1',
+            semesterId: null,
+            periodMonth: 11,
+            periodYear: 2026,
+            issueDate: '2026-11-01T00:00:00.000Z',
+            dueDate: '2026-11-10T00:00:00.000Z',
+            maxInstallmentSemesters: null,
+            isOpeningBalance: false,
+            totalAmount: 150000,
+            paidAmount: 0,
+            waivedAmount: 0,
+            writtenOffAmount: 0,
+            remainingAmount: 150000,
+            status: 'OPEN',
+            voidReason: null,
+            note: null,
+            createdBy: 'tu-1',
+            issueJournalEntryId: null,
+            createdAt: '2026-11-01T00:00:00.000Z',
+            updatedAt: '2026-11-01T00:00:00.000Z',
+            adjustments: [],
+            items: [],
+          },
+        },
+      ],
+      paymentsSummary: {
+        postedCount: 1,
+        voidedCount: 0,
+        totalPostedAmount: 150000,
+        payments: [],
+      },
+    })
+  })
+
+  afterEach(() => {
+    window.print = originalPrint
+  })
+
+  it('renders totals, filters with pagination reset, opens student bills detail modal, prints, and exports Excel', async () => {
+    const printSpy = vi.fn()
+    window.print = printSpy
+    vi.mocked(reportsApi.exportReport).mockResolvedValue(new Blob(['xlsx']))
+
+    const api = reportsApi as unknown as {
+      getArrears: ReturnType<typeof vi.fn>
+      getStudentBills: ReturnType<typeof vi.fn>
+    }
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('6.000.000')
+    expect(wrapper.text()).toContain('150.000')
+    expect(wrapper.text()).toContain('6.150.000')
+    expect(wrapper.text()).toContain('Ahmad Fauzan')
+
+    await wrapper
+      .get('button[aria-label="Halaman berikutnya"]')
+      .trigger('click')
+    await flushPromises()
+    expect(wrapper.text()).toContain('2 / 2')
+
+    const selects = wrapper.findAll('select')
+    await selects[0].setValue('STUDENT')
+    await selects[1].setValue('fund-spp')
+    await selects[2].setValue('ay-1')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('1 / 2')
+    expect(api.getArrears).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        payerKind: 'STUDENT',
+        fundId: 'fund-spp',
+        academicYearId: 'ay-1',
+      }),
+    )
+
+    await wrapper
+      .get('[data-testid="arrears-detail-button-user-1"]')
+      .trigger('click')
+    await flushPromises()
+    expect(api.getStudentBills).toHaveBeenCalledWith(
+      'user-1',
+      expect.any(Object),
+    )
+    const detailDialog = wrapper.get('[data-testid="student-bills-dialog"]')
+    expect(detailDialog.text()).toContain('INV-202611-0001')
+    expect(detailDialog.text()).toContain('650.000')
+
+    await wrapper.get('[data-testid="print-report-button"]').trigger('click')
+    expect(printSpy).toHaveBeenCalledTimes(1)
+    expect(document.body.classList.contains('printing-report')).toBe(true)
+
+    await wrapper.get('[data-testid="export-report-button"]').trigger('click')
+    await flushPromises()
+    expect(reportsApi.exportReport).toHaveBeenCalledWith(
+      'arrears',
+      expect.objectContaining({ payerKind: 'STUDENT' }),
+    )
+
+    wrapper.unmount()
+
+    const unhandled = vi.fn()
+    window.addEventListener('unhandledrejection', unhandled)
+    vi.mocked(reportsApi.exportReport).mockRejectedValueOnce(new Error('fail'))
+    held.codes = ['finance-reports.read', 'finance-reports.export']
+    const errWrapper = mountView()
+    await flushPromises()
+    await errWrapper
+      .get('[data-testid="export-report-button"]')
+      .trigger('click')
+    await flushPromises()
+    expect(toast.error).toHaveBeenCalledTimes(1)
+    expect(unhandled).not.toHaveBeenCalled()
+    window.removeEventListener('unhandledrejection', unhandled)
+    errWrapper.unmount()
+
+    held.codes = ['finance-reports.read']
+    const readOnly = mountView()
+    await flushPromises()
+    expect(readOnly.find('[data-testid="export-report-button"]').exists()).toBe(
+      false,
+    )
+    readOnly.unmount()
+  })
+})

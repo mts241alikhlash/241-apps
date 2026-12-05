@@ -20,6 +20,8 @@ export default {
     fundCashbook: 'Buku Kas per Pos',
     journals: 'Jurnal & Penyesuaian',
     accountingReports: 'Buku Besar & Neraca',
+    arrearsReport: 'Tunggakan & Piutang',
+    savingsReport: 'Rekap Tabungan',
     funds: 'Pos & Kategori',
     accounts: 'Bagan Akun & Kas',
     periods: 'Periode & Saldo Awal',

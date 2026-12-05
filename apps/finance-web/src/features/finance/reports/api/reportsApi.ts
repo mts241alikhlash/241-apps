@@ -5,6 +5,7 @@ import {
 import { financeClient, identityClient } from '@/shared/api/clients'
 import type {
   ActivityQuery,
+  ArrearsReportQuery,
   BalanceSheetQuery,
   CashbookQuery,
   CashFlowQuery,
@@ -12,6 +13,9 @@ import type {
   FundCashbookQuery,
   GeneralLedgerQuery,
   ReportType,
+  SavingsCardReportQuery,
+  SavingsRecapReportQuery,
+  StudentBillsReportQuery,
   TrialBalanceQuery,
 } from '../../shared/types'
 
@@ -57,6 +61,32 @@ export const reportsApi = {
   getCashFlow: (query?: CashFlowQuery) =>
     unwrap(
       financeClient.GET('/finance-reports/cash-flow', { params: { query } }),
+    ),
+
+  getArrears: (query?: ArrearsReportQuery) =>
+    unwrap(
+      financeClient.GET('/finance-reports/arrears', { params: { query } }),
+    ),
+
+  getStudentBills: (userId: string, query?: StudentBillsReportQuery) =>
+    unwrap(
+      financeClient.GET('/finance-reports/student-bills/{userId}', {
+        params: { path: { userId }, query },
+      }),
+    ),
+
+  getSavingsRecap: (query?: SavingsRecapReportQuery) =>
+    unwrap(
+      financeClient.GET('/finance-reports/savings-recap', {
+        params: { query },
+      }),
+    ),
+
+  getSavingsCard: (userId: string, query?: SavingsCardReportQuery) =>
+    unwrap(
+      financeClient.GET('/finance-reports/savings-card/{userId}', {
+        params: { path: { userId }, query },
+      }),
     ),
 
   exportReport: (reportType: ReportType, query?: ExportReportQuery) =>

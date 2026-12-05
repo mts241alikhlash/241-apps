@@ -3,6 +3,8 @@ import type {
   AcademicYearRefItem,
   ActivityQuery,
   ActivityReport,
+  ArrearsReport,
+  ArrearsReportQuery,
   BalanceSheetQuery,
   BalanceSheetReport,
   CashbookQuery,
@@ -16,8 +18,14 @@ import type {
   GeneralLedgerQuery,
   GeneralLedgerReport,
   ReportType,
+  SavingsCardReport,
+  SavingsCardReportQuery,
+  SavingsRecapReport,
+  SavingsRecapReportQuery,
   SchoolUnitLetterhead,
   SemesterRefItem,
+  StudentBillsReport,
+  StudentBillsReportQuery,
   TrialBalanceQuery,
   TrialBalanceReport,
 } from '../../shared/types'
@@ -48,7 +56,12 @@ export function buildExportFilename(
   query?: ExportReportQuery,
 ): string {
   const prefix = EXPORT_PREFIX[reportType]
-  if (reportType === 'balance-sheet' || reportType === 'trial-balance') {
+  if (
+    reportType === 'balance-sheet' ||
+    reportType === 'trial-balance' ||
+    reportType === 'arrears' ||
+    reportType === 'savings-recap'
+  ) {
     const asOf = query?.asOfDate ?? query?.toDate ?? todayIsoDate()
     return `${prefix}-${asOf}.xlsx`
   }
@@ -79,6 +92,23 @@ export const reportsService = {
 
   getCashFlow: (query?: CashFlowQuery): Promise<CashFlowReport> =>
     reportsApi.getCashFlow(query),
+
+  getArrears: (query?: ArrearsReportQuery): Promise<ArrearsReport> =>
+    reportsApi.getArrears(query),
+
+  getStudentBills: (
+    userId: string,
+    query?: StudentBillsReportQuery,
+  ): Promise<StudentBillsReport> => reportsApi.getStudentBills(userId, query),
+
+  getSavingsRecap: (
+    query?: SavingsRecapReportQuery,
+  ): Promise<SavingsRecapReport> => reportsApi.getSavingsRecap(query),
+
+  getSavingsCard: (
+    userId: string,
+    query?: SavingsCardReportQuery,
+  ): Promise<SavingsCardReport> => reportsApi.getSavingsCard(userId, query),
 
   async getLetterhead(): Promise<SchoolUnitLetterhead | null> {
     try {

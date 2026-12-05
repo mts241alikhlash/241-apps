@@ -52,6 +52,12 @@ describe('finance route tree', () => {
     expect(
       instance.resolve('/reports/accounting').meta.requiredPermission,
     ).toBe('finance-reports.read')
+    expect(instance.resolve('/reports/arrears').meta.requiredPermission).toBe(
+      'finance-reports.read',
+    )
+    expect(instance.resolve('/reports/savings').meta.requiredPermission).toBe(
+      'finance-reports.read',
+    )
     expect(instance.resolve('/journals').meta.requiredPermission).toBe(
       'finance-journals.manage',
     )

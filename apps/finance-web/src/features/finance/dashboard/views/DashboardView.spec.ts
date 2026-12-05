@@ -137,6 +137,37 @@ describe('Finance DashboardView', () => {
     wrapper.unmount()
   })
 
+  it('renders totalReceivables, overdueReceivables, and totalSavingsLiability cards', async () => {
+    vi.mocked(dashboardApi.getDashboard).mockResolvedValueOnce({
+      ...sampleDashboard,
+      totalReceivables: 1750000,
+      overdueReceivables: 350000,
+      totalSavingsLiability: 825000,
+    })
+
+    const wrapper = renderDashboard()
+    await flushPromises()
+
+    const receivablesCard = wrapper.get(
+      '[data-testid="dashboard-total-receivables-card"]',
+    )
+    expect(receivablesCard.text()).toContain('Total Piutang (Tagihan Terbuka)')
+    expect(receivablesCard.text()).toContain('1.750.000')
+
+    const overdueCard = wrapper.get(
+      '[data-testid="dashboard-overdue-receivables-card"]',
+    )
+    expect(overdueCard.text()).toContain('Piutang Jatuh Tempo')
+    expect(overdueCard.text()).toContain('350.000')
+
+    const savingsCard = wrapper.get(
+      '[data-testid="dashboard-savings-liability-card"]',
+    )
+    expect(savingsCard.text()).toContain('Total Titipan Tabungan')
+    expect(savingsCard.text()).toContain('825.000')
+    wrapper.unmount()
+  })
+
   it('shows the pending approvals alert card only when user holds finance-transactions.approve', async () => {
     held.codes = ['finance-dashboards.read']
     const withoutApprove = renderDashboard()

@@ -24,25 +24,28 @@ import {
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
-import { usePrintReport } from '../../reports/composables/usePrintReport'
+import { usePrintReport } from '../composables/usePrintReport'
 import {
   BILL_STATUS_LABELS,
   PAYER_KIND_LABELS,
   PAYMENT_METHOD_LABELS,
   PAYMENT_STATUS_LABELS,
   PAYMENT_STATUS_VARIANTS,
-} from '../../shared/config'
-import {
-  formatAccountingDate,
-  formatRupiah,
-  todayIsoDate,
-} from '../../shared/format'
-import { paymentsService } from '../services/paymentsService'
+} from '../config'
+import { formatAccountingDate, formatRupiah, todayIsoDate } from '../format'
+import type { PaymentReceiptItem } from '../types'
 
-const props = defineProps<{
-  open: boolean
-  paymentId: string | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    open: boolean
+    paymentId: string | null
+    fetchReceipt: (id: string) => Promise<PaymentReceiptItem>
+    queryKeyScope?: string
+  }>(),
+  {
+    queryKeyScope: 'payments',
+  },
+)
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
@@ -51,8 +54,13 @@ const emit = defineEmits<{
 const { printReport } = usePrintReport()
 
 const receiptQuery = useQuery({
-  queryKey: ['finance', 'payments', 'receipt', computed(() => props.paymentId)],
-  queryFn: () => paymentsService.getReceipt(props.paymentId!),
+  queryKey: [
+    'finance',
+    computed(() => props.queryKeyScope),
+    'receipt',
+    computed(() => props.paymentId),
+  ],
+  queryFn: () => props.fetchReceipt(props.paymentId!),
   enabled: computed(() => props.open && Boolean(props.paymentId)),
 })
 
@@ -230,8 +238,8 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
               </TableHeader>
               <TableBody>
                 <TableRow
-                  v-for="item in receipt.items"
-                  :key="item.allocationId"
+                  v-for="(item, index) in receipt.items"
+                  :key="`${item.allocationId}-${index}`"
                 >
                   <TableCell class="px-3 py-1.5 tabular-nums whitespace-nowrap">
                     {{ item.billNumber }}
@@ -281,8 +289,8 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
             </p>
             <div class="divide-y divide-border rounded-md border">
               <div
-                v-for="bill in receipt.bills"
-                :key="bill.billId"
+                v-for="(bill, index) in receipt.bills"
+                :key="`${bill.billId}-${index}`"
                 class="flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 text-control"
               >
                 <span class="font-medium tabular-nums">

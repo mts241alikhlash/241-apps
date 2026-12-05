@@ -131,4 +131,96 @@ describe('reportsApi', () => {
     expect(yearsResult).toEqual(years)
     expect(semestersResult).toEqual(semesters)
   })
+
+  it('fetches Stage 2 arrears, student bills, savings recap, and savings card reports and exports xlsx via unwrapBlob', async () => {
+    vi.mocked(financeClient.GET)
+      .mockResolvedValueOnce({
+        data: { data: { asOfDate: '2026-12-31', items: [], totals: {} } },
+        response: new Response(null, { status: 200 }),
+      })
+      .mockResolvedValueOnce({
+        data: { data: { asOfDate: '2026-12-31', bills: [] } },
+        response: new Response(null, { status: 200 }),
+      })
+      .mockResolvedValueOnce({
+        data: { data: { asOfDate: '2026-12-31', items: [], totals: {} } },
+        response: new Response(null, { status: 200 }),
+      })
+      .mockResolvedValueOnce({
+        data: { data: { userId: 'u-1', transactions: [] } },
+        response: new Response(null, { status: 200 }),
+      })
+
+    const api = reportsApi as unknown as {
+      getArrears: (q?: Record<string, unknown>) => Promise<unknown>
+      getStudentBills: (
+        userId: string,
+        q?: Record<string, unknown>,
+      ) => Promise<unknown>
+      getSavingsRecap: (q?: Record<string, unknown>) => Promise<unknown>
+      getSavingsCard: (
+        userId: string,
+        q?: Record<string, unknown>,
+      ) => Promise<unknown>
+    }
+
+    await api.getArrears({ payerKind: 'STUDENT', fundId: 'fund-1' })
+    await api.getStudentBills('u-1', { academicYearId: 'ay-1' })
+    await api.getSavingsRecap({ asOfDate: '2026-12-31', isActive: true })
+    await api.getSavingsCard('u-1', { asOfDate: '2026-12-31' })
+
+    expect(financeClient.GET).toHaveBeenNthCalledWith(
+      1,
+      '/finance-reports/arrears',
+      { params: { query: { payerKind: 'STUDENT', fundId: 'fund-1' } } },
+    )
+    expect(financeClient.GET).toHaveBeenNthCalledWith(
+      2,
+      '/finance-reports/student-bills/{userId}',
+      {
+        params: {
+          path: { userId: 'u-1' },
+          query: { academicYearId: 'ay-1' },
+        },
+      },
+    )
+    expect(financeClient.GET).toHaveBeenNthCalledWith(
+      3,
+      '/finance-reports/savings-recap',
+      { params: { query: { asOfDate: '2026-12-31', isActive: true } } },
+    )
+    expect(financeClient.GET).toHaveBeenNthCalledWith(
+      4,
+      '/finance-reports/savings-card/{userId}',
+      {
+        params: {
+          path: { userId: 'u-1' },
+          query: { asOfDate: '2026-12-31' },
+        },
+      },
+    )
+
+    const arrearsBlob = new Blob(['arrears-xlsx'])
+    const savingsBlob = new Blob(['savings-xlsx'])
+    vi.mocked(financeClient.GET)
+      .mockResolvedValueOnce({
+        data: arrearsBlob,
+        response: new Response(arrearsBlob, { status: 200 }),
+      })
+      .mockResolvedValueOnce({
+        data: savingsBlob,
+        response: new Response(savingsBlob, { status: 200 }),
+      })
+
+    const arrearsExport = await reportsApi.exportReport('arrears', {
+      payerKind: 'STUDENT',
+    })
+    const savingsExport = await reportsApi.exportReport('savings-recap', {
+      asOfDate: '2026-12-31',
+    })
+
+    expect(arrearsExport).toBe(arrearsBlob)
+    expect(savingsExport).toBe(savingsBlob)
+    expect(unwrapBlobSpy).toHaveBeenCalledTimes(2)
+  })
 })

@@ -20,6 +20,8 @@ export default {
     fundCashbook: 'Fund Cashbook',
     journals: 'Journals & Adjustments',
     accountingReports: 'Ledger & Balance Sheet',
+    arrearsReport: 'Arrears & Receivables',
+    savingsReport: 'Savings Recap',
     funds: 'Funds & Categories',
     accounts: 'COA & Cash Accounts',
     periods: 'Periods & Opening',

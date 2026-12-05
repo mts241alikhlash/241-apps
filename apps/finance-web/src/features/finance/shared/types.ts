@@ -257,6 +257,52 @@ export type ListSavingsTransactionsQuery = NonNullable<
   operations['SavingsController_listTransactions']['parameters']['query']
 >
 
+export type MeFinanceSummary =
+  components['schemas']['MeFinanceSummaryResponseDto']
+export type MeSavingsMeta = components['schemas']['MeSavingsMetaDto']
+export type MeBillsQuery = NonNullable<
+  operations['MeFinanceController_listBills']['parameters']['query']
+>
+export type MePaymentsQuery = NonNullable<
+  operations['MeFinanceController_listPayments']['parameters']['query']
+>
+export type MeSavingsQuery = NonNullable<
+  operations['MeFinanceController_getSavings']['parameters']['query']
+>
+
+export type ArrearsPayerItem = components['schemas']['ArrearsPayerItemDto']
+export type ArrearsReportTotals =
+  components['schemas']['ArrearsReportTotalsDto']
+export type ArrearsReport = components['schemas']['ArrearsReportResponseDto']
+export type ArrearsReportQuery = NonNullable<
+  operations['ReportBillingSavingsController_getArrears']['parameters']['query']
+>
+
+export type StudentLedgerBill = components['schemas']['StudentLedgerBillDto']
+export type StudentBillsSummary =
+  components['schemas']['StudentBillsSummaryDto']
+export type StudentBillsPaymentsSummary =
+  components['schemas']['StudentBillsPaymentsSummaryDto']
+export type StudentBillsReport =
+  components['schemas']['StudentBillsReportResponseDto']
+export type StudentBillsReportQuery = NonNullable<
+  operations['ReportBillingSavingsController_getStudentBills']['parameters']['query']
+>
+
+export type SavingsRecapItem = components['schemas']['SavingsRecapItemDto']
+export type SavingsRecapTotals = components['schemas']['SavingsRecapTotalsDto']
+export type SavingsRecapReport =
+  components['schemas']['SavingsRecapReportResponseDto']
+export type SavingsRecapReportQuery = NonNullable<
+  operations['ReportBillingSavingsController_getSavingsRecap']['parameters']['query']
+>
+
+export type SavingsCardReport =
+  components['schemas']['SavingsCardReportResponseDto']
+export type SavingsCardReportQuery = NonNullable<
+  operations['ReportBillingSavingsController_getSavingsCard']['parameters']['query']
+>
+
 export interface DateRangeValue {
   start: string
   end: string

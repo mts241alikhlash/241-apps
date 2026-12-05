@@ -1,0 +1,145 @@
+import { h } from 'vue'
+import { Eye } from '@lucide/vue'
+import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
+import { PAYER_KIND_LABELS } from '../../shared/config'
+import { formatRupiah } from '../../shared/format'
+import type { ArrearsPayerItem, TableColumn } from '../../shared/types'
+
+export function createArrearsColumns(options: {
+  onView: (row: ArrearsPayerItem) => void
+}): TableColumn<ArrearsPayerItem>[] {
+  return [
+    {
+      id: 'payerName',
+      accessorKey: 'payerName',
+      header: 'Nama Pembayar',
+      meta: {
+        strong: true,
+        mobile: 'title',
+        sortable: true,
+      },
+      cell: ({ row }) => {
+        const subParts = [row.original.payerCode]
+        const group = row.original.gradeName ?? row.original.waveName
+        if (group) subParts.push(group)
+        return h('div', { class: 'flex flex-col' }, [
+          h('span', row.original.payerName),
+          h(
+            'span',
+            { class: 'text-control text-muted-foreground tabular-nums' },
+            subParts.join(' · '),
+          ),
+        ])
+      },
+    },
+    {
+      id: 'payerKind',
+      accessorKey: 'payerKind',
+      header: 'Kategori',
+      meta: {
+        align: 'center',
+        sortable: true,
+        mobileLabel: 'Kategori',
+        mobileValue: (row) => PAYER_KIND_LABELS[row.payerKind],
+      },
+      cell: ({ row }) =>
+        h(
+          Badge,
+          { variant: 'outline' },
+          () => PAYER_KIND_LABELS[row.original.payerKind],
+        ),
+    },
+    {
+      id: 'openBillCount',
+      accessorKey: 'openBillCount',
+      header: 'Tagihan Terbuka',
+      meta: {
+        align: 'right',
+        sortable: true,
+        mobileLabel: 'Tagihan Terbuka',
+        mobileValue: (row) => `${row.openBillCount} tagihan`,
+      },
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'tabular-nums whitespace-nowrap' },
+          `${row.original.openBillCount} tagihan`,
+        ),
+    },
+    {
+      id: 'runningInstallmentRemaining',
+      accessorKey: 'runningInstallmentRemaining',
+      header: 'Cicilan Berjalan',
+      meta: {
+        align: 'right',
+        sortable: true,
+        mobileLabel: 'Cicilan Berjalan',
+        mobileValue: (row) => formatRupiah(row.runningInstallmentRemaining),
+      },
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'tabular-nums whitespace-nowrap' },
+          formatRupiah(row.original.runningInstallmentRemaining),
+        ),
+    },
+    {
+      id: 'overdueAmount',
+      accessorKey: 'overdueAmount',
+      header: 'Menunggak',
+      meta: {
+        align: 'right',
+        sortable: true,
+        mobileLabel: 'Menunggak',
+        mobileValue: (row) => formatRupiah(row.overdueAmount),
+      },
+      cell: ({ row }) =>
+        h(
+          'span',
+          {
+            class:
+              row.original.overdueAmount > 0
+                ? 'font-semibold text-destructive tabular-nums whitespace-nowrap'
+                : 'text-muted-foreground tabular-nums whitespace-nowrap',
+          },
+          formatRupiah(row.original.overdueAmount),
+        ),
+    },
+    {
+      id: 'totalRemaining',
+      accessorKey: 'totalRemaining',
+      header: 'Total Sisa',
+      meta: {
+        align: 'right',
+        sortable: true,
+        mobileLabel: 'Total Sisa',
+        mobileValue: (row) => formatRupiah(row.totalRemaining),
+      },
+      cell: ({ row }) =>
+        h(
+          'span',
+          { class: 'font-semibold tabular-nums whitespace-nowrap' },
+          formatRupiah(row.original.totalRemaining),
+        ),
+    },
+    {
+      id: 'actions',
+      header: 'Rincian',
+      enableSorting: false,
+      meta: { align: 'center' },
+      cell: ({ row }) =>
+        h(
+          Button,
+          {
+            type: 'button',
+            variant: 'ghost',
+            size: 'sm',
+            'data-testid': `arrears-detail-button-${row.original.payerUserId}`,
+            onClick: () => options.onView(row.original),
+          },
+          () => [h(Eye, { 'aria-hidden': 'true' }), 'Detail'],
+        ),
+    },
+  ]
+}

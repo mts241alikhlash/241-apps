@@ -43,4 +43,32 @@ export const reportsRoutes: RouteRecordRaw[] = [
       ],
     },
   },
+  {
+    path: 'reports/arrears',
+    name: 'finance-report-arrears',
+    component: () => import('./views/ArrearsReportView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'finance-reports.read',
+      title: 'Tunggakan & Piutang',
+      breadcrumbs: [
+        { title: 'Akuntansi & Laporan', href: '#' },
+        { title: 'Tunggakan & Piutang' },
+      ],
+    },
+  },
+  {
+    path: 'reports/savings',
+    name: 'finance-report-savings',
+    component: () => import('./views/SavingsRecapReportView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'finance-reports.read',
+      title: 'Rekap Tabungan',
+      breadcrumbs: [
+        { title: 'Akuntansi & Laporan', href: '#' },
+        { title: 'Rekap Tabungan' },
+      ],
+    },
+  },
 ]

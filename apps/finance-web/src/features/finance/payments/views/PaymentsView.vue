@@ -15,7 +15,8 @@ import { createPaymentColumns } from '../components/paymentColumns'
 import PaymentFilterFields from '../components/PaymentFilterFields.vue'
 import PaymentFormDialog from '../components/PaymentFormDialog.vue'
 import PaymentProofUploadDialog from '../components/PaymentProofUploadDialog.vue'
-import ReceiptPrintDialog from '../components/ReceiptPrintDialog.vue'
+import ReceiptPrintDialog from '../../shared/components/ReceiptPrintDialog.vue'
+import { paymentsService } from '../services/paymentsService'
 import { usePayments } from '../composables/usePayments'
 
 const {
@@ -322,6 +323,8 @@ const columns = computed(() =>
     <ReceiptPrintDialog
       v-model:open="receiptOpen"
       :payment-id="receiptPaymentId"
+      :fetch-receipt="paymentsService.getReceipt"
+      query-key-scope="payments"
     />
 
     <PaymentProofUploadDialog

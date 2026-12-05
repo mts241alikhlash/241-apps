@@ -17,6 +17,7 @@ import { savingsRoutes } from '@/features/finance/savings/routes'
 import { settingsRoutes } from '@/features/finance/settings/routes'
 import { transactionsRoutes } from '@/features/finance/transactions/routes'
 import { transfersRoutes } from '@/features/finance/transfers/routes'
+import { myFinanceRoutes } from '@/features/my-finance/routes'
 
 export function landingPath(permissions: readonly string[]): string {
   if (permissions.includes('finance-dashboards.read')) return '/'
@@ -64,7 +65,6 @@ export function landingPath(permissions: readonly string[]): string {
 }
 
 export const appLayout = () => import('@/layouts/AppLayout.vue')
-const stage2Placeholder = () => import('@/layouts/Stage2PlaceholderView.vue')
 
 export const routes: RouteRecordRaw[] = [
   {
@@ -77,23 +77,7 @@ export const routes: RouteRecordRaw[] = [
       ...billsRoutes,
       ...paymentsRoutes,
       ...savingsRoutes,
-      {
-        path: 'my-finance',
-        name: 'finance-my-finance',
-        component: stage2Placeholder,
-        meta: {
-          requiresAuth: true,
-          requiredAnyPermission: [
-            'finance-bills.read-own',
-            'finance-savings.read-own',
-          ],
-          title: 'Keuangan Saya',
-          breadcrumbs: [
-            { title: 'Portal Santri', href: '#' },
-            { title: 'Keuangan Saya' },
-          ],
-        },
-      },
+      ...myFinanceRoutes,
       ...journalsRoutes,
       ...reportsRoutes,
       ...settingsRoutes,

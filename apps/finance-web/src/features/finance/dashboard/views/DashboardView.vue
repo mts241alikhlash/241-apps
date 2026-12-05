@@ -36,6 +36,21 @@ const { canViewApprovals, dashboard, isPending, isError, refetch } =
           <Skeleton class="h-8 w-56" />
         </CardContent>
       </Card>
+      <div class="grid gap-4 md:grid-cols-3">
+        <Card
+          v-for="n in 3"
+          :key="n"
+          gap="none"
+        >
+          <CardContent
+            variant="standard"
+            class="space-y-2"
+          >
+            <Skeleton class="h-4 w-36" />
+            <Skeleton class="h-8 w-44" />
+          </CardContent>
+        </Card>
+      </div>
       <div class="grid gap-4 lg:grid-cols-2">
         <Card gap="none">
           <CardContent
@@ -111,6 +126,68 @@ const { canViewApprovals, dashboard, isPending, isError, refetch } =
           v-if="canViewApprovals"
           :pending-approval-count="dashboard.pendingApprovalCount"
         />
+      </div>
+
+      <div class="grid gap-4 md:grid-cols-3">
+        <Card
+          gap="none"
+          data-testid="dashboard-total-receivables-card"
+        >
+          <CardHeader standard>
+            <CardTitle size="md">Total Piutang (Tagihan Terbuka)</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <p class="text-2xl font-semibold text-foreground tabular-nums">
+              {{ formatRupiah(dashboard.totalReceivables) }}
+            </p>
+            <p class="mt-1 text-control text-muted-foreground">
+              Akumulasi sisa tagihan santri dan pendaftar PSB yang masih
+              terbuka.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card
+          gap="none"
+          data-testid="dashboard-overdue-receivables-card"
+        >
+          <CardHeader standard>
+            <CardTitle size="md">Piutang Jatuh Tempo</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <p
+              class="text-2xl font-semibold tabular-nums"
+              :class="
+                dashboard.overdueReceivables > 0
+                  ? 'text-destructive'
+                  : 'text-foreground'
+              "
+            >
+              {{ formatRupiah(dashboard.overdueReceivables) }}
+            </p>
+            <p class="mt-1 text-control text-muted-foreground">
+              Bagian piutang terbuka yang telah melewati tanggal jatuh tempo.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card
+          gap="none"
+          data-testid="dashboard-savings-liability-card"
+        >
+          <CardHeader standard>
+            <CardTitle size="md">Total Titipan Tabungan</CardTitle>
+          </CardHeader>
+          <CardContent variant="standard">
+            <p class="text-2xl font-semibold text-foreground tabular-nums">
+              {{ formatRupiah(dashboard.totalSavingsLiability) }}
+            </p>
+            <p class="mt-1 text-control text-muted-foreground">
+              Total saldo aktif rekening tabungan santri yang dikelola pada pos
+              Tabungan.
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
       <div class="grid gap-4 lg:grid-cols-2">

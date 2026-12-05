@@ -92,6 +92,8 @@ describe('menuConfig RBAC visibility', () => {
       '/reports/cashbook',
       '/reports/fund-cashbook',
       '/reports/accounting',
+      '/reports/arrears',
+      '/reports/savings',
     ])
     expect(urls).not.toContain('/approvals')
     expect(urls).not.toContain('/journals')
@@ -117,6 +119,8 @@ describe('menuConfig RBAC visibility', () => {
       '/reports/fund-cashbook',
       '/journals',
       '/reports/accounting',
+      '/reports/arrears',
+      '/reports/savings',
       '/settings/funds',
       '/settings/accounts',
       '/settings/periods',
@@ -133,6 +137,8 @@ describe('menuConfig RBAC visibility', () => {
       '/reports/cashbook',
       '/reports/fund-cashbook',
       '/reports/accounting',
+      '/reports/arrears',
+      '/reports/savings',
     ])
     expect(urls).not.toContain('/approvals')
     expect(urls).not.toContain('/transactions')
