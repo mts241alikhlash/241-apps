@@ -252,11 +252,21 @@ export function validateDeploymentLock(
         'webImage',
         'routesVersion',
         'routesSha256',
+        'redirectHosts',
       ]),
       `deployment apps.${app}`,
     )
     assertHost(entry.host, `deployment apps.${app}.host`)
     assertHost(entry.sslHost, `deployment apps.${app}.sslHost`)
+    if (entry.redirectHosts !== undefined) {
+      if (!Array.isArray(entry.redirectHosts)) {
+        throw new Error(`deployment apps.${app}.redirectHosts must be an array`)
+      }
+      entry.redirectHosts.forEach((host, index) =>
+        assertHost(host, `deployment apps.${app}.redirectHosts[${index}]`),
+      )
+      assertUnique(entry.redirectHosts, `deployment apps.${app}.redirectHosts`)
+    }
     if (typeof entry.root !== 'string' || !ROOT_RE.test(entry.root)) {
       throw new Error(`deployment apps.${app}.root must be an absolute path`)
     }
@@ -387,6 +397,7 @@ export function validateModel({
       (lockedDeployment && {
         serverName: lockedDeployment.host,
         sslServerName: lockedDeployment.sslHost,
+        redirectHosts: lockedDeployment.redirectHosts ?? [],
         root: lockedDeployment.root,
       })
     if (deployment && serverNames.has(deployment.serverName)) {
@@ -413,6 +424,13 @@ export function validateModel({
         )
       }
       sslServerNames.add(deployment.sslServerName)
+      for (const host of deployment.redirectHosts ?? []) {
+        assertHost(host, `${manifest.app}.deployment.redirectHosts`)
+        if (sslServerNames.has(host)) {
+          throw new Error(`duplicate TLS server name "${host}"`)
+        }
+        sslServerNames.add(host)
+      }
     }
 
     const routes = []
@@ -554,6 +572,7 @@ export async function loadInputs({
       {
         serverName: lock.apps[app].host,
         sslServerName: lock.apps[app].sslHost,
+        redirectHosts: lock.apps[app].redirectHosts ?? [],
         root: lock.apps[app].root,
       },
     ]),
@@ -681,6 +700,33 @@ ${refusalReturn('            ')}
     }`
 }
 
+function redirectBlocks(deployment, ssl) {
+  const hosts = deployment.redirectHosts ?? []
+  if (hosts.length === 0) return ''
+  const target = `return 301 https://${deployment.sslServerName}$request_uri;`
+  const plain = `server {
+    listen 80;
+    server_name ${hosts.join(' ')};
+    ${target}
+}`
+  if (!ssl) return `${plain}\n\n`
+  const secure = hosts.map(
+    (host) => `server {
+    listen 443 ssl;
+    http2 on;
+    server_name ${host};
+
+    ssl_certificate     /etc/letsencrypt/live/${host}/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/${host}/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_ciphers         HIGH:!aNULL:!MD5;
+
+    ${target}
+}`,
+  )
+  return `${[plain, ...secure].join('\n\n')}\n\n`
+}
+
 function serverBlock(app, deployment, upstreams, ssl) {
   const serverHead = ssl
     ? `server {
@@ -726,7 +772,7 @@ ${securityHeaders(false, '    ')}`
 ${refusal('        ')}
     }`
 
-  return `${[serverHead, routed, health, unrouted, webProxyBlock(app, ssl)].filter(Boolean).join('\n\n')}
+  return `${redirectBlocks(deployment, ssl)}${[serverHead, routed, health, unrouted, webProxyBlock(app, ssl)].filter(Boolean).join('\n\n')}
 }`
 }
 

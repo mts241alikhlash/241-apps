@@ -59,7 +59,7 @@ run --dry-run > "$work/dry.log" 2>&1 || fail "dry run failed"
 run > "$work/out.log" 2>&1 || { cat "$work/out.log" >&2; fail "provisioning the site failed"; }
 
 site="$work/nginx/sites-available/241-apps"
-for host in $(python3 -c 'import json,sys; print(" ".join(p["sslHost"] for p in json.load(open(sys.argv[1]))["apps"].values()))' "$infra/deployment/lock.json"); do
+for host in $(python3 -c 'import json,sys; print(" ".join(h for p in json.load(open(sys.argv[1]))["apps"].values() for h in [p["sslHost"], *p.get("redirectHosts", [])]))' "$infra/deployment/lock.json"); do
   grep -q "$host" "$site" || fail "host $host missing from the site"
 done
 grep -q "exam.mts241alikhlash.sch.id" "$site" || fail "the exam host is missing"

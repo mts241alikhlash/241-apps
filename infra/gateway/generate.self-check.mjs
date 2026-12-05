@@ -169,7 +169,17 @@ assert.doesNotMatch(
   'no-cors loads such as <img src="/logo.webp"> reach the web image',
 )
 assert.match(httpConfig, /location ~ \^\/\(settings\)\(\/\|\$\)/)
-assert.match(httpConfig, /server_name portal\.mts241alikhlash\.sch\.id;/)
+assert.match(httpConfig, /server_name mts241alikhlash\.sch\.id;/)
+assert.match(
+  httpConfig,
+  /server_name portal\.mts241alikhlash\.sch\.id www\.mts241alikhlash\.sch\.id;\n    return 301 https:\/\/mts241alikhlash\.sch\.id\$request_uri;/,
+)
+const clashing = structuredClone(model)
+clashing.deployments.portal.redirectHosts = ['exam.mts241alikhlash.sch.id']
+assert.throws(
+  () => renderConfig(clashing, { ssl: false }),
+  /duplicate TLS server name/,
+)
 assert.match(
   httpConfig,
   /upstream academic_web \{[\s\S]*server academic-web:8080 resolve;/,
