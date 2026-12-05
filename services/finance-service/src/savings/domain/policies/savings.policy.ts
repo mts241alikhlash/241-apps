@@ -185,6 +185,12 @@ export function computeSavingsRunningBalances(
 
   for (const tx of postedTransactions) {
     running += tx.type === 'WITHDRAWAL' ? -tx.amountCents : tx.amountCents
+    if (running < 0n) {
+      throw new ApiConflictException(
+        'INSUFFICIENT_SAVINGS_BALANCE',
+        'Pembatalan transaksi menyebabkan saldo tabungan negatif pada riwayat transaksi berikutnya',
+      )
+    }
     if (tx.balanceAfterCents !== running) {
       changedUpdates.push({ id: tx.id, balanceAfterCents: running })
     }

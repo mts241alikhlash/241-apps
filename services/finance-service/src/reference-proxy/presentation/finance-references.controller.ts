@@ -5,7 +5,10 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger'
-import { RequirePermissions } from '@mts241alikhlash/nest-core/access-control'
+import {
+  RequireAnyPermission,
+  RequirePermissions,
+} from '@mts241alikhlash/nest-core/access-control'
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { IAcademicLookupPort } from '../../platform/academic-lookup/academic-lookup.port.js'
 import { IAdmissionLookupPort } from '../../platform/admission-lookup/admission-lookup.port.js'
@@ -36,7 +39,7 @@ export class FinanceReferencesController {
   ) {}
 
   @Get('academic-years')
-  @RequirePermissions('finance-reports.read')
+  @RequireAnyPermission('finance-reports.read', 'finance-budgets.read')
   @ApiOperation({
     summary: 'List academic years proxied from academic-service',
   })

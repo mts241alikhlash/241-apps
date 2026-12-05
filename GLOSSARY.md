@@ -126,3 +126,13 @@ Indonesian domain terms, the name used in code, and what they mean. One heading 
 - **Safe Exam Browser (SEB)** — the locked browser that runs web exams with a school configuration; a web client is verified only inside it.
 - **Config Key** — `configKey` — the 64-character hex key of a SEB configuration (`SebConfig`), read by the page through the SEB JavaScript API and hashed by the server.
 - **Klien ujian** — `ExamClient` (`ISTIQRA` or `SEB`) — the client a session started with, recorded on `ExamSession.client`.
+
+## Finance
+
+- **Pos / Dana** — `Fund` — a fund bucket tracking restricted or unrestricted cash (`UNRESTRICTED` / `RESTRICTED`, `OPERATIONAL` or `SAVINGS`) and transaction categories (`TransactionCategory`).
+- **Bagan Akun / COA** — `Account` — the ISAK 35 chart of accounts (`ASSET`, `LIABILITY`, `NET_ASSET`, `REVENUE`, `EXPENSE`) posted via double-entry `JournalEntry` and `JournalLine`.
+- **Buku Kas** — cashbook — daily cash transaction (`CashTransaction`) and transfer (`CashTransfer`, `FundTransfer`) ledger reports per cash account (`CashAccount`) or fund.
+- **RAPBM** — `BudgetPlan` and `BudgetLine` — Rencana Anggaran Pendapatan dan Belanja Madrasah; annual operational budget with cash-basis realization and over-budget soft-control.
+- **Tagihan** — `StudentBill` — student or applicant billing (`StudentBillItem`, `StudentBillAdjustment`), settled via counter payments (`StudentPayment`, `StudentPaymentAllocation`) and configured via `FeeType`, `FeePackage`, and `StudentFeeConcession`.
+- **Tabungan Santri** — `StudentSavingsAccount` and `StudentSavingsTransaction` — student custodial savings account (`TABUNGAN` fund, liability `2101`) with deposit, withdrawal, and void history.
+- **Tarik PPDB & Gaji** — `ADMISSION_IMPORT` and `PAYROLL_IMPORT` — idempotent pull integrations importing verified admission payments from admission and approved payroll run deltas from HR.

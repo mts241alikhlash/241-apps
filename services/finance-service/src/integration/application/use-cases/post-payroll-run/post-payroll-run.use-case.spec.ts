@@ -32,6 +32,7 @@ const FUND_SPP = '44444444-4444-4444-8444-444444444401'
 const FUND_BOS = '44444444-4444-4444-8444-444444444402'
 const CAT_SPP_GAJI = '55555555-5555-4555-8555-555555555501'
 const CAT_BOS_HONOR = '55555555-5555-4555-8555-555555555502'
+const CAT_SPP_LAINNYA = '55555555-5555-4555-8555-555555555503'
 const RUN_ORIG = '66666666-6666-4666-8666-666666666601'
 const RUN_ADJ = '66666666-6666-4666-8666-666666666602'
 const NOW = new Date('2026-12-04T00:00:00.000Z')
@@ -135,6 +136,20 @@ const CAT_BOS: TransactionCategory = {
   updatedAt: NOW,
 }
 
+const CAT_SPP_OTHER_INFLOW: TransactionCategory = {
+  id: CAT_SPP_LAINNYA,
+  fundId: FUND_SPP,
+  code: 'PEMASUKAN_LAINNYA',
+  name: 'Pemasukan Lainnya',
+  direction: 'INFLOW',
+  scope: 'GENERAL',
+  coaAccountId: COA_4109,
+  isActive: true,
+  deletedAt: null,
+  createdAt: NOW,
+  updatedAt: NOW,
+}
+
 function makeRun(
   overrides: Partial<PayrollRunRef> & { id: string },
 ): PayrollRunRef {
@@ -161,6 +176,7 @@ function buildUseCase(options?: {
   runs?: PayrollRunRef[]
   posted?: PostedIntegrationJournalRef[]
   postJournalImpl?: (input: PostJournalInput) => Promise<PostedJournal>
+  categoriesByFund?: Record<string, TransactionCategory[]>
 }) {
   const tx = { $executeRaw: vi.fn() } as unknown as LedgerTx
   const postJournal = vi.fn(
@@ -241,7 +257,12 @@ function buildUseCase(options?: {
   } as unknown as IFundRepository
   const categories = {
     findAllByFund: vi.fn((fundId: string) => {
-      if (fundId === FUND_SPP) return Promise.resolve([CAT_SPP])
+      if (options?.categoriesByFund) {
+        return Promise.resolve(options.categoriesByFund[fundId] ?? [])
+      }
+      if (fundId === FUND_SPP) {
+        return Promise.resolve([CAT_SPP, CAT_SPP_OTHER_INFLOW])
+      }
       if (fundId === FUND_BOS) return Promise.resolve([CAT_BOS])
       return Promise.resolve([])
     }),
@@ -464,13 +485,70 @@ describe('PostPayrollRunUseCase', () => {
           expect.objectContaining({
             accountId: COA_4109,
             fundId: FUND_SPP,
-            categoryId: null,
+            categoryId: CAT_SPP_LAINNYA,
             debitCents: 0n,
             creditCents: 200_000_00n,
           }),
         ],
       }),
     )
+  })
+
+  it('throws 400 INVALID_PAYROLL_ALLOCATION when target fund lacks an active matching category for contraAccount', async () => {
+    const missingRecoveryCategory = buildUseCase({
+      runs: [
+        makeRun({ id: RUN_ORIG, kind: 'ORIGINAL', sequence: 1 }),
+        makeRun({
+          id: RUN_ADJ,
+          kind: 'ADJUSTMENT',
+          sequence: 1,
+          totals: {
+            employeeCount: 40,
+            gross: '149800000',
+            deductions: '3000000',
+            net: '146800000',
+          },
+        }),
+      ],
+    })
+
+    await expect(
+      missingRecoveryCategory.useCase.execute({
+        payrollRunId: RUN_ADJ,
+        cashAccountId: CASH_ID,
+        transactionDate: NOW,
+        allocations: [{ fundId: FUND_BOS, amountCents: 200_000_00n }],
+        recoveryAccountCode: '4109',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      code: 'INVALID_PAYROLL_ALLOCATION',
+      message: 'Pos BOS belum memiliki kategori aktif untuk akun 4109',
+    })
+    expect(missingRecoveryCategory.postJournal).not.toHaveBeenCalled()
+
+    const missingExpenseCategory = buildUseCase({
+      categoriesByFund: {
+        [FUND_SPP]: [CAT_SPP_OTHER_INFLOW],
+      },
+    })
+
+    await expect(
+      missingExpenseCategory.useCase.execute({
+        payrollRunId: RUN_ADJ,
+        cashAccountId: CASH_ID,
+        transactionDate: NOW,
+        allocations: [{ fundId: FUND_SPP, amountCents: 500_000_00n }],
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toMatchObject({
+      status: 400,
+      code: 'INVALID_PAYROLL_ALLOCATION',
+      message:
+        'Pos SPP & Operasional belum memiliki kategori aktif untuk akun 5101',
+    })
+    expect(missingExpenseCategory.postJournal).not.toHaveBeenCalled()
   })
 
   it('propagates 409 INSUFFICIENT_BALANCE from ledger on fund/cash shortfall', async () => {

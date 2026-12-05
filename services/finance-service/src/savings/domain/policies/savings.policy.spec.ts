@@ -303,4 +303,28 @@ describe('savings.policy', () => {
       { id: 't3', balanceAfterCents: 130_000_00n },
     ])
   })
+
+  it('throws 409 INSUFFICIENT_SAVINGS_BALANCE when out-of-order deposit void drives an intermediate running balance negative', () => {
+    expect(() =>
+      computeSavingsRunningBalances([
+        {
+          id: 'day2-wdr',
+          type: 'WITHDRAWAL',
+          amountCents: 70_000_00n,
+          balanceAfterCents: 30_000_00n,
+        },
+        {
+          id: 'day3-dep',
+          type: 'DEPOSIT',
+          amountCents: 100_000_00n,
+          balanceAfterCents: 130_000_00n,
+        },
+      ]),
+    ).toThrow(
+      expect.objectContaining({
+        status: 409,
+        code: 'INSUFFICIENT_SAVINGS_BALANCE',
+      }),
+    )
+  })
 })

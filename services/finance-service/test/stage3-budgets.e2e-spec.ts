@@ -1016,5 +1016,27 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
     expect(gajiLine.realizedAmount).toBe(1_000_000)
     expect(realRes.body.data.totals.realizedInflow).toBe(2_200_000)
     expect(realRes.body.data.totals.realizedOutflow).toBe(1_000_000)
+
+    const dashAfterRecovery = await request(server)
+      .get(`/finance-dashboard?year=${currentYear}`)
+      .set('Authorization', tokens.PRINCIPAL)
+      .expect(200)
+
+    const currentMonthKey = todayStr.slice(0, 7)
+    const currentMonthFlow = (
+      dashAfterRecovery.body.data.monthlySeries as {
+        month: string
+        inflow: number
+        outflow: number
+        net: number
+      }[]
+    ).find((point) => point.month === currentMonthKey)
+
+    expect(currentMonthFlow).toMatchObject({
+      month: currentMonthKey,
+      inflow: 2_200_000,
+      outflow: 1_000_000,
+      net: 1_200_000,
+    })
   })
 })

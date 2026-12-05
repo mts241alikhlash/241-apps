@@ -269,4 +269,47 @@ describe('PrismaSavingsRepository', () => {
       data: { currentBalance: '80000.00' },
     })
   })
+
+  it('throws 409 INSUFFICIENT_SAVINGS_BALANCE during markVoidedAndRecalculate when remaining posted history hits negative intermediate balance', async () => {
+    const day2Wdr = makeTxRow({
+      id: 'tx-2',
+      type: 'WITHDRAWAL',
+      amount: { toString: () => '70000.00' },
+      balanceAfter: { toString: () => '30000.00' },
+    })
+    const day3Dep = makeTxRow({
+      id: 'tx-3',
+      type: 'DEPOSIT',
+      amount: { toString: () => '100000.00' },
+      balanceAfter: { toString: () => '130000.00' },
+    })
+    const txClient = {
+      studentSavingsTransaction: {
+        update: vi.fn().mockResolvedValue({}),
+        findMany: vi.fn().mockResolvedValue([day2Wdr, day3Dep]),
+        findUniqueOrThrow: vi
+          .fn()
+          .mockResolvedValue(makeTxRow({ id: 'tx-1', status: 'VOIDED' })),
+      },
+      studentSavingsAccount: {
+        update: vi.fn(),
+      },
+    }
+    const repo = new PrismaSavingsRepository({} as PrismaService)
+
+    await expect(
+      repo.markVoidedAndRecalculate(
+        {
+          id: 'tx-1',
+          savingsAccountId: 'sav-1',
+          voidReason: 'Out of order void',
+        },
+        txClient as unknown as LedgerTx,
+      ),
+    ).rejects.toMatchObject({
+      status: 409,
+      code: 'INSUFFICIENT_SAVINGS_BALANCE',
+    })
+    expect(txClient.studentSavingsAccount.update).not.toHaveBeenCalled()
+  })
 })

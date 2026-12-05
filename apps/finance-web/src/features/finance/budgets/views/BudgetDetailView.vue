@@ -106,6 +106,11 @@ const outflowLines = computed(() =>
 
 const unbudgetedLines = computed(() => realization.value?.unbudgetedLines ?? [])
 
+function computeTotalPercent(realized: number, planned: number): number | null {
+  if (planned <= 0) return null
+  return Math.round((realized / planned) * 10_000) / 100
+}
+
 async function handleUpdate(id: string, payload: UpdateBudgetPlanPayload) {
   if (!id) return
   editError.value = null
@@ -687,10 +692,38 @@ async function handleRevise() {
                   colspan="3"
                   class="px-2 py-1.5 font-medium"
                 >
-                  Pemasukan Non-Pagu &amp; Total Realisasi Pemasukan
+                  Pemasukan Non-Pagu
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right text-muted-foreground tabular-nums"
+                >
+                  -
                 </TableCell>
                 <TableCell class="px-2 py-1.5 text-right tabular-nums">
                   {{ formatRupiah(realization.totals.unbudgetedInflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right text-muted-foreground tabular-nums"
+                >
+                  -
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right text-muted-foreground tabular-nums"
+                >
+                  -
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell
+                  colspan="3"
+                  class="px-2 py-1.5 font-semibold"
+                >
+                  Total Realisasi Pemasukan
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.plannedInflow) }}
                 </TableCell>
                 <TableCell
                   class="px-2 py-1.5 text-right font-semibold tabular-nums"
@@ -698,10 +731,26 @@ async function handleRevise() {
                   {{ formatRupiah(realization.totals.totalInflowRealized) }}
                 </TableCell>
                 <TableCell
-                  colspan="2"
-                  class="px-2 py-1.5 text-right text-muted-foreground"
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
                 >
-                  Non-Pagu + Dianggarkan
+                  {{
+                    formatRupiah(
+                      realization.totals.plannedInflow -
+                        realization.totals.totalInflowRealized,
+                    )
+                  }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{
+                    formatPercent(
+                      computeTotalPercent(
+                        realization.totals.totalInflowRealized,
+                        realization.totals.plannedInflow,
+                      ),
+                    )
+                  }}
                 </TableCell>
               </TableRow>
               <TableRow>
@@ -744,10 +793,38 @@ async function handleRevise() {
                   colspan="3"
                   class="px-2 py-1.5 font-medium"
                 >
-                  Pengeluaran Non-Pagu &amp; Total Realisasi Pengeluaran
+                  Pengeluaran Non-Pagu
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right text-muted-foreground tabular-nums"
+                >
+                  -
                 </TableCell>
                 <TableCell class="px-2 py-1.5 text-right tabular-nums">
                   {{ formatRupiah(realization.totals.unbudgetedOutflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right text-muted-foreground tabular-nums"
+                >
+                  -
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right text-muted-foreground tabular-nums"
+                >
+                  -
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell
+                  colspan="3"
+                  class="px-2 py-1.5 font-semibold"
+                >
+                  Total Realisasi Pengeluaran
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.plannedOutflow) }}
                 </TableCell>
                 <TableCell
                   class="px-2 py-1.5 text-right font-semibold tabular-nums"
@@ -755,10 +832,26 @@ async function handleRevise() {
                   {{ formatRupiah(realization.totals.totalOutflowRealized) }}
                 </TableCell>
                 <TableCell
-                  colspan="2"
-                  class="px-2 py-1.5 text-right text-muted-foreground"
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
                 >
-                  Non-Pagu + Dianggarkan
+                  {{
+                    formatRupiah(
+                      realization.totals.plannedOutflow -
+                        realization.totals.totalOutflowRealized,
+                    )
+                  }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{
+                    formatPercent(
+                      computeTotalPercent(
+                        realization.totals.totalOutflowRealized,
+                        realization.totals.plannedOutflow,
+                      ),
+                    )
+                  }}
                 </TableCell>
               </TableRow>
             </TableFooter>

@@ -271,12 +271,53 @@ describe('BudgetDetailView', () => {
 
     const printSheet = wrapper.get('[data-testid="budget-print-sheet"]')
     const printFooter = printSheet.get('tfoot')
-    expect(printFooter.text()).toContain('1.500.000')
-    expect(printFooter.text()).toContain('900.000')
-    expect(printFooter.text()).toContain('300.000')
-    expect(printFooter.text()).toContain('420.000')
-    expect(printFooter.text()).toContain('175.000')
-    expect(printFooter.text()).toContain('595.000')
+    const footerRows = printFooter.findAll('tr')
+    expect(footerRows).toHaveLength(6)
+
+    const cellTexts = (rowIndex: number) =>
+      footerRows[rowIndex].findAll('td').map((cell) => cell.text().trim())
+
+    const inflowBudgeted = cellTexts(0)
+    expect(inflowBudgeted[0]).toBe('Total Pemasukan Dianggarkan')
+    expect(inflowBudgeted[1]).toContain('1.500.000')
+    expect(inflowBudgeted[2]).toContain('900.000')
+    expect(inflowBudgeted[3]).toContain('600.000')
+    expect(inflowBudgeted[4]).toBe('60%')
+
+    const inflowNonPagu = cellTexts(1)
+    expect(inflowNonPagu[0]).toBe('Pemasukan Non-Pagu')
+    expect(inflowNonPagu[1]).toBe('-')
+    expect(inflowNonPagu[2]).toContain('0')
+    expect(inflowNonPagu[3]).toBe('-')
+    expect(inflowNonPagu[4]).toBe('-')
+
+    const inflowTotal = cellTexts(2)
+    expect(inflowTotal[0]).toBe('Total Realisasi Pemasukan')
+    expect(inflowTotal[1]).toContain('1.500.000')
+    expect(inflowTotal[2]).toContain('900.000')
+    expect(inflowTotal[3]).toContain('600.000')
+    expect(inflowTotal[4]).toBe('60%')
+
+    const outflowBudgeted = cellTexts(3)
+    expect(outflowBudgeted[0]).toBe('Total Pengeluaran Dianggarkan')
+    expect(outflowBudgeted[1]).toContain('300.000')
+    expect(outflowBudgeted[2]).toContain('420.000')
+    expect(outflowBudgeted[3]).toContain('120.000')
+    expect(outflowBudgeted[4]).toBe('140%')
+
+    const outflowNonPagu = cellTexts(4)
+    expect(outflowNonPagu[0]).toBe('Pengeluaran Non-Pagu')
+    expect(outflowNonPagu[1]).toBe('-')
+    expect(outflowNonPagu[2]).toContain('175.000')
+    expect(outflowNonPagu[3]).toBe('-')
+    expect(outflowNonPagu[4]).toBe('-')
+
+    const outflowTotal = cellTexts(5)
+    expect(outflowTotal[0]).toBe('Total Realisasi Pengeluaran')
+    expect(outflowTotal[1]).toContain('300.000')
+    expect(outflowTotal[2]).toContain('595.000')
+    expect(outflowTotal[3]).toContain('295.000')
+    expect(outflowTotal[4]).toBe('198,33%')
 
     await wrapper
       .get('[aria-label="Kembali ke Anggaran RAPBM"]')
@@ -367,6 +408,41 @@ describe('BudgetDetailView', () => {
     expect(wrapper.find('[data-testid="budget-print-sheet"]').exists()).toBe(
       false,
     )
+    wrapper.unmount()
+  })
+
+  it('aligns non-zero unbudgetedInflow in print footer Col 5 (Realisasi) and totals across all 7 columns', async () => {
+    vi.mocked(budgetsApi.getRealization).mockResolvedValueOnce({
+      ...sampleRealization,
+      totals: {
+        ...sampleRealization.totals,
+        unbudgetedInflow: 50000,
+        totalInflowRealized: 950000,
+      },
+    })
+    const wrapper = mountDetail()
+    await flushPromises()
+
+    const footerRows = wrapper
+      .get('[data-testid="budget-print-sheet"] tfoot')
+      .findAll('tr')
+    expect(footerRows).toHaveLength(6)
+
+    const inflowNonPaguCells = footerRows[1]
+      .findAll('td')
+      .map((cell) => cell.text().trim())
+    expect(inflowNonPaguCells[1]).toBe('-')
+    expect(inflowNonPaguCells[2]).toContain('50.000')
+    expect(inflowNonPaguCells[3]).toBe('-')
+    expect(inflowNonPaguCells[4]).toBe('-')
+
+    const inflowTotalCells = footerRows[2]
+      .findAll('td')
+      .map((cell) => cell.text().trim())
+    expect(inflowTotalCells[1]).toContain('1.500.000')
+    expect(inflowTotalCells[2]).toContain('950.000')
+    expect(inflowTotalCells[3]).toContain('550.000')
+    expect(inflowTotalCells[4]).toBe('63,33%')
     wrapper.unmount()
   })
 })

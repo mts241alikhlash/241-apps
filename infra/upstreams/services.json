@@ -36,10 +36,5 @@
     "port": 4000,
     "healthPath": "/health"
   },
-  "exam": { "host": "exam-service", "port": 4100, "healthPath": "/health" },
-  "finance": {
-    "host": "finance-service",
-    "port": 4200,
-    "healthPath": "/health"
-  }
+  "exam": { "host": "exam-service", "port": 4100, "healthPath": "/health" }
 }

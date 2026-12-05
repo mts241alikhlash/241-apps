@@ -1,7 +1,16 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common'
+import {
+  ExecutionContext,
+  ForbiddenException,
+  INestApplication,
+  ValidationPipe,
+} from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
 import { Test } from '@nestjs/testing'
-import { PERMISSIONS_KEY } from '@mts241alikhlash/nest-core/access-control'
+import {
+  PERMISSIONS_ANY_KEY,
+  PERMISSIONS_KEY,
+  PermissionGuard,
+} from '@mts241alikhlash/nest-core/access-control'
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { IAcademicLookupPort } from '../../platform/academic-lookup/academic-lookup.port.js'
 import { IAdmissionLookupPort } from '../../platform/admission-lookup/admission-lookup.port.js'
@@ -94,8 +103,38 @@ describe('FinanceReferencesController', () => {
     )
     const reflector = new Reflector()
 
+    expect(
+      reflector.get<string[]>(
+        PERMISSIONS_ANY_KEY,
+        FinanceReferencesController.prototype.listAcademicYears,
+      ),
+    ).toEqual(['finance-reports.read', 'finance-budgets.read'])
+    expect(
+      reflector.get<string[]>(
+        PERMISSIONS_KEY,
+        FinanceReferencesController.prototype.listAcademicYears,
+      ),
+    ).toBeUndefined()
+
+    const guard = new PermissionGuard(reflector)
+    const contextFor = (permissions: string[]) =>
+      ({
+        getHandler: () =>
+          FinanceReferencesController.prototype.listAcademicYears,
+        getClass: () => FinanceReferencesController,
+        switchToHttp: () => ({
+          getRequest: () => ({
+            user: { id: 'u-1', roles: ['FINANCE_STAFF'], permissions },
+          }),
+        }),
+      }) as unknown as ExecutionContext
+    expect(guard.canActivate(contextFor(['finance-budgets.read']))).toBe(true)
+    expect(guard.canActivate(contextFor(['finance-reports.read']))).toBe(true)
+    expect(() => guard.canActivate(contextFor(['finance-bills.read']))).toThrow(
+      ForbiddenException,
+    )
+
     for (const handler of [
-      FinanceReferencesController.prototype.listAcademicYears,
       FinanceReferencesController.prototype.listSemesters,
       FinanceReferencesController.prototype.listGrades,
       FinanceReferencesController.prototype.listClassrooms,

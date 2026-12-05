@@ -249,15 +249,13 @@ describe('PrismaBillRepository', () => {
         makeBillRow({ id: 'bill-b' }),
       ])
     const itemUpdate = vi.fn().mockResolvedValue({})
-    const billUpdate = vi
-      .fn()
-      .mockResolvedValue(
-        makeBillRow({
-          id: 'bill-a',
-          status: 'PARTIAL',
-          paidAmount: { toString: () => '50000.00' },
-        }),
-      )
+    const billUpdate = vi.fn().mockResolvedValue(
+      makeBillRow({
+        id: 'bill-a',
+        status: 'PARTIAL',
+        paidAmount: { toString: () => '50000.00' },
+      }),
+    )
 
     const tx = {
       $queryRaw: queryRaw,

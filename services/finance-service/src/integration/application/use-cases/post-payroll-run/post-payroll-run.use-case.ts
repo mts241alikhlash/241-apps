@@ -103,15 +103,24 @@ export class PostPayrollRunUseCase {
       )
 
       const allocationsWithCategory = validated.resolvedAllocations.map(
-        (alloc) => ({
-          fund: alloc.fund,
-          amountCents: alloc.amountCents,
-          categoryId: pickPayrollCategoryIdForFund(
+        (alloc) => {
+          const categoryId = pickPayrollCategoryIdForFund(
             categoriesByFund.get(alloc.fund.id) ?? [],
             contraAccount,
             alloc.fund.id,
-          ),
-        }),
+          )
+          if (!categoryId) {
+            throw new ApiBadRequestException(
+              'INVALID_PAYROLL_ALLOCATION',
+              `Pos ${alloc.fund.name} belum memiliki kategori aktif untuk akun ${contraAccount.code}`,
+            )
+          }
+          return {
+            fund: alloc.fund,
+            amountCents: alloc.amountCents,
+            categoryId,
+          }
+        },
       )
 
       const periodLabel = formatPayrollPeriodLabel(
