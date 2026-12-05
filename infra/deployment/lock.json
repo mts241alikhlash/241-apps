@@ -15,10 +15,10 @@
       "host": "accounts.localhost",
       "sslHost": "accounts.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/account",
-      "webVersion": "0.1.18",
-      "webImage": "ghcr.io/mts241alikhlash/account-web@sha256:2aeb1d38458c8962d3cd83509c805e668f30b5d9276b9cd586dbca787e21cef7",
-      "routesVersion": "0.1.18",
-      "routesSha256": "88d63e55bf7b6b9011b9a21c2e18e1032b5e203438cb80c2b9e74da7f13511a5"
+      "webVersion": "0.1.19",
+      "webImage": "ghcr.io/mts241alikhlash/account-web@sha256:c4d8b4efb7aaa6b0e058bdbbbb647638b513242cab32cfa16cfccba9114fc1c7",
+      "routesVersion": "0.1.19",
+      "routesSha256": "03f05168e0b062a267d0a57ce52c96f0dec131df8175b08f4a15a5de8982ba72"
     },
     "admin": {
       "host": "admin.localhost",
@@ -90,14 +90,14 @@
   },
   "services": {
     "identity": {
-      "version": "0.6.0",
-      "image": "ghcr.io/mts241alikhlash/identity-service@sha256:52b8b67e35857736b1dcf911dfa4a97bc7e3a71046324e8d6fe36d4d9aa18c72",
+      "version": "0.6.1",
+      "image": "ghcr.io/mts241alikhlash/identity-service@sha256:69629407f163877a934533a008df4b5eec9c31c69ec9725b84e1b1f0dd0e8b7d",
       "upstream": "identity-service:3000",
       "healthPath": "/health"
     },
     "academic": {
-      "version": "0.4.0",
-      "image": "ghcr.io/mts241alikhlash/academic-service@sha256:bbae27a942e6d70f2ca469438824117bf2af66ae91ce7479e8874893fe5b7f98",
+      "version": "0.4.1",
+      "image": "ghcr.io/mts241alikhlash/academic-service@sha256:8d8e7c95fdb49e4288fc797cfc72ed4df45a728e420a3166450e56a3d179b230",
       "upstream": "academic-service:3200",
       "healthPath": "/health"
     },
@@ -120,20 +120,20 @@
       "healthPath": "/health"
     },
     "admission": {
-      "version": "0.2.0",
-      "image": "ghcr.io/mts241alikhlash/admission-service@sha256:9ce08ecc6586775964370f31bb78af8eb695f9e592a54a4dbca27050fc3e5133",
+      "version": "0.2.1",
+      "image": "ghcr.io/mts241alikhlash/admission-service@sha256:1eefb2ef547d2a005a36c320e0ed102972c92b8913980106800770c6f2c18e52",
       "upstream": "admission-service:3700",
       "healthPath": "/health"
     },
     "hr": {
-      "version": "0.3.0",
-      "image": "ghcr.io/mts241alikhlash/hr-service@sha256:36a6a231e243a10f3fe53b97ab2dbfb88f4e4ccabe312c4f4b55259e50f57810",
+      "version": "0.3.1",
+      "image": "ghcr.io/mts241alikhlash/hr-service@sha256:40e384ed5e750fe0ee1cf5cc106fe61ee328203bd4ebb1d12528212b10fae6c3",
       "upstream": "hr-service:3800",
       "healthPath": "/health"
     },
     "student": {
-      "version": "0.6.0",
-      "image": "ghcr.io/mts241alikhlash/student-service@sha256:420bd5e2215c392c7ca06570b53a548c2225e82aae95f4d954935ab2be13ff16",
+      "version": "0.6.1",
+      "image": "ghcr.io/mts241alikhlash/student-service@sha256:a7a81922f64441d68f07fd0eda958f351e8ccc4a82d4c13f9b95efe523d6a33c",
       "upstream": "student-service:3900",
       "healthPath": "/health"
     },
