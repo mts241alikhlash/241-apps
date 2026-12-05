@@ -36,6 +36,12 @@ export class FinalScoreStudentDto {
     description: 'Weight per assessment type; empty means equal weights',
   })
   typeWeights!: Record<string, number>
+  @ApiProperty({
+    type: [String],
+    description:
+      'Weighted types the class was assessed in but this student has no score for; each counts as zero',
+  })
+  missingTypes!: string[]
   @ApiProperty({ type: () => [FinalScoreItemDto] }) items!: FinalScoreItemDto[]
 
   static fromDomain(row: FinalScoreStudent): FinalScoreStudentDto {

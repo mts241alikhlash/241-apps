@@ -46,13 +46,17 @@ const sections = computed<Section[]>(() => {
   const student = props.student
   if (!student) return []
   const weighted = Object.keys(student.typeWeights).length > 0
-  return TYPES.map(([type, label, key]) => ({
-    type,
-    label,
-    average: student[key],
-    typeWeight: weighted ? (student.typeWeights[type] ?? 0) : 1,
-    items: student.items.filter((item) => item.type === type),
-  })).filter((section) => section.items.length > 0)
+  return TYPES.map(([type, label, key]) => {
+    const missing = student.missingTypes?.includes(type) ?? false
+    return {
+      type,
+      label,
+      missing,
+      average: missing ? 0 : student[key],
+      typeWeight: weighted ? (student.typeWeights[type] ?? 0) : 1,
+      items: student.items.filter((item) => item.type === type),
+    }
+  }).filter((section) => section.items.length > 0 || section.missing)
 })
 
 interface Section {
@@ -60,6 +64,7 @@ interface Section {
   total?: 'score' | 'predicate' | 'complete'
   type: string
   label: string
+  missing?: boolean
   average: number | null
   typeWeight: number
   items: FinalScoreItem[]
@@ -105,6 +110,7 @@ const itemTotals = (section: Section) => ({
 })
 
 const averageWorking = (section: Section) => {
+  if (section.missing) return 'Belum ada nilai, dihitung 0'
   const weight = section.items.reduce((sum, item) => sum + item.weight, 0)
   if (section.average === null || weight <= 0) return '-'
   const total = section.items.reduce(

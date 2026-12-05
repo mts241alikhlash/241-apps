@@ -14,6 +14,7 @@ export interface SubjectGradeInput {
   subjectName: string
   passingScore: number
   typeWeights: Partial<Record<AssessmentType, number>>
+  assessedTypes?: AssessmentType[]
   assessments: ScoredAssessment[]
   manualScore?: number
 }
@@ -116,7 +117,25 @@ export function calculateSubjectScore(input: SubjectGradeInput): number | null {
     totalWeight += typeWeight
   }
 
+  if (totalWeight > 0 && hasWeights) {
+    for (const type of missingTypes(input)) {
+      totalWeight += input.typeWeights[type] ?? 0
+    }
+  }
+
   return totalWeight > 0 ? weighted / totalWeight : null
+}
+
+export function missingTypes(input: SubjectGradeInput): AssessmentType[] {
+  if (Object.keys(input.typeWeights).length === 0) return []
+  const scored = new Set(
+    input.assessments
+      .filter((item) => item.maxScore > 0 && item.itemWeight > 0)
+      .map((item) => item.type),
+  )
+  return (input.assessedTypes ?? []).filter(
+    (type) => (input.typeWeights[type] ?? 0) > 0 && !scored.has(type),
+  )
 }
 
 const MASTERY_BANDS: [number, string][] = [

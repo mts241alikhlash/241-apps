@@ -9,6 +9,7 @@ import {
   calculateSubjectGrades,
   scoresByType,
   calculateSubjectScore,
+  missingTypes,
   type SubjectGradeInput,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
 import { groupScoresBySubject } from '../../../../report-card/application/services/group-scores-by-subject.js'
@@ -54,6 +55,7 @@ export interface FinalScoreStudent {
   manualScore: number | null
   calculatedScore: number | null
   typeWeights: Record<string, number>
+  missingTypes: string[]
   items: FinalScoreItem[]
 }
 
@@ -208,6 +210,7 @@ export class FinalScoresUseCase {
           manualScore: input.manualScore ?? null,
           calculatedScore: calculatedOf(input),
           typeWeights: { ...input.typeWeights },
+          missingTypes: missingTypes(input).map(String),
           items: scores
             .filter(
               (row) =>
@@ -263,6 +266,7 @@ export class FinalScoresUseCase {
                     manualScore: null,
                     calculatedScore: null,
                     typeWeights: {},
+                    missingTypes: [],
                     items: [],
                   },
               )

@@ -32,6 +32,7 @@ export function groupScoresBySubject(
         subjectName: subject.name,
         passingScore: passingScoreOf(assignment, subject.id),
         typeWeights,
+        assessedTypes: [...(assignment.assessedTypes ?? [])],
         assessments: [],
       }
       bySubject.set(subject.id, entry)

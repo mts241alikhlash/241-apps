@@ -37,6 +37,7 @@ export interface ReportCardScoreRow {
         academicYearId: string
       }
       assessmentWeights: { type: AssessmentType; weight: number }[]
+      assessedTypes?: AssessmentType[]
     }
   }
 }

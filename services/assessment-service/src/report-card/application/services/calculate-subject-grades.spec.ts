@@ -144,6 +144,30 @@ describe('calculateSubjectScore', () => {
     expect(score).toBeCloseTo(84.29, 2)
   })
 
+  it('counts a type the class was assessed in as zero for a student without a score', () => {
+    const score = calculateSubjectScore(
+      subject({
+        typeWeights: { DAILY: 60, FINAL: 40 },
+        assessedTypes: ['DAILY', 'FINAL'],
+        assessments: [assessment('DAILY', 80)],
+      }),
+    )
+
+    expect(score).toBeCloseTo(48, 2)
+  })
+
+  it('leaves out a weighted type nobody in the class was assessed in yet', () => {
+    const score = calculateSubjectScore(
+      subject({
+        typeWeights: { DAILY: 60, FINAL: 40 },
+        assessedTypes: ['DAILY'],
+        assessments: [assessment('DAILY', 80)],
+      }),
+    )
+
+    expect(score).toBeCloseTo(80, 2)
+  })
+
   it('ignores a type the employee gave no weight', () => {
     const score = calculateSubjectScore(
       subject({
