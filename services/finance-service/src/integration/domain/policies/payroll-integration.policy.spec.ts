@@ -126,7 +126,7 @@ const SAVINGS_FUND: Fund = {
 }
 
 describe('payroll-integration.policy', () => {
-  it('computes deltaNet, superseded flag, and importedJournalId for ORIGINAL + ADJUSTMENT runs', () => {
+  it('computes deltaNet, superseded flag, and importedJournalId for ORIGINAL (seq 1) + first ADJUSTMENT (seq 1) + second ADJUSTMENT (seq 2)', () => {
     const orig = makeRun({
       id: RUN_ORIG,
       kind: 'ORIGINAL',
@@ -138,15 +138,27 @@ describe('payroll-integration.policy', () => {
         net: '147000000',
       },
     })
-    const adj = makeRun({
+    const adj1 = makeRun({
       id: RUN_ADJ,
       kind: 'ADJUSTMENT',
-      sequence: 2,
+      sequence: 1,
       totals: {
         employeeCount: 40,
         gross: '150500000',
         deductions: '3000000',
         net: '147500000',
+      },
+    })
+    const adj2Id = '11111111-1111-4111-8111-111111111103'
+    const adj2 = makeRun({
+      id: adj2Id,
+      kind: 'ADJUSTMENT',
+      sequence: 2,
+      totals: {
+        employeeCount: 40,
+        gross: '150800000',
+        deductions: '3000000',
+        net: '147800000',
       },
     })
 
@@ -163,11 +175,13 @@ describe('payroll-integration.policy', () => {
       ],
     ])
 
-    const queue = buildPayrollRunQueue([orig, adj], posted)
+    const queue = buildPayrollRunQueue([orig, adj1], posted)
 
     expect(queue).toHaveLength(2)
     expect(queue[0]).toMatchObject({
       id: RUN_ADJ,
+      kind: 'ADJUSTMENT',
+      sequence: 1,
       superseded: false,
       postedNetCents: 147_000_000_00n,
       deltaNetCents: 500_000_00n,
@@ -176,27 +190,53 @@ describe('payroll-integration.policy', () => {
     })
     expect(queue[1]).toMatchObject({
       id: RUN_ORIG,
+      kind: 'ORIGINAL',
+      sequence: 1,
       superseded: true,
       postedNetCents: 147_000_000_00n,
       deltaNetCents: 0n,
       importedJournalId: JOURNAL_ORIG,
       importedEntryNumber: 'KK-202612-0001',
     })
+
+    const queueWithSecondAdj = buildPayrollRunQueue([orig, adj1, adj2], posted)
+    expect(queueWithSecondAdj.map((item) => item.id)).toEqual([
+      adj2Id,
+      RUN_ADJ,
+      RUN_ORIG,
+    ])
+    expect(queueWithSecondAdj.map((item) => item.superseded)).toEqual([
+      false,
+      true,
+      true,
+    ])
     expect(payrollPeriodAdvisoryLockKey(2026, 11)).toBe('payroll:2026:11')
   })
 
-  it('rejects non-APPROVED and superseded runs in validatePayrollPostTarget', () => {
-    const orig = makeRun({ id: RUN_ORIG, sequence: 1, status: 'APPROVED' })
-    const adj = makeRun({
+  it('rejects non-APPROVED and superseded runs (including ORIGINAL seq 1 superseded by ADJUSTMENT seq 1)', () => {
+    const orig = makeRun({
+      id: RUN_ORIG,
+      kind: 'ORIGINAL',
+      sequence: 1,
+      status: 'APPROVED',
+    })
+    const adj1 = makeRun({
       id: RUN_ADJ,
+      kind: 'ADJUSTMENT',
+      sequence: 1,
+      status: 'APPROVED',
+    })
+    const adj2 = makeRun({
+      id: '11111111-1111-4111-8111-111111111103',
       kind: 'ADJUSTMENT',
       sequence: 2,
       status: 'APPROVED',
     })
     const draft = makeRun({
       id: '11111111-1111-4111-8111-111111111199',
+      kind: 'ADJUSTMENT',
       status: 'DRAFT',
-      sequence: 3,
+      sequence: 1,
     })
 
     expect(() => validatePayrollPostTarget([orig], 'missing-id')).toThrow(
@@ -205,9 +245,12 @@ describe('payroll-integration.policy', () => {
     expect(() => validatePayrollPostTarget([draft], draft.id)).toThrow(
       ConflictException,
     )
-    expect(() => validatePayrollPostTarget([orig, adj], orig.id)).toThrow(
+    expect(() => validatePayrollPostTarget([orig, adj1], orig.id)).toThrow(
       ApiConflictException,
     )
+    expect(() =>
+      validatePayrollPostTarget([orig, adj1, adj2], adj1.id),
+    ).toThrow(ApiConflictException)
     expect(() =>
       validatePayrollPostTarget([orig, draft], orig.id),
     ).not.toThrow()

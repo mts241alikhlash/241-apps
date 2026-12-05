@@ -19,6 +19,7 @@ import {
 } from '../../../shared/domain/money.policy.js'
 import type { PostedIntegrationJournalRef } from '../entities/integration.entity.js'
 import {
+  comparePayrollRunOrder,
   formatPayrollPeriodLabel,
   payrollSourceRef,
 } from './payroll-queue.policy.js'
@@ -87,7 +88,8 @@ export function validatePayrollPostTarget(
     (run) => run.year === targetRun.year && run.month === targetRun.month,
   )
   const isSuperseded = samePeriodRuns.some(
-    (run) => run.status === 'APPROVED' && run.sequence > targetRun.sequence,
+    (run) =>
+      run.status === 'APPROVED' && comparePayrollRunOrder(run, targetRun) > 0,
   )
   if (isSuperseded) {
     throw new ApiConflictException(

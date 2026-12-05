@@ -20,8 +20,11 @@ export class PrismaTransactionCategoryRepository extends ITransactionCategoryRep
   async findAllByFund(
     fundId: string,
     filter?: ListCategoriesFilter,
+    tx?: LedgerTx,
   ): Promise<TransactionCategory[]> {
-    return this.prisma.transactionCategory.findMany({
+    const client =
+      (tx as unknown as Prisma.TransactionClient | undefined) ?? this.prisma
+    return client.transactionCategory.findMany({
       where: {
         fundId,
         deletedAt: null,

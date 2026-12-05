@@ -606,7 +606,7 @@ describe('Finance Stage 3 Integrations — PPDB & Delta-Safe Payroll (e2e)', () 
       year: 2026,
       month: 11,
       kind: 'ADJUSTMENT',
-      sequence: 2,
+      sequence: 1,
       status: 'APPROVED',
       note: 'Tambahan tunjangan',
       approvedAt: '2026-11-29T09:00:00.000Z',
@@ -739,7 +739,7 @@ describe('Finance Stage 3 Integrations — PPDB & Delta-Safe Payroll (e2e)', () 
       year: 2026,
       month: 11,
       kind: 'ADJUSTMENT',
-      sequence: 3,
+      sequence: 2,
       status: 'APPROVED',
       note: 'Koreksi turun potongan',
       approvedAt: '2026-11-30T09:00:00.000Z',
@@ -790,6 +790,19 @@ describe('Finance Stage 3 Integrations — PPDB & Delta-Safe Payroll (e2e)', () 
       .send({ reason: 'Koreksi akun pemulihan gaji' })
       .expect(200)
 
+    const queueAfterReverseRes = await request(server)
+      .get('/finance-integrations/payroll-runs?year=2026')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .expect(200)
+    expect(queueAfterReverseRes.body.data[0]).toMatchObject({
+      id: RUN_NOV_ADJ_DOWN,
+      superseded: false,
+      postedNet: 147_500_000,
+      deltaNet: -200_000,
+      importedJournalId: null,
+      importedEntryNumber: null,
+    })
+
     const badRecoveryAccountRes = await request(server)
       .post('/finance-integrations/payroll-runs/post')
       .set('Authorization', tokens.TREASURER)
@@ -822,7 +835,7 @@ describe('Finance Stage 3 Integrations — PPDB & Delta-Safe Payroll (e2e)', () 
       year: 2026,
       month: 11,
       kind: 'ADJUSTMENT',
-      sequence: 4,
+      sequence: 3,
       status: 'APPROVED',
       note: 'Revisi tanpa perubahan nominal bersih',
       approvedAt: '2026-11-30T11:00:00.000Z',

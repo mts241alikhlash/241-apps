@@ -2,13 +2,29 @@ import {
   parseRupiahToCents,
   sumCents,
 } from '../../../shared/domain/money.policy.js'
-import type { PayrollRunRef } from '../../../platform/payroll-runs/payroll-runs.port.js'
+import type {
+  PayrollRunKindFilter,
+  PayrollRunRef,
+} from '../../../platform/payroll-runs/payroll-runs.port.js'
 import type {
   PayrollRunQueueItem,
   PostedIntegrationJournalRef,
 } from '../entities/integration.entity.js'
 
 export const PAYROLL_SOURCE_REF_PREFIX = 'PAYROLL_RUN:'
+const PAYROLL_KIND_RANK: Record<PayrollRunKindFilter, number> = {
+  ORIGINAL: 0,
+  ADJUSTMENT: 1,
+}
+
+export function comparePayrollRunOrder(
+  a: Pick<PayrollRunRef, 'kind' | 'sequence'>,
+  b: Pick<PayrollRunRef, 'kind' | 'sequence'>,
+): number {
+  const kindDiff = PAYROLL_KIND_RANK[a.kind] - PAYROLL_KIND_RANK[b.kind]
+  if (kindDiff !== 0) return kindDiff
+  return a.sequence - b.sequence
+}
 
 export function payrollSourceRef(runId: string): string {
   return `${PAYROLL_SOURCE_REF_PREFIX}${runId}`
@@ -42,7 +58,9 @@ export function buildPayrollRunQueue(
 
   const items: PayrollRunQueueItem[] = []
   for (const periodRuns of byPeriod.values()) {
-    const maxSequence = Math.max(...periodRuns.map((run) => run.sequence))
+    const highestRun = periodRuns.reduce((best, candidate) =>
+      comparePayrollRunOrder(candidate, best) > 0 ? candidate : best,
+    )
     const postedNetCents = sumCents(
       periodRuns
         .map((run) => postedBySourceRef.get(payrollSourceRef(run.id)))
@@ -66,7 +84,7 @@ export function buildPayrollRunQueue(
         totals: run.totals,
         postedNetCents,
         deltaNetCents: runNetCents - postedNetCents,
-        superseded: run.sequence < maxSequence,
+        superseded: comparePayrollRunOrder(highestRun, run) > 0,
         importedJournalId: imported?.id ?? null,
         importedEntryNumber: imported?.entryNumber ?? null,
       })
@@ -76,6 +94,6 @@ export function buildPayrollRunQueue(
   return items.sort((a, b) => {
     if (a.year !== b.year) return b.year - a.year
     if (a.month !== b.month) return b.month - a.month
-    return b.sequence - a.sequence
+    return comparePayrollRunOrder(b, a)
   })
 }

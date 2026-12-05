@@ -201,11 +201,11 @@ function buildUseCase(options?: {
   const payrollRuns: IPayrollRunsPort = {
     listRuns: vi.fn().mockResolvedValue(
       options?.runs ?? [
-        makeRun({ id: RUN_ORIG, sequence: 1 }),
+        makeRun({ id: RUN_ORIG, kind: 'ORIGINAL', sequence: 1 }),
         makeRun({
           id: RUN_ADJ,
           kind: 'ADJUSTMENT',
-          sequence: 2,
+          sequence: 1,
           totals: {
             employeeCount: 40,
             gross: '150500000',
@@ -270,13 +270,26 @@ function buildUseCase(options?: {
     refs,
     auditLog,
   )
-  return { useCase, postJournal, acquirePayrollPeriodLock, auditLog }
+  return {
+    useCase,
+    postJournal,
+    acquirePayrollPeriodLock,
+    auditLog,
+    categories,
+    tx,
+  }
 }
 
 describe('PostPayrollRunUseCase', () => {
-  it('posts positive ADJUSTMENT delta (+500k) with multi-fund split (SPP 300k + BOS 200k) under period lock', async () => {
-    const { useCase, postJournal, acquirePayrollPeriodLock, auditLog } =
-      buildUseCase()
+  it('posts positive ADJUSTMENT (seq 1) delta (+500k) with multi-fund split (SPP 300k + BOS 200k) and tx-scoped category lookup', async () => {
+    const {
+      useCase,
+      postJournal,
+      acquirePayrollPeriodLock,
+      auditLog,
+      categories,
+      tx,
+    } = buildUseCase()
 
     const result = await useCase.execute({
       payrollRunId: RUN_ADJ,
@@ -294,6 +307,16 @@ describe('PostPayrollRunUseCase', () => {
       11,
       expect.anything(),
     )
+    expect(categories.findAllByFund).toHaveBeenCalledWith(
+      FUND_SPP,
+      { isActive: true },
+      tx,
+    )
+    expect(categories.findAllByFund).toHaveBeenCalledWith(
+      FUND_BOS,
+      { isActive: true },
+      tx,
+    )
     expect(result.deltaNetCents).toBe(500_000_00n)
     expect(result.postedNetBeforeCents).toBe(147_000_000_00n)
     expect(result.postedNetAfterCents).toBe(147_500_000_00n)
@@ -309,7 +332,7 @@ describe('PostPayrollRunUseCase', () => {
     expect(auditLog.create).toHaveBeenCalledTimes(1)
   })
 
-  it('rejects posting superseded ORIGINAL when ADJUSTMENT is APPROVED', async () => {
+  it('rejects posting superseded ORIGINAL (seq 1) when ADJUSTMENT (seq 1) is APPROVED', async () => {
     const { useCase, postJournal } = buildUseCase()
 
     await expect(
@@ -324,14 +347,88 @@ describe('PostPayrollRunUseCase', () => {
     expect(postJournal).not.toHaveBeenCalled()
   })
 
-  it('handles negative delta (-200k) with checkBalances: false and recoveryAccountCode', async () => {
-    const { useCase, postJournal } = buildUseCase({
+  it('rejects recoveryAccountCode when deltaNet is positive', async () => {
+    const { useCase, postJournal } = buildUseCase()
+
+    await expect(
+      useCase.execute({
+        payrollRunId: RUN_ADJ,
+        cashAccountId: CASH_ID,
+        transactionDate: NOW,
+        allocations: [{ fundId: FUND_SPP, amountCents: 500_000_00n }],
+        recoveryAccountCode: '4109',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_PAYROLL_ALLOCATION' })
+    expect(postJournal).not.toHaveBeenCalled()
+  })
+
+  it('rejects ALREADY_IMPORTED when run already has a POSTED journal and rejects zero-delta runs', async () => {
+    const alreadyImported = buildUseCase({
+      posted: [
+        {
+          id: '99999999-9999-4999-8999-999999999901',
+          entryNumber: 'KK-202612-0001',
+          sourceId: RUN_ORIG,
+          sourceRef: `PAYROLL_RUN:${RUN_ORIG}`,
+          cashNetOutflowCents: 147_000_000_00n,
+        },
+        {
+          id: '99999999-9999-4999-8999-999999999902',
+          entryNumber: 'KK-202612-0002',
+          sourceId: RUN_ADJ,
+          sourceRef: `PAYROLL_RUN:${RUN_ADJ}`,
+          cashNetOutflowCents: 500_000_00n,
+        },
+      ],
+    })
+
+    await expect(
+      alreadyImported.useCase.execute({
+        payrollRunId: RUN_ADJ,
+        cashAccountId: CASH_ID,
+        transactionDate: NOW,
+        allocations: [{ fundId: FUND_SPP, amountCents: 500_000_00n }],
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toMatchObject({ code: 'ALREADY_IMPORTED' })
+
+    const zeroDelta = buildUseCase({
       runs: [
-        makeRun({ id: RUN_ORIG, sequence: 1 }),
+        makeRun({ id: RUN_ORIG, kind: 'ORIGINAL', sequence: 1 }),
         makeRun({
           id: RUN_ADJ,
           kind: 'ADJUSTMENT',
-          sequence: 2,
+          sequence: 1,
+          totals: {
+            employeeCount: 40,
+            gross: '150000000',
+            deductions: '3000000',
+            net: '147000000',
+          },
+        }),
+      ],
+    })
+
+    await expect(
+      zeroDelta.useCase.execute({
+        payrollRunId: RUN_ADJ,
+        cashAccountId: CASH_ID,
+        transactionDate: NOW,
+        allocations: [{ fundId: FUND_SPP, amountCents: 100_000_00n }],
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toMatchObject({ code: 'INVALID_PAYROLL_ALLOCATION' })
+  })
+
+  it('handles negative delta (-200k) with checkBalances: false and recoveryAccountCode', async () => {
+    const { useCase, postJournal } = buildUseCase({
+      runs: [
+        makeRun({ id: RUN_ORIG, kind: 'ORIGINAL', sequence: 1 }),
+        makeRun({
+          id: RUN_ADJ,
+          kind: 'ADJUSTMENT',
+          sequence: 1,
           totals: {
             employeeCount: 40,
             gross: '149800000',

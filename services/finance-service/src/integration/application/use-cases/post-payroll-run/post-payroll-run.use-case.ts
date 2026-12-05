@@ -1,7 +1,10 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import { safeWriteAudit } from '../../../../core/audit/safe-audit.helper.js'
-import { ApiConflictException } from '../../../../core/filters/api-exception.js'
+import {
+  ApiBadRequestException,
+  ApiConflictException,
+} from '../../../../core/filters/api-exception.js'
 import { ILedgerPort } from '../../../../ledger/domain/ledger.port.js'
 import { IPayrollRunsPort } from '../../../../platform/payroll-runs/payroll-runs.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
@@ -72,7 +75,7 @@ export class PostPayrollRunUseCase {
           ),
           this.refs.findCashAccountById(input.cashAccountId, tx),
           this.refs.findFundsByIds(fundIds, tx),
-          this.refs.loadActiveCategoriesByFundIds(fundIds),
+          this.refs.loadActiveCategoriesByFundIds(fundIds, tx),
         ])
 
       const validated = validatePayrollDeltaAndFunds({
@@ -84,6 +87,12 @@ export class PostPayrollRunUseCase {
       })
 
       const isNegativeRecovery = validated.deltaNetCents < 0n
+      if (!isNegativeRecovery && input.recoveryAccountCode !== undefined) {
+        throw new ApiBadRequestException(
+          'INVALID_PAYROLL_ALLOCATION',
+          'recoveryAccountCode is only allowed when payroll deltaNet is negative',
+        )
+      }
       const contraCode = isNegativeRecovery
         ? input.recoveryAccountCode?.trim() || PAYROLL_EXPENSE_COA_CODE
         : PAYROLL_EXPENSE_COA_CODE

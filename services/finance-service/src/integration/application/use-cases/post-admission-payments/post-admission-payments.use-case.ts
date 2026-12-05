@@ -6,7 +6,10 @@ import {
   ILedgerPort,
   type PostedJournal,
 } from '../../../../ledger/domain/ledger.port.js'
-import { IAdmissionPaymentsPort } from '../../../../platform/admission-payments/admission-payments.port.js'
+import {
+  type AdmissionPaymentStatusFilter,
+  IAdmissionPaymentsPort,
+} from '../../../../platform/admission-payments/admission-payments.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
 import {
   centsToNumber,
@@ -22,6 +25,11 @@ import {
 import { IntegrationReferenceService } from '../../services/integration-reference.service.js'
 
 const ADMISSION_FETCH_LIMIT = 1000
+const ADMISSION_POSTABLE_STATUSES: readonly AdmissionPaymentStatusFilter[] = [
+  'VERIFIED',
+  'PENDING',
+  'REJECTED',
+]
 
 export interface PostAdmissionPaymentsInput {
   paymentIds: readonly string[]
@@ -47,6 +55,7 @@ export class PostAdmissionPaymentsUseCase {
     assertUniqueNonEmptyPaymentIds(input.paymentIds)
 
     const upstreamPayments = await this.admissionPayments.listPayments({
+      statuses: ADMISSION_POSTABLE_STATUSES,
       limit: ADMISSION_FETCH_LIMIT,
     })
     const paymentsById = new Map(

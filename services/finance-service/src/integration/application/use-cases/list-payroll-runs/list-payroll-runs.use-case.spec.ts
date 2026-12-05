@@ -32,14 +32,14 @@ function makeRun(
 }
 
 describe('ListPayrollRunsUseCase', () => {
-  it('fetches APPROVED runs and annotates postedNet, deltaNet, superseded, and importedJournalId', async () => {
+  it('fetches APPROVED runs and marks ORIGINAL (seq 1) superseded when ADJUSTMENT (seq 1) is APPROVED', async () => {
     const payrollRuns: IPayrollRunsPort = {
       listRuns: vi.fn().mockResolvedValue([
         makeRun({ id: RUN_1, kind: 'ORIGINAL', sequence: 1 }),
         makeRun({
           id: RUN_2,
           kind: 'ADJUSTMENT',
-          sequence: 2,
+          sequence: 1,
           totals: {
             employeeCount: 40,
             gross: '150500000',

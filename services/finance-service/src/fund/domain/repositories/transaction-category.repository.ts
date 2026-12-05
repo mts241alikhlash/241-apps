@@ -34,6 +34,7 @@ export abstract class ITransactionCategoryRepository {
   abstract findAllByFund(
     fundId: string,
     filter?: ListCategoriesFilter,
+    tx?: LedgerTx,
   ): Promise<TransactionCategory[]>
   abstract findById(
     id: string,

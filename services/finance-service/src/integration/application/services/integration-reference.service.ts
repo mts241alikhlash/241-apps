@@ -45,6 +45,7 @@ export class IntegrationReferenceService {
     const inflowCategories = await this.categories.findAllByFund(
       targets.ppdbFund.id,
       { direction: 'INFLOW', isActive: true },
+      tx,
     )
     const ppdbCategory = pickDefaultPpdbInflowCategory(
       inflowCategories,
@@ -85,13 +86,16 @@ export class IntegrationReferenceService {
 
   async loadActiveCategoriesByFundIds(
     fundIds: readonly string[],
+    tx: LedgerTx,
   ): Promise<Map<string, TransactionCategory[]>> {
     const uniqueFundIds = [...new Set(fundIds)]
     const entries = await Promise.all(
       uniqueFundIds.map(async (fundId) => {
-        const rows = await this.categories.findAllByFund(fundId, {
-          isActive: true,
-        })
+        const rows = await this.categories.findAllByFund(
+          fundId,
+          { isActive: true },
+          tx,
+        )
         return [fundId, rows] as const
       }),
     )

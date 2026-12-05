@@ -174,12 +174,26 @@ function buildUseCase(options?: {
     refs,
     auditLog,
   )
-  return { useCase, postJournal, auditLog }
+  return {
+    useCase,
+    postJournal,
+    auditLog,
+    admissionPayments,
+    categories,
+    tx,
+  }
 }
 
 describe('PostAdmissionPaymentsUseCase', () => {
-  it('posts ADMISSION_IMPORT journal entry to PPDB / PENDAFTARAN_PPDB and writes audit log', async () => {
-    const { useCase, postJournal, auditLog } = buildUseCase()
+  it('posts ADMISSION_IMPORT journal entry, forwards tx to category lookup, filters UNPAID upstream, and writes audit log', async () => {
+    const {
+      useCase,
+      postJournal,
+      auditLog,
+      admissionPayments,
+      categories,
+      tx,
+    } = buildUseCase()
 
     const result = await useCase.execute({
       paymentIds: [PAYMENT_1],
@@ -190,6 +204,15 @@ describe('PostAdmissionPaymentsUseCase', () => {
 
     expect(result.importedCount).toBe(1)
     expect(result.totalAmountCents).toBe(200_000_00n)
+    expect(admissionPayments.listPayments).toHaveBeenCalledWith({
+      statuses: ['VERIFIED', 'PENDING', 'REJECTED'],
+      limit: 1000,
+    })
+    expect(categories.findAllByFund).toHaveBeenCalledWith(
+      FUND_PPDB,
+      { direction: 'INFLOW', isActive: true },
+      tx,
+    )
     expect(postJournal).toHaveBeenCalledWith(
       expect.objectContaining({
         docPrefix: 'KM',
