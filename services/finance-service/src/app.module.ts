@@ -45,6 +45,7 @@ import { BillModule } from './bill/bill.module.js'
 import { MeFinanceModule } from './me-finance/me-finance.module.js'
 import { PaymentModule } from './payment/payment.module.js'
 import { SavingsModule } from './savings/savings.module.js'
+import { IntegrationModule } from './integration/integration.module.js'
 
 @Module({
   imports: [
@@ -74,6 +75,7 @@ import { SavingsModule } from './savings/savings.module.js'
     PaymentModule,
     SavingsModule,
     MeFinanceModule,
+    IntegrationModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,
