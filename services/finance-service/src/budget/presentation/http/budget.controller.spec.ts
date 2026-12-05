@@ -1,3 +1,5 @@
+import 'reflect-metadata'
+import { PERMISSIONS_KEY } from '@mts241alikhlash/nest-core/access-control'
 import type { AuthenticatedUser } from '@mts241alikhlash/nest-core/types'
 import { ConfigService } from '@nestjs/config'
 import { StreamableFile } from '@nestjs/common'
@@ -182,5 +184,14 @@ describe('BudgetController & BudgetRealizationController', () => {
         'Cache-Control': 'no-store',
       }),
     )
+
+    const exportPermissions = Reflect.getMetadata(
+      PERMISSIONS_KEY,
+      BudgetRealizationController.prototype.exportRealization,
+    ) as string[]
+    expect(exportPermissions).toEqual([
+      'finance-budgets.read',
+      'finance-reports.export',
+    ])
   })
 })

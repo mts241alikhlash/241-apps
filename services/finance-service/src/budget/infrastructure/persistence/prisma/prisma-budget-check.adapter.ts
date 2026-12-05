@@ -32,6 +32,7 @@ export class PrismaBudgetCheckAdapter extends IBudgetCheckPort {
         { startDate: 'desc' },
         { approvedAt: 'desc' },
         { version: 'desc' },
+        { id: 'asc' },
       ],
       select: {
         id: true,

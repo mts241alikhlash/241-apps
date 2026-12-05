@@ -63,6 +63,7 @@ export async function findActiveApprovedBudgetPlan(
       { startDate: 'desc' },
       { approvedAt: 'desc' },
       { version: 'desc' },
+      { id: 'asc' },
     ],
   })
   return row ? toBudgetPlanRecord(row) : null

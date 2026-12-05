@@ -33,7 +33,7 @@ export class BudgetRealizationController {
   ) {}
 
   @Get(':id/realization/export')
-  @RequirePermissions('finance-budgets.read')
+  @RequirePermissions('finance-budgets.read', 'finance-reports.export')
   @ApiOperation({ summary: 'Export RAPBM cash-basis realization to Excel' })
   @ApiParam({ name: 'id', format: 'uuid' })
   @ApiResponse({

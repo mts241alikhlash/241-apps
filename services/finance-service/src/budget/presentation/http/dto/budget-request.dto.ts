@@ -22,12 +22,12 @@ import {
 
 export class ListBudgetPlansQueryDto {
   @ApiPropertyOptional({ format: 'uuid' })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsUUID('4')
   academicYearId?: string
 
   @ApiPropertyOptional({ enum: BUDGET_PLAN_STATUSES })
-  @IsOptional()
+  @ValidateIf((_o, value) => value !== undefined)
   @IsIn(BUDGET_PLAN_STATUSES)
   status?: BudgetPlanStatus
 }

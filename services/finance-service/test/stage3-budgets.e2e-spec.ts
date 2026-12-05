@@ -60,6 +60,10 @@ import { AppModule } from '../src/app.module.js'
 import { PrismaService } from '../src/core/database/prisma.service.js'
 import { IAcademicLookupPort } from '../src/platform/academic-lookup/academic-lookup.port.js'
 import { IAdmissionLookupPort } from '../src/platform/admission-lookup/admission-lookup.port.js'
+import {
+  IPayrollRunsPort,
+  type PayrollRunRef,
+} from '../src/platform/payroll-runs/payroll-runs.port.js'
 import { ISchoolProfilePort } from '../src/platform/school-profile/school-profile.port.js'
 import { formatWibDate, toWibDate } from '../src/shared/domain/date.policy.js'
 
@@ -118,6 +122,8 @@ const ROLE_IDENTITIES: Record<ActorRole, Identity> = {
       'finance-payments.read',
       'finance-payments.create',
       'finance-payments.void',
+      'finance-integrations.read',
+      'finance-integrations.post',
     ],
   },
   PRINCIPAL: {
@@ -187,8 +193,10 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
   let ppdbBukuCatId: string
   let sppFundId: string
   let sppOutflowCatId: string
+  let sppGajiCatId: string
   let sppOtherInflowCatId: string
   let tabunganFundId: string
+  let payrollFixture: PayrollRunRef[] = []
 
   const todayWib = toWibDate(new Date(), 'Asia/Jakarta')
   const todayStr = formatWibDate(todayWib)
@@ -236,7 +244,7 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
         prisma.fund.findUniqueOrThrow({ where: { code: 'TABUNGAN' } }),
       ])
 
-    const [gedungCat, seragamCat, bukuCat, sppOutCat, sppOtherCat] =
+    const [gedungCat, seragamCat, bukuCat, sppOutCat, sppGajiCat, sppOtherCat] =
       await Promise.all([
         prisma.transactionCategory.findUniqueOrThrow({
           where: { fundId_code: { fundId: ppdbFund.id, code: 'GEDUNG_PPDB' } },
@@ -254,6 +262,11 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
         }),
         prisma.transactionCategory.findUniqueOrThrow({
           where: {
+            fundId_code: { fundId: sppFund.id, code: 'GAJI_HONOR_PEGAWAI' },
+          },
+        }),
+        prisma.transactionCategory.findUniqueOrThrow({
+          where: {
             fundId_code: { fundId: sppFund.id, code: 'PEMASUKAN_LAINNYA' },
           },
         }),
@@ -267,6 +280,7 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
     ppdbBukuCatId = bukuCat.id
     sppFundId = sppFund.id
     sppOutflowCatId = sppOutCat.id
+    sppGajiCatId = sppGajiCat.id
     sppOtherInflowCatId = sppOtherCat.id
     tabunganFundId = tabunganFund.id
 
@@ -334,6 +348,19 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
           ),
         ),
       })
+      .overrideProvider(IPayrollRunsPort)
+      .useValue({
+        listRuns: vi.fn((query?: { status?: string; year?: number }) => {
+          const rows = payrollFixture.filter((row) => {
+            if (query?.status && row.status !== query.status) return false
+            if (query?.year !== undefined && row.year !== query.year) {
+              return false
+            }
+            return true
+          })
+          return Promise.resolve(rows)
+        }),
+      })
       .overrideProvider(ISchoolProfilePort)
       .useValue({
         getProfile: vi.fn().mockResolvedValue({
@@ -387,6 +414,7 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
 
   beforeEach(async () => {
     auditCreate.mockClear()
+    payrollFixture = []
     await truncateMutableTables()
   })
 
@@ -860,5 +888,133 @@ describe('Finance Stage 3 Budgets (RAPBM), Cash-Basis Realization & Over-Budget 
       .expect(200)
     expect(dashAfterVoid.body.data.activeBudgetAbsorptionPercent).toBe(100)
     expect(dashAfterVoid.body.data.overBudgetCategoriesCount).toBe(0)
+  })
+
+  it('attributes negative PAYROLL_IMPORT recovery with revenue account 4109 to INFLOW budget realization', async () => {
+    const runOrigId = 'cccccccc-cccc-4ccc-8ccc-cccccccccc11'
+    const runAdjDownId = 'cccccccc-cccc-4ccc-8ccc-cccccccccc12'
+
+    const origRun: PayrollRunRef = {
+      id: runOrigId,
+      year: currentYear,
+      month: 11,
+      kind: 'ORIGINAL',
+      sequence: 1,
+      status: 'APPROVED',
+      note: 'Gaji Nov',
+      approvedAt: `${currentYear}-11-25T02:00:00.000Z`,
+      createdAt: `${currentYear}-11-25T01:00:00.000Z`,
+      totals: {
+        employeeCount: 10,
+        gross: '1000000.00',
+        deductions: '0.00',
+        net: '1000000.00',
+      },
+    }
+    const adjDownRun: PayrollRunRef = {
+      id: runAdjDownId,
+      year: currentYear,
+      month: 11,
+      kind: 'ADJUSTMENT',
+      sequence: 1,
+      status: 'APPROVED',
+      note: 'Koreksi turun gaji Nov',
+      approvedAt: `${currentYear}-11-26T02:00:00.000Z`,
+      createdAt: `${currentYear}-11-26T01:00:00.000Z`,
+      totals: {
+        employeeCount: 10,
+        gross: '800000.00',
+        deductions: '0.00',
+        net: '800000.00',
+      },
+    }
+    payrollFixture = [origRun]
+
+    const planRes = await request(server)
+      .post('/finance-budgets')
+      .set('Authorization', tokens.TREASURER)
+      .send({
+        academicYearId: AY_ID,
+        name: 'RAPBM Gaji & Pemulihan',
+        startDate: planStartStr,
+        endDate: planEndStr,
+        lines: [
+          {
+            fundId: sppFundId,
+            categoryId: sppOtherInflowCatId,
+            plannedAmount: 500_000,
+          },
+          {
+            fundId: sppFundId,
+            categoryId: sppGajiCatId,
+            plannedAmount: 1_200_000,
+          },
+        ],
+      })
+      .expect(201)
+    const planId = planRes.body.data.id as string
+
+    await request(server)
+      .post(`/finance-budgets/${planId}/approve`)
+      .set('Authorization', tokens.TREASURER)
+      .expect(200)
+
+    await request(server)
+      .post('/finance-transactions')
+      .set('Authorization', tokens.FINANCE_STAFF)
+      .send({
+        direction: 'INFLOW',
+        transactionDate: todayStr,
+        cashAccountId,
+        fundId: sppFundId,
+        categoryId: sppOtherInflowCatId,
+        amount: 2_000_000,
+        description: 'Saldo awal untuk gaji',
+      })
+      .expect(201)
+
+    await request(server)
+      .post('/finance-integrations/payroll-runs/post')
+      .set('Authorization', tokens.TREASURER)
+      .send({
+        payrollRunId: runOrigId,
+        cashAccountId,
+        transactionDate: todayStr,
+        allocations: [{ fundId: sppFundId, amount: 1_000_000 }],
+      })
+      .expect(201)
+
+    payrollFixture = [origRun, adjDownRun]
+
+    await request(server)
+      .post('/finance-integrations/payroll-runs/post')
+      .set('Authorization', tokens.TREASURER)
+      .send({
+        payrollRunId: runAdjDownId,
+        cashAccountId,
+        transactionDate: todayStr,
+        allocations: [{ fundId: sppFundId, amount: 200_000 }],
+        recoveryAccountCode: '4109',
+      })
+      .expect(201)
+
+    const realRes = await request(server)
+      .get(`/finance-budgets/${planId}/realization`)
+      .set('Authorization', tokens.PRINCIPAL)
+      .expect(200)
+
+    const lines = realRes.body.data.lines as {
+      categoryId: string
+      realizedAmount: number
+    }[]
+    const inflowRecoveryLine = lines.find(
+      (line) => line.categoryId === sppOtherInflowCatId,
+    )!
+    const gajiLine = lines.find((line) => line.categoryId === sppGajiCatId)!
+
+    expect(inflowRecoveryLine.realizedAmount).toBe(2_200_000)
+    expect(gajiLine.realizedAmount).toBe(1_000_000)
+    expect(realRes.body.data.totals.realizedInflow).toBe(2_200_000)
+    expect(realRes.body.data.totals.realizedOutflow).toBe(1_000_000)
   })
 })

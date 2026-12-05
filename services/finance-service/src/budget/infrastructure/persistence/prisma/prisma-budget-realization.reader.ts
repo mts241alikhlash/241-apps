@@ -73,11 +73,13 @@ export async function readCashRealizationFromPrisma(
            tc.direction::text AS category_direction,
            COALESCE(SUM(CASE
              WHEN cl.effective_source_type IN ('CASH_INFLOW', 'BILL_PAYMENT', 'ADMISSION_IMPORT')
+               OR (cl.effective_source_type = 'PAYROLL_IMPORT' AND tc.direction = 'INFLOW')
              THEN cl.debit - cl.credit
              ELSE 0
            END), 0)::text AS inflow_realized,
            COALESCE(SUM(CASE
-             WHEN cl.effective_source_type IN ('CASH_OUTFLOW', 'PAYROLL_IMPORT')
+             WHEN cl.effective_source_type = 'CASH_OUTFLOW'
+               OR (cl.effective_source_type = 'PAYROLL_IMPORT' AND tc.direction = 'OUTFLOW')
              THEN cl.credit - cl.debit
              ELSE 0
            END), 0)::text AS outflow_realized
