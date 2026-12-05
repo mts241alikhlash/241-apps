@@ -7,3 +7,4 @@ CREATE DATABASE presence;
 CREATE DATABASE portal;
 CREATE DATABASE admission;
 CREATE DATABASE inventory;
+CREATE DATABASE finance;

@@ -67,6 +67,8 @@ services:
         condition: service_healthy
       exam-web:
         condition: service_healthy
+      finance-web:
+        condition: service_healthy
       academic-service:
         condition: service_healthy
       inventory-service:
@@ -84,6 +86,8 @@ services:
       assessment-service:
         condition: service_healthy
       exam-service:
+        condition: service_healthy
+      finance-service:
         condition: service_healthy
     networks:
       - platform-net
@@ -123,6 +127,10 @@ services:
   exam-web:
     <<: *web-defaults
     image: ghcr.io/mts241alikhlash/exam-web@sha256:b17619e503c7fffb3084fba2584a987f4f27d69920787ff49e6093dce145e546
+
+  finance-web:
+    <<: *web-defaults
+    image: ghcr.io/mts241alikhlash/finance-web@sha256:00c9bdfc46c4ed682aea6fcdcf33376cd69d2f64d0b4155680d23ad24da1099f
   identity-service:
     <<: *service-defaults
     image: ghcr.io/mts241alikhlash/identity-service@sha256:69629407f163877a934533a008df4b5eec9c31c69ec9725b84e1b1f0dd0e8b7d
@@ -272,6 +280,20 @@ services:
       retries: 5
       start_period: 30s
 
+  finance-service:
+    <<: *service-defaults
+    image: ghcr.io/mts241alikhlash/finance-service@sha256:7636034b29222f95e641ca901de2b4114018db5475dfc983bcdf058bb8137bbf
+    env_file:
+      - path: env/finance-service.env
+    expose:
+      - '4200'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4200/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   identity-service-migrate:
     <<: *migrate-defaults
     image: ghcr.io/mts241alikhlash/identity-service@sha256:69629407f163877a934533a008df4b5eec9c31c69ec9725b84e1b1f0dd0e8b7d
@@ -341,6 +363,13 @@ services:
     profiles: ['migrate']
     env_file:
       - path: env/exam-service.env
+
+  finance-service-migrate:
+    <<: *migrate-defaults
+    image: ghcr.io/mts241alikhlash/finance-service@sha256:7636034b29222f95e641ca901de2b4114018db5475dfc983bcdf058bb8137bbf
+    profiles: ['migrate']
+    env_file:
+      - path: env/finance-service.env
 
   postgres:
     profiles: ['storage']
