@@ -1,5 +1,11 @@
 # infra
 
+## 0.4.0
+
+### Minor Changes
+
+- 313506d: Run finance-service and finance-web in production: compose services and migration, gateway routes for finance.mts241alikhlash.sch.id, the finance upstream, lock pins for 0.1.1, and the finance database in backups, provisioning and the pg_hba line.
+
 ## 0.3.0
 
 ### Minor Changes
