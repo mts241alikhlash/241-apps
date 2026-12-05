@@ -67,7 +67,11 @@
     },
     "portal": {
       "host": "portal.localhost",
-      "sslHost": "portal.mts241alikhlash.sch.id",
+      "sslHost": "mts241alikhlash.sch.id",
+      "redirectHosts": [
+        "portal.mts241alikhlash.sch.id",
+        "www.mts241alikhlash.sch.id"
+      ],
       "root": "/usr/share/nginx/html/portal",
       "webVersion": "0.2.0",
       "webImage": "ghcr.io/mts241alikhlash/portal-web@sha256:7a266ea44eb5aefe056051568b6c4045e49cbc38f726a2f7c6dbaa76619d5315",
