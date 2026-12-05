@@ -195,7 +195,7 @@ describe('ImportRdmWorkbookUseCase', () => {
     fillUseCase = module.get(FillRdmTemplateUseCase)
   })
 
-  it('ignores sheets without B2 or without any F value', async () => {
+  it('reads an RDM sheet as exported: no B2 named after the sheet, KKTP as text', async () => {
     const template = await buildRdmTemplateFixture('sumatif', [
       { nis: '1001', nisn: '0011111111', name: 'Ahmad' },
     ])
@@ -204,6 +204,8 @@ describe('ImportRdmWorkbookUseCase', () => {
       template as unknown as Parameters<typeof wb.xlsx.load>[0],
     )
     wb.getWorksheet('SUM 1')!.getCell('F7').value = 80
+    wb.getWorksheet('SUM 1')!.getCell('B3').value = 'Sejarah Pancasila'
+    wb.getWorksheet('SUM 1')!.getCell('C5').value = '> 70 (Tuntas)'
     wb.getWorksheet('SUM 2')!.getCell('B2').value = 'Tanpa Nilai'
     const file = Buffer.from(await wb.xlsx.writeBuffer())
 
@@ -213,13 +215,13 @@ describe('ImportRdmWorkbookUseCase', () => {
       file,
     })
 
-    expect(preview).toEqual({
-      classSubjectWarning: null,
-      sheets: [],
-      unmatchedRows: [],
-      invalidValues: [],
+    expect(preview.sheets).toHaveLength(1)
+    expect(preview.sheets[0]).toMatchObject({
+      sheetName: 'SUM 1',
+      name: 'SUM 1',
+      material: 'Sejarah Pancasila',
     })
-    expect(appliedPlans).toHaveLength(0)
+    expect(preview.invalidValues).toEqual([])
   })
 
   it('matches items by sameName, creates new items with first sumatifType and maxScore 100, and leaves empty F unchanged', async () => {
@@ -277,6 +279,7 @@ describe('ImportRdmWorkbookUseCase', () => {
         {
           sheetName: 'SUM 1',
           name: 'UH 1',
+          material: 'Materi Baru',
           action: 'update',
           itemId: 'item-1',
           scoresToWrite: 1,
@@ -285,6 +288,7 @@ describe('ImportRdmWorkbookUseCase', () => {
         {
           sheetName: 'SUM 2',
           name: 'Proyek 1',
+          material: 'Aplikasi Web',
           action: 'create',
           itemId: null,
           scoresToWrite: 1,
@@ -365,6 +369,7 @@ describe('ImportRdmWorkbookUseCase', () => {
       {
         sheetName: 'SUM 1',
         name: 'UH 1',
+        material: 'Aljabar',
         action: 'update',
         itemId: 'item-1',
         scoresToWrite: 0,
@@ -408,6 +413,7 @@ describe('ImportRdmWorkbookUseCase', () => {
       {
         sheetName: 'SAS 1',
         name: 'SAS Ganjil',
+        material: 'Semua Bab',
         action: 'create',
         itemId: null,
         scoresToWrite: 1,
@@ -425,6 +431,7 @@ describe('ImportRdmWorkbookUseCase', () => {
       {
         sheetName: 'SAS 1',
         name: 'UAS',
+        material: 'Semua Bab',
         action: 'update',
         itemId: 'sas-1',
         scoresToWrite: 1,
@@ -597,6 +604,7 @@ describe('ImportRdmWorkbookUseCase', () => {
       {
         sheetName: 'SUM 1',
         name: 'UH Baru',
+        material: null,
         action: 'create',
         itemId: null,
         scoresToWrite: 0,
@@ -605,6 +613,7 @@ describe('ImportRdmWorkbookUseCase', () => {
       {
         sheetName: 'SUM 2',
         name: 'UH Valid',
+        material: null,
         action: 'create',
         itemId: null,
         scoresToWrite: 1,
@@ -695,6 +704,7 @@ describe('ImportRdmWorkbookUseCase', () => {
         {
           sheetName: 'SUM 1',
           name: 'UH 1',
+          material: 'Aljabar',
           action: 'update',
           itemId: 'item-1',
           scoresToWrite: 0,

@@ -20,6 +20,8 @@ import { Public } from '@mts241alikhlash/nest-core/decorators'
 import { SkipThrottle } from '@nestjs/throttler'
 import { ProvisioningTokenGuard } from '../../guards/provisioning-token.guard.js'
 import { IEmployeeIdentityReadPort } from '../../domain/repositories/employee-identity-read.port.js'
+import { GetEmployeePublicSummaryUseCase } from '../../application/use-cases/get-employee-public-summary/get-employee-public-summary.use-case.js'
+import { EmployeePublicSummaryResponseDto } from './dto/response/employee-public-summary-response.dto.js'
 import { EmployeeRosterResponseDto } from './dto/response/employee-roster-response.dto.js'
 
 export class EmployeeIdByUserDataDto {
@@ -95,7 +97,24 @@ export class EmployeeRefListResponseDto {
 export class EmployeeInternalController {
   constructor(
     private readonly employeeIdentityRead: IEmployeeIdentityReadPort,
+    private readonly getEmployeePublicSummaryUseCase: GetEmployeePublicSummaryUseCase,
   ) {}
+
+  @Get('public-summary')
+  @ApiOperation({
+    summary:
+      'Public employee counts and leadership user ids for school profile',
+  })
+  @ApiResponse({ status: 200, type: EmployeePublicSummaryResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async publicSummary(): Promise<EmployeePublicSummaryResponseDto> {
+    return EmployeePublicSummaryResponseDto.fromDomain(
+      await this.getEmployeePublicSummaryUseCase.execute(),
+    )
+  }
 
   @Get('roster')
   @ApiOperation({

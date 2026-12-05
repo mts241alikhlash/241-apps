@@ -95,6 +95,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/academic-public/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active academic summary for public school profile */
+        get: operations["AcademicPublicInternalController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/academic-settings": {
         parameters: {
             query?: never;
@@ -1235,7 +1252,7 @@ export interface paths {
         };
         /** Enrollment ids of the members in a term */
         get: operations["ExtracurricularController_members"];
-        /** Replace the members of an extracurricular in a term */
+        /** Replace the members of an extracurricular in a term; a supervisor only their own */
         put: operations["ExtracurricularController_saveMembers"];
         post?: never;
         delete?: never;
@@ -3288,6 +3305,42 @@ export interface components {
             page: number;
             total: number;
             totalPages: number;
+        };
+        AcademicPublicExtracurricularDto: {
+            description: string | null;
+            id: string;
+            name: string;
+        };
+        AcademicPublicGradeDto: {
+            curriculumName: string | null;
+            id: string;
+            level: number;
+            name: string;
+            subjectGroups: components["schemas"]["AcademicPublicSubjectGroupDto"][];
+        };
+        AcademicPublicSubjectDto: {
+            code: string | null;
+            name: string;
+        };
+        AcademicPublicSubjectGroupDto: {
+            label: string;
+            subjects: components["schemas"]["AcademicPublicSubjectDto"][];
+        };
+        AcademicPublicSummaryDataDto: {
+            academicYear: components["schemas"]["AcademicPublicYearDto"] | null;
+            classroomCount: number;
+            classrooms: string[];
+            curricula: string[];
+            extracurriculars: components["schemas"]["AcademicPublicExtracurricularDto"][];
+            grades: components["schemas"]["AcademicPublicGradeDto"][];
+            primaryCurriculumName: string | null;
+            subjectCount: number;
+        };
+        AcademicPublicSummaryResponseDto: {
+            data: components["schemas"]["AcademicPublicSummaryDataDto"];
+        };
+        AcademicPublicYearDto: {
+            name: string;
         };
         AcademicSettingResponseDto: {
             /** Format: date-time */
@@ -7215,6 +7268,38 @@ export interface operations {
             };
             /** @description At least one id was not found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AcademicPublicInternalController_summary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AcademicPublicSummaryDataDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

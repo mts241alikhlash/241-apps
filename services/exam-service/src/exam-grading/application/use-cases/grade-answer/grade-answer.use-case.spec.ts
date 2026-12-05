@@ -120,17 +120,82 @@ describe('GradeAnswerUseCase', () => {
     ).rejects.toThrow(BadRequestException)
   })
 
-  it('rejects an unanswered or blank answer', async () => {
+  it('grades a blank or missing answer the student wrote on paper', async () => {
     const world = build()
     const { schedule, questionIds } = await paperWithManual(world)
-    submitted(world, schedule, { [questionIds[1]]: { text: '  ' } })
+    const [mc, essay, short] = questionIds
+    submitted(world, schedule, { [mc]: { key: 'B' }, [essay]: { text: '  ' } })
+
+    const blank = await make(world).execute(
+      TEACHER,
+      'ses-1',
+      essay,
+      { score: 6 },
+      NOW,
+    )
+    const missing = await make(world).execute(
+      TEACHER,
+      'ses-1',
+      short,
+      { score: 1 },
+      NOW,
+    )
+
+    expect(blank).toMatchObject({
+      score: 6,
+      note: 'Dijawab di kertas',
+      gradedAt: NOW,
+      needsGrading: false,
+    })
+    expect(missing).toMatchObject({
+      score: 1,
+      note: 'Dijawab di kertas',
+      answer: { text: '' },
+    })
+    expect(world.sessions.sessions.get('ses-1')).toMatchObject({
+      status: 'GRADED',
+      rawScore: 2 + 6 + 1,
+    })
+  })
+
+  it('awards points on an unanswered objective question only with a reason', async () => {
+    const world = build()
+    const { schedule, questionIds } = await paperWithManual(world)
+    const [mc, essay] = questionIds
+    submitted(world, schedule, { [essay]: { text: 'uraian' } })
 
     await expect(
-      make(world).execute(TEACHER, 'ses-1', questionIds[1], { score: 1 }, NOW),
-    ).rejects.toThrow(BadRequestException)
+      make(world).execute(TEACHER, 'ses-1', mc, { score: 2 }, NOW),
+    ).rejects.toThrow('Isi alasan koreksi')
+
+    const item = await make(world).execute(
+      TEACHER,
+      'ses-1',
+      mc,
+      { score: 2, note: ' kendala perangkat ' },
+      NOW,
+    )
+
+    expect(item).toMatchObject({
+      score: 2,
+      note: 'kendala perangkat',
+      gradedAt: NOW,
+    })
+    expect(world.sessions.sessions.get('ses-1')?.rawScore).toBe(2)
+  })
+
+  it('keeps an answered objective question scored automatically', async () => {
+    const { world, mc } = await setup()
+
     await expect(
-      make(world).execute(TEACHER, 'ses-1', questionIds[2], { score: 1 }, NOW),
-    ).rejects.toThrow(BadRequestException)
+      make(world).execute(
+        TEACHER,
+        'ses-1',
+        mc,
+        { score: 0, note: 'koreksi' },
+        NOW,
+      ),
+    ).rejects.toThrow('Soal ini dinilai otomatis')
   })
 
   it('rejects an in-progress session', async () => {

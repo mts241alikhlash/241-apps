@@ -9,6 +9,7 @@ export default {
     navigation: 'Menu',
     news: 'Berita',
     page: 'Halaman',
+    schoolProfile: 'Profil Madrasah',
     section: {
       content: 'Konten',
       portalSettings: 'Pengaturan Portal',

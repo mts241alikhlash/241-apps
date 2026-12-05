@@ -13,6 +13,8 @@ export interface ReportCardScoreRow {
   enrollmentId: string
   assessmentItemId: string
   score: number | null
+  originalScore?: number | null
+  adjusted?: boolean
   note?: string | null
   assessmentItem: {
     id: string
@@ -35,6 +37,7 @@ export interface ReportCardScoreRow {
         academicYearId: string
       }
       assessmentWeights: { type: AssessmentType; weight: number }[]
+      assessedTypes?: AssessmentType[]
     }
   }
 }
@@ -47,6 +50,7 @@ export interface StudentScoreRosterItem {
   gender?: string | null
   scoreId: string | null
   score: number | null
+  adjustedScore: number | null
   note: string | null
 }
 
@@ -73,6 +77,7 @@ export interface UpdateStudentScoreRepositoryInput {
 export interface BulkStudentScoreRecord {
   enrollmentId: string
   score?: number | null
+  adjustedScore?: number | null
   note?: string | null
 }
 
@@ -84,6 +89,17 @@ export interface ItemEnrollmentScore {
   assessmentItemId: string
   enrollmentId: string
   score: number | null
+}
+
+export interface ScoreAdjustment {
+  enrollmentId: string
+  originalScore: number | null
+  adjustedScore: number | null
+}
+
+export interface ScoreAdjustmentRecord {
+  enrollmentId: string
+  adjustedScore: number | null
 }
 
 export abstract class IStudentScoreRepository {
@@ -122,6 +138,7 @@ export abstract class IStudentScoreRepository {
     assessmentItemId: string,
     records: BulkStudentScoreRecord[],
     correctedById?: string | null,
+    adjustedById?: string | null,
   ): Promise<BulkUpsertResult>
   abstract getRoster(
     assessmentItemId: string,
@@ -132,6 +149,15 @@ export abstract class IStudentScoreRepository {
     assessmentItemIds: string[],
     enrollmentIds: string[],
   ): Promise<ItemEnrollmentScore[]>
+  abstract listAdjustments(
+    assessmentItemId: string,
+    enrollmentIds: string[],
+  ): Promise<ScoreAdjustment[]>
+  abstract saveAdjustments(
+    assessmentItemId: string,
+    records: ScoreAdjustmentRecord[],
+    adjustedById: string,
+  ): Promise<void>
   abstract findAllForReportCard(
     enrollmentId: string,
   ): Promise<ReportCardScoreRow[]>

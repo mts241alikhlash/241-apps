@@ -96,6 +96,11 @@ vi.mock('@/features/lookup/student', () => ({
       .mockResolvedValue({ data: { data: [], meta: { total: 0 } } }),
   },
 }))
+const adjustmentsApi = vi.hoisted(() => ({
+  getAdjustments: vi.fn(),
+  saveAdjustments: vi.fn().mockResolvedValue({}),
+}))
+vi.mock('../api/examScoreApi', () => ({ examScoreApi: adjustmentsApi }))
 vi.mock('@mts241alikhlash/platform/auth', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   useSsoApps: () => ({ apps: ref([]), load: vi.fn() }),
@@ -153,5 +158,62 @@ describe('ScoreListView', () => {
     expect(text).toContain('Siswa 2')
     expect(text).toContain('Siswa 3')
     expect(firstCells(w)[0]).toHaveLength(8)
+  })
+
+  it('changes a score over the sent one and saves it for the whole class', async () => {
+    fixture.rows = [
+      score('1', 'ev-asas', 'FINAL', 'c7a', 60),
+      score('2', 'ev-asas', 'FINAL', 'c7a', 90),
+    ]
+    adjustmentsApi.getAdjustments.mockResolvedValue({
+      data: {
+        data: {
+          canEdit: true,
+          rows: [
+            {
+              enrollmentId: 'e-1',
+              studentId: 'stu-1',
+              originalScore: 60,
+              adjustedScore: null,
+            },
+            {
+              enrollmentId: 'e-2',
+              studentId: 'stu-2',
+              originalScore: 90,
+              adjustedScore: 95,
+            },
+          ],
+        },
+      },
+    })
+    const w = await mountAt()
+    expect(adjustmentsApi.getAdjustments).toHaveBeenCalledWith({
+      classroomId: 'c7a',
+      subjectId: 'mtk',
+      semesterId: 'sem-1',
+      examTitle: 'Ujian',
+      eventName: 'ASAS Ganjil',
+      examType: 'FINAL',
+    })
+    expect(firstCells(w)[1]).toContain('Nilai diubah')
+
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Ubah')!
+      .trigger('click')
+    await w.find('input[aria-label="Nilai ubah Siswa 1"]').setValue('78')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Simpan')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(adjustmentsApi.saveAdjustments).toHaveBeenCalledWith(
+      expect.objectContaining({ classroomId: 'c7a', examType: 'FINAL' }),
+      [
+        { studentId: 'stu-1', adjustedScore: 78 },
+        { studentId: 'stu-2', adjustedScore: 95 },
+      ],
+    )
   })
 })

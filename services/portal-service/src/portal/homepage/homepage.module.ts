@@ -13,6 +13,7 @@ import {
 import { GetHomepageUseCase } from './use-cases/get-homepage.use-case.js'
 import { GetPageMetaUseCase } from './use-cases/get-page-meta.use-case.js'
 import { GetSitemapUseCase } from './use-cases/get-sitemap.use-case.js'
+import { SearchPublicPortalUseCase } from './use-cases/search-public-portal.use-case.js'
 import { UpdateHomepageSectionUseCase } from './use-cases/update-homepage-section.use-case.js'
 
 @Module({
@@ -31,6 +32,7 @@ import { UpdateHomepageSectionUseCase } from './use-cases/update-homepage-sectio
     UpdateHomepageSectionUseCase,
     GetPageMetaUseCase,
     GetSitemapUseCase,
+    SearchPublicPortalUseCase,
   ],
   exports: [IHomepageSectionRepository, GetPageMetaUseCase, GetSitemapUseCase],
 })

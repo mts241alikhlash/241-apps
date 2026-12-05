@@ -383,6 +383,44 @@
         ]
       }
     },
+    "/academic-public/summary": {
+      "get": {
+        "operationId": "AcademicPublicInternalController_summary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/AcademicPublicSummaryDataDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Active academic summary for public school profile",
+        "tags": [
+          "Academic Public"
+        ]
+      }
+    },
     "/academic-years/active": {
       "get": {
         "operationId": "AcademicYearInternalController_active",
@@ -6004,7 +6042,7 @@
             "bearer": []
           }
         ],
-        "summary": "Replace the members of an extracurricular in a term",
+        "summary": "Replace the members of an extracurricular in a term; a supervisor only their own",
         "tags": [
           "Extracurriculars"
         ]
@@ -15646,7 +15684,7 @@
   "info": {
     "title": "Academic Service API",
     "description": "Academic Service",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "contact": {}
   },
   "tags": [],
@@ -15799,6 +15837,171 @@
             "description": "School address printed on documents, one line per row; null or blank clears it."
           }
         }
+      },
+      "AcademicPublicYearDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "AcademicPublicSubjectDto": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name"
+        ]
+      },
+      "AcademicPublicSubjectGroupDto": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicSubjectDto"
+            }
+          }
+        },
+        "required": [
+          "label",
+          "subjects"
+        ]
+      },
+      "AcademicPublicGradeDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "level": {
+            "type": "number"
+          },
+          "curriculumName": {
+            "type": "string",
+            "nullable": true
+          },
+          "subjectGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicSubjectGroupDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "level",
+          "curriculumName",
+          "subjectGroups"
+        ]
+      },
+      "AcademicPublicExtracurricularDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description"
+        ]
+      },
+      "AcademicPublicSummaryDataDto": {
+        "type": "object",
+        "properties": {
+          "academicYear": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AcademicPublicYearDto"
+              }
+            ]
+          },
+          "curricula": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primaryCurriculumName": {
+            "type": "string",
+            "nullable": true
+          },
+          "classroomCount": {
+            "type": "number"
+          },
+          "classrooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "subjectCount": {
+            "type": "number"
+          },
+          "grades": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicGradeDto"
+            }
+          },
+          "extracurriculars": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AcademicPublicExtracurricularDto"
+            }
+          }
+        },
+        "required": [
+          "academicYear",
+          "curricula",
+          "primaryCurriculumName",
+          "classroomCount",
+          "classrooms",
+          "subjectCount",
+          "grades",
+          "extracurriculars"
+        ]
+      },
+      "AcademicPublicSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AcademicPublicSummaryDataDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "AcademicYearSummaryDto": {
         "type": "object",

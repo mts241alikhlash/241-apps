@@ -52,6 +52,6 @@ export const portalPublicPageRoutes: RouteRecordRaw[] = [
     path: ':pageSlug',
     name: 'public-page',
     component: () => import('./views/PublicPageView.vue'),
-    meta: { title: 'Portal MTs Persis 241 Al-Ikhlash' },
+    meta: { title: 'MTs Persis 241 Al-Ikhlash' },
   },
 ]

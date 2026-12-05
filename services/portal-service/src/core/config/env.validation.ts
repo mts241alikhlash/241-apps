@@ -34,9 +34,32 @@ export const envSchema = z
     IDENTITY_SERVICE_URL: z
       .string()
       .url('IDENTITY_SERVICE_URL must be a valid URL'),
+    ACADEMIC_SERVICE_URL: z
+      .string()
+      .url('ACADEMIC_SERVICE_URL must be a valid URL')
+      .optional(),
+    HR_SERVICE_URL: z
+      .string()
+      .url('HR_SERVICE_URL must be a valid URL')
+      .optional(),
+    STUDENT_SERVICE_URL: z
+      .string()
+      .url('STUDENT_SERVICE_URL must be a valid URL')
+      .optional(),
     PROVISIONING_SERVICE_TOKEN: z
       .string()
       .min(16, 'PROVISIONING_SERVICE_TOKEN must be at least 16 characters'),
+    SCHOOL_SNAPSHOT_TIMEOUT_MS: z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(30000)
+      .default(3000),
+    SCHOOL_SNAPSHOT_CACHE_TTL_MS: z.coerce
+      .number()
+      .int()
+      .min(0)
+      .default(300000),
     IDENTITY_CACHE_TTL_MS: z.coerce.number().int().min(0).default(5000),
     IDENTITY_MAX_CONCURRENT_REQUESTS: z.coerce
       .number()

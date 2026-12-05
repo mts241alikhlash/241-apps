@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { Filter, Loader2, Save } from '@lucide/vue'
+import { Filter, Loader2, Save, Users } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
@@ -42,6 +42,7 @@ import {
   type ExtracurricularGrade,
   type ExtracurricularScore,
 } from '../api/extracurricularApi'
+import ExtracurricularMembersDialog from '../components/ExtracurricularMembersDialog.vue'
 
 const NONE = 'none'
 const GRADES: { value: ExtracurricularGrade; label: string }[] = [
@@ -60,6 +61,12 @@ const saving = ref(false)
 const dirty = ref(false)
 const confirmOpen = ref(false)
 const filterOpen = ref(false)
+const membersOpen = ref(false)
+
+async function membersSaved() {
+  await loadItems()
+  await loadMembers()
+}
 
 const selectedId = ref('')
 const selected = computed(
@@ -299,6 +306,16 @@ onMounted(async () => {
     >
       <CardHeader standard>
         <CardTitle size="lg">Nilai Ekstrakurikuler</CardTitle>
+        <Button
+          v-if="selected && canManage"
+          variant="outline"
+          class="shrink-0"
+          :disabled="saving"
+          @click="membersOpen = true"
+        >
+          <Users />
+          Kelola Anggota
+        </Button>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col overflow-auto px-4 pt-2 pb-4"
@@ -357,7 +374,9 @@ onMounted(async () => {
                 !items.length
                   ? 'Belum ada ekstrakurikuler. Ekstrakurikuler diatur di aplikasi Akademik.'
                   : selectedId
-                    ? 'Belum ada anggota. Anggota diatur di aplikasi Akademik.'
+                    ? canManage
+                      ? 'Belum ada anggota. Tekan Kelola Anggota untuk menambahkan siswa.'
+                      : 'Belum ada anggota.'
                     : 'Pilih ekstrakurikuler untuk menampilkan anggotanya.'
               "
             />
@@ -433,6 +452,13 @@ onMounted(async () => {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    <ExtracurricularMembersDialog
+      v-model:open="membersOpen"
+      :item="selected"
+      :semester-id="semesterId"
+      @saved="membersSaved"
+    />
 
     <Dialog v-model:open="confirmOpen">
       <DialogContent>

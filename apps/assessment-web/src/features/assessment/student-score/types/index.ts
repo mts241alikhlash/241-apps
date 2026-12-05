@@ -6,6 +6,8 @@ export interface StudentScoreRosterItem {
   studentName: string
   scoreId: string | null
   score: number | null
+  adjustedScore?: number | null
+  hadAdjustment?: boolean
   note: string | null
 }
 
@@ -25,6 +27,7 @@ export interface StudentScoreRosterResponse {
 export interface BulkStudentScoreRecordPayload {
   enrollmentId: string
   score?: number
+  adjustedScore?: number | null
   note?: string
 }
 

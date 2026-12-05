@@ -2076,6 +2076,16 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        SchoolUnitAddressPartsDto: {
+            city: string;
+            district: string;
+            postalCode: string;
+            province: string;
+            rt: string;
+            rw: string;
+            street: string;
+            village: string;
+        };
         SchoolUnitAddressResponseDto: {
             city: string;
             country: string;
@@ -2162,14 +2172,28 @@ export interface components {
         };
         SchoolUnitProfileResponseDto: {
             address: string | null;
+            addressParts: components["schemas"]["SchoolUnitAddressPartsDto"] | null;
             /** @example contact@school.sch.id */
             email: string | null;
+            latitude: number | null;
+            longitude: number | null;
             /** @example SMA Negeri 1 */
             name: string;
             npsn: string | null;
             nsm: string | null;
             /** @example 021-1234567 */
             phone: string | null;
+            socialMedias: components["schemas"]["SchoolUnitSocialMediaItemDto"][];
+            /** @enum {string|null} */
+            status: "PRIVATE" | "PUBLIC" | null;
+            surname: string | null;
+            typeName: string | null;
+            website: string | null;
+        };
+        SchoolUnitSocialMediaItemDto: {
+            baseUrl: string;
+            name: string;
+            username: string;
         };
         SchoolUnitSocialMediaItemResponseDto: {
             id: string;

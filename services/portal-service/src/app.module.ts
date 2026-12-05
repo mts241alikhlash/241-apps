@@ -22,6 +22,7 @@ import { FileModule } from './platform/file/file.module.js'
 import { AuthModule } from '@mts241alikhlash/nest-core/auth'
 import { IdentityModule } from '@mts241alikhlash/nest-core/identity'
 import { ProfileLookupModule } from './platform/profile-lookup/profile-lookup.module.js'
+import { SchoolSnapshotModule } from './platform/school-snapshot/school-snapshot.module.js'
 import { PermissionModule } from '@mts241alikhlash/nest-core/access-control'
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { PermissionGuard } from '@mts241alikhlash/nest-core/access-control'
@@ -80,6 +81,7 @@ import { PermissionGuard } from '@mts241alikhlash/nest-core/access-control'
     HealthModule.forRoot(PrismaService),
     IdentityModule,
     ProfileLookupModule,
+    SchoolSnapshotModule,
     AuthModule,
     PermissionModule,
     FileModule,

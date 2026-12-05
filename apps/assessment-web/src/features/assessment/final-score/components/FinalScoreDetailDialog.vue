@@ -20,6 +20,7 @@ import {
   TooltipTrigger,
 } from '@mts241alikhlash/ui/tooltip'
 import type { FinalScoreItem, FinalScoreStudent } from '../api/finalScoreApi'
+import ManualScoreMark from './ManualScoreMark.vue'
 
 const props = defineProps<{
   student: FinalScoreStudent | null
@@ -45,13 +46,17 @@ const sections = computed<Section[]>(() => {
   const student = props.student
   if (!student) return []
   const weighted = Object.keys(student.typeWeights).length > 0
-  return TYPES.map(([type, label, key]) => ({
-    type,
-    label,
-    average: student[key],
-    typeWeight: weighted ? (student.typeWeights[type] ?? 0) : 1,
-    items: student.items.filter((item) => item.type === type),
-  })).filter((section) => section.items.length > 0)
+  return TYPES.map(([type, label, key]) => {
+    const missing = student.missingTypes?.includes(type) ?? false
+    return {
+      type,
+      label,
+      missing,
+      average: missing ? 0 : student[key],
+      typeWeight: weighted ? (student.typeWeights[type] ?? 0) : 1,
+      items: student.items.filter((item) => item.type === type),
+    }
+  }).filter((section) => section.items.length > 0 || section.missing)
 })
 
 interface Section {
@@ -59,6 +64,7 @@ interface Section {
   total?: 'score' | 'predicate' | 'complete'
   type: string
   label: string
+  missing?: boolean
   average: number | null
   typeWeight: number
   items: FinalScoreItem[]
@@ -104,6 +110,7 @@ const itemTotals = (section: Section) => ({
 })
 
 const averageWorking = (section: Section) => {
+  if (section.missing) return 'Belum ada nilai, dihitung 0'
   const weight = section.items.reduce((sum, item) => sum + item.weight, 0)
   if (section.average === null || weight <= 0) return '-'
   const total = section.items.reduce(
@@ -222,6 +229,11 @@ const summaryColumns: ColumnDef<Section>[] = [
   },
 ]
 
+const scoreText = (row: ItemRow) =>
+  row.maxScore === 100
+    ? fmt(row.score)
+    : `${fmt(row.score)} / ${fmt(row.maxScore)}`
+
 const itemColumns: ColumnDef<ItemRow>[] = [
   { id: 'no', header: 'No', cell: ({ row }) => row.original.no },
   {
@@ -235,11 +247,16 @@ const itemColumns: ColumnDef<ItemRow>[] = [
     },
     cell: ({ row }) => row.original.name,
   },
-  center('score', 'Skor', (row: ItemRow) =>
-    row.maxScore === 100
-      ? fmt(row.score)
-      : `${fmt(row.score)} / ${fmt(row.maxScore)}`,
-  ),
+  {
+    ...center('score', 'Skor', scoreText),
+    cell: ({ row }) =>
+      row.original.adjusted
+        ? h(ManualScoreMark, {
+            score: scoreText(row.original),
+            original: fmt(row.original.originalScore ?? null),
+          })
+        : scoreText(row.original),
+  },
   center('scaled', 'Nilai', (row: ItemRow) => scaled(row)),
   center('weight', 'Bobot', (row: ItemRow) => fmt(row.weight)),
   center('product', 'Nilai × Bobot', (row: ItemRow) =>

@@ -869,6 +869,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/portal/public/school-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public school profile editorial content and live snapshots */
+        get: operations["SchoolProfilePublicController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/public/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search across published posts, pages, agendas, and albums */
+        get: operations["PortalDiscoveryController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/portal/public/sitemap": {
         parameters: {
             query?: never;
@@ -897,6 +931,108 @@ export interface paths {
         get: operations["TagPublicController_findAll"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/school-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get school profile draft, published, defaults, and live snapshot */
+        get: operations["SchoolProfileController_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/school-profile/discard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Discard unpublished school profile draft */
+        post: operations["SchoolProfileController_discard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/school-profile/draft": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Save school profile editorial draft */
+        put: operations["SchoolProfileController_saveDraft"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/school-profile/images": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload an image for the school profile */
+        post: operations["SchoolProfileController_uploadImage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/school-profile/media/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stream school profile media referenced in draft or published */
+        get: operations["SchoolProfileController_findMedia"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/portal/school-profile/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Publish the current school profile draft */
+        post: operations["SchoolProfileController_publish"];
         delete?: never;
         options?: never;
         head?: never;
@@ -949,6 +1085,17 @@ export interface components {
             caption?: string;
             /** Format: uuid */
             fileId: string;
+        };
+        AdminSchoolProfileResponseDto: {
+            defaults: components["schemas"]["SchoolProfileEditorialDto"];
+            draft: components["schemas"]["SchoolProfileEditorialDto"] | null;
+            /** Format: date-time */
+            draftUpdatedAt: string | null;
+            hasUnpublishedChanges: boolean;
+            liveSnapshot: components["schemas"]["SchoolLiveSnapshotDto"];
+            published: components["schemas"]["SchoolProfileEditorialDto"] | null;
+            /** Format: date-time */
+            publishedAt: string | null;
         };
         AgendaAdminListItemResponseDto: {
             authorId: string;
@@ -1010,9 +1157,44 @@ export interface components {
             updatedAt: string;
             version: number;
         };
+        AgendaSummaryDto: {
+            /** @description Stable public media address, never a signed URL */
+            coverImageUrl?: string | null;
+            /** @description Sanitized HTML */
+            description: string;
+            /** Format: date-time */
+            endTime: string;
+            /** Format: uuid */
+            id: string;
+            location: string;
+            /** Format: date-time */
+            publishedAt: string;
+            slug: string;
+            /** Format: date-time */
+            startTime: string;
+            title: string;
+        };
         AgendaVersionDto: {
             /** @example 2 */
             version: number;
+        };
+        AlbumSummaryDto: {
+            /** @description Stable public media address, never a signed URL */
+            coverImageUrl?: string | null;
+            description?: string | null;
+            /**
+             * Format: date-time
+             * @description When the activity happened, not when the album was published
+             */
+            eventDate: string;
+            /** Format: uuid */
+            id: string;
+            /** @description How many photos the album holds */
+            photoCount: number;
+            /** Format: date-time */
+            publishedAt: string;
+            slug: string;
+            title: string;
         };
         AlbumVersionDto: {
             /** @example 2 */
@@ -1288,10 +1470,10 @@ export interface components {
         MediaUsageResponseUsedByDto: {
             isPublic: boolean;
             /** @enum {string} */
-            kind: "COVER" | "BODY" | "ATTACHMENT" | "ALBUM_PHOTO";
+            kind: "COVER" | "BODY" | "ATTACHMENT" | "ALBUM_PHOTO" | "PROFILE";
             ownerId: string;
             /** @enum {string} */
-            ownerType: "post" | "agenda" | "album" | "page";
+            ownerType: "post" | "agenda" | "album" | "page" | "profile";
             title: string;
         };
         NavItemResponseDto: {
@@ -1627,6 +1809,32 @@ export interface components {
             /** Format: date-time */
             updatedAt?: string;
         };
+        PublicSchoolProfileResponseDto: {
+            academic: components["schemas"]["SchoolAcademicSnapshotDto"] | null;
+            editorial: components["schemas"]["SchoolProfileEditorialDto"];
+            hr: components["schemas"]["SchoolHrSnapshotDto"] | null;
+            identity: components["schemas"]["SchoolIdentitySnapshotDto"] | null;
+            student: components["schemas"]["SchoolStudentSnapshotDto"] | null;
+            /** Format: date-time */
+            syncedAt: string;
+        };
+        PublicSearchPageItemDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            publishedAt: string;
+            slug: string;
+            summary: string;
+            title: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PublicSearchResponseDto: {
+            agendas: components["schemas"]["AgendaSummaryDto"][];
+            albums: components["schemas"]["AlbumSummaryDto"][];
+            pages: components["schemas"]["PublicSearchPageItemDto"][];
+            posts: components["schemas"]["PostSummaryDto"][];
+        };
         PublishAgendaDto: {
             /** @description Go live at this moment instead of now. Must be in the future. */
             scheduledAt?: string;
@@ -1658,6 +1866,189 @@ export interface components {
         ReorderPhotosDto: {
             /** @description Photo ids in the order they should appear */
             photoIds: string[];
+        };
+        SaveSchoolProfileAboutDto: {
+            /** @default null */
+            accreditation: components["schemas"]["SaveSchoolProfileAccreditationDto"] | null;
+            /** @default null */
+            history: string | null;
+            missions?: string[];
+            /** @default null */
+            principalGreetingBody: string | null;
+            /** @default null */
+            principalGreetingTitle: string | null;
+            /**
+             * Format: uuid
+             * @default null
+             */
+            principalPhotoFileId: string | null;
+            /** @default null */
+            serviceHours: string | null;
+            /** @default null */
+            vision: string | null;
+        };
+        SaveSchoolProfileAccreditationDto: {
+            /** @default null */
+            certificateNumber: string | null;
+            grade: string;
+            /** @default null */
+            year: number | null;
+        };
+        SaveSchoolProfileDraftDto: {
+            about: components["schemas"]["SaveSchoolProfileAboutDto"];
+            gravityPills?: string[];
+            hero: components["schemas"]["SaveSchoolProfileHeroDto"];
+            highlights?: components["schemas"]["SaveSchoolProfileHighlightDto"][];
+        };
+        SaveSchoolProfileHeroDto: {
+            description: string;
+            headline: string;
+            primaryCtaLabel: string;
+            primaryCtaUrl: string;
+            slides: components["schemas"]["SaveSchoolProfileHeroSlideDto"][];
+        };
+        SaveSchoolProfileHeroSlideDto: {
+            alt: string;
+            /** @default null */
+            builtInSrc: string | null;
+            caption: string;
+            /**
+             * Format: uuid
+             * @default null
+             */
+            fileId: string | null;
+            title: string;
+        };
+        SaveSchoolProfileHighlightDto: {
+            description: string;
+            title: string;
+        };
+        SchoolAcademicExtracurricularDto: {
+            description: string | null;
+            id: string;
+            name: string;
+        };
+        SchoolAcademicGradeDto: {
+            curriculumName: string | null;
+            id: string;
+            level: number;
+            name: string;
+            subjectGroups: components["schemas"]["SchoolAcademicSubjectGroupDto"][];
+        };
+        SchoolAcademicSnapshotDto: {
+            academicYear: components["schemas"]["SchoolAcademicYearDto"] | null;
+            classroomCount: number;
+            classrooms: string[];
+            curricula: string[];
+            extracurriculars: components["schemas"]["SchoolAcademicExtracurricularDto"][];
+            grades: components["schemas"]["SchoolAcademicGradeDto"][];
+            primaryCurriculumName: string | null;
+            subjectCount: number;
+        };
+        SchoolAcademicSubjectDto: {
+            code: string | null;
+            name: string;
+        };
+        SchoolAcademicSubjectGroupDto: {
+            label: string;
+            subjects: components["schemas"]["SchoolAcademicSubjectDto"][];
+        };
+        SchoolAcademicYearDto: {
+            name: string;
+        };
+        SchoolHrSnapshotDto: {
+            leadership: components["schemas"]["SchoolLeadershipMemberDto"][];
+            staffCount: number;
+            teacherCount: number;
+            totalEmployees: number;
+        };
+        SchoolIdentityAddressPartsDto: {
+            city: string;
+            district: string;
+            postalCode: string;
+            province: string;
+            rt: string;
+            rw: string;
+            street: string;
+            village: string;
+        };
+        SchoolIdentitySnapshotDto: {
+            address: string | null;
+            addressParts: components["schemas"]["SchoolIdentityAddressPartsDto"] | null;
+            email: string | null;
+            latitude: number | null;
+            longitude: number | null;
+            name: string;
+            npsn: string | null;
+            nsm: string | null;
+            phone: string | null;
+            socialMedias: components["schemas"]["SchoolIdentitySocialMediaDto"][];
+            /** @enum {string|null} */
+            status: "PRIVATE" | "PUBLIC" | null;
+            surname: string | null;
+            typeName: string | null;
+            website: string | null;
+        };
+        SchoolIdentitySocialMediaDto: {
+            baseUrl: string;
+            name: string;
+            username: string;
+        };
+        SchoolLeadershipMemberDto: {
+            name: string | null;
+            positionName: string;
+            userId: string;
+        };
+        SchoolLiveSnapshotDto: {
+            academic: components["schemas"]["SchoolAcademicSnapshotDto"] | null;
+            hr: components["schemas"]["SchoolHrSnapshotDto"] | null;
+            identity: components["schemas"]["SchoolIdentitySnapshotDto"] | null;
+            student: components["schemas"]["SchoolStudentSnapshotDto"] | null;
+            /** Format: date-time */
+            syncedAt: string;
+        };
+        SchoolProfileAboutDto: {
+            accreditation: components["schemas"]["SchoolProfileAccreditationDto"] | null;
+            history: string | null;
+            missions: string[];
+            principalGreetingBody: string | null;
+            principalGreetingTitle: string | null;
+            principalPhotoFileId: string | null;
+            serviceHours: string | null;
+            vision: string | null;
+        };
+        SchoolProfileAccreditationDto: {
+            certificateNumber: string | null;
+            grade: string;
+            year: number | null;
+        };
+        SchoolProfileEditorialDto: {
+            about: components["schemas"]["SchoolProfileAboutDto"];
+            gravityPills: string[];
+            hero: components["schemas"]["SchoolProfileHeroDto"];
+            highlights: components["schemas"]["SchoolProfileHighlightDto"][];
+        };
+        SchoolProfileHeroDto: {
+            description: string;
+            headline: string;
+            primaryCtaLabel: string;
+            primaryCtaUrl: string;
+            slides: components["schemas"]["SchoolProfileHeroSlideDto"][];
+        };
+        SchoolProfileHeroSlideDto: {
+            alt: string;
+            builtInSrc: string | null;
+            caption: string;
+            fileId: string | null;
+            title: string;
+        };
+        SchoolProfileHighlightDto: {
+            description: string;
+            title: string;
+        };
+        SchoolStudentSnapshotDto: {
+            activeStudentCount: number;
+            graduatedStudentCount: number;
         };
         SitemapEntryDto: {
             /** Format: date-time */
@@ -3988,6 +4379,59 @@ export interface operations {
             };
         };
     };
+    SchoolProfilePublicController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PublicSchoolProfileResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    PortalDiscoveryController_search: {
+        parameters: {
+            query?: {
+                /** @description Search query (minimum 2 characters for results) */
+                q?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PublicSearchResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     PortalDiscoveryController_sitemap: {
         parameters: {
             query?: never;
@@ -4035,6 +4479,180 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
+            };
+        };
+    };
+    SchoolProfileController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdminSchoolProfileResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SchoolProfileController_discard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdminSchoolProfileResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SchoolProfileController_saveDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveSchoolProfileDraftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdminSchoolProfileResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SchoolProfileController_uploadImage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PortalFileResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    SchoolProfileController_findMedia: {
+        parameters: {
+            query?: {
+                variant?: "preview";
+            };
+            header?: never;
+            path: {
+                fileId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The image bytes with their stored content type */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+            /** @description No such file or not referenced by school profile */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    SchoolProfileController_publish: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdminSchoolProfileResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description No draft to publish or concurrent modification */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

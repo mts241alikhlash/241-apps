@@ -28,7 +28,7 @@ export class GradeAssignedStudentScoresUseCase {
     )
 
     if (teaches) {
-      return this.bulkUpsert.execute(input)
+      return this.bulkUpsert.execute({ ...input, adjustedById: userId })
     }
 
     for (const record of input.records) {
@@ -39,6 +39,6 @@ export class GradeAssignedStudentScoresUseCase {
       if (!supervises) throw refused
     }
 
-    return this.bulkUpsert.execute(input, userId)
+    return this.bulkUpsert.execute({ ...input, adjustedById: userId }, userId)
   }
 }

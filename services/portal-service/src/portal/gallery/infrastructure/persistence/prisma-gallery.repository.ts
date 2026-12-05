@@ -27,6 +27,7 @@ import {
   findLatestPublicAlbums,
   findPhotos,
   findPublicAlbums,
+  searchPublicAlbums as searchPublicGalleryAlbums,
 } from './gallery.reader.js'
 import { updateIfVersionMatches } from '../../../shared/persistence/optimistic-update.js'
 import { visibleAlbumWhere } from './gallery.where.js'
@@ -182,6 +183,14 @@ export class PrismaGalleryRepository extends IGalleryRepository {
       where: visibleAlbumWhere(now),
       select: { slug: true, updatedAt: true },
     })
+  }
+
+  async searchPublicAlbums(
+    query: string,
+    take: number,
+    now: Date = new Date(),
+  ): Promise<GalleryAlbumWithCount[]> {
+    return searchPublicGalleryAlbums(this.prisma, query, take, now)
   }
 
   private updateIfVersionMatches(

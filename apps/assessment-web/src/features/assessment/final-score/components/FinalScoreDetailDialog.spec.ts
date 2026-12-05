@@ -85,6 +85,21 @@ describe('FinalScoreDetailDialog', () => {
     expect(bodyText()).toContain('Nilai Akhir91,7PredikatAKetuntasanTuntas')
   })
 
+  it('counts a type the student has no score in as zero', async () => {
+    await open({
+      student: {
+        ...student,
+        final: null,
+        score: 64.4,
+        missingTypes: ['FINAL'],
+        items: student.items.filter((item) => item.type !== 'FINAL'),
+      },
+    })
+    const text = bodyText()
+
+    expect(text).toContain('ASAS0030Belum ada nilai, dihitung 00')
+  })
+
   it('says so when the student has no score yet', async () => {
     await open({ student: { ...student, items: [] } })
     expect(bodyText()).toContain('Belum ada nilai untuk siswa ini.')

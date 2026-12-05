@@ -5367,7 +5367,7 @@
   "info": {
     "title": "Identity Service API",
     "description": "Identity Service",
-    "version": "0.5.3",
+    "version": "0.6.0",
     "contact": {}
   },
   "tags": [],
@@ -8237,6 +8237,64 @@
           }
         }
       },
+      "SchoolUnitAddressPartsDto": {
+        "type": "object",
+        "properties": {
+          "street": {
+            "type": "string"
+          },
+          "rt": {
+            "type": "string"
+          },
+          "rw": {
+            "type": "string"
+          },
+          "village": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string"
+          },
+          "province": {
+            "type": "string"
+          },
+          "postalCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "street",
+          "rt",
+          "rw",
+          "village",
+          "district",
+          "city",
+          "province",
+          "postalCode"
+        ]
+      },
+      "SchoolUnitSocialMediaItemDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "baseUrl": {
+            "type": "string"
+          },
+          "username": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "baseUrl",
+          "username"
+        ]
+      },
       "SchoolUnitProfileResponseDto": {
         "type": "object",
         "properties": {
@@ -8265,6 +8323,49 @@
           "address": {
             "type": "string",
             "nullable": true
+          },
+          "surname": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "nullable": true,
+            "enum": [
+              "PRIVATE",
+              "PUBLIC"
+            ],
+            "type": "string"
+          },
+          "typeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "website": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true
+          },
+          "addressParts": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolUnitAddressPartsDto"
+              }
+            ]
+          },
+          "socialMedias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SchoolUnitSocialMediaItemDto"
+            }
           }
         },
         "required": [
@@ -8273,7 +8374,15 @@
           "phone",
           "nsm",
           "npsn",
-          "address"
+          "address",
+          "surname",
+          "status",
+          "typeName",
+          "website",
+          "latitude",
+          "longitude",
+          "addressParts",
+          "socialMedias"
         ]
       },
       "SchoolUnitTypeItemResponseDto": {

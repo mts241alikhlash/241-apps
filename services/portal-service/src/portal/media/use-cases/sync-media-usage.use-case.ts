@@ -14,6 +14,7 @@ export interface SyncMediaUsageCommand {
   coverFileId?: string | null
   attachmentFileId?: string | null
   albumPhotoFileIds?: string[]
+  profileFileIds?: string[]
 }
 
 @Injectable()
@@ -34,6 +35,9 @@ export class SyncMediaUsageUseCase {
     }
     for (const fileId of command.albumPhotoFileIds ?? []) {
       add(fileId, MediaUsageKind.ALBUM_PHOTO)
+    }
+    for (const fileId of command.profileFileIds ?? []) {
+      add(fileId, MediaUsageKind.PROFILE)
     }
     for (const fileId of extractMediaIds(command.body ?? '')) {
       add(fileId, MediaUsageKind.BODY)

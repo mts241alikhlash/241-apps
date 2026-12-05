@@ -12,6 +12,7 @@ export interface MediaLibraryItem {
 export interface MediaSelection {
   fileId: string
   publicUrl: string
+  previewUrl?: string
   altText: string
   caption?: string
 }

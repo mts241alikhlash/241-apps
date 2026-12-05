@@ -14,12 +14,12 @@ available="$dir/sites-available/$site"
 enabled="$dir/sites-enabled/$site"
 retired=(241apps-production 241apps-exam)
 
-hosts="<every sslHost in lock.json>"
+hosts="<every sslHost and redirectHost in lock.json>"
 if [[ -f "$lock" ]]; then
   hosts="$(python3 -c '
 import json, sys
 lock = json.load(open(sys.argv[1]))
-print(" ".join(sorted(pin["sslHost"] for pin in lock["apps"].values())))
+print(" ".join(sorted(host for pin in lock["apps"].values() for host in [pin["sslHost"], *pin.get("redirectHosts", [])])))
 ' "$lock")"
 elif ! $dry_run; then
   echo "missing $lock" >&2

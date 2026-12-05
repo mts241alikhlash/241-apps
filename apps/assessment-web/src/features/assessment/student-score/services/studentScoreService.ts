@@ -1,6 +1,10 @@
 import { studentScoreApi } from '../api/studentScoreApi'
 import { useStudentScoreStore } from '../stores/studentScoreStore'
 import type { StudentScoreRosterItem } from '../types'
+import {
+  isAdjusted,
+  keepsAdjustment,
+} from '../components/studentScoreInputColumns'
 import { getIndonesianErrorMessage } from '@mts241alikhlash/web-shared/utils/error-handler'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
@@ -13,7 +17,10 @@ export const studentScoreService = {
     try {
       const res = await studentScoreApi.getRoster(assessmentItemId)
       store.assessmentItem = res.data?.data.assessmentItem ?? null
-      store.roster = res.data?.data.items ?? []
+      store.roster = (res.data?.data.items ?? []).map((row) => ({
+        ...row,
+        hadAdjustment: isAdjusted(row),
+      }))
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat data penilaian.')
     } finally {
@@ -33,11 +40,14 @@ export const studentScoreService = {
         .filter(
           (row) =>
             (row.score !== null && row.score !== undefined) ||
+            keepsAdjustment(row) ||
             (row.note?.trim().length ?? 0) > 0,
         )
         .map((row) => ({
           enrollmentId: row.enrollmentId,
-          score: row.score ?? undefined,
+          ...(keepsAdjustment(row)
+            ? { adjustedScore: row.adjustedScore ?? null }
+            : { score: row.score ?? undefined }),
           note: row.note?.trim()
             ? row.note.trim()
             : row.scoreId

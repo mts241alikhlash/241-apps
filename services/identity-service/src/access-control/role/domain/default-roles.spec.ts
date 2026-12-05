@@ -29,14 +29,18 @@ describe('default roles', () => {
     ).toEqual(['APPLICANT', 'EMPLOYEE', 'STUDENT', 'TEACHER'])
   })
 
-  it('gives extracurricular scoring to the coach role only, not to every teacher', () => {
+  it('gives extracurricular scoring and members to the coach role only, not to every teacher', () => {
     expect([...codesOf('EXTRACURRICULAR_COACH')].sort()).toEqual([
+      'classrooms.read',
+      'enrollments.read',
+      'extracurricular-members.manage',
       'extracurricular-scores.manage',
       'extracurricular-scores.read',
       'semesters.read',
     ])
     expect(codesOf('TEACHER').has('extracurricular-scores.read')).toBe(false)
     expect(codesOf('TEACHER').has('extracurricular-scores.manage')).toBe(false)
+    expect(codesOf('TEACHER').has('extracurricular-members.manage')).toBe(false)
   })
 
   it('lets the extracurricular coordinator run every extracurricular and its coaches', () => {
@@ -333,6 +337,13 @@ describe('default roles', () => {
       expect(codesOf(role)).not.toContain('assessment-settings.read')
     }
     expect(codesOf('HOMEROOM_TEACHER')).toContain('homeroom-records.read')
+  })
+
+  it('lets the curriculum vice principal change any score, like the academic admin', () => {
+    for (const role of ['ACADEMIC_ADMIN', 'VICE_PRINCIPAL_CURRICULUM']) {
+      expect(codesOf(role)).toContain('student-scores.update')
+      expect(codesOf(role)).toContain('student-scores.manage')
+    }
   })
 
   it('grants RDM settings and bridge permissions to assessment admins and teachers appropriately', () => {

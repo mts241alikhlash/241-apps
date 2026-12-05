@@ -149,8 +149,11 @@ describe('StudentScoreController', () => {
         records: [{ enrollmentId: 'e1', score: 85 }],
       }
       mockBulkUpsert.execute.mockResolvedValue({ saved: 1 })
-      const result = await controller.bulkUpsert(dto)
-      expect(mockBulkUpsert.execute).toHaveBeenCalledWith(dto)
+      const result = await controller.bulkUpsert(dto, { id: 'u1' } as never)
+      expect(mockBulkUpsert.execute).toHaveBeenCalledWith({
+        ...dto,
+        adjustedById: 'u1',
+      })
       expect(result).toEqual({ saved: 1 })
     })
   })

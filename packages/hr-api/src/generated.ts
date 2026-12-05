@@ -270,6 +270,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/public-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Public employee counts and leadership user ids for school profile */
+        get: operations["EmployeeInternalController_publicSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/roster": {
         parameters: {
             query?: never;
@@ -947,6 +964,19 @@ export interface components {
             name: string;
             /** @example 3201011505800001 */
             nik: string;
+        };
+        EmployeePublicLeadershipItemDto: {
+            positionName: string;
+            userId: string;
+        };
+        EmployeePublicSummaryDataDto: {
+            leadership: components["schemas"]["EmployeePublicLeadershipItemDto"][];
+            staffCount: number;
+            teacherCount: number;
+            totalEmployees: number;
+        };
+        EmployeePublicSummaryResponseDto: {
+            data: components["schemas"]["EmployeePublicSummaryDataDto"];
         };
         EmployeeRefDto: {
             id: string;
@@ -2177,6 +2207,38 @@ export interface operations {
             };
             /** @description Not linked to an employee record */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeeInternalController_publicSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["EmployeePublicSummaryDataDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

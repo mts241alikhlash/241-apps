@@ -27,15 +27,6 @@ export class SchoolUnitProfileController {
     const address = await this.addressRepository.findBySchoolUnitId(
       schoolUnit.id,
     )
-    return {
-      name: schoolUnit.name,
-      email: schoolUnit.email ?? null,
-      phone: schoolUnit.phone ?? null,
-      nsm: schoolUnit.nsm ?? null,
-      npsn: schoolUnit.npsn ?? null,
-      address: address
-        ? `${address.street} RT ${address.rt} RW ${address.rw}, ${address.village}, ${address.district}, ${address.city}, ${address.province} ${address.postalCode}`
-        : null,
-    }
+    return SchoolUnitProfileResponseDto.fromDomain(schoolUnit, address)
   }
 }

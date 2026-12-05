@@ -21,10 +21,11 @@ import {
 } from '@mts241alikhlash/ui/select'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import BlankBonusDialog from '../components/BlankBonusDialog.vue'
 import GradeItemDialog from '../components/GradeItemDialog.vue'
 import { buildGradingItemColumns } from '../components/gradingItemColumns'
 import { examGradingService } from '../services/examGradingService'
-import { formatScore } from '../types'
+import { formatScore, isCorrectable } from '../types'
 import type { GradingDetail, GradingItem } from '../types'
 
 const route = useRoute()
@@ -97,6 +98,14 @@ async function onGraded(item: GradingItem) {
   if (current === request && result.success) detail.value = result.data
 }
 
+const blankObjective = computed(
+  () =>
+    detail.value?.items.filter(
+      (item) => isCorrectable(item) && item.gradedAt === null,
+    ) ?? [],
+)
+const bonusOpen = ref(false)
+
 const filter = ref('ALL')
 const filterFieldId = useId()
 const openId = ref<string | null>(null)
@@ -145,6 +154,13 @@ onMounted(load)
           />
           <CardTitle size="lg">{{ studentLabel }}</CardTitle>
         </div>
+        <Button
+          v-if="canGrade && blankObjective.length > 0"
+          variant="outline"
+          @click="bonusOpen = true"
+        >
+          Beri Poin Soal Kosong
+        </Button>
       </CardHeader>
       <CardContent
         class="flex min-h-0 flex-1 flex-col overflow-auto space-y-4 pt-2 px-4 pb-4"
@@ -257,6 +273,12 @@ onMounted(load)
       <CardFooter plain />
     </Card>
 
+    <BlankBonusDialog
+      v-model:open="bonusOpen"
+      :session-id="detail?.session.sessionId ?? sessionId"
+      :items="blankObjective"
+      @done="load"
+    />
     <GradeItemDialog
       :open="opened !== null"
       :session-id="detail?.session.sessionId ?? sessionId"

@@ -37,6 +37,7 @@ describe('FinalScoreController', () => {
     const controller = new FinalScoreController(
       { forClassroom } as unknown as FinalScoresUseCase,
       {} as never,
+      {} as never,
     )
     const user = { id: 'u1', permissions: [] }
 

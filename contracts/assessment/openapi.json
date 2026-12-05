@@ -1353,6 +1353,133 @@
         ]
       }
     },
+    "/exam-scores/adjustments": {
+      "get": {
+        "operationId": "ExamScoreAdjustmentController_findAll",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "examTitle",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "eventName",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "type": "string"
+            }
+          },
+          {
+            "name": "examType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "MIDTERM",
+                "FINAL"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ExamScoreAdjustmentsResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Original and adjusted score of one exam for every student of a class",
+        "tags": [
+          "Exam Scores"
+        ]
+      },
+      "put": {
+        "operationId": "ExamScoreAdjustmentController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveExamScoreAdjustmentsDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set or clear (null) the adjusted score of an exam, which replaces the original in the final score",
+        "tags": [
+          "Exam Scores"
+        ]
+      }
+    },
     "/exam-scores": {
       "get": {
         "operationId": "ExamScoreController_findAll",
@@ -4986,6 +5113,75 @@
         ]
       }
     },
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/pdf": {
+      "get": {
+        "operationId": "FinalScoreController_subjectPdf",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Final score PDF",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StreamableFile"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Final scores of one subject of a class as a portrait PDF, for the subject teacher to check",
+        "tags": [
+          "Final Scores"
+        ]
+      }
+    },
     "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/manual": {
       "put": {
         "operationId": "FinalScoreController_saveManual",
@@ -5049,7 +5245,7 @@
   "info": {
     "title": "Assessment Service API",
     "description": "Assessment Service",
-    "version": "0.4.1",
+    "version": "0.5.1",
     "contact": {}
   },
   "tags": [],
@@ -5914,6 +6110,10 @@
             "type": "number",
             "nullable": true
           },
+          "adjustedScore": {
+            "type": "number",
+            "nullable": true
+          },
           "note": {
             "type": "string",
             "nullable": true
@@ -5925,6 +6125,7 @@
           "nis",
           "scoreId",
           "score",
+          "adjustedScore",
           "note"
         ]
       },
@@ -5982,6 +6183,13 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000
+          },
+          "adjustedScore": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 1000,
+            "description": "Changes the score over the original instead of replacing it; the original stays. Null removes the change"
           },
           "note": {
             "type": "string"
@@ -6143,6 +6351,116 @@
           "examTitle",
           "applied",
           "unmatched"
+        ]
+      },
+      "ExamScoreAdjustmentRowDto": {
+        "type": "object",
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalScore": {
+            "type": "number",
+            "nullable": true
+          },
+          "adjustedScore": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "enrollmentId",
+          "studentId",
+          "originalScore",
+          "adjustedScore"
+        ]
+      },
+      "ExamScoreAdjustmentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "canEdit": {
+            "type": "boolean"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamScoreAdjustmentRowDto"
+            }
+          }
+        },
+        "required": [
+          "canEdit",
+          "rows"
+        ]
+      },
+      "ExamScoreAdjustmentInputDto": {
+        "type": "object",
+        "properties": {
+          "studentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adjustedScore": {
+            "type": "number",
+            "nullable": true,
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "studentId"
+        ]
+      },
+      "SaveExamScoreAdjustmentsDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examTitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "eventName": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "examType": {
+            "type": "string",
+            "enum": [
+              "MIDTERM",
+              "FINAL"
+            ]
+          },
+          "scores": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamScoreAdjustmentInputDto"
+            }
+          }
+        },
+        "required": [
+          "classroomId",
+          "subjectId",
+          "semesterId",
+          "examTitle",
+          "scores"
         ]
       },
       "ExamScoreDto": {
@@ -8978,6 +9296,10 @@
           "name": {
             "type": "string"
           },
+          "material": {
+            "type": "string",
+            "nullable": true
+          },
           "action": {
             "enum": [
               "create",
@@ -8999,6 +9321,7 @@
         "required": [
           "sheetName",
           "name",
+          "material",
           "action",
           "itemId",
           "scoresToWrite",
@@ -9705,6 +10028,13 @@
           },
           "weight": {
             "type": "number"
+          },
+          "adjusted": {
+            "type": "boolean"
+          },
+          "originalScore": {
+            "type": "number",
+            "nullable": true
           }
         },
         "required": [
@@ -9712,7 +10042,9 @@
           "type",
           "score",
           "maxScore",
-          "weight"
+          "weight",
+          "adjusted",
+          "originalScore"
         ]
       },
       "FinalScoreStudentDto": {
@@ -9781,6 +10113,13 @@
             },
             "description": "Weight per assessment type; empty means equal weights"
           },
+          "missingTypes": {
+            "description": "Weighted types the class was assessed in but this student has no score for; each counts as zero",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
           "items": {
             "type": "array",
             "items": {
@@ -9804,6 +10143,7 @@
           "manualScore",
           "calculatedScore",
           "typeWeights",
+          "missingTypes",
           "items"
         ]
       },

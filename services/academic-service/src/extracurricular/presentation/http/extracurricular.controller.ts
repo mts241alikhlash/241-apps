@@ -19,11 +19,16 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger'
-import { RequirePermissions } from '@mts241alikhlash/nest-core/access-control'
+import {
+  RequireAnyPermission,
+  RequirePermissions,
+} from '@mts241alikhlash/nest-core/access-control'
 import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
+import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
 import {
   ExtracurricularUseCases,
   type ExtracurricularInput,
+  type MembersActor,
 } from '../../application/extracurricular.use-cases.js'
 import {
   ExtracurricularDto,
@@ -94,7 +99,10 @@ export class ExtracurricularController {
   }
 
   @Get(':id/members')
-  @RequirePermissions('extracurriculars.read')
+  @RequireAnyPermission(
+    'extracurriculars.read',
+    'extracurricular-members.manage',
+  )
   @ApiOperation({ summary: 'Enrollment ids of the members in a term' })
   @ApiResponse({ status: 200, type: ExtracurricularMembersResponseDto })
   async members(
@@ -105,21 +113,27 @@ export class ExtracurricularController {
   }
 
   @Put(':id/members')
-  @RequirePermissions('extracurriculars.manage')
+  @RequireAnyPermission(
+    'extracurriculars.manage',
+    'extracurricular-members.manage',
+  )
   @ApiOperation({
-    summary: 'Replace the members of an extracurricular in a term',
+    summary:
+      'Replace the members of an extracurricular in a term; a supervisor only their own',
   })
   @ApiResponse({ status: 200, type: ExtracurricularMembersResponseDto })
   async saveMembers(
     @Param('id', ParseUUIDPipe) id: string,
     @Query() query: ExtracurricularSemesterQueryDto,
     @Body() dto: SaveExtracurricularMembersDto,
+    @CurrentUser() user: MembersActor,
   ): Promise<ExtracurricularMembersResponseDto> {
     return {
       data: await this.useCases.saveMembers(
         id,
         query.semesterId,
         dto.enrollmentIds,
+        user,
       ),
     }
   }

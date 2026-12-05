@@ -9,6 +9,7 @@ export default {
     navigation: 'Menu',
     news: 'News',
     page: 'Pages',
+    schoolProfile: 'School Profile',
     section: {
       content: 'Content',
       portalSettings: 'Portal Settings',

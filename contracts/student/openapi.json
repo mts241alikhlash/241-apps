@@ -1491,6 +1491,44 @@
         ]
       }
     },
+    "/students/public-summary": {
+      "get": {
+        "operationId": "StudentInternalController_publicSummary",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/StudentPublicSummaryDataDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Public active and graduated student counts for school profile",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
     "/students/by-ids": {
       "post": {
         "description": "academic-service holds the four class officers as ids on a classroom structure and renders a name and a NIS beside each. Ids that match nothing are absent from the response rather than returned as null.",
@@ -3993,7 +4031,7 @@
   "info": {
     "title": "Student Service API",
     "description": "Student Service",
-    "version": "0.5.1",
+    "version": "0.6.0",
     "contact": {}
   },
   "tags": [],
@@ -5053,6 +5091,32 @@
             "items": {
               "$ref": "#/components/schemas/StudentInternalSearchItemDto"
             }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "StudentPublicSummaryDataDto": {
+        "type": "object",
+        "properties": {
+          "activeStudentCount": {
+            "type": "number"
+          },
+          "graduatedStudentCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "activeStudentCount",
+          "graduatedStudentCount"
+        ]
+      },
+      "StudentPublicSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StudentPublicSummaryDataDto"
           }
         },
         "required": [

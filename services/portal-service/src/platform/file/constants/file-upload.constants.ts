@@ -1,8 +1,14 @@
-export const ALLOWED_UPLOAD_MIME_TYPES = [
+export const IMAGE_UPLOAD_MIME_TYPES = [
   'image/jpeg',
   'image/png',
   'image/webp',
   'image/gif',
+] as const
+
+export const ACCEPTED_IMAGE_FORMATS_LABEL = 'JPG, PNG, WebP, GIF'
+
+export const ALLOWED_UPLOAD_MIME_TYPES = [
+  ...IMAGE_UPLOAD_MIME_TYPES,
   'application/pdf',
 ] as const
 

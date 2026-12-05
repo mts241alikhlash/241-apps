@@ -29,6 +29,8 @@ import { IGradingScopeReadPort } from './domain/repositories/grading-scope-read.
 import { PrismaGradingScopeReadPort } from './infrastructure/persistence/prisma/prisma-grading-scope.read-port.js'
 import { EmployeeIdentityModule } from '../platform/employee-identity/employee-identity.module.js'
 import { ExamItemImportController } from './presentation/http/exam-item-import.controller.js'
+import { ExamScoreAdjustmentUseCase } from './application/use-cases/exam-score-adjustment/exam-score-adjustment.use-case.js'
+import { ExamScoreAdjustmentController } from './presentation/http/exam-score-adjustment.controller.js'
 import { ExamItemImportUseCase } from './application/use-cases/exam-item-import/exam-item-import.use-case.js'
 import { SyncExamScoreUseCase } from './application/use-cases/sync-exam-score/sync-exam-score.use-case.js'
 import { IExamScoreRepository } from '../exam-score/domain/repositories/exam-score.repository.js'
@@ -41,6 +43,7 @@ import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persiste
     AssessmentWeightController,
     StudentScoreController,
     ExamItemImportController,
+    ExamScoreAdjustmentController,
   ],
   providers: [
     {
@@ -48,6 +51,7 @@ import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persiste
       useClass: PrismaExamScoreRepository,
     },
     ExamItemImportUseCase,
+    ExamScoreAdjustmentUseCase,
     SyncExamScoreUseCase,
     {
       provide: IAssessmentItemRepository,

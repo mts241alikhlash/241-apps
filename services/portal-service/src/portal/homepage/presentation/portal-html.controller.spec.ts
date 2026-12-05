@@ -159,7 +159,7 @@ describe('PortalHtmlController', () => {
       await controller.serve(request('/berita/does-not-exist'), res)
       const html = sent.body as string
 
-      expect(html).toContain('<title>Portal MTs Persis 241 Al-Ikhlash</title>')
+      expect(html).toContain('<title>MTs Persis 241 Al-Ikhlash</title>')
       expect(html).not.toContain('Juara 1 Olimpiade')
     })
   })

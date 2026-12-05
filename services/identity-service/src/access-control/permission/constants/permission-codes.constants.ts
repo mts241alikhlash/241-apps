@@ -1627,6 +1627,12 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
       'Manage extracurriculars, their supervisors, schedules and members',
   },
   {
+    module: 'extracurricular-members',
+    action: 'manage',
+    code: 'extracurricular-members.manage',
+    description: 'Change the members of the extracurriculars one supervises',
+  },
+  {
     module: 'extracurricular-scores',
     action: 'read',
     code: 'extracurricular-scores.read',

@@ -10,6 +10,7 @@ const score = (
   type: string,
   value: number,
   weights: { type: string; weight: number }[] = [],
+  assessedTypes: string[] = [],
 ) => ({
   id: `${subjectId}-${type}-${value}`,
   enrollmentId: 'enr-1',
@@ -27,6 +28,7 @@ const score = (
       subject: { id: subjectId, name: subjectId.toUpperCase(), code: null },
       classroom: { gradeId: 'g7', academicYearId: 'ay' },
       assessmentWeights: weights,
+      assessedTypes,
     },
   },
 })
@@ -37,9 +39,17 @@ function build(options: {
   teaches?: string[]
   defaultPassingScore?: number
   passingScore?: number | null
+  curriculum?: { subjectId: string; passingScore: number }[]
+  extraScores?: ReturnType<typeof score>[]
 }) {
   const academic = {
-    findPassingScores: vi.fn().mockResolvedValue([]),
+    findPassingScores: vi.fn().mockResolvedValue(
+      (options.curriculum ?? []).map((row) => ({
+        ...row,
+        gradeId: 'g7',
+        academicYearId: 'ay',
+      })),
+    ),
     findSetting: vi
       .fn()
       .mockResolvedValue(
@@ -57,6 +67,8 @@ function build(options: {
         subjectId,
         subjectName: subjectId.toUpperCase(),
         subjectCode: null,
+        classroomGradeId: 'g7',
+        classroomAcademicYearId: 'ay',
         passingScore:
           options.passingScore === undefined ? 75 : options.passingScore,
       })),
@@ -83,6 +95,7 @@ function build(options: {
           ]),
           score('mtk', 'FINAL', 60),
           score('ipa', 'FINAL', 90),
+          ...(options.extraScores ?? []),
         ].map((row) => {
           if (options.passingScore !== null) return row
           const { teachingAssignment } = row.assessmentItem
@@ -123,12 +136,56 @@ describe('FinalScoresUseCase', () => {
     expect(result.subjects.map((s) => s.subjectId)).toEqual(['ipa', 'mtk'])
   })
 
+  it('counts a component the class sat but the student missed as zero', async () => {
+    const useCase = build({
+      extraScores: [
+        score(
+          'ski',
+          'DAILY',
+          80,
+          [
+            { type: 'DAILY', weight: 60 },
+            { type: 'FINAL', weight: 40 },
+          ],
+          ['DAILY', 'FINAL'],
+        ),
+      ],
+    })
+
+    const result = await useCase.forClassroom(
+      caller(['student-scores.manage']),
+      'cls-1',
+    )
+
+    const ski = result.subjects.find((s) => s.subjectId === 'ski')
+    expect(ski?.students[0]).toMatchObject({
+      daily: 80,
+      final: null,
+      score: 48,
+      missingTypes: ['FINAL'],
+    })
+  })
+
   it('shows a subject teacher only the subjects they teach in the class', async () => {
     const useCase = build({ teaches: ['ipa'] })
 
     const result = await useCase.forClassroom(caller(), 'cls-1')
 
     expect(result.subjects.map((s) => s.subjectId)).toEqual(['ipa'])
+  })
+
+  it('judges a taught subject with no score yet against its curriculum passing score', async () => {
+    const useCase = build({
+      teaches: ['thf'],
+      passingScore: null,
+      curriculum: [{ subjectId: 'thf', passingScore: 80 }],
+    })
+
+    const result = await useCase.forClassroom(caller(), 'cls-1')
+
+    expect(result.subjects).toEqual([
+      expect.objectContaining({ subjectId: 'thf', passingScore: 80 }),
+    ])
   })
 
   it('shows the homeroom teacher every subject of the class', async () => {

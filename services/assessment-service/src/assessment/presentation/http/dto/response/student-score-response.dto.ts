@@ -596,6 +596,9 @@ export class StudentScoreRosterResponseItemsDto {
   @ApiProperty({ type: Number, nullable: true })
   score!: number | null
 
+  @ApiProperty({ type: Number, nullable: true })
+  adjustedScore!: number | null
+
   @ApiProperty({ type: String, nullable: true })
   note!: string | null
 
@@ -614,6 +617,7 @@ export class StudentScoreRosterResponseItemsDto {
     if (domain.gender !== undefined) dto.gender = domain.gender
     dto.scoreId = domain.scoreId
     dto.score = domain.score
+    dto.adjustedScore = domain.adjustedScore
     dto.note = domain.note
     return dto
   }

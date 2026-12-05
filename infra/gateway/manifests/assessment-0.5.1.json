@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "app": "exam",
-  "webVersion": "0.10.5",
+  "app": "assessment",
+  "webVersion": "0.5.1",
   "servicePrefixes": {
     "identity": [
       "/auth",
@@ -15,28 +15,30 @@
       "/blood-types",
       "/regions"
     ],
+    "assessment": [
+      "/assessment-items",
+      "/assessment-settings",
+      "/assessment-weights",
+      "/attendances",
+      "/cocurricular-scores",
+      "/dashboards",
+      "/exam-item-imports",
+      "/exam-scores",
+      "/extracurricular-scores",
+      "/final-scores",
+      "/homeroom",
+      "/report-card-formats",
+      "/student-report-cards",
+      "/student-scores"
+    ],
     "exam": [
-      "/exam-activities",
-      "/exam-events",
-      "/exam-rooms",
-      "/exam-files",
-      "/exam-grading",
-      "/exam-imports",
-      "/exam-offline",
-      "/exam-packages",
-      "/exam-participant-numbers",
-      "/exam-policy-presets",
-      "/exam-questions",
-      "/exam-schedules",
-      "/exam-sessions",
       "/me/exams",
-      "/seb-configs",
-      "/public/seb-configs",
       "/student-exams"
     ],
     "academic": [
       "/academic-years",
       "/classrooms",
+      "/extracurriculars",
       "/grades",
       "/semesters",
       "/subjects",
@@ -54,8 +56,8 @@
       "service": "identity"
     },
     {
-      "path": "/health/exam",
-      "service": "exam"
+      "path": "/health/assessment",
+      "service": "assessment"
     },
     {
       "path": "/health/academic",

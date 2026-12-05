@@ -117,6 +117,28 @@ export async function findLatestPublicPosts(
   return withAuthors(rows, profileLookupPort)
 }
 
+export async function searchPublicPosts(
+  prisma: PrismaService,
+  profileLookupPort: IProfileLookupPort,
+  query: string,
+  take: number,
+  now: Date,
+): Promise<PostWithDetails[]> {
+  const rows = await prisma.post.findMany({
+    where: {
+      ...visiblePostWhere(now),
+      OR: [
+        { title: { contains: query, mode: 'insensitive' } },
+        { summary: { contains: query, mode: 'insensitive' } },
+      ],
+    },
+    include: POST_INCLUDE,
+    take,
+    orderBy: PUBLIC_POST_ORDER_BY,
+  })
+  return withAuthors(rows, profileLookupPort)
+}
+
 export async function findRelatedPosts(
   prisma: PrismaService,
   profileLookupPort: IProfileLookupPort,

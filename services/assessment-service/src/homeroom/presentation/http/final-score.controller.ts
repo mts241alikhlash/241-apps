@@ -7,8 +7,11 @@ import {
   ParseUUIDPipe,
   Put,
   Query,
+  Res,
+  StreamableFile,
   UseGuards,
 } from '@nestjs/common'
+import type { Response } from 'express'
 import {
   ApiBearerAuth,
   ApiOperation,
@@ -21,6 +24,7 @@ import { JwtAuthGuard } from '@mts241alikhlash/nest-core/auth'
 import { CurrentUser } from '@mts241alikhlash/nest-core/decorators'
 import type { HomeroomCaller } from '../../application/services/homeroom-access.service.js'
 import { FinalScoresUseCase } from '../../application/use-cases/final-scores/final-scores.use-case.js'
+import { ExportFinalScorePdfUseCase } from '../../application/use-cases/export-final-score-pdf/export-final-score-pdf.use-case.js'
 import { SaveManualScoresUseCase } from '../../application/use-cases/save-manual-scores/save-manual-scores.use-case.js'
 import { SaveManualScoresDto } from './dto/request/save-manual-scores.dto.js'
 import { HomeroomSemesterQueryDto } from './dto/request/homeroom-semester-query.dto.js'
@@ -35,6 +39,7 @@ export class FinalScoreController {
   constructor(
     private readonly finalScores: FinalScoresUseCase,
     private readonly manualScores: SaveManualScoresUseCase,
+    private readonly finalScorePdf: ExportFinalScorePdfUseCase,
   ) {}
 
   @Get('classrooms')
@@ -69,6 +74,40 @@ export class FinalScoreController {
     return ClassFinalScoresResponseDto.fromDomain(
       await this.finalScores.forClassroom(user, classroomId, query.semesterId),
     )
+  }
+
+  @Get('classrooms/:classroomId/subjects/:subjectId/pdf')
+  @RequirePermissions('student-scores.read')
+  @ApiOperation({
+    summary:
+      'Final scores of one subject of a class as a portrait PDF, for the subject teacher to check',
+  })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  @ApiParam({ name: 'subjectId', format: 'uuid' })
+  @ApiResponse({
+    status: 200,
+    description: 'Final score PDF',
+    type: StreamableFile,
+  })
+  async subjectPdf(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Param('subjectId', ParseUUIDPipe) subjectId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+    @Res() res: Response,
+  ): Promise<void> {
+    const pdf = await this.finalScorePdf.execute(
+      user,
+      classroomId,
+      subjectId,
+      query.semesterId,
+    )
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename=nilai-akhir-${subjectId}.pdf`,
+      'Content-Length': pdf.length,
+    })
+    res.end(pdf)
   }
 
   @Put('classrooms/:classroomId/subjects/:subjectId/manual')

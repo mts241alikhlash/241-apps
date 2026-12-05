@@ -34,6 +34,9 @@ const student = (
 })
 
 const saveManual = vi.hoisted(() => vi.fn().mockResolvedValue({}))
+const downloadPdf = vi.hoisted(() =>
+  vi.fn().mockResolvedValue({ data: new Blob(['%PDF']) }),
+)
 const classroom = vi.hoisted(() => (id: string, level: number) => ({
   id,
   code: `${level}A`,
@@ -49,6 +52,7 @@ const fixture = vi.hoisted(() => ({
 vi.mock('../api/finalScoreApi', () => ({
   finalScoreApi: {
     saveManual,
+    downloadPdf,
     getClassrooms: vi.fn(() =>
       Promise.resolve({ data: { data: fixture.classrooms } }),
     ),
@@ -124,7 +128,7 @@ describe('FinalScoreView', () => {
       .findAll('button')
       .find((b) => b.text() === 'Ubah')!
       .trigger('click')
-    await w.find('input[aria-label="Nilai manual Siswa a"]').setValue('88')
+    await w.find('input[aria-label="Nilai ubah Siswa a"]').setValue('88')
     await flushPromises()
     await w
       .findAll('button')
@@ -141,5 +145,19 @@ describe('FinalScoreView', () => {
       ],
       'sem-1',
     )
+  })
+
+  it('prints the shown subject of the class', async () => {
+    fixture.classrooms = [classroom('c7a', 7)]
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    const { w } = await mountAt('/report-card/final-scores')
+    await w
+      .findAll('button')
+      .find((b) => b.text() === 'Cetak')!
+      .trigger('click')
+    await flushPromises()
+
+    expect(downloadPdf).toHaveBeenCalledWith('c7a', 'mtk', 'sem-1')
+    expect(open).toHaveBeenCalledOnce()
   })
 })

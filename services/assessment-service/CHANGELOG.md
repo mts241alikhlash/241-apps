@@ -1,5 +1,24 @@
 # assessment-service
 
+## 0.5.1
+
+### Patch Changes
+
+- 94f7c70: A weighted assessment type the class has already been scored in now counts as zero for a student who has no score in it, so final scores, the legger and report cards keep the full weighting instead of renormalizing over the types the student happens to have. Types nobody in the class has been scored in yet are still left out. The final score detail dialog shows such a type as "Belum ada nilai, dihitung 0".
+
+## 0.5.0
+
+### Minor Changes
+
+- b5033ef: An exam score sent from Istiqra can be adjusted, such as after a remedial. The original stays; the adjusted score counts in the final scores, the legger, the report card, RDM, the dashboards and a student's own scores, and the exam scores, final scores and score entry pages mark it the same way. Score entry edits an adjusted score as an adjustment, so the original is never overwritten. The curriculum vice principal may now change any score, like the academic admin.
+- b5033ef: The final scores page prints the shown subject of a class as a PDF, so a subject teacher can check the scores on paper.
+
+### Patch Changes
+
+- b5033ef: An extracurricular coach manages the members of the extracurricular they supervise from the extracurricular scores page (Manage Members button), without waiting for the coordinator. The new permission `extracurricular-members.manage` goes to the extracurricular coach role with `classrooms.read` and `enrollments.read`; academic-service lets it change only the members of an extracurricular whose supervisor is the caller. The extracurricular scores page lists a coach only the extracurriculars they supervise; the coordinator and admin still see every one.
+- b5033ef: Final scores judge a taught subject that has no score yet against its curriculum passing score instead of the school default.
+- b5033ef: RDM import no longer skips a sheet whose name cell (B2) is empty. Workbooks exported from RDM often fill only the material, so every sheet was skipped and nothing was imported. Such a sheet is now imported under its sheet name (SUM 1, SUM 2, ...), with its material. A KKTP written the RDM way, as text with a comparison sign and a pass note such as `> 70 (...)`, is read as 70 instead of being skipped as invalid. The import preview shows each sheet's material under its name, and the notice says a workbook downloaded from RDM works as well as the downloaded template.
+
 ## 0.4.1
 
 ### Patch Changes

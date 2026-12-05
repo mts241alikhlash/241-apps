@@ -8,6 +8,8 @@ export interface FinalScoreItem {
   score: number
   maxScore: number
   weight: number
+  adjusted?: boolean
+  originalScore?: number | null
 }
 
 export interface FinalScoreStudent {
@@ -26,6 +28,7 @@ export interface FinalScoreStudent {
   manualScore?: number | null
   calculatedScore?: number | null
   typeWeights: Record<string, number>
+  missingTypes?: string[]
   items: FinalScoreItem[]
 }
 
@@ -60,6 +63,11 @@ export const finalScoreApi = {
       `/final-scores/classrooms/${classroomId}/subjects/${subjectId}/manual`,
       { scores },
       { params: { semesterId } },
+    ),
+  downloadPdf: (classroomId: string, subjectId: string, semesterId?: string) =>
+    api.get<Blob>(
+      `/final-scores/classrooms/${classroomId}/subjects/${subjectId}/pdf`,
+      { params: { semesterId }, responseType: 'blob' },
     ),
   getClassroom: (classroomId: string, semesterId?: string) =>
     api.get<ApiSingleResponse<ClassFinalScores>>(
