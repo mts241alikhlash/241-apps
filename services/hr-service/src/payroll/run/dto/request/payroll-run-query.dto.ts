@@ -24,7 +24,10 @@ const optionalYear = ({
   key: string
 }) => {
   const raw = emptyToUndefined({ obj, key })
-  return raw === undefined ? undefined : Number(raw)
+  if (raw === undefined) return undefined
+  return typeof raw === 'string' || typeof raw === 'number'
+    ? Number(raw)
+    : Number.NaN
 }
 
 export class PayrollRunQueryDto {

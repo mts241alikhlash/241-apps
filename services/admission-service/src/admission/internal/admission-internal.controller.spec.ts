@@ -1,10 +1,15 @@
 import { randomUUID } from 'node:crypto'
 import { INestApplication, ValidationPipe } from '@nestjs/common'
+import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
-import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
+import { plainToInstance } from 'class-transformer'
+import { validateSync } from 'class-validator'
 import { IAdmissionApplicationRepository } from '../application/domain/repositories/admission-application-repository.js'
-import { IAdmissionPaymentQueueRepository } from '../payment/domain/repositories/admission-payment-queue-repository.js'
+import { IAdmissionPaymentQueueRepository } from '../payment/index.js'
 import { AdmissionInternalController } from './admission-internal.controller.js'
+import { AdmissionInternalPaymentsQueryDto } from './dto/admission-internal.dto.js'
+
+const TOKEN = 'test-provisioning-token'
 
 describe('AdmissionInternalController', () => {
   let app: INestApplication
@@ -25,11 +30,15 @@ describe('AdmissionInternalController', () => {
           provide: IAdmissionPaymentQueueRepository,
           useValue: { findInternal },
         },
+        {
+          provide: ConfigService,
+          useValue: {
+            get: (key: string) =>
+              key === 'PROVISIONING_SERVICE_TOKEN' ? TOKEN : undefined,
+          },
+        },
       ],
-    })
-      .overrideGuard(ProvisioningTokenGuard)
-      .useValue({ canActivate: () => true })
-      .compile()
+    }).compile()
 
     app = moduleRef.createNestApplication({ logger: false })
     app.useGlobalPipes(
@@ -79,6 +88,7 @@ describe('AdmissionInternalController', () => {
 
     const response = await fetch(
       `${baseUrl}/admissions/internal/applications?search=Budi&status=ACCEPTED&waveId=${waveId}&limit=20`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
 
     expect(response.status).toBe(200)
@@ -115,6 +125,7 @@ describe('AdmissionInternalController', () => {
 
     const response = await fetch(
       `${baseUrl}/admissions/internal/applications?search=&status=&waveId=&limit=`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
 
     expect(response.status).toBe(200)
@@ -128,9 +139,11 @@ describe('AdmissionInternalController', () => {
   it('rejects invalid waveId or status on search', async () => {
     const badWave = await fetch(
       `${baseUrl}/admissions/internal/applications?waveId=invalid`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
     const badStatus = await fetch(
       `${baseUrl}/admissions/internal/applications?status=BOGUS`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
 
     expect(badWave.status).toBe(400)
@@ -159,7 +172,10 @@ describe('AdmissionInternalController', () => {
       `${baseUrl}/admissions/internal/applications/by-users`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'x-provisioning-token': TOKEN,
+        },
         body: JSON.stringify({ userIds: [userId] }),
       },
     )
@@ -189,7 +205,10 @@ describe('AdmissionInternalController', () => {
       `${baseUrl}/admissions/internal/applications/by-users`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'x-provisioning-token': TOKEN,
+        },
         body: JSON.stringify({ userIds: [] }),
       },
     )
@@ -197,7 +216,10 @@ describe('AdmissionInternalController', () => {
       `${baseUrl}/admissions/internal/applications/by-users`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'x-provisioning-token': TOKEN,
+        },
         body: JSON.stringify({ userIds: ['not-a-uuid'] }),
       },
     )
@@ -205,7 +227,10 @@ describe('AdmissionInternalController', () => {
       `${baseUrl}/admissions/internal/applications/by-users`,
       {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: {
+          'content-type': 'application/json',
+          'x-provisioning-token': TOKEN,
+        },
         body: JSON.stringify({
           userIds: Array.from({ length: 501 }, () => randomUUID()),
         }),
@@ -248,6 +273,7 @@ describe('AdmissionInternalController', () => {
 
     const commaRes = await fetch(
       `${baseUrl}/admissions/internal/payments?statuses=VERIFIED,%20PENDING&limit=100`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
 
     expect(commaRes.status).toBe(200)
@@ -280,6 +306,7 @@ describe('AdmissionInternalController', () => {
     findInternal.mockClear()
     const repeatedRes = await fetch(
       `${baseUrl}/admissions/internal/payments?statuses=VERIFIED&statuses=REJECTED`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
     expect(repeatedRes.status).toBe(200)
     expect(findInternal).toHaveBeenCalledWith({
@@ -293,6 +320,7 @@ describe('AdmissionInternalController', () => {
 
     const res = await fetch(
       `${baseUrl}/admissions/internal/payments?statuses=%20%20&limit=%20`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
 
     expect(res.status).toBe(200)
@@ -300,24 +328,92 @@ describe('AdmissionInternalController', () => {
     expect(findInternal).toHaveBeenCalledWith({ limit: 200 })
   })
 
-  it('rejects invalid payment statuses or out-of-range limit', async () => {
+  it('rejects requests without a valid provisioning token with 401', async () => {
+    const missing = await fetch(`${baseUrl}/admissions/internal/payments`)
+    const wrong = await fetch(`${baseUrl}/admissions/internal/payments`, {
+      headers: { 'x-provisioning-token': 'wrong-token' },
+    })
+
+    expect(missing.status).toBe(401)
+    expect(wrong.status).toBe(401)
+    expect(findInternal).not.toHaveBeenCalled()
+  })
+
+  it('maps nullable transferDate, verifiedAt, and bankAccount fields cleanly', async () => {
+    const paymentId = randomUUID()
+    const applicationId = randomUUID()
+    findInternal.mockResolvedValue([
+      {
+        paymentId,
+        applicationId,
+        registrationNumber: 'PPDB-2026-011',
+        applicantName: 'Nadia Putri',
+        waveName: 'Gelombang 2',
+        amount: 0,
+        status: 'UNPAID',
+        transferDate: null,
+        verifiedAt: null,
+        bankAccount: null,
+      },
+    ])
+
+    const res = await fetch(`${baseUrl}/admissions/internal/payments`, {
+      headers: { 'x-provisioning-token': TOKEN },
+    })
+
+    expect(res.status).toBe(200)
+    await expect(res.json()).resolves.toEqual({
+      data: [
+        {
+          paymentId,
+          applicationId,
+          registrationNumber: 'PPDB-2026-011',
+          applicantName: 'Nadia Putri',
+          waveName: 'Gelombang 2',
+          amount: 0,
+          status: 'UNPAID',
+          transferDate: null,
+          verifiedAt: null,
+          bankAccount: null,
+        },
+      ],
+    })
+  })
+
+  it('rejects invalid payment statuses or out-of-range or array limit', async () => {
     const badStatus = await fetch(
       `${baseUrl}/admissions/internal/payments?statuses=VERIFIED,BOGUS`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
     const badLimitZero = await fetch(
       `${baseUrl}/admissions/internal/payments?limit=0`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
     const badLimitHigh = await fetch(
       `${baseUrl}/admissions/internal/payments?limit=1001`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
     const badLimitText = await fetch(
       `${baseUrl}/admissions/internal/payments?limit=abc`,
+      { headers: { 'x-provisioning-token': TOKEN } },
+    )
+    const badLimitArray = await fetch(
+      `${baseUrl}/admissions/internal/payments?limit[]=10`,
+      { headers: { 'x-provisioning-token': TOKEN } },
     )
 
     expect(badStatus.status).toBe(400)
     expect(badLimitZero.status).toBe(400)
     expect(badLimitHigh.status).toBe(400)
     expect(badLimitText.status).toBe(400)
+    expect(badLimitArray.status).toBe(400)
+    expect(
+      validateSync(
+        plainToInstance(AdmissionInternalPaymentsQueryDto, {
+          limit: ['10'],
+        }),
+      ).length,
+    ).toBeGreaterThan(0)
     expect(findInternal).not.toHaveBeenCalled()
   })
 })

@@ -17,7 +17,7 @@ import {
 } from '@mts241alikhlash/nest-core/domain'
 import { AdmissionStatus } from '../../../shared/domain/enums/admission-status.enum.js'
 import type { AdmissionApplicationListRow } from '../../application/domain/entities/admission-application.entity.js'
-import type { InternalPaymentRow } from '../../payment/domain/repositories/admission-payment-queue-repository.js'
+import type { InternalPaymentRow } from '../../payment/index.js'
 
 const emptyToUndefined = ({ value }: { value: unknown }) =>
   typeof value === 'string' && value.trim() === '' ? undefined : value
@@ -31,8 +31,10 @@ const optionalLimit = ({
 }) => {
   const raw = obj[key]
   if (raw === undefined || raw === null) return undefined
-  if (typeof raw === 'string' && raw.trim() === '') return undefined
-  return Number(raw)
+  if (typeof raw === 'string') {
+    return raw.trim() === '' ? undefined : Number(raw)
+  }
+  return typeof raw === 'number' ? raw : Number.NaN
 }
 
 const parseStatuses = ({

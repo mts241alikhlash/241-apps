@@ -2,7 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { INestApplication, ValidationPipe } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { Test } from '@nestjs/testing'
+import { plainToInstance } from 'class-transformer'
+import { validateSync } from 'class-validator'
 import { IPayrollRunRepository } from '../domain/interfaces/payroll-run-repository.interface.js'
+import { PayrollRunQueryDto } from '../dto/request/payroll-run-query.dto.js'
 import { PayrollRunInternalController } from './payroll-run-internal.controller.js'
 
 const TOKEN = 'test-provisioning-token'
@@ -139,7 +142,7 @@ describe('PayrollRunInternalController', () => {
     expect(findAll).toHaveBeenCalledWith({ status: 'APPROVED' })
   })
 
-  it('rejects invalid status or non-integer year with 400', async () => {
+  it('rejects invalid status, non-integer year, or array year with 400', async () => {
     const badStatus = await fetch(
       `${baseUrl}/payroll/internal/runs?status=BOGUS`,
       { headers: { 'x-provisioning-token': TOKEN } },
@@ -147,9 +150,18 @@ describe('PayrollRunInternalController', () => {
     const badYear = await fetch(`${baseUrl}/payroll/internal/runs?year=abc`, {
       headers: { 'x-provisioning-token': TOKEN },
     })
+    const badYearArray = await fetch(
+      `${baseUrl}/payroll/internal/runs?year[]=2026`,
+      { headers: { 'x-provisioning-token': TOKEN } },
+    )
 
     expect(badStatus.status).toBe(400)
     expect(badYear.status).toBe(400)
+    expect(badYearArray.status).toBe(400)
+    expect(
+      validateSync(plainToInstance(PayrollRunQueryDto, { year: ['2026'] }))
+        .length,
+    ).toBeGreaterThan(0)
     expect(findAll).not.toHaveBeenCalled()
   })
 })

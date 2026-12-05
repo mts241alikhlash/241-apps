@@ -13,7 +13,7 @@ import { SkipThrottle } from '@nestjs/throttler'
 import { Public } from '@mts241alikhlash/nest-core/decorators'
 import { ProvisioningTokenGuard } from '@mts241alikhlash/nest-core/guards'
 import { IAdmissionApplicationRepository } from '../application/domain/repositories/admission-application-repository.js'
-import { IAdmissionPaymentQueueRepository } from '../payment/domain/repositories/admission-payment-queue-repository.js'
+import { IAdmissionPaymentQueueRepository } from '../payment/index.js'
 import {
   AdmissionInternalApplicationListResponseDto,
   AdmissionInternalApplicationsQueryDto,
