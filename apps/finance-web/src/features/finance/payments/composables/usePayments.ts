@@ -117,6 +117,7 @@ export function usePayments() {
       })
     }
     for (const applicant of applicantsQuery.data.value ?? []) {
+      if (map.has(applicant.userId)) continue
       map.set(applicant.userId, {
         userId: applicant.userId,
         name: applicant.fullName,
@@ -153,11 +154,12 @@ export function usePayments() {
         }
       } catch (uploadError: unknown) {
         await invalidateAll()
+        const detail = extractFinanceError(
+          uploadError,
+          'Silakan unggah ulang dari daftar pembayaran.',
+        )
         toast.error(
-          extractFinanceError(
-            uploadError,
-            'Pembayaran tercatat, namun bukti gagal diunggah.',
-          ),
+          `Pembayaran ${created.receiptNumber} tercatat, namun bukti gagal diunggah: ${detail}`,
         )
         return { payment: created, proofFailed: true }
       }

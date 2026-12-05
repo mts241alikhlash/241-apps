@@ -32,17 +32,29 @@ const status = defineModel<'ALL' | StudentPaymentItem['status']>('status', {
 })
 const dateRange = defineModel<DateRangeValue>('dateRange', { required: true })
 
-const payerOptions = computed(() => [
-  { value: 'ALL', label: 'Semua Pembayar' },
-  ...props.students.map((student) => ({
-    value: student.userId,
-    label: `${student.fullName?.trim() || student.nis} (${student.nis})`,
-  })),
-  ...props.applicants.map((applicant) => ({
-    value: applicant.userId,
-    label: `${applicant.fullName} (${applicant.registrationNumber})`,
-  })),
-])
+const payerOptions = computed(() => {
+  const seen = new Set<string>()
+  const options: { value: string; label: string }[] = [
+    { value: 'ALL', label: 'Semua Pembayar' },
+  ]
+  for (const student of props.students) {
+    if (seen.has(student.userId)) continue
+    seen.add(student.userId)
+    options.push({
+      value: student.userId,
+      label: `${student.fullName?.trim() || student.nis} (${student.nis})`,
+    })
+  }
+  for (const applicant of props.applicants) {
+    if (seen.has(applicant.userId)) continue
+    seen.add(applicant.userId)
+    options.push({
+      value: applicant.userId,
+      label: `${applicant.fullName} (${applicant.registrationNumber})`,
+    })
+  }
+  return options
+})
 
 function handlePayerFilterChange(next: string | null | undefined) {
   payerUserId.value = next || 'ALL'

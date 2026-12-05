@@ -482,7 +482,9 @@ describe('PaymentsView', () => {
     const dialog = wrapper.get('[data-testid="payment-form-dialog"]')
 
     await dialog.get('[data-testid="payment-payer-applicant"]').trigger('click')
+    await new Promise((resolve) => setTimeout(resolve, 20))
     await flushPromises()
+    expect(dialog.text()).not.toContain('Pembayar wajib dipilih')
     expect(dialog.get('[data-testid="payment-payer-select"]').text()).toContain(
       'Bilal Hakim',
     )
@@ -569,9 +571,9 @@ describe('PaymentsView', () => {
       id: 'pay-partial',
       receiptNumber: 'KWT-202612-0003',
     })
-    vi.mocked(paymentsApi.uploadProof).mockRejectedValue(
-      new Error('Upload gagal'),
-    )
+    vi.mocked(paymentsApi.uploadProof).mockRejectedValue({
+      response: { status: 400, data: { message: 'Upload gagal' } },
+    })
 
     const { wrapper, invalidateSpy } = mountView()
     await flushPromises()
@@ -604,7 +606,9 @@ describe('PaymentsView', () => {
       'pay-partial',
       validFile,
     )
-    expect(toast.error).toHaveBeenCalled()
+    expect(toast.error).toHaveBeenCalledWith(
+      'Pembayaran KWT-202612-0003 tercatat, namun bukti gagal diunggah: Permintaan tidak valid. Periksa kembali data yang Anda kirim.',
+    )
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['finance', 'payments'],
     })
@@ -731,5 +735,76 @@ describe('PaymentsView', () => {
     expect(dialog.text()).toContain('maksimal 5 MB')
     expect((fileInput.element as HTMLInputElement).value).toBe('')
     writer.wrapper.unmount()
+  })
+
+  it('downloads existing payment proof and uploads replacement proof via PaymentProofUploadDialog', async () => {
+    vi.mocked(paymentsApi.list).mockResolvedValue({
+      data: [
+        {
+          ...samplePayments[0],
+          proofFileId: 'pf-1',
+          proofFile: {
+            id: 'pf-1',
+            originalName: 'kuitansi.pdf',
+            mimeType: 'application/pdf',
+            sizeBytes: 1024,
+            storageKey: 'proofs/kuitansi.pdf',
+            uploadedBy: 'u-admin',
+            createdAt: '2026-12-04T00:00:00.000Z',
+          },
+        },
+      ],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+    })
+    vi.mocked(paymentsApi.downloadProof).mockResolvedValue(
+      new Blob(['%PDF-1.4'], { type: 'application/pdf' }),
+    )
+    vi.mocked(paymentsApi.uploadProof).mockResolvedValue({
+      ...samplePayments[0],
+      proofFileId: 'pf-2',
+    })
+
+    const { wrapper, invalidateSpy } = mountView()
+    await flushPromises()
+
+    const downloadBtn = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Unduh Bukti'))
+    expect(downloadBtn).toBeDefined()
+    await downloadBtn!.trigger('click')
+    await flushPromises()
+    expect(paymentsApi.downloadProof).toHaveBeenCalledWith('pay-1')
+
+    const replaceBtn = wrapper
+      .findAll('button')
+      .find((btn) => btn.text().includes('Ganti Bukti'))
+    expect(replaceBtn).toBeDefined()
+    await replaceBtn!.trigger('click')
+    await flushPromises()
+
+    const proofDialog = wrapper.get(
+      '[data-testid="payment-proof-upload-dialog"]',
+    )
+    const nextFile = new File(['%PDF-1.4'], 'baru.pdf', {
+      type: 'application/pdf',
+    })
+    const proofInput = proofDialog.get('input[type="file"]')
+    Object.defineProperty(proofInput.element, 'files', {
+      value: [nextFile],
+      configurable: true,
+    })
+    await proofInput.trigger('change')
+    await flushPromises()
+
+    await proofDialog
+      .get('[data-testid="submit-payment-proof-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    expect(paymentsApi.uploadProof).toHaveBeenCalledWith('pay-1', nextFile)
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'payments'],
+    })
+    wrapper.unmount()
   })
 })

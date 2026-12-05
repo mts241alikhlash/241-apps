@@ -81,6 +81,12 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
   },
 })
 
+watch(defaultCashAccountId, (nextDefault) => {
+  if (props.open && !values.cashAccountId && nextDefault) {
+    setFieldValue('cashAccountId', nextDefault, false)
+  }
+})
+
 watch(
   () => props.open,
   (isOpen) => {

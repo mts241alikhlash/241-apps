@@ -201,13 +201,13 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
           <div class="grid grid-cols-2 gap-6 pt-6 text-center text-control">
             <div>
               <p class="text-muted-foreground">Santri / Wali</p>
-              <p class="mt-12 border-t border-border pt-1 font-medium">
+              <p class="mt-6 border-t border-border pt-1 font-medium">
                 {{ studentName || '....................' }}
               </p>
             </div>
             <div>
               <p class="text-muted-foreground">Petugas Loket</p>
-              <p class="mt-12 border-t border-border pt-1 font-medium">
+              <p class="mt-6 border-t border-border pt-1 font-medium">
                 Bagian Keuangan
               </p>
             </div>
@@ -228,7 +228,7 @@ const printedDate = computed(() => formatAccountingDate(todayIsoDate()))
         </Button>
         <Button
           type="button"
-          :disabled="!transaction"
+          :disabled="!transaction || letterheadQuery.isPending.value"
           data-testid="print-savings-slip-button"
           @click="printReport"
         >

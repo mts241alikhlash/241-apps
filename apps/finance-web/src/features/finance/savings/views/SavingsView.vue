@@ -11,6 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
+import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import { extractFinanceError, formatRupiah } from '../../shared/format'
 import type {
@@ -174,7 +175,15 @@ const columns = computed(() =>
           <CardTitle size="md">Total Kewajiban Tabungan Santri</CardTitle>
         </CardHeader>
         <CardContent variant="standard">
-          <p class="text-2xl font-semibold text-foreground tabular-nums">
+          <Skeleton
+            v-if="isPending"
+            class="h-8 w-44"
+            data-testid="total-savings-liability-skeleton"
+          />
+          <p
+            v-else
+            class="text-2xl font-semibold text-foreground tabular-nums"
+          >
             {{ formatRupiah(totalSavingsLiability) }}
           </p>
           <p class="mt-1 text-control text-muted-foreground">

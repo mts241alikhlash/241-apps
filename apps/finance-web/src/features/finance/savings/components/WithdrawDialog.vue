@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { useForm } from 'vee-validate'
 import {
@@ -84,29 +84,7 @@ const defaultCashAccountId = computed(
     '',
 )
 
-const currentBalance = computed(() => {
-  if (props.fixedBalance !== undefined) return props.fixedBalance
-  const userId = values.userId
-  if (!userId) return null
-  const fromQuery = studentBalanceQuery.data.value?.meta.currentBalance
-  if (fromQuery !== undefined) return fromQuery
-  return props.accountsByUserId.get(userId)?.currentBalance ?? null
-})
-
-const validationSchema = createWithdrawSavingsSchema(() => currentBalance.value)
-
-const { handleSubmit, resetForm, values, setFieldValue } = useForm({
-  validationSchema,
-  initialValues: {
-    userId: props.fixedUserId ?? '',
-    transactionDate: todayIsoDate(),
-    cashAccountId: defaultCashAccountId.value,
-    amount: 0,
-    note: '',
-  },
-})
-
-const selectedUserId = computed(() => values.userId || '')
+const selectedUserId = ref(props.fixedUserId ?? '')
 
 const studentBalanceQuery = useQuery({
   queryKey: ['finance', 'savings', 'student-balance', selectedUserId],
@@ -124,13 +102,50 @@ const studentBalanceQuery = useQuery({
   ),
 })
 
+const currentBalance = computed(() => {
+  if (props.fixedBalance !== undefined) return props.fixedBalance
+  const userId = selectedUserId.value
+  if (!userId) return null
+  const fromQuery = studentBalanceQuery.data.value?.meta.currentBalance
+  if (fromQuery !== undefined) return fromQuery
+  return props.accountsByUserId.get(userId)?.currentBalance ?? null
+})
+
+const balanceUnavailable = computed(
+  () =>
+    props.fixedBalance === undefined &&
+    !props.canReadSavings &&
+    currentBalance.value === null,
+)
+
+const validationSchema = createWithdrawSavingsSchema(() => currentBalance.value)
+
+const { handleSubmit, resetForm, values, setFieldValue } = useForm({
+  validationSchema,
+  initialValues: {
+    userId: props.fixedUserId ?? '',
+    transactionDate: todayIsoDate(),
+    cashAccountId: defaultCashAccountId.value,
+    amount: 0,
+    note: '',
+  },
+})
+
+watch(defaultCashAccountId, (nextDefault) => {
+  if (props.open && !values.cashAccountId && nextDefault) {
+    setFieldValue('cashAccountId', nextDefault, false)
+  }
+})
+
 watch(
   () => props.open,
   (isOpen) => {
     if (!isOpen) return
+    const nextUserId = props.fixedUserId ?? ''
+    selectedUserId.value = nextUserId
     resetForm({
       values: {
-        userId: props.fixedUserId ?? '',
+        userId: nextUserId,
         transactionDate: todayIsoDate(),
         cashAccountId: defaultCashAccountId.value,
         amount: 0,
@@ -142,7 +157,9 @@ watch(
 )
 
 function handleStudentChange(nextValue: string | null | undefined) {
-  setFieldValue('userId', nextValue ?? '')
+  const nextUserId = nextValue ?? ''
+  selectedUserId.value = nextUserId
+  setFieldValue('userId', nextUserId)
 }
 
 const onSubmit = handleSubmit((form) => {
@@ -216,18 +233,44 @@ const onSubmit = handleSubmit((form) => {
           </FloatingField>
 
           <div
-            v-if="values.userId"
-            class="flex items-center justify-between rounded-md border bg-muted/30 px-3 py-2 text-control"
+            v-if="values.userId && !balanceUnavailable"
+            class="rounded-md border bg-muted/30 px-3 py-2 text-control"
             data-testid="withdraw-current-balance"
           >
-            <span class="text-muted-foreground">Saldo Tabungan Saat Ini</span>
-            <span class="font-semibold text-foreground tabular-nums">
-              {{
-                currentBalance !== null
-                  ? formatRupiah(currentBalance)
-                  : 'Memuat saldo...'
-              }}
-            </span>
+            <div
+              v-if="currentBalance !== null"
+              class="flex items-center justify-between gap-2"
+            >
+              <span class="text-muted-foreground">Saldo tersedia</span>
+              <span class="font-semibold text-foreground tabular-nums">
+                {{ formatRupiah(currentBalance) }}
+              </span>
+            </div>
+            <div
+              v-else-if="studentBalanceQuery.isError.value"
+              class="flex items-center justify-between gap-2 text-destructive"
+              role="alert"
+            >
+              <span
+                >Gagal memuat saldo tabungan atau rekening belum aktif.</span
+              >
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                data-testid="withdraw-balance-retry"
+                @click="() => void studentBalanceQuery.refetch()"
+              >
+                Muat Ulang
+              </Button>
+            </div>
+            <div
+              v-else-if="studentBalanceQuery.isPending.value"
+              class="flex items-center justify-between gap-2"
+            >
+              <span class="text-muted-foreground">Saldo tersedia</span>
+              <span class="text-muted-foreground">Memuat saldo...</span>
+            </div>
           </div>
 
           <FloatingField

@@ -348,4 +348,141 @@ describe('SavingsView', () => {
     })
     wrapper.unmount()
   })
+
+  it('shows KPI skeleton while loading and handles WithdrawDialog balance lookup when !canReadSavings or balance query errors', async () => {
+    let resolveAccounts!: (value: {
+      data: typeof sampleAccounts
+      meta: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+        totalSavingsLiability: number
+      }
+    }) => void
+    vi.mocked(savingsApi.listAccounts).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveAccounts = resolve
+        }),
+    )
+
+    const initial = mountView()
+    await flushPromises()
+    expect(
+      initial.wrapper
+        .find('[data-testid="total-savings-liability-skeleton"]')
+        .exists(),
+    ).toBe(true)
+    expect(
+      initial.wrapper
+        .get('[data-testid="total-savings-liability-card"]')
+        .text(),
+    ).not.toContain('Rp 0')
+
+    resolveAccounts({
+      data: sampleAccounts,
+      meta: {
+        total: 1,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        totalSavingsLiability: 450000,
+      },
+    })
+    await flushPromises()
+    expect(
+      initial.wrapper
+        .find('[data-testid="total-savings-liability-skeleton"]')
+        .exists(),
+    ).toBe(false)
+    expect(
+      initial.wrapper
+        .get('[data-testid="total-savings-liability-card"]')
+        .text(),
+    ).toContain('450.000')
+    initial.wrapper.unmount()
+
+    held.codes = ['finance-savings.transact', 'finance-reports.read']
+    const noRead = mountView()
+    await flushPromises()
+    await noRead.wrapper
+      .get('[data-testid="savings-withdraw-button"]')
+      .trigger('click')
+    await flushPromises()
+    const noReadDialog = noRead.wrapper.get(
+      '[data-testid="savings-withdraw-dialog"]',
+    )
+    await noReadDialog
+      .get('[data-testid="withdraw-student-select"]')
+      .setValue('user-stu-1')
+    await flushPromises()
+    expect(noReadDialog.text()).not.toContain('Memuat saldo...')
+    expect(
+      noReadDialog.find('[data-testid="withdraw-current-balance"]').exists(),
+    ).toBe(false)
+    noRead.wrapper.unmount()
+
+    held.codes = [
+      'finance-savings.read',
+      'finance-savings.transact',
+      'finance-reports.read',
+    ]
+    vi.mocked(savingsApi.listAccounts).mockResolvedValue({
+      data: [],
+      meta: {
+        total: 0,
+        page: 1,
+        limit: 10,
+        totalPages: 0,
+        totalSavingsLiability: 0,
+      },
+    })
+    vi.mocked(savingsApi.listTransactions)
+      .mockRejectedValueOnce(new Error('Network error'))
+      .mockResolvedValueOnce({
+        data: [],
+        meta: {
+          total: 0,
+          page: 1,
+          limit: 1,
+          totalPages: 0,
+          accountId: 'sav-1',
+          userId: 'user-stu-1',
+          studentId: 'stu-1',
+          studentNis: '241001',
+          studentName: 'Ahmad Zaki',
+          currentBalance: 300000,
+          isActive: true,
+        },
+      })
+
+    const errored = mountView()
+    await flushPromises()
+    await errored.wrapper
+      .get('[data-testid="savings-withdraw-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    const errDialog = errored.wrapper.get(
+      '[data-testid="savings-withdraw-dialog"]',
+    )
+    await errDialog
+      .get('[data-testid="withdraw-student-select"]')
+      .setValue('user-stu-1')
+    await flushPromises()
+
+    const balanceBox = errDialog.get('[data-testid="withdraw-current-balance"]')
+    expect(balanceBox.text()).toContain('Gagal memuat saldo')
+    expect(balanceBox.text()).not.toContain('Memuat saldo...')
+
+    await errDialog
+      .get('[data-testid="withdraw-balance-retry"]')
+      .trigger('click')
+    await flushPromises()
+    expect(
+      errDialog.get('[data-testid="withdraw-current-balance"]').text(),
+    ).toContain('300.000')
+    errored.wrapper.unmount()
+  })
 })

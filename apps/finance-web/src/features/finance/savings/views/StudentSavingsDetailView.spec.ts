@@ -278,4 +278,79 @@ describe('StudentSavingsDetailView', () => {
     expect(readOnly.wrapper.findComponent(actionCellStub).exists()).toBe(false)
     readOnly.wrapper.unmount()
   })
+
+  it('keeps summary, filter bar, and DataTable mounted during filter refetch', async () => {
+    let resolveFiltered!: (value: {
+      data: (typeof sampleTx)[]
+      meta: {
+        total: number
+        page: number
+        limit: number
+        totalPages: number
+        accountId: string
+        userId: string
+        studentId: string
+        studentNis: string
+        studentName: string
+        currentBalance: number
+        isActive: boolean
+      }
+    }) => void
+
+    const { wrapper } = mountView()
+    await flushPromises()
+
+    expect(
+      wrapper.find('[data-testid="savings-account-summary"]').exists(),
+    ).toBe(true)
+
+    vi.mocked(savingsApi.listTransactions).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveFiltered = resolve
+        }),
+    )
+
+    await wrapper
+      .get('[data-testid="filter-savings-type-select"]')
+      .setValue('DEPOSIT')
+    await flushPromises()
+
+    expect(
+      wrapper.find('[data-testid="savings-account-summary"]').exists(),
+    ).toBe(true)
+    expect(
+      wrapper.get('[data-testid="savings-account-summary"]').text(),
+    ).toContain('Ahmad Zaki')
+    expect(
+      wrapper.find('[data-testid="filter-savings-type-select"]').exists(),
+    ).toBe(true)
+
+    resolveFiltered({
+      data: [sampleTx],
+      meta: {
+        total: 1,
+        page: 1,
+        limit: 10,
+        totalPages: 1,
+        accountId: 'sav-1',
+        userId: 'user-stu-1',
+        studentId: 'stu-1',
+        studentNis: '241001',
+        studentName: 'Ahmad Zaki',
+        currentBalance: 500000,
+        isActive: true,
+      },
+    })
+    await flushPromises()
+
+    expect(savingsApi.listTransactions).toHaveBeenLastCalledWith(
+      'user-stu-1',
+      expect.objectContaining({
+        page: 1,
+        type: 'DEPOSIT',
+      }),
+    )
+    wrapper.unmount()
+  })
 })

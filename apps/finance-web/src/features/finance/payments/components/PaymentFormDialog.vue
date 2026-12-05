@@ -159,6 +159,12 @@ const allocationValidation = computed(() =>
   validatePaymentAllocations(allocations.value, payableItemsById.value),
 )
 
+watch(defaultCashAccountId, (nextDefault) => {
+  if (props.open && !values.cashAccountId && nextDefault) {
+    setFieldValue('cashAccountId', nextDefault, false)
+  }
+})
+
 watch(
   () => props.open,
   (isOpen) => {
@@ -184,7 +190,7 @@ watch(
 function handlePayerKindChange(nextKind: StudentBillItem['payerKind']) {
   if (values.payerKind === nextKind) return
   setFieldValue('payerKind', nextKind)
-  setFieldValue('payerUserId', '')
+  setFieldValue('payerUserId', '', false)
   allocations.value = {}
   allocationSubmitted.value = false
 }

@@ -44,6 +44,7 @@ const {
   transactions,
   totalItems,
   isPending,
+  isFetching,
   isError,
   refetch,
   cashAccounts,
@@ -240,7 +241,7 @@ const emptyAccountsMap = new Map()
     </div>
 
     <Alert
-      v-else-if="isError || !accountMeta"
+      v-else-if="isError && !accountMeta"
       variant="destructive"
       role="alert"
     >
@@ -271,7 +272,27 @@ const emptyAccountsMap = new Map()
       </AlertDescription>
     </Alert>
 
-    <template v-else>
+    <template v-else-if="accountMeta">
+      <Alert
+        v-if="isError"
+        variant="destructive"
+        role="alert"
+      >
+        <AlertTitle>Gagal memperbarui daftar mutasi tabungan</AlertTitle>
+        <AlertDescription
+          class="flex flex-wrap items-center justify-between gap-2"
+        >
+          <span>Terjadi gangguan saat menyaring atau memuat mutasi.</span>
+          <Button
+            type="button"
+            variant="outline"
+            @click="() => void refetch()"
+          >
+            Muat Ulang
+          </Button>
+        </AlertDescription>
+      </Alert>
+
       <dl
         data-testid="savings-account-summary"
         class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
@@ -308,7 +329,7 @@ const emptyAccountsMap = new Map()
         mobile="cards"
         :columns="columns"
         :data="transactions"
-        :is-loading="isPending"
+        :is-loading="isFetching"
         :total-items="totalItems"
         :page="page"
         :page-size="pageSize"
@@ -382,19 +403,6 @@ const emptyAccountsMap = new Map()
         </template>
       </DataTable>
 
-      <FinanceFilterDialog
-        v-model:open="filterOpen"
-        title="Filter Mutasi Tabungan"
-        description="Saring mutasi tabungan berdasarkan jenis, status, dan rentang tanggal."
-        @reset="resetFilters"
-      >
-        <SavingsLedgerFilterFields
-          v-model:type="typeFilter"
-          v-model:status="statusFilter"
-          v-model:date-range="dateRange"
-        />
-      </FinanceFilterDialog>
-
       <SavingsSlipPrintDialog
         v-model:open="slipOpen"
         :transaction="slipTarget"
@@ -443,5 +451,18 @@ const emptyAccountsMap = new Map()
         @submit="handleVoid"
       />
     </template>
+
+    <FinanceFilterDialog
+      v-model:open="filterOpen"
+      title="Filter Mutasi Tabungan"
+      description="Saring mutasi tabungan berdasarkan jenis, status, dan rentang tanggal."
+      @reset="resetFilters"
+    >
+      <SavingsLedgerFilterFields
+        v-model:type="typeFilter"
+        v-model:status="statusFilter"
+        v-model:date-range="dateRange"
+      />
+    </FinanceFilterDialog>
   </div>
 </template>

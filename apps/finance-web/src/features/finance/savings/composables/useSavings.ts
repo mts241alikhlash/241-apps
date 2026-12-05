@@ -1,5 +1,10 @@
 import { computed, ref, watch, type Ref } from 'vue'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/vue-query'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
@@ -62,6 +67,7 @@ export function useSavings() {
     queryKey: ['finance', 'savings', 'accounts', queryParams],
     queryFn: () => savingsService.listAccounts(queryParams.value),
     enabled: canRead,
+    placeholderData: keepPreviousData,
   })
 
   const cashAccountsQuery = useQuery({

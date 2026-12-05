@@ -10,6 +10,7 @@ import type {
   DepositSavingsPayload,
   ListSavingsTransactionsQuery,
   StudentSavingsTransactionItem,
+  StudentSavingsTransactionsMeta,
   VoidSavingsTransactionPayload,
   WithdrawSavingsPayload,
 } from '../../shared/types'
@@ -67,6 +68,30 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
     queryFn: () =>
       savingsService.listTransactions(userId.value, queryParams.value),
     enabled: computed(() => canRead.value && Boolean(userId.value)),
+    placeholderData: (previousData) =>
+      previousData?.meta.userId === userId.value ? previousData : undefined,
+  })
+
+  const lastAccountMeta = ref<StudentSavingsTransactionsMeta | null>(null)
+
+  watch(userId, () => {
+    lastAccountMeta.value = null
+  })
+
+  watch(
+    () => transactionsQuery.data.value?.meta,
+    (meta) => {
+      if (meta?.userId === userId.value) {
+        lastAccountMeta.value = meta
+      }
+    },
+    { immediate: true },
+  )
+
+  const accountMeta = computed(() => {
+    const live = transactionsQuery.data.value?.meta
+    if (live?.userId === userId.value) return live
+    return lastAccountMeta.value
   })
 
   const cashAccountsQuery = useQuery({
@@ -151,10 +176,13 @@ export function useStudentSavingsDetail(userId: Ref<string>) {
     dateRange,
     activeFiltersCount,
     resetFilters,
-    accountMeta: computed(() => transactionsQuery.data.value?.meta ?? null),
+    accountMeta,
     transactions: computed(() => transactionsQuery.data.value?.data ?? []),
     totalItems: computed(() => transactionsQuery.data.value?.meta.total ?? 0),
-    isPending: transactionsQuery.isPending,
+    isPending: computed(
+      () => transactionsQuery.isPending.value && !accountMeta.value,
+    ),
+    isFetching: transactionsQuery.isFetching,
     isError: transactionsQuery.isError,
     refetch: transactionsQuery.refetch,
     cashAccounts: computed(() => cashAccountsQuery.data.value ?? []),
