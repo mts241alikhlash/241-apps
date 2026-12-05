@@ -465,6 +465,47 @@
         ]
       }
     },
+    "/academic-years/list": {
+      "get": {
+        "operationId": "AcademicYearInternalController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AcademicYearSummaryDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "All academic years, newest first",
+        "tags": [
+          "Academic Years"
+        ]
+      }
+    },
     "/academic-years/by-ids": {
       "post": {
         "operationId": "AcademicYearInternalController_byIds",
@@ -1353,6 +1394,47 @@
         ]
       }
     },
+    "/semesters/list": {
+      "get": {
+        "operationId": "SemesterInternalController_list",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SemesterContextDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "All semesters, newest academic year and last term first",
+        "tags": [
+          "Semesters"
+        ]
+      }
+    },
     "/semesters/by-ids": {
       "post": {
         "description": "Labels rows that reference a term by id. Ids that match nothing are absent from the response rather than returned as null.",
@@ -1983,6 +2065,66 @@
         "summary": "Deactivate a semester",
         "tags": [
           "Semesters"
+        ]
+      }
+    },
+    "/classrooms/list": {
+      "get": {
+        "operationId": "ClassroomInternalController_list",
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "gradeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ClassroomDetailDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Active classrooms filtered by academic year and grade",
+        "tags": [
+          "Classrooms"
         ]
       }
     },
@@ -15893,20 +16035,6 @@
           "data"
         ]
       },
-      "AcademicYearIdsDto": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "ids"
-        ]
-      },
       "AcademicYearSummaryListResponseDto": {
         "type": "object",
         "properties": {
@@ -15919,6 +16047,20 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "AcademicYearIdsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "AcademicYearResponseDto": {
@@ -16562,20 +16704,6 @@
           "data"
         ]
       },
-      "SemesterIdsDto": {
-        "type": "object",
-        "properties": {
-          "ids": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        },
-        "required": [
-          "ids"
-        ]
-      },
       "SemesterContextListResponseDto": {
         "type": "object",
         "properties": {
@@ -16588,6 +16716,20 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "SemesterIdsDto": {
+        "type": "object",
+        "properties": {
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "ids"
         ]
       },
       "SemesterSummaryDto": {
@@ -16826,6 +16968,62 @@
             "example": "2025-12-20"
           }
         }
+      },
+      "ClassroomDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "object",
+            "nullable": true
+          },
+          "gradeId": {
+            "type": "string"
+          },
+          "academicYearId": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "number"
+          },
+          "gradeLevel": {
+            "type": "object",
+            "nullable": true
+          },
+          "gradeName": {
+            "type": "object",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "gradeId",
+          "academicYearId",
+          "capacity",
+          "gradeLevel",
+          "gradeName"
+        ]
+      },
+      "ClassroomDetailListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassroomDetailDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "ClassroomCodesResponseDto": {
         "type": "object",
@@ -18060,62 +18258,6 @@
         },
         "required": [
           "ids"
-        ]
-      },
-      "ClassroomDetailDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "code": {
-            "type": "string"
-          },
-          "name": {
-            "type": "object",
-            "nullable": true
-          },
-          "gradeId": {
-            "type": "string"
-          },
-          "academicYearId": {
-            "type": "string"
-          },
-          "capacity": {
-            "type": "number"
-          },
-          "gradeLevel": {
-            "type": "object",
-            "nullable": true
-          },
-          "gradeName": {
-            "type": "object",
-            "nullable": true
-          }
-        },
-        "required": [
-          "id",
-          "code",
-          "name",
-          "gradeId",
-          "academicYearId",
-          "capacity",
-          "gradeLevel",
-          "gradeName"
-        ]
-      },
-      "ClassroomDetailListResponseDto": {
-        "type": "object",
-        "properties": {
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ClassroomDetailDto"
-            }
-          }
-        },
-        "required": [
-          "data"
         ]
       },
       "ClassroomDetailResponseDto": {

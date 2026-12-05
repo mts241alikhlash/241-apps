@@ -7,11 +7,12 @@ import type {
 export function buildStudentListWhere(
   query: StudentQueryInput,
 ): Prisma.StudentWhereInput {
-  const { semesterId, classroomId, status } = query
+  const { semesterId, gradeId, classroomId, status } = query
 
   return {
     deletedAt: null,
     ...(status && { status }),
+    ...(gradeId && { gradeId }),
     ...(semesterId && {
       enrollments: {
         some: {

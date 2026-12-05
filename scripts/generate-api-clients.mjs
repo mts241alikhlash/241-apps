@@ -13,6 +13,7 @@ const services = [
   'admission',
   'assessment',
   'exam',
+  'finance',
   'hr',
   'identity',
   'inventory',

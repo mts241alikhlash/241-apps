@@ -28,6 +28,7 @@ export interface CreateStudentResult {
 export interface StudentQueryInput extends PaginationQueryInput {
   search?: string
   semesterId?: string
+  gradeId?: string
   classroomId?: string
   status?: StudentStatusEnum
   isActive?: boolean

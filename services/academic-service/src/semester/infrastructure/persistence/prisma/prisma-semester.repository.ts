@@ -28,7 +28,14 @@ export class PrismaSemesterRepository extends ISemesterRepository {
   async findAll(
     query: SemesterQueryInput,
   ): Promise<PaginatedResult<SemesterWithDetails>> {
-    const { page = 1, limit = 10, search, academicYearId, isActive } = query
+    const {
+      page = 1,
+      limit = 10,
+      search,
+      academicYearId,
+      isActive,
+      includeCounts = true,
+    } = query
     const skip = (page - 1) * limit
 
     const where: Prisma.SemesterWhereInput = {
@@ -56,7 +63,12 @@ export class PrismaSemesterRepository extends ISemesterRepository {
       this.prisma.semester.count({ where }),
     ])
 
-    return { data: await this.attachCounts(data), total, page, limit }
+    return {
+      data: includeCounts ? await this.attachCounts(data) : data,
+      total,
+      page,
+      limit,
+    }
   }
 
   private async attachCounts(

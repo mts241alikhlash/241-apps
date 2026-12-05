@@ -92,6 +92,34 @@ export class SemesterInternalController {
     return { data: semester ? toContext(semester) : null }
   }
 
+  @Get('list')
+  @ApiOperation({
+    summary: 'All semesters, newest academic year and last term first',
+  })
+  @ApiResponse({ status: 200, type: SemesterContextListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async list(): Promise<SemesterContextListResponseDto> {
+    const { data } = await this.semesterRepository.findAll({
+      page: 1,
+      limit: 200,
+      includeCounts: false,
+    })
+    return {
+      data: data
+        .filter((semester) => semester.deletedAt == null)
+        .map(toContext)
+        .sort(
+          (a, b) =>
+            (b.academicYearName ?? '').localeCompare(
+              a.academicYearName ?? '',
+            ) || b.sequence - a.sequence,
+        ),
+    }
+  }
+
   @Post('by-ids')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({

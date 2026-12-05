@@ -1397,6 +1397,100 @@
         ]
       }
     },
+    "/students/internal/search": {
+      "get": {
+        "operationId": "StudentInternalController_search",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "description": "Search by name, NIS, or NISN",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "TRANSFERRED",
+                "DROPPED",
+                "GRADUATED"
+              ]
+            }
+          },
+          {
+            "name": "gradeId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "classroomId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentInternalSearchItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Search students for internal services",
+        "tags": [
+          "Students"
+        ]
+      }
+    },
     "/students/public-summary": {
       "get": {
         "operationId": "StudentInternalController_publicSummary",
@@ -4940,6 +5034,68 @@
             "description": "Reason for dropping the enrollment"
           }
         }
+      },
+      "StudentInternalSearchItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "nis": {
+            "type": "string"
+          },
+          "nisn": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ACTIVE",
+              "TRANSFERRED",
+              "DROPPED",
+              "GRADUATED"
+            ],
+            "type": "string"
+          },
+          "gradeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "gradeName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fullName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "nis",
+          "nisn",
+          "status",
+          "gradeId",
+          "gradeName",
+          "fullName"
+        ]
+      },
+      "StudentInternalSearchResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentInternalSearchItemDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
       },
       "StudentPublicSummaryDataDto": {
         "type": "object",

@@ -17,6 +17,7 @@ import { HealthModule } from '@mts241alikhlash/nest-core/health'
 import { ResponseInterceptor } from '@mts241alikhlash/nest-core/interceptors'
 import { pinoLoggerConfig } from '@mts241alikhlash/nest-core/logger'
 import { AdmissionModule } from './admission/admission.module.js'
+import { AdmissionInternalModule } from './admission/internal/admission-internal.module.js'
 import { AuthModule } from '@mts241alikhlash/nest-core/auth'
 import { IdentityModule } from '@mts241alikhlash/nest-core/identity'
 import { PermissionModule } from '@mts241alikhlash/nest-core/access-control'
@@ -55,6 +56,7 @@ import { PermissionGuard } from '@mts241alikhlash/nest-core/access-control'
     PermissionModule,
     UserModule,
     AdmissionModule,
+    AdmissionInternalModule,
   ],
   controllers: [],
   providers: [

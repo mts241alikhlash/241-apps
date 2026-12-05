@@ -791,6 +791,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/internal/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search students for internal services */
+        get: operations["StudentInternalController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/me": {
         parameters: {
             query?: never;
@@ -2345,6 +2362,20 @@ export interface components {
         };
         StudentIdsDto: {
             ids: string[];
+        };
+        StudentInternalSearchItemDto: {
+            fullName: string | null;
+            gradeId: string | null;
+            gradeName: string | null;
+            id: string;
+            nis: string;
+            nisn: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
+            userId: string;
+        };
+        StudentInternalSearchResponseDto: {
+            data: components["schemas"]["StudentInternalSearchItemDto"][];
         };
         StudentListItemResponseDto: {
             enrollments?: components["schemas"]["StudentListItemResponseEnrollmentsDto"][];
@@ -4903,6 +4934,45 @@ export interface operations {
                 headers: {
                     /** @description attachment; filename="template_import_siswa.xlsx" */
                     "Content-Disposition"?: string;
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentInternalController_search: {
+        parameters: {
+            query?: {
+                classroomId?: string;
+                gradeId?: string;
+                limit?: number;
+                /** @description Search by name, NIS, or NISN */
+                search?: string;
+                status?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentInternalSearchItemDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content?: never;

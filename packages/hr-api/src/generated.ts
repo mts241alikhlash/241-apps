@@ -460,6 +460,23 @@ export interface paths {
         patch: operations["SalaryComponentController_update"];
         trace?: never;
     };
+    "/payroll/internal/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List payroll runs for internal services */
+        get: operations["PayrollRunInternalController_listRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/payroll/payslips/{id}": {
         parameters: {
             query?: never;
@@ -1042,6 +1059,9 @@ export interface components {
             displayName: string | null;
             /** Format: uuid */
             id: string;
+        };
+        PayrollRunInternalListResponseDto: {
+            data: components["schemas"]["PayrollRunResponseDto"][];
         };
         PayrollRunResponseDto: {
             approvedAt: string | null;
@@ -2892,6 +2912,41 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
+            };
+        };
+    };
+    PayrollRunInternalController_listRuns: {
+        parameters: {
+            query?: {
+                status?: "DRAFT" | "SUBMITTED" | "APPROVED";
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PayrollRunResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

@@ -3,6 +3,11 @@ export { UploadPaymentProofUseCase } from './application/use-cases/upload-paymen
 export { VerifyPaymentUseCase } from './application/use-cases/verify-payment/verify-payment.use-case.js'
 export { serializePayment } from './application/serialize-payment.js'
 export { IAdmissionPaymentRepository } from './domain/repositories/admission-payment-repository.js'
+export { IAdmissionPaymentQueueRepository } from './domain/repositories/admission-payment-queue-repository.js'
+export type {
+  InternalPaymentRow,
+  InternalPaymentsQuery,
+} from './domain/repositories/admission-payment-queue-repository.js'
 export type {
   AdmissionPaymentApplicationRef,
   SavePaymentProofInput,

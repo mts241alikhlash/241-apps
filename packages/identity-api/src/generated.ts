@@ -1772,7 +1772,7 @@ export interface components {
         PermissionCatalogItemResponseDto: {
             action: string;
             /** @enum {string} */
-            app: "academic" | "exam" | "platform" | "portal" | "admission" | "inventory" | "presence" | "hr" | "payroll";
+            app: "academic" | "exam" | "platform" | "portal" | "admission" | "inventory" | "presence" | "hr" | "payroll" | "finance";
             code: string;
             /** Format: date-time */
             createdAt: string;

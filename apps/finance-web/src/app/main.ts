@@ -1,0 +1,36 @@
+import { createApp } from 'vue'
+import '@/style.css'
+import App from '@/app/App.vue'
+import router from '@/app/providers/router'
+import store from '@/app/providers/store'
+import type { Component } from 'vue'
+import { authService, configureAuth } from '@mts241alikhlash/platform/auth'
+import { VueQueryPlugin } from '@tanstack/vue-query'
+import { queryClient } from '@mts241alikhlash/platform/reference-data'
+import { i18n, initialLocale, setLocale } from '@/i18n'
+
+configureAuth({
+  appKey: 'FINANCE',
+  appTitle: 'Keuangan',
+  appSubtitle: 'Sistem Informasi Keuangan Madrasah',
+  logoAlt: 'Logo Keuangan MTs Persis 241 Al-Ikhlash',
+  loginTitle: 'Masuk ke Keuangan',
+  loginSubtitle: 'Kas harian, pembukuan, dan laporan keuangan madrasah.',
+  identifierLabel: 'ID Pengguna',
+  homeRoute: '/',
+  ssoApp: 'finance',
+})
+
+void Promise.all([
+  authService.restoreSession(),
+  setLocale(initialLocale(), false),
+]).finally(() => {
+  const app = createApp(App as Component)
+    .use(store)
+    .use(VueQueryPlugin, { queryClient })
+    .use(i18n)
+
+  app.config.errorHandler = (error) => console.error(error)
+
+  app.use(router).mount('#app')
+})

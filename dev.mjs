@@ -34,6 +34,7 @@ const WEB_PORTS = {
   assessment: 5179,
   account: 5180,
   exam: 5181,
+  finance: 5182,
 }
 const SERVICE_PORTS = {
   identity: 3000,
@@ -46,6 +47,7 @@ const SERVICE_PORTS = {
   student: 3900,
   assessment: 4000,
   exam: 4100,
+  finance: 4200,
 }
 
 const apps = process.argv.slice(2)

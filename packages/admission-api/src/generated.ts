@@ -759,6 +759,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admissions/internal/applications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search admission applications for internal services */
+        get: operations["AdmissionInternalController_listApplications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/internal/applications/by-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lookup admission applications by user IDs */
+        post: operations["AdmissionInternalController_byUsers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admissions/internal/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List admission payments for internal services */
+        get: operations["AdmissionInternalController_listPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admissions/landing": {
         parameters: {
             query?: never;
@@ -2993,6 +3044,47 @@ export interface components {
             id: string;
             level: number;
             name: string | null;
+        };
+        AdmissionInternalApplicationDto: {
+            fullName: string;
+            id: string;
+            registrationNumber: string;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "REVISION_NEEDED" | "VERIFIED" | "ACCEPTED" | "ENROLLING" | "REJECTED" | "ENROLLED";
+            targetGradeId: string | null;
+            userId: string;
+            waveId: string;
+            waveName: string | null;
+        };
+        AdmissionInternalApplicationListResponseDto: {
+            data: components["schemas"]["AdmissionInternalApplicationDto"][];
+        };
+        AdmissionInternalBankAccountDto: {
+            accountHolder: string;
+            accountNumber: string;
+            bankName: string;
+            id: string;
+        };
+        AdmissionInternalByUsersDto: {
+            userIds: string[];
+        };
+        AdmissionInternalPaymentDto: {
+            amount: number;
+            applicantName: string;
+            applicationId: string;
+            bankAccount: components["schemas"]["AdmissionInternalBankAccountDto"] | null;
+            paymentId: string;
+            registrationNumber: string;
+            /** @enum {string} */
+            status: "UNPAID" | "PENDING" | "VERIFIED" | "REJECTED";
+            /** Format: date-time */
+            transferDate: string | null;
+            /** Format: date-time */
+            verifiedAt: string | null;
+            waveName: string;
+        };
+        AdmissionInternalPaymentListResponseDto: {
+            data: components["schemas"]["AdmissionInternalPaymentDto"][];
         };
         AdmissionLandingDraftResponseDto: {
             hasUnpublishedChanges: boolean;
@@ -5661,6 +5753,116 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
+            };
+        };
+    };
+    AdmissionInternalController_listApplications: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Search by name, registration number, or email */
+                search?: string;
+                status?: "DRAFT" | "SUBMITTED" | "REVISION_NEEDED" | "VERIFIED" | "ACCEPTED" | "ENROLLING" | "REJECTED" | "ENROLLED";
+                waveId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdmissionInternalApplicationDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdmissionInternalController_byUsers: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdmissionInternalByUsersDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdmissionInternalApplicationDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AdmissionInternalController_listPayments: {
+        parameters: {
+            query?: {
+                limit?: number;
+                /** @description Filter by payment statuses (comma-separated or repeated) */
+                statuses?: ("UNPAID" | "PENDING" | "VERIFIED" | "REJECTED")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdmissionInternalPaymentDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

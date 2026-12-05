@@ -49,6 +49,10 @@ import { BankAccountModule } from '../bank-account/bank-account.module.js'
     GetPaymentQueueUseCase,
     GetEligibleApplicationsUseCase,
   ],
-  exports: [UploadPaymentProofUseCase, VerifyPaymentUseCase],
+  exports: [
+    UploadPaymentProofUseCase,
+    VerifyPaymentUseCase,
+    IAdmissionPaymentQueueRepository,
+  ],
 })
 export class PaymentModule {}

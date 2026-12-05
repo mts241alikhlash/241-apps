@@ -44,6 +44,8 @@ const env = {
     process.env.STUDENT_SERVICE_URL ?? 'http://student-service:3900',
   ASSESSMENT_SERVICE_URL:
     process.env.ASSESSMENT_SERVICE_URL ?? 'http://assessment-service:4000',
+  FINANCE_SERVICE_URL:
+    process.env.FINANCE_SERVICE_URL ?? 'http://finance-service:4200',
   GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID ?? 'build-google-client-id',
   GOOGLE_CLIENT_SECRET:
     process.env.GOOGLE_CLIENT_SECRET ?? 'build-google-client-secret',
@@ -56,7 +58,7 @@ const env = {
     process.env.SSO_ACCOUNTS_ORIGIN ?? 'http://localhost:5180',
   SSO_APPS:
     process.env.SSO_APPS ??
-    'account=http://localhost:5180/oauth/callback,academic=http://localhost:5173/oauth/callback,inventory=http://localhost:5174/oauth/callback,admission=http://localhost:5175/oauth/callback,portal=http://localhost:5176/oauth/callback,hr=http://localhost:5177/oauth/callback,admin=http://localhost:5178/oauth/callback,assessment=http://localhost:5179/oauth/callback',
+    'account=http://localhost:5180/oauth/callback,academic=http://localhost:5173/oauth/callback,inventory=http://localhost:5174/oauth/callback,admission=http://localhost:5175/oauth/callback,portal=http://localhost:5176/oauth/callback,hr=http://localhost:5177/oauth/callback,admin=http://localhost:5178/oauth/callback,assessment=http://localhost:5179/oauth/callback,finance=http://localhost:5182/oauth/callback',
   S3_ENDPOINT: process.env.S3_ENDPOINT ?? 'http://localhost:9000',
   S3_PUBLIC_ENDPOINT: process.env.S3_PUBLIC_ENDPOINT ?? 'http://localhost:9000',
   S3_BUCKET: process.env.S3_BUCKET ?? 'build',

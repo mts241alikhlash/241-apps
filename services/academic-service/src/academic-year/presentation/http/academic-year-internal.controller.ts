@@ -66,6 +66,26 @@ export class AcademicYearInternalController {
     return { data: year ? { id: year.id, name: year.name } : null }
   }
 
+  @Get('list')
+  @ApiOperation({ summary: 'All academic years, newest first' })
+  @ApiResponse({ status: 200, type: AcademicYearSummaryListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async list(): Promise<AcademicYearSummaryListResponseDto> {
+    const { data } = await this.academicYearRepository.findAll({
+      page: 1,
+      limit: 200,
+    })
+    return {
+      data: [...data]
+        .filter((year) => year.deletedAt == null)
+        .sort((a, b) => b.startYear - a.startYear)
+        .map((year) => ({ id: year.id, name: year.name })),
+    }
+  }
+
   @Post('by-ids')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Academic years for a batch of ids' })

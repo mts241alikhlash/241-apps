@@ -56,10 +56,31 @@ export interface EligibleApplicationRow {
   amount: DecimalValue
 }
 
+export interface InternalPaymentsQuery {
+  statuses?: AdmissionPaymentStatus[]
+  limit: number
+}
+
+export interface InternalPaymentRow {
+  paymentId: string
+  applicationId: string
+  registrationNumber: string
+  applicantName: string
+  waveName: string
+  amount: DecimalValue
+  status: `${AdmissionPaymentStatus}`
+  transferDate: Date | null
+  verifiedAt: Date | null
+  bankAccount: AdmissionPaymentBankAccountRef | null
+}
+
 export abstract class IAdmissionPaymentQueueRepository {
   abstract findQueue(query: PaymentQueueQuery): Promise<PaymentQueueResult>
   abstract findEligibleApplications(
     search: string | undefined,
     limit: number,
   ): Promise<EligibleApplicationRow[]>
+  abstract findInternal(
+    query: InternalPaymentsQuery,
+  ): Promise<InternalPaymentRow[]>
 }
