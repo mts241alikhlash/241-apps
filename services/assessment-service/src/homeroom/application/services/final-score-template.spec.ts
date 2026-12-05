@@ -22,6 +22,7 @@ function student(overrides: Partial<FinalScoreStudent>): FinalScoreStudent {
     manualScore: null,
     calculatedScore: 82.5,
     typeWeights: { DAILY: 40, ASSIGNMENT: 0, MIDTERM: 30, FINAL: 30 },
+    missingTypes: [],
     items: [],
     ...overrides,
   }
