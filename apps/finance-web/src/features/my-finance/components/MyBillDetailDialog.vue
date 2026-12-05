@@ -157,6 +157,14 @@ const itemsById = computed(
               </TableRow>
             </TableHeader>
             <TableBody>
+              <TableRow v-if="activeItems.length === 0">
+                <TableCell
+                  colspan="5"
+                  class="px-3 py-4 text-center text-control text-muted-foreground"
+                >
+                  Tidak ada komponen biaya aktif pada tagihan ini.
+                </TableCell>
+              </TableRow>
               <TableRow
                 v-for="(item, index) in activeItems"
                 :key="item.id"

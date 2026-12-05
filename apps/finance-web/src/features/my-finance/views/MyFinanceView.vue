@@ -81,6 +81,7 @@ const {
   savingsMeta,
   savingsTotalItems,
   savingsBalance,
+  savingsPending,
   savingsLoading,
   savingsError,
   refetchSavings,
@@ -130,6 +131,7 @@ const savingsColumns = computed(() => createMySavingsColumns())
       v-if="canReadBills && summaryError"
       variant="destructive"
       role="alert"
+      data-testid="my-finance-summary-error-alert"
     >
       <AlertTitle>Gagal memuat ringkasan keuangan</AlertTitle>
       <AlertDescription
@@ -139,6 +141,7 @@ const savingsColumns = computed(() => createMySavingsColumns())
         <Button
           type="button"
           variant="outline"
+          data-testid="my-finance-summary-retry"
           @click="() => void refetchSummary()"
         >
           <RefreshCw aria-hidden="true" />
@@ -147,11 +150,43 @@ const savingsColumns = computed(() => createMySavingsColumns())
       </AlertDescription>
     </Alert>
 
+    <Alert
+      v-if="canReadSavings && savingsError"
+      variant="destructive"
+      role="alert"
+      data-testid="my-finance-savings-error-alert"
+    >
+      <AlertTitle>Gagal memuat data tabungan</AlertTitle>
+      <AlertDescription
+        class="flex flex-wrap items-center justify-between gap-2"
+      >
+        <span
+          >Terjadi gangguan saat mengambil saldo dan mutasi tabungan Anda.</span
+        >
+        <Button
+          type="button"
+          variant="outline"
+          data-testid="my-finance-savings-retry"
+          @click="() => void refetchSavings()"
+        >
+          <RefreshCw aria-hidden="true" />
+          Muat Ulang
+        </Button>
+      </AlertDescription>
+    </Alert>
+
     <div
-      v-if="canReadBills || canReadSavings"
+      v-if="
+        (canReadBills && !summaryError && (summaryPending || summary)) ||
+        (canReadSavings &&
+          !savingsError &&
+          (savingsPending || savingsBalance !== null))
+      "
       class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
-      <template v-if="canReadBills">
+      <template
+        v-if="canReadBills && !summaryError && (summaryPending || summary)"
+      >
         <Card
           gap="none"
           data-testid="my-finance-total-remaining-card"
@@ -231,7 +266,11 @@ const savingsColumns = computed(() => createMySavingsColumns())
       </template>
 
       <Card
-        v-if="canReadSavings"
+        v-if="
+          canReadSavings &&
+          !savingsError &&
+          (savingsPending || savingsBalance !== null)
+        "
         gap="none"
         data-testid="my-finance-savings-card"
       >
@@ -240,11 +279,11 @@ const savingsColumns = computed(() => createMySavingsColumns())
         </CardHeader>
         <CardContent variant="standard">
           <Skeleton
-            v-if="savingsLoading && !savingsMeta"
+            v-if="savingsPending && savingsBalance === null"
             class="h-8 w-36"
           />
           <p
-            v-else
+            v-else-if="savingsBalance !== null"
             class="text-2xl font-semibold text-foreground tabular-nums"
           >
             {{ formatRupiah(savingsBalance) }}
@@ -508,29 +547,9 @@ const savingsColumns = computed(() => createMySavingsColumns())
         value="savings"
         class="space-y-4 pt-4"
       >
-        <Alert
-          v-if="savingsError"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertTitle>Gagal memuat mutasi tabungan</AlertTitle>
-          <AlertDescription
-            class="flex flex-wrap items-center justify-between gap-2"
-          >
-            <span>Terjadi gangguan saat mengambil riwayat tabungan Anda.</span>
-            <Button
-              type="button"
-              variant="outline"
-              @click="() => void refetchSavings()"
-            >
-              <RefreshCw aria-hidden="true" />
-              Muat Ulang
-            </Button>
-          </AlertDescription>
-        </Alert>
-
-        <template v-else>
+        <template v-if="!savingsError">
           <dl
+            v-if="savingsMeta"
             class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
           >
             <div class="flex flex-col gap-0.5">
@@ -539,16 +558,16 @@ const savingsColumns = computed(() => createMySavingsColumns())
               </dt>
               <dd>
                 <Badge
-                  :variant="savingsMeta?.isActive ? 'success' : 'secondary'"
+                  :variant="savingsMeta.isActive ? 'success' : 'secondary'"
                 >
-                  {{ savingsMeta?.isActive ? 'Aktif' : 'Belum Aktif' }}
+                  {{ savingsMeta.isActive ? 'Aktif' : 'Belum Aktif' }}
                 </Badge>
               </dd>
             </div>
             <div class="flex flex-col gap-0.5">
               <dt class="text-control text-muted-foreground">Saldo Tabungan</dt>
               <dd class="font-semibold tabular-nums">
-                {{ formatRupiah(savingsMeta?.currentBalance ?? 0) }}
+                {{ formatRupiah(savingsMeta.currentBalance) }}
               </dd>
             </div>
           </dl>

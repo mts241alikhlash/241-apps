@@ -35,7 +35,6 @@ const {
   resetFilters,
   report,
   items,
-  isPending,
   isFetching,
   isError,
   refetch,
@@ -88,6 +87,7 @@ const printSubtitle = computed(() => {
         <Button
           type="button"
           variant="outline"
+          data-testid="savings-recap-retry"
           @click="() => void refetch()"
         >
           <RefreshCw aria-hidden="true" />
@@ -97,7 +97,7 @@ const printSubtitle = computed(() => {
     </Alert>
 
     <dl
-      v-if="report"
+      v-if="report && !isError"
       class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
       data-testid="savings-recap-summary-strip"
     >
@@ -160,7 +160,7 @@ const printSubtitle = computed(() => {
           />
           <ReportActions
             :can-export="canExport"
-            :disabled="isPending || isError"
+            :disabled="isFetching || isError"
             :exporting="exportMutation.isPending.value"
             @print="printReport"
             @export="() => exportMutation.mutate()"
@@ -197,7 +197,7 @@ const printSubtitle = computed(() => {
           <div class="flex justify-end">
             <ReportActions
               :can-export="canExport"
-              :disabled="isPending || isError"
+              :disabled="isFetching || isError"
               :exporting="exportMutation.isPending.value"
               print-test-id="mobile-print-report-button"
               export-test-id="mobile-export-report-button"
@@ -244,8 +244,9 @@ const printSubtitle = computed(() => {
     </DataTable>
 
     <div
-      v-if="report"
+      v-if="report && !isError"
       class="print-only rounded-md border"
+      data-testid="savings-recap-print-table"
     >
       <Table>
         <TableHeader>

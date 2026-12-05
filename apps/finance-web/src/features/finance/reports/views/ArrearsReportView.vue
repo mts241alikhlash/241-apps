@@ -42,7 +42,6 @@ const {
   resetFilters,
   report,
   items,
-  isPending,
   isFetching,
   isError,
   refetch,
@@ -110,6 +109,7 @@ const selectedFundLabel = computed(() => {
         <Button
           type="button"
           variant="outline"
+          data-testid="arrears-retry"
           @click="() => void refetch()"
         >
           <RefreshCw aria-hidden="true" />
@@ -119,7 +119,7 @@ const selectedFundLabel = computed(() => {
     </Alert>
 
     <dl
-      v-if="report"
+      v-if="report && !isError"
       class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
       data-testid="arrears-summary-strip"
     >
@@ -197,7 +197,7 @@ const selectedFundLabel = computed(() => {
           />
           <ReportActions
             :can-export="canExport"
-            :disabled="isPending || isError"
+            :disabled="isFetching || isError"
             :exporting="exportMutation.isPending.value"
             @print="printReport"
             @export="() => exportMutation.mutate()"
@@ -234,7 +234,7 @@ const selectedFundLabel = computed(() => {
           <div class="flex justify-end">
             <ReportActions
               :can-export="canExport"
-              :disabled="isPending || isError"
+              :disabled="isFetching || isError"
               :exporting="exportMutation.isPending.value"
               print-test-id="mobile-print-report-button"
               export-test-id="mobile-export-report-button"
@@ -281,8 +281,9 @@ const selectedFundLabel = computed(() => {
     </DataTable>
 
     <div
-      v-if="report"
+      v-if="report && !isError"
       class="print-only rounded-md border"
+      data-testid="arrears-print-table"
     >
       <Table>
         <TableHeader>

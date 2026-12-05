@@ -332,4 +332,66 @@ describe('ArrearsReportView', () => {
     )
     readOnly.unmount()
   })
+
+  it('hides stale summary totals and print table on refetch error, disables actions while fetching, and retries via Muat Ulang', async () => {
+    held.codes = ['finance-reports.read', 'finance-reports.export']
+    const api = reportsApi as unknown as {
+      getArrears: ReturnType<typeof vi.fn>
+    }
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="arrears-summary-strip"]').exists()).toBe(
+      true,
+    )
+    expect(wrapper.find('[data-testid="arrears-print-table"]').exists()).toBe(
+      true,
+    )
+
+    let rejectRefetch: ((err: Error) => void) | undefined
+    const pendingRefetch = new Promise<never>((_resolve, reject) => {
+      rejectRefetch = reject
+    })
+    api.getArrears.mockReturnValueOnce(pendingRefetch)
+
+    const selects = wrapper.findAll('select')
+    await selects[0].setValue('APPLICANT')
+    await flushPromises()
+
+    expect(
+      (
+        wrapper.get('[data-testid="print-report-button"]')
+          .element as HTMLButtonElement
+      ).disabled,
+    ).toBe(true)
+    expect(
+      (
+        wrapper.get('[data-testid="export-report-button"]')
+          .element as HTMLButtonElement
+      ).disabled,
+    ).toBe(true)
+
+    rejectRefetch?.(new Error('refetch failed'))
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(wrapper.find('[data-testid="arrears-summary-strip"]').exists()).toBe(
+      false,
+    )
+    expect(wrapper.find('[data-testid="arrears-print-table"]').exists()).toBe(
+      false,
+    )
+
+    await wrapper.get('[data-testid="arrears-retry"]').trigger('click')
+    await flushPromises()
+
+    expect(
+      wrapper.get('[data-testid="arrears-summary-strip"]').text(),
+    ).toContain('6.150.000')
+    expect(wrapper.find('[data-testid="arrears-print-table"]').exists()).toBe(
+      true,
+    )
+    wrapper.unmount()
+  })
 })

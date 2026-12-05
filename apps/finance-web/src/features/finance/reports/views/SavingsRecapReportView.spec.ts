@@ -242,4 +242,67 @@ describe('SavingsRecapReportView', () => {
     )
     readOnly.unmount()
   })
+
+  it('hides stale summary totals and print table on refetch error, disables actions while fetching, and retries via Muat Ulang', async () => {
+    held.codes = ['finance-reports.read', 'finance-reports.export']
+    const api = reportsApi as unknown as {
+      getSavingsRecap: ReturnType<typeof vi.fn>
+    }
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(
+      wrapper.find('[data-testid="savings-recap-summary-strip"]').exists(),
+    ).toBe(true)
+    expect(
+      wrapper.find('[data-testid="savings-recap-print-table"]').exists(),
+    ).toBe(true)
+
+    let rejectRefetch: ((err: Error) => void) | undefined
+    const pendingRefetch = new Promise<never>((_resolve, reject) => {
+      rejectRefetch = reject
+    })
+    api.getSavingsRecap.mockReturnValueOnce(pendingRefetch)
+
+    await wrapper
+      .get('[data-testid="savings-as-of-date"]')
+      .setValue('2026-12-20')
+    await flushPromises()
+
+    expect(
+      (
+        wrapper.get('[data-testid="print-report-button"]')
+          .element as HTMLButtonElement
+      ).disabled,
+    ).toBe(true)
+    expect(
+      (
+        wrapper.get('[data-testid="export-report-button"]')
+          .element as HTMLButtonElement
+      ).disabled,
+    ).toBe(true)
+
+    rejectRefetch?.(new Error('refetch failed'))
+    await flushPromises()
+
+    expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(
+      wrapper.find('[data-testid="savings-recap-summary-strip"]').exists(),
+    ).toBe(false)
+    expect(
+      wrapper.find('[data-testid="savings-recap-print-table"]').exists(),
+    ).toBe(false)
+
+    await wrapper.get('[data-testid="savings-recap-retry"]').trigger('click')
+    await flushPromises()
+
+    expect(
+      wrapper.get('[data-testid="savings-recap-summary-strip"]').text(),
+    ).toContain('3.575.000')
+    expect(
+      wrapper.find('[data-testid="savings-recap-print-table"]').exists(),
+    ).toBe(true)
+    wrapper.unmount()
+  })
 })

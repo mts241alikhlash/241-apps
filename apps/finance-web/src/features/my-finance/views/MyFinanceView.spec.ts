@@ -420,7 +420,7 @@ describe('MyFinanceView', () => {
     })
     vi.mocked(myFinanceApi.listBills).mockResolvedValue({
       data: sampleBills,
-      meta: { total: 2, page: 1, limit: 10, totalPages: 1 },
+      meta: { total: 3, page: 1, limit: 10, totalPages: 1 },
     })
     vi.mocked(myFinanceApi.listPayments).mockResolvedValue({
       data: samplePayments,
@@ -611,5 +611,95 @@ describe('MyFinanceView', () => {
       savingsOnlyWrapper.findAll('[role="tab"]').map((t) => t.text()),
     ).toEqual(['Tabungan Saya'])
     savingsOnlyWrapper.unmount()
+  })
+
+  it('hides misleading Rp 0 cards when summary or savings queries fail and recovers on retry', async () => {
+    vi.mocked(myFinanceApi.getSummary).mockRejectedValueOnce(
+      new Error('summary fail'),
+    )
+    const summaryErrWrapper = mountView()
+    await flushPromises()
+
+    expect(
+      summaryErrWrapper
+        .find('[data-testid="my-finance-summary-error-alert"]')
+        .exists(),
+    ).toBe(true)
+    expect(
+      summaryErrWrapper
+        .find('[data-testid="my-finance-total-remaining-card"]')
+        .exists(),
+    ).toBe(false)
+    expect(
+      summaryErrWrapper
+        .find('[data-testid="my-finance-running-installment-card"]')
+        .exists(),
+    ).toBe(false)
+    expect(
+      summaryErrWrapper
+        .find('[data-testid="my-finance-overdue-card"]')
+        .exists(),
+    ).toBe(false)
+    expect(summaryErrWrapper.text()).not.toContain('0 tagihan belum lunas')
+    expect(
+      summaryErrWrapper.get('[data-testid="my-finance-savings-card"]').text(),
+    ).toContain('250.000')
+
+    await summaryErrWrapper
+      .get('[data-testid="my-finance-summary-retry"]')
+      .trigger('click')
+    await flushPromises()
+    expect(
+      summaryErrWrapper
+        .get('[data-testid="my-finance-total-remaining-card"]')
+        .text(),
+    ).toContain('1.350.000')
+    summaryErrWrapper.unmount()
+
+    vi.mocked(myFinanceApi.getSavings).mockRejectedValueOnce(
+      new Error('savings fail'),
+    )
+    const savingsErrWrapper = mountView()
+    await flushPromises()
+
+    expect(
+      savingsErrWrapper
+        .find('[data-testid="my-finance-savings-error-alert"]')
+        .exists(),
+    ).toBe(true)
+    expect(
+      savingsErrWrapper
+        .find('[data-testid="my-finance-savings-card"]')
+        .exists(),
+    ).toBe(false)
+
+    await savingsErrWrapper
+      .get('[data-testid="my-finance-savings-retry"]')
+      .trigger('click')
+    await flushPromises()
+    expect(
+      savingsErrWrapper.get('[data-testid="my-finance-savings-card"]').text(),
+    ).toContain('250.000')
+    savingsErrWrapper.unmount()
+  })
+
+  it('renders explicit empty state in MyBillDetailDialog when bill has no active items', async () => {
+    vi.mocked(myFinanceApi.listBills).mockResolvedValueOnce({
+      data: [{ ...sampleBills[0], items: [] }],
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper
+      .get('[data-testid="my-bill-detail-button-bill-ppdb-1"]')
+      .trigger('click')
+    await flushPromises()
+    const detailDialog = wrapper.get('[data-testid="my-bill-detail-dialog"]')
+    expect(detailDialog.text()).toContain(
+      'Tidak ada komponen biaya aktif pada tagihan ini.',
+    )
+    wrapper.unmount()
   })
 })

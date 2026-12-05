@@ -218,12 +218,15 @@ export function useMyFinance() {
     return count
   })
 
-  const savingsBalance = computed(
-    () =>
-      savingsQuery.data.value?.meta.currentBalance ??
-      summaryQuery.data.value?.savingsBalance ??
-      0,
-  )
+  const savingsBalance = computed<number | null>(() => {
+    if (savingsQuery.data.value?.meta) {
+      return savingsQuery.data.value.meta.currentBalance
+    }
+    if (savingsQuery.isError.value) {
+      return null
+    }
+    return summaryQuery.data.value?.savingsBalance ?? null
+  })
 
   return {
     canReadBills,
@@ -271,6 +274,7 @@ export function useMyFinance() {
     savingsMeta: computed(() => savingsQuery.data.value?.meta ?? null),
     savingsTotalItems: computed(() => savingsQuery.data.value?.meta.total ?? 0),
     savingsBalance,
+    savingsPending: savingsQuery.isPending,
     savingsLoading: savingsQuery.isFetching,
     savingsError: savingsQuery.isError,
     refetchSavings: savingsQuery.refetch,

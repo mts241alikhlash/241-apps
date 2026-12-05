@@ -344,7 +344,7 @@ export function createMyPaymentColumns(options: {
           Button,
           {
             type: 'button',
-            variant: 'outline',
+            variant: 'ghost',
             size: 'sm',
             'data-testid': `my-payment-receipt-button-${row.original.id}`,
             onClick: () => options.onPrintReceipt(row.original),
