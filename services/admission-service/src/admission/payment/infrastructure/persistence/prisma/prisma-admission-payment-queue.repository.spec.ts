@@ -1,3 +1,4 @@
+import { AdmissionPaymentStatus } from '@mts241alikhlash/nest-core/domain'
 import { PrismaAdmissionPaymentQueueRepository } from './prisma-admission-payment-queue.repository.js'
 
 const record = {
@@ -242,7 +243,10 @@ describe('PrismaAdmissionPaymentQueueRepository.findInternal', () => {
     const repo = new PrismaAdmissionPaymentQueueRepository(prisma as never)
 
     const rows = await repo.findInternal({
-      statuses: ['VERIFIED', 'PENDING'],
+      statuses: [
+        AdmissionPaymentStatus.VERIFIED,
+        AdmissionPaymentStatus.PENDING,
+      ],
       limit: 50,
     })
 
