@@ -265,6 +265,24 @@ describe('BudgetDetailView', () => {
     expect(unbudgetedSection.text()).toContain('Kegiatan Mendadak')
     expect(unbudgetedSection.text()).toContain('175.000')
 
+    const summaryCards = wrapper.get('[data-testid="budget-summary-cards"]')
+    expect(summaryCards.text()).toContain('900.000')
+    expect(summaryCards.text()).toContain('595.000')
+
+    const printSheet = wrapper.get('[data-testid="budget-print-sheet"]')
+    const printFooter = printSheet.get('tfoot')
+    expect(printFooter.text()).toContain('1.500.000')
+    expect(printFooter.text()).toContain('900.000')
+    expect(printFooter.text()).toContain('300.000')
+    expect(printFooter.text()).toContain('420.000')
+    expect(printFooter.text()).toContain('175.000')
+    expect(printFooter.text()).toContain('595.000')
+
+    await wrapper
+      .get('[aria-label="Kembali ke Anggaran RAPBM"]')
+      .trigger('click')
+    expect(pushMock).toHaveBeenCalledWith('/budgets')
+
     expect(wrapper.find('[data-testid="budget-revise-button"]').exists()).toBe(
       false,
     )
@@ -288,7 +306,54 @@ describe('BudgetDetailView', () => {
     withoutExport.unmount()
   })
 
-  it('hides print sheet when realization query fails', async () => {
+  it('supports approve on DRAFT plan and revise on APPROVED plan when authorized', async () => {
+    held.codes = [
+      'finance-budgets.read',
+      'finance-budgets.manage',
+      'finance-budgets.approve',
+    ]
+    vi.mocked(budgetsApi.getById).mockResolvedValueOnce({
+      ...samplePlan,
+      status: 'DRAFT',
+    })
+    vi.mocked(budgetsApi.approve).mockResolvedValueOnce({
+      ...samplePlan,
+      status: 'APPROVED',
+    })
+
+    const draftWrapper = mountDetail()
+    await flushPromises()
+    await draftWrapper
+      .get('[data-testid="budget-approve-button"]')
+      .trigger('click')
+    await flushPromises()
+    await draftWrapper
+      .get('[data-testid="confirm-approve-budget-button"]')
+      .trigger('click')
+    await flushPromises()
+    expect(budgetsApi.approve).toHaveBeenCalledWith('plan-1')
+    draftWrapper.unmount()
+
+    vi.mocked(budgetsApi.getById).mockResolvedValueOnce(samplePlan)
+    vi.mocked(budgetsApi.revise).mockResolvedValueOnce({
+      ...samplePlan,
+      id: 'plan-rev-2',
+      version: 2,
+      status: 'DRAFT',
+    })
+
+    const approvedWrapper = mountDetail()
+    await flushPromises()
+    await approvedWrapper
+      .get('[data-testid="budget-revise-button"]')
+      .trigger('click')
+    await flushPromises()
+    expect(budgetsApi.revise).toHaveBeenCalledWith('plan-1')
+    expect(pushMock).toHaveBeenCalledWith('/budgets/plan-rev-2')
+    approvedWrapper.unmount()
+  })
+
+  it('hides print sheet when realization query fails and keeps BackButton visible', async () => {
     vi.mocked(budgetsApi.getRealization).mockRejectedValueOnce(
       new Error('fail'),
     )
@@ -296,6 +361,9 @@ describe('BudgetDetailView', () => {
     await flushPromises()
 
     expect(wrapper.find('[role="alert"]').exists()).toBe(true)
+    expect(
+      wrapper.find('[aria-label="Kembali ke Anggaran RAPBM"]').exists(),
+    ).toBe(true)
     expect(wrapper.find('[data-testid="budget-print-sheet"]').exists()).toBe(
       false,
     )

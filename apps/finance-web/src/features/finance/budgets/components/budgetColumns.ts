@@ -42,6 +42,11 @@ export function createBudgetColumns(options: {
       id: 'period',
       accessorFn: (row) => `${row.startDate}-${row.endDate}`,
       header: 'Periode Berlaku',
+      meta: {
+        mobileLabel: 'Periode',
+        mobileValue: (row) =>
+          `${formatAccountingDate(row.startDate)} - ${formatAccountingDate(row.endDate)}`,
+      },
       cell: ({ row }) => {
         const plan = row.original
         return `${formatAccountingDate(plan.startDate)} - ${formatAccountingDate(plan.endDate)}`
@@ -51,20 +56,32 @@ export function createBudgetColumns(options: {
       id: 'totalPlannedInflow',
       accessorKey: 'totalPlannedInflow',
       header: 'Target Pemasukan',
-      meta: { align: 'right' },
+      meta: {
+        align: 'right',
+        mobileLabel: 'Target Pemasukan',
+        mobileValue: (row) => formatRupiah(row.totalPlannedInflow),
+      },
       cell: ({ row }) => formatRupiah(row.original.totalPlannedInflow),
     },
     {
       id: 'totalPlannedOutflow',
       accessorKey: 'totalPlannedOutflow',
       header: 'Pagu Pengeluaran',
-      meta: { align: 'right' },
+      meta: {
+        align: 'right',
+        mobileLabel: 'Pagu Pengeluaran',
+        mobileValue: (row) => formatRupiah(row.totalPlannedOutflow),
+      },
       cell: ({ row }) => formatRupiah(row.original.totalPlannedOutflow),
     },
     {
       id: 'status',
       accessorKey: 'status',
       header: 'Status',
+      meta: {
+        mobileLabel: 'Status',
+        mobileValue: (row) => BUDGET_PLAN_STATUS_LABELS[row.status],
+      },
       cell: ({ row }) => {
         const status = row.original.status
         return h(
@@ -95,7 +112,7 @@ export function createBudgetColumns(options: {
         }
         return h(ActionCell, {
           'data-budget-id': plan.id,
-          hideView: false,
+          viewLabel: 'Detail',
           hideEdit: !options.canManage || plan.status !== 'DRAFT',
           hideDelete: true,
           items,

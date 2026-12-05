@@ -56,14 +56,6 @@ const filteredPlans = computed(() => {
   })
 })
 
-const page = ref(1)
-const pageSize = ref(10)
-
-const pagedPlans = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredPlans.value.slice(start, start + pageSize.value)
-})
-
 const filterOpen = ref(false)
 const formOpen = ref(false)
 const editingPlan = ref<BudgetPlanItem | null>(null)
@@ -187,14 +179,9 @@ const columns = computed(() =>
       v-else
       mobile="cards"
       :columns="columns"
-      :data="pagedPlans"
-      :total-items="filteredPlans.length"
+      :data="filteredPlans"
       :is-loading="isPending"
-      :page="page"
-      :page-size="pageSize"
       item-label="rencana anggaran"
-      @update:page="page = $event"
-      @update:page-size="pageSize = $event"
       @row-click="openDetail"
     >
       <template #filters>

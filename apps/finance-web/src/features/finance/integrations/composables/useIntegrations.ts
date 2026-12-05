@@ -12,24 +12,29 @@ import type {
 } from '../../shared/types'
 import { integrationsService } from '../services/integrationsService'
 
+export const ADMISSION_QUEUE_LIMIT = 500
+
 export function useIntegrations() {
   const { hasPermission } = useAuthSession()
   const queryClient = useQueryClient()
 
   const canPost = computed(() => hasPermission('finance-integrations.post'))
-  const canAccess = computed(
-    () =>
-      hasPermission('finance-integrations.post') ||
-      hasPermission('finance-integrations.read'),
-  )
+  const canAccess = canPost
 
   const payrollYearFilter = ref<string>('ALL')
 
   const admissionQuery = useQuery({
     queryKey: computed(() => ['finance', 'integrations', 'admission']),
-    queryFn: () => integrationsService.listAdmissionPayments({ limit: 100 }),
+    queryFn: () =>
+      integrationsService.listAdmissionPayments({
+        limit: ADMISSION_QUEUE_LIMIT,
+      }),
     enabled: canAccess,
   })
+
+  const admissionQueueTruncated = computed(
+    () => (admissionQuery.data.value?.length ?? 0) >= ADMISSION_QUEUE_LIMIT,
+  )
 
   const payrollQuery = useQuery({
     queryKey: computed(() => [
@@ -104,6 +109,7 @@ export function useIntegrations() {
     canAccess,
     payrollYearFilter,
     admissionPayments: computed(() => admissionQuery.data.value ?? []),
+    admissionQueueTruncated,
     admissionPending: admissionQuery.isPending,
     admissionError: admissionQuery.isError,
     refetchAdmissions: admissionQuery.refetch,

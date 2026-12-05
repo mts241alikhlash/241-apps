@@ -41,6 +41,10 @@ import {
   type BudgetLineDraft,
 } from '../schemas/budgetSchema'
 
+interface BudgetLineRowState extends BudgetLineDraft {
+  _key: string
+}
+
 const props = defineProps<{
   open: boolean
   editing: BudgetPlanItem | null
@@ -57,21 +61,32 @@ const emit = defineEmits<{
   update: [id: string, payload: UpdateBudgetPlanPayload]
 }>()
 
+let nextLineSeq = 1
+function nextLineKey(): string {
+  return `budget-line-${nextLineSeq++}`
+}
+
+function createEmptyLine(): BudgetLineRowState {
+  return {
+    _key: nextLineKey(),
+    fundId: '',
+    categoryId: '',
+    plannedAmount: 0,
+    note: '',
+  }
+}
+
 const academicYearId = ref('')
 const name = ref('')
 const startDate = ref(todayIsoDate())
 const endDate = ref(todayIsoDate())
-const lines = ref<BudgetLineDraft[]>([createEmptyLine()])
+const lines = ref<BudgetLineRowState[]>([createEmptyLine()])
 const validationError = ref<string | null>(null)
 
 const yearSelectId = useId()
 const nameInputId = useId()
 const startDateId = useId()
 const endDateId = useId()
-
-function createEmptyLine(): BudgetLineDraft {
-  return { fundId: '', categoryId: '', plannedAmount: 0, note: '' }
-}
 
 const operationalFunds = computed(() =>
   props.funds.filter((fund) => fund.isActive && isOperationalFund(fund)),
@@ -120,6 +135,7 @@ function resetFromProps() {
     lines.value =
       props.editing.lines.length > 0
         ? props.editing.lines.map((line) => ({
+            _key: nextLineKey(),
             fundId: line.fundId,
             categoryId: line.categoryId,
             plannedAmount: line.plannedAmount,
@@ -235,286 +251,302 @@ function handleSubmit() {
     :open="open"
     @update:open="(val) => emit('update:open', val)"
   >
-    <DialogContent class="sm:max-w-3xl">
-      <div data-testid="budget-form-dialog">
-        <DialogHeader>
-          <DialogTitle>
-            {{ editing ? 'Edit Draf RAPBM' : 'Buat Draf RAPBM Baru' }}
-          </DialogTitle>
-          <DialogDescription>
-            Tentukan tahun ajaran, periode berlaku, serta pagu per pos dana dan
-            kategori. Pos Tabungan dikecualikan dari anggaran RAPBM.
-          </DialogDescription>
-        </DialogHeader>
+    <DialogContent
+      size="xl"
+      data-testid="budget-form-dialog"
+    >
+      <DialogHeader standard>
+        <DialogTitle>
+          {{ editing ? 'Edit Draf RAPBM' : 'Buat Draf RAPBM Baru' }}
+        </DialogTitle>
+        <DialogDescription>
+          Tentukan tahun ajaran, periode berlaku, serta pagu per pos dana dan
+          kategori. Pos Tabungan dikecualikan dari anggaran RAPBM.
+        </DialogDescription>
+      </DialogHeader>
 
-        <form
-          class="space-y-4"
-          @submit.prevent="handleSubmit"
-        >
-          <DialogBody class="space-y-4">
-            <Alert
-              v-if="errorMessage || validationError"
-              variant="destructive"
-              role="alert"
+      <form
+        class="flex min-h-0 flex-1 flex-col"
+        @submit.prevent="handleSubmit"
+      >
+        <DialogBody class="space-y-4">
+          <Alert
+            v-if="errorMessage || validationError"
+            variant="destructive"
+            role="alert"
+          >
+            <AlertDescription>
+              {{ errorMessage ?? validationError }}
+            </AlertDescription>
+          </Alert>
+
+          <div class="grid gap-4 sm:grid-cols-2">
+            <FloatingLabelField
+              label="Tahun Ajaran"
+              :for="yearSelectId"
+              required
+              floating
             >
-              <AlertDescription>
-                {{ errorMessage ?? validationError }}
-              </AlertDescription>
-            </Alert>
+              <Select
+                v-model="academicYearId"
+                :disabled="submitting || Boolean(editing)"
+                data-testid="budget-academic-year-select"
+              >
+                <SelectTrigger
+                  :id="yearSelectId"
+                  class="w-full"
+                >
+                  <SelectValue placeholder="Pilih tahun ajaran..." />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem
+                    v-for="year in academicYears"
+                    :key="year.id"
+                    :value="year.id"
+                  >
+                    {{ year.name }}
+                  </SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
 
-            <div class="grid gap-4 sm:grid-cols-2">
+            <FloatingLabelField
+              label="Nama Rencana Anggaran"
+              :for="nameInputId"
+              :floating="Boolean(name)"
+              required
+            >
+              <Input
+                :id="nameInputId"
+                v-model="name"
+                name="name"
+                placeholder="Contoh: RAPBM 2026/2027"
+                :disabled="submitting"
+              />
+            </FloatingLabelField>
+
+            <FloatingLabelField
+              label="Tanggal Mulai"
+              :for="startDateId"
+              required
+              floating
+            >
+              <DatePicker
+                :id="startDateId"
+                v-model="startDate"
+                allow-future-dates
+                :disabled="submitting"
+                data-testid="budget-start-date-input"
+              />
+            </FloatingLabelField>
+
+            <FloatingLabelField
+              label="Tanggal Selesai"
+              :for="endDateId"
+              required
+              floating
+            >
+              <DatePicker
+                :id="endDateId"
+                v-model="endDate"
+                allow-future-dates
+                :disabled="submitting"
+                data-testid="budget-end-date-input"
+              />
+            </FloatingLabelField>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="text-sm font-medium text-foreground">
+                Baris Pagu Pos &amp; Kategori
+              </h3>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                :disabled="submitting"
+                data-testid="add-budget-line-button"
+                @click="addLine"
+              >
+                <Plus aria-hidden="true" />
+                Tambah Baris
+              </Button>
+            </div>
+
+            <div
+              v-for="(line, idx) in lines"
+              :key="line._key"
+              class="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_11rem_auto] sm:items-end"
+            >
               <FloatingLabelField
-                label="Tahun Ajaran"
-                :for="yearSelectId"
+                label="Pos Dana"
+                :for="`budget-line-fund-${idx}`"
                 required
                 floating
               >
                 <Select
-                  v-model="academicYearId"
-                  :disabled="submitting || Boolean(editing)"
-                  data-testid="budget-academic-year-select"
+                  :model-value="line.fundId"
+                  :disabled="submitting"
+                  :data-testid="`budget-line-fund-${idx}`"
+                  @update:model-value="
+                    (val) => handleLineFundChange(idx, String(val ?? ''))
+                  "
                 >
-                  <SelectTrigger :id="yearSelectId">
-                    <SelectValue placeholder="Pilih tahun ajaran..." />
+                  <SelectTrigger
+                    :id="`budget-line-fund-${idx}`"
+                    class="w-full"
+                  >
+                    <SelectValue placeholder="Pilih pos..." />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem
-                      v-for="year in academicYears"
-                      :key="year.id"
-                      :value="year.id"
+                      v-for="fund in operationalFunds"
+                      :key="fund.id"
+                      :value="fund.id"
                     >
-                      {{ year.name }}
+                      {{ fund.code }} - {{ fund.name }}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </FloatingLabelField>
 
               <FloatingLabelField
-                label="Nama Rencana Anggaran"
-                :for="nameInputId"
-                :model-value="name"
-                required
-              >
-                <Input
-                  :id="nameInputId"
-                  v-model="name"
-                  name="name"
-                  placeholder="Contoh: RAPBM 2026/2027"
-                  :disabled="submitting"
-                />
-              </FloatingLabelField>
-
-              <FloatingLabelField
-                label="Tanggal Mulai"
-                :for="startDateId"
+                label="Kategori"
+                :for="`budget-line-category-${idx}`"
                 required
                 floating
               >
-                <DatePicker
-                  :id="startDateId"
-                  v-model="startDate"
-                  allow-future-dates
-                  :disabled="submitting"
-                  data-testid="budget-start-date-input"
-                />
+                <Select
+                  :model-value="line.categoryId"
+                  :disabled="submitting || !line.fundId"
+                  :data-testid="`budget-line-category-${idx}`"
+                  @update:model-value="
+                    (val) => handleLineCategoryChange(idx, String(val ?? ''))
+                  "
+                >
+                  <SelectTrigger
+                    :id="`budget-line-category-${idx}`"
+                    class="w-full"
+                  >
+                    <SelectValue placeholder="Pilih kategori..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem
+                      v-for="cat in categoriesForFund(line.fundId)"
+                      :key="cat.id"
+                      :value="cat.id"
+                    >
+                      {{ cat.code }} - {{ cat.name }}
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
               </FloatingLabelField>
 
               <FloatingLabelField
-                label="Tanggal Selesai"
-                :for="endDateId"
+                label="Pagu (Rp)"
+                :for="`budget-line-amount-${idx}`"
                 required
                 floating
               >
-                <DatePicker
-                  :id="endDateId"
-                  v-model="endDate"
-                  allow-future-dates
+                <FormattedNumberInput
+                  :id="`budget-line-amount-${idx}`"
+                  :model-value="line.plannedAmount"
+                  prefix="Rp "
+                  thousands
+                  numeric
                   :disabled="submitting"
-                  data-testid="budget-end-date-input"
+                  :data-testid="`budget-line-amount-${idx}`"
+                  @update:model-value="
+                    (val) => handleLineAmountChange(idx, val)
+                  "
                 />
               </FloatingLabelField>
-            </div>
 
-            <div class="space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h3 class="text-sm font-medium text-foreground">
-                  Baris Pagu Pos &amp; Kategori
-                </h3>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  :disabled="submitting"
-                  data-testid="add-budget-line-button"
-                  @click="addLine"
-                >
-                  <Plus class="size-4" />
-                  Tambah Baris
-                </Button>
-              </div>
-
-              <div
-                v-for="(line, idx) in lines"
-                :key="idx"
-                class="grid gap-3 rounded-md border p-3 sm:grid-cols-[1fr_1fr_11rem_auto] sm:items-end"
+              <Button
+                v-if="lines.length > 1"
+                type="button"
+                variant="ghost"
+                size="icon"
+                :disabled="submitting"
+                :aria-label="`Hapus baris anggaran ${idx + 1}`"
+                @click="removeLine(idx)"
               >
-                <FloatingLabelField
-                  label="Pos Dana"
-                  :for="`budget-line-fund-${idx}`"
-                  required
-                  floating
-                >
-                  <Select
-                    :model-value="line.fundId"
-                    :disabled="submitting"
-                    :data-testid="`budget-line-fund-${idx}`"
-                    @update:model-value="
-                      (val) => handleLineFundChange(idx, String(val ?? ''))
-                    "
-                  >
-                    <SelectTrigger :id="`budget-line-fund-${idx}`">
-                      <SelectValue placeholder="Pilih pos..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        v-for="fund in operationalFunds"
-                        :key="fund.id"
-                        :value="fund.id"
-                      >
-                        {{ fund.code }} - {{ fund.name }}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FloatingLabelField>
+                <Trash2
+                  class="text-destructive"
+                  aria-hidden="true"
+                />
+              </Button>
 
+              <div class="sm:col-span-4">
                 <FloatingLabelField
-                  label="Kategori"
-                  :for="`budget-line-category-${idx}`"
-                  required
-                  floating
+                  label="Catatan Baris (Opsional)"
+                  :for="`budget-line-note-${idx}`"
+                  :floating="Boolean(line.note)"
                 >
-                  <Select
-                    :model-value="line.categoryId"
-                    :disabled="submitting || !line.fundId"
-                    :data-testid="`budget-line-category-${idx}`"
-                    @update:model-value="
-                      (val) => handleLineCategoryChange(idx, String(val ?? ''))
-                    "
-                  >
-                    <SelectTrigger :id="`budget-line-category-${idx}`">
-                      <SelectValue placeholder="Pilih kategori..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem
-                        v-for="cat in categoriesForFund(line.fundId)"
-                        :key="cat.id"
-                        :value="cat.id"
-                      >
-                        {{ cat.code }} - {{ cat.name }}
-                      </SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FloatingLabelField>
-
-                <FloatingLabelField
-                  label="Pagu (Rp)"
-                  :for="`budget-line-amount-${idx}`"
-                  required
-                  floating
-                >
-                  <FormattedNumberInput
-                    :id="`budget-line-amount-${idx}`"
-                    :model-value="line.plannedAmount"
-                    prefix="Rp "
-                    thousands
-                    numeric
+                  <Input
+                    :id="`budget-line-note-${idx}`"
+                    :model-value="line.note"
+                    placeholder="Keterangan singkat..."
                     :disabled="submitting"
-                    :data-testid="`budget-line-amount-${idx}`"
                     @update:model-value="
-                      (val) => handleLineAmountChange(idx, val)
+                      (val) => handleLineNoteChange(idx, String(val ?? ''))
                     "
                   />
                 </FloatingLabelField>
-
-                <Button
-                  v-if="lines.length > 1"
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  :disabled="submitting"
-                  :aria-label="`Hapus baris anggaran ${idx + 1}`"
-                  @click="removeLine(idx)"
-                >
-                  <Trash2 class="size-4 text-destructive" />
-                </Button>
-
-                <div class="sm:col-span-4">
-                  <FloatingLabelField
-                    label="Catatan Baris (Opsional)"
-                    :for="`budget-line-note-${idx}`"
-                    :model-value="line.note"
-                  >
-                    <Input
-                      :id="`budget-line-note-${idx}`"
-                      :model-value="line.note"
-                      placeholder="Keterangan singkat..."
-                      :disabled="submitting"
-                      @update:model-value="
-                        (val) => handleLineNoteChange(idx, String(val ?? ''))
-                      "
-                    />
-                  </FloatingLabelField>
-                </div>
-              </div>
-
-              <div
-                class="grid gap-3 rounded-md border bg-muted/30 p-3 text-sm sm:grid-cols-2"
-              >
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-muted-foreground"
-                    >Total Target Pemasukan</span
-                  >
-                  <span class="font-semibold tabular-nums">
-                    {{ formatRupiah(totals.inflow) }}
-                  </span>
-                </div>
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-muted-foreground"
-                    >Total Pagu Pengeluaran</span
-                  >
-                  <span class="font-semibold tabular-nums">
-                    {{ formatRupiah(totals.outflow) }}
-                  </span>
-                </div>
               </div>
             </div>
-          </DialogBody>
 
-          <DialogFooter class="justify-between">
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="submitting"
-              @click="emit('update:open', false)"
+            <div
+              class="grid gap-3 rounded-md border bg-muted/30 p-3 text-sm sm:grid-cols-2"
             >
-              Batal
-            </Button>
-            <Button
-              type="submit"
-              :disabled="submitting"
-              data-testid="submit-budget-form"
-            >
-              {{
-                submitting
-                  ? 'Menyimpan...'
-                  : editing
-                    ? 'Simpan Perubahan'
-                    : 'Simpan Draf'
-              }}
-            </Button>
-          </DialogFooter>
-        </form>
-      </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-muted-foreground"
+                  >Total Target Pemasukan</span
+                >
+                <span class="font-semibold tabular-nums">
+                  {{ formatRupiah(totals.inflow) }}
+                </span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-muted-foreground"
+                  >Total Pagu Pengeluaran</span
+                >
+                <span class="font-semibold tabular-nums">
+                  {{ formatRupiah(totals.outflow) }}
+                </span>
+              </div>
+            </div>
+          </div>
+        </DialogBody>
+
+        <DialogFooter
+          standard
+          class="justify-between"
+        >
+          <Button
+            type="button"
+            variant="outline"
+            :disabled="submitting"
+            @click="emit('update:open', false)"
+          >
+            Batal
+          </Button>
+          <Button
+            type="submit"
+            :disabled="submitting"
+            data-testid="submit-budget-form"
+          >
+            {{
+              submitting
+                ? 'Menyimpan...'
+                : editing
+                  ? 'Simpan Perubahan'
+                  : 'Simpan Draf'
+            }}
+          </Button>
+        </DialogFooter>
+      </form>
     </DialogContent>
   </Dialog>
 </template>

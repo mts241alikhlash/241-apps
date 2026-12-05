@@ -23,6 +23,7 @@ const {
   canAccess,
   payrollYearFilter,
   admissionPayments,
+  admissionQueueTruncated,
   admissionPending,
   admissionError,
   refetchAdmissions,
@@ -98,6 +99,7 @@ async function handlePostPayroll(payload: PostPayrollRunPayload) {
           ref="admissionTabRef"
           :payments="admissionPayments"
           :cash-accounts="cashAccounts"
+          :is-truncated="admissionQueueTruncated"
           :is-pending="admissionPending"
           :is-error="admissionError"
           :can-post="canPost"

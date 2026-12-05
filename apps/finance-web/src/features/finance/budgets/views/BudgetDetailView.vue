@@ -2,13 +2,13 @@
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
-  ArrowLeft,
   CheckCircle2,
   Download,
   GitBranchPlus,
   Pencil,
   Printer,
 } from '@lucide/vue'
+import { BackButton } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -22,10 +22,12 @@ import {
   Table,
   TableBody,
   TableCell,
+  TableFooter,
   TableHead,
   TableHeader,
   TableRow,
 } from '@mts241alikhlash/ui/table'
+import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import ReportPrintHeader from '../../reports/components/ReportPrintHeader.vue'
 import { usePrintReport } from '../../shared/composables/usePrintReport'
 import {
@@ -68,6 +70,15 @@ const {
   reviseMutation,
   exportMutation,
 } = useBudgetDetail(() => budgetId.value)
+
+useBreadcrumbs(() => {
+  if (!plan.value) return undefined
+  return [
+    { title: 'Akuntansi & Laporan', href: '#' },
+    { title: 'Anggaran RAPBM', href: '/budgets' },
+    { title: plan.value.name },
+  ]
+})
 
 const editOpen = ref(false)
 const editError = ref<string | null>(null)
@@ -132,6 +143,99 @@ async function handleRevise() {
 
 <template>
   <div class="print-report space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
+    <div
+      class="no-print flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <div class="flex items-start gap-2">
+        <BackButton
+          label="Kembali ke Anggaran RAPBM"
+          @click="() => void router.push('/budgets')"
+        />
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl font-semibold text-foreground">
+              {{ plan ? plan.name : 'Detail Anggaran RAPBM' }}
+            </h1>
+            <Badge
+              v-if="plan"
+              :variant="BUDGET_PLAN_STATUS_VARIANTS[plan.status]"
+            >
+              {{ BUDGET_PLAN_STATUS_LABELS[plan.status] }}
+            </Badge>
+            <Badge
+              v-if="plan"
+              variant="outline"
+            >
+              Versi {{ plan.version }}
+            </Badge>
+          </div>
+          <p
+            v-if="plan"
+            class="text-sm text-muted-foreground"
+          >
+            Tahun Ajaran {{ academicYearName }} | Periode
+            {{ formatAccountingDate(plan.startDate) }} -
+            {{ formatAccountingDate(plan.endDate) }}
+          </p>
+        </div>
+      </div>
+
+      <div
+        v-if="canRead && plan && realization && !isError"
+        class="flex flex-wrap items-center gap-2"
+      >
+        <Button
+          v-if="canManage && plan.status === 'DRAFT'"
+          type="button"
+          variant="outline"
+          data-testid="budget-edit-button"
+          @click="editOpen = true"
+        >
+          <Pencil aria-hidden="true" />
+          Edit Draf
+        </Button>
+        <Button
+          v-if="canApprove && plan.status === 'DRAFT'"
+          type="button"
+          data-testid="budget-approve-button"
+          @click="approveOpen = true"
+        >
+          <CheckCircle2 aria-hidden="true" />
+          Setujui RAPBM
+        </Button>
+        <Button
+          v-if="canManage && plan.status === 'APPROVED'"
+          type="button"
+          variant="outline"
+          :disabled="reviseMutation.isPending.value"
+          data-testid="budget-revise-button"
+          @click="handleRevise"
+        >
+          <GitBranchPlus aria-hidden="true" />
+          Buat Revisi Baru
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          data-testid="print-budget-realization-button"
+          @click="printReport"
+        >
+          <Printer aria-hidden="true" />
+          Cetak
+        </Button>
+        <Button
+          v-if="canExport"
+          type="button"
+          :disabled="exportMutation.isPending.value"
+          data-testid="export-budget-realization-button"
+          @click="() => exportMutation.mutate()"
+        >
+          <Download aria-hidden="true" />
+          {{ exportMutation.isPending.value ? 'Mengunduh...' : 'Unduh Excel' }}
+        </Button>
+      </div>
+    </div>
+
     <Alert
       v-if="!canRead"
       class="no-print"
@@ -173,118 +277,51 @@ async function handleRevise() {
     <template v-else-if="plan && realization">
       <div class="no-print space-y-4">
         <div
-          class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between"
+          class="grid gap-4 md:grid-cols-3"
+          data-testid="budget-summary-cards"
         >
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                @click="() => void router.push('/budgets')"
-              >
-                <ArrowLeft class="size-4" />
-                Kembali
-              </Button>
-              <Badge :variant="BUDGET_PLAN_STATUS_VARIANTS[plan.status]">
-                {{ BUDGET_PLAN_STATUS_LABELS[plan.status] }}
-              </Badge>
-              <Badge variant="outline">Versi {{ plan.version }}</Badge>
-            </div>
-            <h1 class="text-xl font-semibold text-foreground">
-              {{ plan.name }}
-            </h1>
-            <p class="text-sm text-muted-foreground">
-              Tahun Ajaran {{ academicYearName }} | Periode
-              {{ formatAccountingDate(plan.startDate) }} -
-              {{ formatAccountingDate(plan.endDate) }}
-            </p>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <Button
-              v-if="canManage && plan.status === 'DRAFT'"
-              type="button"
-              variant="outline"
-              data-testid="budget-edit-button"
-              @click="editOpen = true"
-            >
-              <Pencil class="size-4" />
-              Edit Draf
-            </Button>
-            <Button
-              v-if="canApprove && plan.status === 'DRAFT'"
-              type="button"
-              data-testid="budget-approve-button"
-              @click="approveOpen = true"
-            >
-              <CheckCircle2 class="size-4" />
-              Setujui RAPBM
-            </Button>
-            <Button
-              v-if="canManage && plan.status === 'APPROVED'"
-              type="button"
-              variant="outline"
-              :disabled="reviseMutation.isPending.value"
-              data-testid="budget-revise-button"
-              @click="handleRevise"
-            >
-              <GitBranchPlus class="size-4" />
-              Buat Revisi Baru
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              data-testid="print-budget-realization-button"
-              @click="printReport"
-            >
-              <Printer class="size-4" />
-              Cetak
-            </Button>
-            <Button
-              v-if="canExport"
-              type="button"
-              :disabled="exportMutation.isPending.value"
-              data-testid="export-budget-realization-button"
-              @click="() => exportMutation.mutate()"
-            >
-              <Download class="size-4" />
-              {{
-                exportMutation.isPending.value ? 'Mengunduh...' : 'Unduh Excel'
-              }}
-            </Button>
-          </div>
-        </div>
-
-        <div class="grid gap-4 md:grid-cols-3">
           <Card gap="none">
             <CardHeader standard>
-              <CardTitle size="md">Realisasi Pemasukan</CardTitle>
+              <CardTitle size="md">Total Realisasi Pemasukan</CardTitle>
             </CardHeader>
             <CardContent variant="standard">
               <p class="text-2xl font-semibold tabular-nums text-foreground">
-                {{ formatRupiah(realization.totals.realizedInflow) }}
+                {{ formatRupiah(realization.totals.totalInflowRealized) }}
               </p>
               <p class="mt-1 text-control text-muted-foreground">
-                Target {{ formatRupiah(realization.totals.plannedInflow) }} ({{
+                Dianggarkan
+                {{ formatRupiah(realization.totals.realizedInflow) }}
+                dari target
+                {{ formatRupiah(realization.totals.plannedInflow) }} ({{
                   formatPercent(realization.totals.inflowRealizationPercent)
                 }})
+              </p>
+              <p class="mt-1 text-control text-muted-foreground">
+                Pemasukan non-pagu:
+                {{ formatRupiah(realization.totals.unbudgetedInflow) }}
               </p>
             </CardContent>
           </Card>
 
           <Card gap="none">
             <CardHeader standard>
-              <CardTitle size="md">Serapan Pengeluaran</CardTitle>
+              <CardTitle size="md">Total Realisasi Pengeluaran</CardTitle>
             </CardHeader>
             <CardContent variant="standard">
               <p class="text-2xl font-semibold tabular-nums text-foreground">
-                {{ formatRupiah(realization.totals.realizedOutflow) }}
+                {{ formatRupiah(realization.totals.totalOutflowRealized) }}
               </p>
               <p class="mt-1 text-control text-muted-foreground">
-                Pagu {{ formatRupiah(realization.totals.plannedOutflow) }} ({{
+                Dianggarkan
+                {{ formatRupiah(realization.totals.realizedOutflow) }}
+                dari pagu
+                {{ formatRupiah(realization.totals.plannedOutflow) }} ({{
                   formatPercent(realization.totals.outflowAbsorptionPercent)
                 }})
+              </p>
+              <p class="mt-1 text-control text-muted-foreground">
+                Pengeluaran non-pagu:
+                {{ formatRupiah(realization.totals.unbudgetedOutflow) }}
               </p>
             </CardContent>
           </Card>
@@ -308,6 +345,10 @@ async function handleRevise() {
                 Pengeluaran non-pagu:
                 {{ formatRupiah(realization.totals.unbudgetedOutflow) }}
               </p>
+              <p class="mt-1 text-control text-muted-foreground">
+                Pemasukan non-pagu:
+                {{ formatRupiah(realization.totals.unbudgetedInflow) }}
+              </p>
             </CardContent>
           </Card>
         </div>
@@ -317,15 +358,16 @@ async function handleRevise() {
           data-testid="budget-inflow-section"
         >
           <CardHeader standard>
-            <div class="space-y-1">
-              <CardTitle size="md">Target &amp; Realisasi Pemasukan</CardTitle>
-              <p class="text-xs text-muted-foreground">
-                Realisasi pemasukan dihitung berbasis kas masuk yang telah
-                diposting ke jurnal per pos dan kategori.
-              </p>
-            </div>
+            <CardTitle size="md">Target &amp; Realisasi Pemasukan</CardTitle>
           </CardHeader>
-          <CardContent variant="standard">
+          <CardContent
+            variant="standard"
+            class="space-y-3"
+          >
+            <p class="text-xs text-muted-foreground">
+              Realisasi pemasukan dihitung berbasis kas masuk yang telah
+              diposting ke jurnal per pos dan kategori.
+            </p>
             <p
               v-if="inflowLines.length === 0"
               class="py-4 text-sm text-muted-foreground"
@@ -382,15 +424,16 @@ async function handleRevise() {
           data-testid="budget-outflow-section"
         >
           <CardHeader standard>
-            <div class="space-y-1">
-              <CardTitle size="md">Pagu &amp; Realisasi Pengeluaran</CardTitle>
-              <p class="text-xs text-muted-foreground">
-                Kategori yang melampaui pagu ditandai Melebihi Pagu dan memicu
-                konfirmasi khusus saat persetujuan pengeluaran kas.
-              </p>
-            </div>
+            <CardTitle size="md">Pagu &amp; Realisasi Pengeluaran</CardTitle>
           </CardHeader>
-          <CardContent variant="standard">
+          <CardContent
+            variant="standard"
+            class="space-y-3"
+          >
+            <p class="text-xs text-muted-foreground">
+              Kategori yang melampaui pagu ditandai Melebihi Pagu dan memicu
+              konfirmasi khusus saat persetujuan pengeluaran kas.
+            </p>
             <p
               v-if="outflowLines.length === 0"
               class="py-4 text-sm text-muted-foreground"
@@ -469,15 +512,16 @@ async function handleRevise() {
           data-testid="budget-unbudgeted-section"
         >
           <CardHeader standard>
-            <div class="space-y-1">
-              <CardTitle size="md">Realisasi di Luar Pagu RAPBM</CardTitle>
-              <p class="text-xs text-muted-foreground">
-                Transaksi aktual yang diposting pada pos dan kategori yang belum
-                dianggarkan dalam rencana ini.
-              </p>
-            </div>
+            <CardTitle size="md">Realisasi di Luar Pagu RAPBM</CardTitle>
           </CardHeader>
-          <CardContent variant="standard">
+          <CardContent
+            variant="standard"
+            class="space-y-3"
+          >
+            <p class="text-xs text-muted-foreground">
+              Transaksi aktual yang diposting pada pos dan kategori yang belum
+              dianggarkan dalam rencana ini.
+            </p>
             <p
               v-if="unbudgetedLines.length === 0"
               class="py-4 text-sm text-muted-foreground"
@@ -602,6 +646,122 @@ async function handleRevise() {
                 </TableCell>
               </TableRow>
             </TableBody>
+            <TableFooter>
+              <TableRow>
+                <TableCell
+                  colspan="3"
+                  class="px-2 py-1.5 font-semibold"
+                >
+                  Total Pemasukan Dianggarkan
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.plannedInflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.realizedInflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{
+                    formatRupiah(
+                      realization.totals.plannedInflow -
+                        realization.totals.realizedInflow,
+                    )
+                  }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{
+                    formatPercent(realization.totals.inflowRealizationPercent)
+                  }}
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell
+                  colspan="3"
+                  class="px-2 py-1.5 font-medium"
+                >
+                  Pemasukan Non-Pagu &amp; Total Realisasi Pemasukan
+                </TableCell>
+                <TableCell class="px-2 py-1.5 text-right tabular-nums">
+                  {{ formatRupiah(realization.totals.unbudgetedInflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.totalInflowRealized) }}
+                </TableCell>
+                <TableCell
+                  colspan="2"
+                  class="px-2 py-1.5 text-right text-muted-foreground"
+                >
+                  Non-Pagu + Dianggarkan
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell
+                  colspan="3"
+                  class="px-2 py-1.5 font-semibold"
+                >
+                  Total Pengeluaran Dianggarkan
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.plannedOutflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.realizedOutflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{
+                    formatRupiah(
+                      realization.totals.plannedOutflow -
+                        realization.totals.realizedOutflow,
+                    )
+                  }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{
+                    formatPercent(realization.totals.outflowAbsorptionPercent)
+                  }}
+                </TableCell>
+              </TableRow>
+              <TableRow>
+                <TableCell
+                  colspan="3"
+                  class="px-2 py-1.5 font-medium"
+                >
+                  Pengeluaran Non-Pagu &amp; Total Realisasi Pengeluaran
+                </TableCell>
+                <TableCell class="px-2 py-1.5 text-right tabular-nums">
+                  {{ formatRupiah(realization.totals.unbudgetedOutflow) }}
+                </TableCell>
+                <TableCell
+                  class="px-2 py-1.5 text-right font-semibold tabular-nums"
+                >
+                  {{ formatRupiah(realization.totals.totalOutflowRealized) }}
+                </TableCell>
+                <TableCell
+                  colspan="2"
+                  class="px-2 py-1.5 text-right text-muted-foreground"
+                >
+                  Non-Pagu + Dianggarkan
+                </TableCell>
+              </TableRow>
+            </TableFooter>
           </Table>
         </div>
       </div>

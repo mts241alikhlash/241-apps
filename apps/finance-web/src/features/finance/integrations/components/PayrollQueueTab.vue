@@ -97,7 +97,7 @@ function isPostDisabled(run: PayrollRunIntegrationItem): boolean {
         :disabled="isPending"
         @click="emit('refresh')"
       >
-        <RefreshCw class="size-4" />
+        <RefreshCw aria-hidden="true" />
         Muat Ulang Gaji
       </Button>
     </div>
@@ -227,7 +227,7 @@ function isPostDisabled(run: PayrollRunIntegrationItem): boolean {
                     :data-testid="`open-post-payroll-${run.id}`"
                     @click="emit('openPost', run)"
                   >
-                    <Send class="size-4" />
+                    <Send aria-hidden="true" />
                     Posting Gaji
                   </Button>
                 </TableCell>

@@ -39,6 +39,7 @@ import type {
 const props = defineProps<{
   payments: AdmissionPaymentIntegrationItem[]
   cashAccounts: CashAccountItem[]
+  isTruncated?: boolean
   isPending: boolean
   isError: boolean
   canPost: boolean
@@ -154,12 +155,24 @@ defineExpose({
       variant="destructive"
       role="alert"
     >
-      <AlertTriangle class="size-4" />
+      <AlertTriangle aria-hidden="true" />
       <AlertTitle>Perubahan Status PPDB Terdeteksi</AlertTitle>
       <AlertDescription>
         Terdapat pembayaran PPDB yang sudah diposting ke jurnal namun statusnya
         berubah setelah posting. Buat jurnal balik manual bila perlu membatalkan
         pencatatan kasnya.
+      </AlertDescription>
+    </Alert>
+
+    <Alert
+      v-if="isTruncated"
+      data-testid="admission-queue-truncated-alert"
+    >
+      <AlertTriangle aria-hidden="true" />
+      <AlertTitle>Batas Tampilan Antrean Tercapai</AlertTitle>
+      <AlertDescription>
+        Antrean menampilkan hingga 500 pembayaran PPDB terbaru. Posting item
+        yang ada untuk melihat antrean berikutnya.
       </AlertDescription>
     </Alert>
 
@@ -175,7 +188,7 @@ defineExpose({
             :disabled="isPending"
             @click="emit('refresh')"
           >
-            <RefreshCw class="size-4" />
+            <RefreshCw aria-hidden="true" />
             Muat Ulang Antrean
           </Button>
         </div>
@@ -229,7 +242,7 @@ defineExpose({
               data-testid="post-admission-button"
               @click="handlePost"
             >
-              <CheckCircle2 class="size-4" />
+              <CheckCircle2 aria-hidden="true" />
               {{ posting ? 'Memposting...' : 'Posting Terpilih' }}
             </Button>
           </div>

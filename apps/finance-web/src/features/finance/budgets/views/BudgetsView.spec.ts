@@ -7,6 +7,7 @@ import { ActionCell } from '@mts241alikhlash/ui'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
 import { budgetsApi } from '../api/budgetsApi'
+import { createBudgetPlanSchema } from '../schemas/budgetSchema'
 import BudgetsView from './BudgetsView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
@@ -339,7 +340,6 @@ describe('BudgetsView', () => {
     await catSelect.setValue('cat-bos-out')
     await dialog.get('[data-testid="budget-line-amount-0"]').setValue('1500000')
     await dialog.get('form').trigger('submit')
-    await new Promise((resolve) => setTimeout(resolve, 30))
     await flushPromises()
 
     expect(budgetsApi.create).toHaveBeenCalledWith(
@@ -359,6 +359,7 @@ describe('BudgetsView', () => {
     const draftCell = wrapper
       .findAllComponents(ActionCell)
       .find((cell) => cell.attributes('data-budget-id') === 'plan-draft')
+    expect(draftCell!.props('viewLabel')).toBe('Detail')
     const approveItem = (
       draftCell!.props('items') as { label: string; onClick: () => void }[]
     ).find((item) => item.label.includes('Setujui'))
@@ -376,6 +377,7 @@ describe('BudgetsView', () => {
     const approvedCell = wrapper
       .findAllComponents(ActionCell)
       .find((cell) => cell.attributes('data-budget-id') === 'plan-approved')
+    expect(approvedCell!.props('viewLabel')).toBe('Detail')
     const reviseItem = (
       approvedCell!.props('items') as { label: string; onClick: () => void }[]
     ).find((item) => item.label.includes('Revisi'))
@@ -385,7 +387,7 @@ describe('BudgetsView', () => {
     wrapper.unmount()
   })
 
-  it('hides manage and approve actions when user holds only finance-budgets.read', async () => {
+  it('hides manage and approve actions while preserving Detail action when user holds only finance-budgets.read', async () => {
     held.codes = ['finance-budgets.read']
     const { wrapper } = mountBudgets()
     await flushPromises()
@@ -396,8 +398,66 @@ describe('BudgetsView', () => {
     const draftCell = wrapper
       .findAllComponents(ActionCell)
       .find((cell) => cell.attributes('data-budget-id') === 'plan-draft')
+    expect(draftCell!.props('viewLabel')).toBe('Detail')
     expect(draftCell!.props('hideEdit')).toBe(true)
     expect(draftCell!.props('items')).toEqual([])
     wrapper.unmount()
+  })
+
+  it('validates duplicate (fundId, categoryId), plannedAmount <= 0, endDate < startDate, and SAVINGS fund rejection in schema', () => {
+    const schema = createBudgetPlanSchema(() => new Set(['fund-tab']))
+
+    const dupResult = schema.safeParse({
+      academicYearId: 'ay-1',
+      name: 'RAPBM Uji',
+      startDate: '2026-07-01',
+      endDate: '2027-06-30',
+      lines: [
+        {
+          fundId: 'fund-spp',
+          categoryId: 'cat-spp-out',
+          plannedAmount: 100000,
+        },
+        {
+          fundId: 'fund-spp',
+          categoryId: 'cat-spp-out',
+          plannedAmount: 200000,
+        },
+      ],
+    })
+    expect(dupResult.success).toBe(false)
+
+    const zeroAmountResult = schema.safeParse({
+      academicYearId: 'ay-1',
+      name: 'RAPBM Uji',
+      startDate: '2026-07-01',
+      endDate: '2027-06-30',
+      lines: [
+        { fundId: 'fund-spp', categoryId: 'cat-spp-out', plannedAmount: 0 },
+      ],
+    })
+    expect(zeroAmountResult.success).toBe(false)
+
+    const dateOrderResult = schema.safeParse({
+      academicYearId: 'ay-1',
+      name: 'RAPBM Uji',
+      startDate: '2026-08-01',
+      endDate: '2026-07-01',
+      lines: [
+        { fundId: 'fund-spp', categoryId: 'cat-spp-out', plannedAmount: 50000 },
+      ],
+    })
+    expect(dateOrderResult.success).toBe(false)
+
+    const savingsResult = schema.safeParse({
+      academicYearId: 'ay-1',
+      name: 'RAPBM Uji',
+      startDate: '2026-07-01',
+      endDate: '2027-06-30',
+      lines: [
+        { fundId: 'fund-tab', categoryId: 'cat-tab', plannedAmount: 50000 },
+      ],
+    })
+    expect(savingsResult.success).toBe(false)
   })
 })
