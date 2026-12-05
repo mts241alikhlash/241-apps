@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "gatewayImage": "ghcr.io/mts241alikhlash/gateway@sha256:a48dfe95678139936cccc8a0967754b3a10ae885e525e3287736cfa83653b46f",
+  "gatewayImage": "ghcr.io/mts241alikhlash/gateway@sha256:67e93f42605d5c254bb5d370f1f953be05d65cbddef4a5dcb6b3bc8a380bee1e",
   "apps": {
     "academic": {
       "host": "_",
