@@ -79,7 +79,7 @@ grep -qx 'restart postgresql@16-main' "$work/argv.log" || fail "PostgreSQL was n
 grep -qx "allow in on br-241-apps from 172.30.0.0/16 to 172.30.0.1 port 5432 proto tcp comment 241-apps postgres" "$work/argv.log" || fail "the postgres rule is missing"
 grep -qx "allow in on br-241-apps from 172.30.0.0/16 to 172.30.0.1 port 9000 proto tcp comment 241-apps minio" "$work/argv.log" || fail "the MinIO rule is missing"
 grep -q '^local   all             postgres                                peer$' "$work/etc/pg_hba.conf" || fail "the existing pg_hba content was lost"
-[[ "$(grep -c 'host    postgres,identity,academic,inventory,presence,portal,admission,hr,student,assessment,exam    mts241    172.30.0.0/16    scram-sha-256' "$work/etc/pg_hba.conf")" == 1 ]] || fail "the pg_hba line is missing or duplicated"
+[[ "$(grep -c 'host    postgres,identity,academic,inventory,presence,portal,admission,hr,student,assessment,exam,finance    mts241    172.30.0.0/16    scram-sha-256' "$work/etc/pg_hba.conf")" == 1 ]] || fail "the pg_hba line is missing or duplicated"
 [[ "$(ls "$work/backup" | wc -l)" == 1 ]] || fail "pg_hba.conf was not backed up"
 
 # what the server looks like after that run

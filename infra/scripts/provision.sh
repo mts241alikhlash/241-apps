@@ -11,8 +11,8 @@ only_env="${PROVISION_ONLY_ENV:-}"
 repo_url="${PROVISION_REPO_URL:-https://github.com/mts241alikhlash/241-apps.git}"
 bucket=241-apps
 db_role=mts241
-services=(identity academic inventory presence portal admission hr student assessment exam)
-declare -A ports=([identity]=3000 [academic]=3200 [inventory]=3300 [presence]=3400 [portal]=3600 [admission]=3700 [hr]=3800 [student]=3900 [assessment]=4000 [exam]=4100)
+services=(identity academic inventory presence portal admission hr student assessment exam finance)
+declare -A ports=([identity]=3000 [academic]=3200 [inventory]=3300 [presence]=3400 [portal]=3600 [admission]=3700 [hr]=3800 [student]=3900 [assessment]=4000 [exam]=4100 [finance]=4200)
 
 step() { echo "==> $*"; }
 act() {

@@ -86,6 +86,15 @@
       "webImage": "ghcr.io/mts241alikhlash/exam-web@sha256:b17619e503c7fffb3084fba2584a987f4f27d69920787ff49e6093dce145e546",
       "routesVersion": "0.11.0",
       "routesSha256": "b06c3fff2e1dde20c5f8d7bdd9e0e30ddd5eac3d08a9aff8ca293f69254ffad0"
+    },
+    "finance": {
+      "host": "finance.localhost",
+      "sslHost": "finance.mts241alikhlash.sch.id",
+      "root": "/usr/share/nginx/html/finance",
+      "webVersion": "0.1.1",
+      "webImage": "ghcr.io/mts241alikhlash/finance-web@sha256:00c9bdfc46c4ed682aea6fcdcf33376cd69d2f64d0b4155680d23ad24da1099f",
+      "routesVersion": "0.1.1",
+      "routesSha256": "12b55798cb826b7e5b4cfd934ab0e56d86583d3c4bf4ff9af03c7b5faf54b8d0"
     }
   },
   "services": {
@@ -147,6 +156,12 @@
       "version": "0.12.0",
       "image": "ghcr.io/mts241alikhlash/exam-service@sha256:c34a478f02dc1bf6a74544a8ed0eea36e9b037398187cc9ff13178089668cdbb",
       "upstream": "exam-service:4100",
+      "healthPath": "/health"
+    },
+    "finance": {
+      "version": "0.1.1",
+      "image": "ghcr.io/mts241alikhlash/finance-service@sha256:7636034b29222f95e641ca901de2b4114018db5475dfc983bcdf058bb8137bbf",
+      "upstream": "finance-service:4200",
       "healthPath": "/health"
     }
   }

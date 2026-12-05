@@ -6,7 +6,7 @@ prefix="bt$$_"
 bucket="bt$$-241-apps"
 psql_cmd="${BOOTSTRAP_TEST_PSQL:-podman exec -i 241-apps_postgres_1 psql -U mts241 -d postgres}"
 s3="${BOOTSTRAP_TEST_S3_ENDPOINT:-http://127.0.0.1:9000}"
-services=(identity academic admission hr inventory presence portal student assessment exam)
+services=(identity academic admission hr inventory presence portal student assessment exam finance)
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 q() { read -r -a cmd <<< "$psql_cmd"; "${cmd[@]}" -v ON_ERROR_STOP=1 -Atc "$1"; }

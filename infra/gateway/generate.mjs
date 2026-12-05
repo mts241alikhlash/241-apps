@@ -24,6 +24,7 @@ export const EXPECTED_APPS = [
   'admin',
   'assessment',
   'exam',
+  'finance',
   'hr',
   'inventory',
   'portal',

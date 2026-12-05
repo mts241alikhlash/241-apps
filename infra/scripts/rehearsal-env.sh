@@ -6,8 +6,8 @@ repo="$(cd "$here/../.." && pwd)"
 state="${REHEARSAL_DIR:-$HOME/.local/share/241-apps-rehearsal}"
 tag="${REHEARSAL_TAG:-rehearsal}"
 port="${REHEARSAL_TLS_PORT:-8443}"
-services=(identity academic inventory presence portal admission hr student assessment exam)
-declare -A ports=([identity]=3000 [academic]=3200 [inventory]=3300 [presence]=3400 [portal]=3600 [admission]=3700 [hr]=3800 [student]=3900 [assessment]=4000 [exam]=4100)
+services=(identity academic inventory presence portal admission hr student assessment exam finance)
+declare -A ports=([identity]=3000 [academic]=3200 [inventory]=3300 [presence]=3400 [portal]=3600 [admission]=3700 [hr]=3800 [student]=3900 [assessment]=4000 [exam]=4100 [finance]=4200)
 
 umask 077
 mkdir -p "$state/env" "$state/caddy"

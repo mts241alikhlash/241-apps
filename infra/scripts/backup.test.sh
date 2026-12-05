@@ -36,8 +36,8 @@ today="$work/backups/2026-11-06"
 [[ "$(stat -c %a "$today")" == 700 ]] || fail "the day directory is not mode 700"
 [[ "$(stat -c %a "$work/backups")" == 700 ]] || fail "the backup root is not mode 700"
 dumps=("$today"/*.dump); count="${#dumps[@]}"
-[[ "$count" == 10 ]] || fail "expected 10 dumps, got $count"
-for db in identity academic inventory presence portal admission hr student assessment exam; do
+[[ "$count" == 11 ]] || fail "expected 11 dumps, got $count"
+for db in identity academic inventory presence portal admission hr student assessment exam finance; do
   [[ -s "$today/$db.dump" ]] || fail "no dump for $db"
 done
 grep -q -- "--format=custom" "$work/pg_dump.log" || fail "pg_dump did not use the custom format"
