@@ -77,6 +77,90 @@ export function extractFinanceErrorCode(error: unknown): string | undefined {
   return shape?.response?.data?.code ?? shape?.code
 }
 
+export interface OverBudgetDetails {
+  planned: number
+  realized: number
+  requested: number
+  projected: number
+  overage: number
+  fundName?: string
+  categoryName?: string
+}
+
+export function extractOverBudgetDetails(
+  error: unknown,
+  fallbackRequested = 0,
+): OverBudgetDetails {
+  const shape = error as {
+    response?: {
+      data?: {
+        message?: string | string[]
+        details?: Record<string, unknown>
+      }
+    }
+  }
+  const details = shape?.response?.data?.details
+  const message = Array.isArray(shape?.response?.data?.message)
+    ? shape.response.data.message.join(' ')
+    : (shape?.response?.data?.message ?? '')
+  const numFromDetails = (key: string): number | undefined => {
+    const val = details?.[key]
+    return typeof val === 'number' && Number.isFinite(val) ? val : undefined
+  }
+  const numFromMessage = (label: string): number | undefined => {
+    const match = new RegExp(`${label}:\\s*(-?\\d+(?:\\.\\d+)?)`, 'i').exec(
+      message,
+    )
+    return match ? Number(match[1]) : undefined
+  }
+  const planned =
+    numFromDetails('planned') ??
+    numFromDetails('plannedAmount') ??
+    numFromMessage('planned') ??
+    0
+  const realized =
+    numFromDetails('realized') ??
+    numFromDetails('realizedBefore') ??
+    numFromMessage('realized') ??
+    0
+  const requested =
+    numFromDetails('requested') ??
+    numFromDetails('amount') ??
+    numFromMessage('requested') ??
+    fallbackRequested
+  const projected =
+    numFromDetails('projected') ??
+    numFromMessage('projected') ??
+    realized + requested
+  const overage =
+    numFromDetails('overage') ??
+    numFromMessage('overage') ??
+    Math.max(0, projected - planned)
+  const fundName =
+    typeof details?.fundName === 'string' ? details.fundName : undefined
+  const categoryName =
+    typeof details?.categoryName === 'string' ? details.categoryName : undefined
+  return {
+    planned,
+    realized,
+    requested,
+    projected,
+    overage,
+    fundName,
+    categoryName,
+  }
+}
+
+export function formatPercent(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return '-'
+  }
+  return `${new Intl.NumberFormat('id-ID', {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
+  }).format(value)}%`
+}
+
 export function downloadBlobFile(blob: Blob, fileName: string): void {
   if (typeof URL.createObjectURL !== 'function') return
   const url = URL.createObjectURL(blob)

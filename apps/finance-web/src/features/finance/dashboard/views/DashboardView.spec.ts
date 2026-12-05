@@ -26,6 +26,8 @@ const sampleDashboard = {
   totalReceivables: 0,
   overdueReceivables: 0,
   totalSavingsLiability: 0,
+  activeBudgetAbsorptionPercent: null,
+  overBudgetCategoriesCount: 0,
   cashAccounts: [
     {
       id: 'ca-1',
@@ -201,5 +203,34 @@ describe('Finance DashboardView', () => {
 
     expect(wrapper.text()).toContain('Kas Tunai Bendahara')
     wrapper.unmount()
+  })
+
+  it('renders RAPBM budget absorption card with active metrics and null fallback state', async () => {
+    vi.mocked(dashboardApi.getDashboard).mockResolvedValueOnce({
+      ...sampleDashboard,
+      activeBudgetAbsorptionPercent: 68.5,
+      overBudgetCategoriesCount: 2,
+    })
+
+    const activeWrapper = renderDashboard()
+    await flushPromises()
+    const activeCard = activeWrapper.get(
+      '[data-testid="dashboard-budget-card"]',
+    )
+    expect(activeCard.text()).toContain('68,5%')
+    expect(activeCard.text()).toContain('2')
+    activeWrapper.unmount()
+
+    vi.mocked(dashboardApi.getDashboard).mockResolvedValueOnce({
+      ...sampleDashboard,
+      activeBudgetAbsorptionPercent: null,
+      overBudgetCategoriesCount: 0,
+    })
+
+    const emptyWrapper = renderDashboard()
+    await flushPromises()
+    const emptyCard = emptyWrapper.get('[data-testid="dashboard-budget-card"]')
+    expect(emptyCard.text()).toContain('Belum ada RAPBM aktif')
+    emptyWrapper.unmount()
   })
 })

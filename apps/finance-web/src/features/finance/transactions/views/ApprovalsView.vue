@@ -1,25 +1,22 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import { Filter } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@mts241alikhlash/ui/alert-dialog'
 import { Button } from '@mts241alikhlash/ui/button'
+import { fundsService } from '../../settings/services/fundsService'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import {
   extractFinanceError,
   extractFinanceErrorCode,
+  extractOverBudgetDetails,
+  type OverBudgetDetails,
 } from '../../shared/format'
 import type { CashTransactionItem } from '../../shared/types'
 import ApprovalDetailDialog from '../components/ApprovalDetailDialog.vue'
 import ApprovalFilterFields from '../components/ApprovalFilterFields.vue'
+import OverBudgetConfirmDialog from '../components/OverBudgetConfirmDialog.vue'
 import RejectTransactionDialog from '../components/RejectTransactionDialog.vue'
 import { createApprovalColumns } from '../components/approvalColumns'
 import { useApprovals } from '../composables/useApprovals'
@@ -58,8 +55,37 @@ const fundsById = computed(
 const detailOpen = ref(false)
 const rejectTarget = ref<CashTransactionItem | null>(null)
 const rejectError = ref<string | null>(null)
-const overBudgetTarget = ref<CashTransactionItem | null>(null)
+const overBudgetState = ref<{
+  tx: CashTransactionItem
+  details: OverBudgetDetails
+} | null>(null)
 const filterOpen = ref(false)
+
+const overBudgetCategoriesQuery = useQuery({
+  queryKey: computed(() => [
+    'finance',
+    'categories',
+    overBudgetState.value?.tx.fundId ?? '',
+  ]),
+  queryFn: () =>
+    fundsService.listCategories(overBudgetState.value?.tx.fundId ?? ''),
+  enabled: computed(() => Boolean(overBudgetState.value?.tx.fundId)),
+})
+
+const overBudgetFundName = computed(() => {
+  const fundId = overBudgetState.value?.tx.fundId
+  if (!fundId) return null
+  return fundsById.value.get(fundId)?.name ?? null
+})
+
+const overBudgetCategoryName = computed(() => {
+  const categoryId = overBudgetState.value?.tx.categoryId
+  if (!categoryId) return null
+  return (
+    overBudgetCategoriesQuery.data.value?.find((cat) => cat.id === categoryId)
+      ?.name ?? null
+  )
+})
 
 function openDetail(tx: CashTransactionItem) {
   selectedId.value = tx.id
@@ -69,16 +95,19 @@ function openDetail(tx: CashTransactionItem) {
 async function approveItem(tx: CashTransactionItem, confirmOverBudget = false) {
   try {
     await approveMutation.mutateAsync({ id: tx.id, confirmOverBudget })
-    overBudgetTarget.value = null
+    overBudgetState.value = null
     detailOpen.value = false
   } catch (error: unknown) {
     if (
       extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
     ) {
-      overBudgetTarget.value = tx
+      overBudgetState.value = {
+        tx,
+        details: extractOverBudgetDetails(error, tx.amount),
+      }
       return
     }
-    overBudgetTarget.value = null
+    overBudgetState.value = null
   }
 }
 
@@ -268,38 +297,17 @@ const columns = computed(() =>
       @submit="handleReject"
     />
 
-    <AlertDialog
-      :open="overBudgetTarget !== null"
-      @update:open="(val) => val || (overBudgetTarget = null)"
-    >
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Konfirmasi Melebihi Anggaran</AlertDialogTitle>
-          <AlertDialogDescription>
-            Pengajuan {{ overBudgetTarget?.documentNumber }} melebihi batas
-            anggaran. Tetap setujui pengeluaran ini?
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <Button
-            type="button"
-            variant="outline"
-            :disabled="approveMutation.isPending.value"
-            @click="overBudgetTarget = null"
-          >
-            Batal
-          </Button>
-          <Button
-            type="button"
-            :disabled="approveMutation.isPending.value"
-            @click="
-              () => overBudgetTarget && void approveItem(overBudgetTarget, true)
-            "
-          >
-            Tetap Setujui
-          </Button>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <OverBudgetConfirmDialog
+      :open="overBudgetState !== null"
+      :document-number="overBudgetState?.tx.documentNumber"
+      :fund-name="overBudgetFundName"
+      :category-name="overBudgetCategoryName"
+      :details="overBudgetState?.details ?? null"
+      :submitting="approveMutation.isPending.value"
+      @update:open="(val) => val || (overBudgetState = null)"
+      @confirm="
+        () => overBudgetState && void approveItem(overBudgetState.tx, true)
+      "
+    />
   </div>
 </template>

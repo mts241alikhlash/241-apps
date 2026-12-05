@@ -179,7 +179,20 @@ describe('ApprovalsView', () => {
         cashBalance: 1500000,
       },
     ])
-    vi.mocked(fundsApi.listCategories).mockResolvedValue([])
+    vi.mocked(fundsApi.listCategories).mockResolvedValue([
+      {
+        id: 'cat-out',
+        fundId: 'fund-spp',
+        code: 'ATK',
+        name: 'Pembelian ATK',
+        direction: 'OUTFLOW',
+        scope: 'GENERAL',
+        coaAccountId: 'coa-5101',
+        isActive: true,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ])
   })
 
   it('displays PENDING_APPROVAL queue, opens review dialog via Tinjau with proof download, and approves with cache invalidation', async () => {
@@ -295,13 +308,14 @@ describe('ApprovalsView', () => {
     wrapper.unmount()
   })
 
-  it('suppresses toast on OVER_BUDGET_CONFIRMATION_REQUIRED and resets overBudgetTarget when retry fails with another error', async () => {
+  it('suppresses toast on OVER_BUDGET_CONFIRMATION_REQUIRED, shows budget details, and resets overBudgetTarget when retry fails with another error', async () => {
     vi.mocked(transactionsApi.approve)
       .mockRejectedValueOnce({
         response: {
           data: {
             code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
-            message: 'Melebihi anggaran',
+            message:
+              'Outflow exceeds RAPBM budget line limit (planned: 500000, realized: 450000, projected: 775000, overage: 275000). Confirm with confirmOverBudget: true to proceed.',
           },
         },
       })
@@ -327,19 +341,31 @@ describe('ApprovalsView', () => {
     await flushPromises()
 
     expect(toast.error).not.toHaveBeenCalled()
-    expect(wrapper.text()).toContain('Konfirmasi Melebihi Anggaran')
+    const overBudgetDialog = wrapper.get(
+      '[data-testid="over-budget-confirm-dialog"]',
+    )
+    expect(overBudgetDialog.text()).toContain('Konfirmasi Melebihi Anggaran')
+    expect(overBudgetDialog.text()).toContain('Dana SPP')
+    expect(overBudgetDialog.text()).toContain('Pembelian ATK')
+    expect(overBudgetDialog.text()).toContain('500.000')
+    expect(overBudgetDialog.text()).toContain('450.000')
+    expect(overBudgetDialog.text()).toContain('325.000')
+    expect(overBudgetDialog.text()).toContain('275.000')
 
-    const confirmBtn = wrapper
-      .findAll('button')
-      .find((btn) => btn.text().includes('Tetap Setujui'))
-    await confirmBtn!.trigger('click')
+    const confirmBtn = overBudgetDialog.get(
+      '[data-testid="confirm-over-budget-button"]',
+    )
+    expect(confirmBtn.text()).toContain('Lanjutkan Tetap Setujui')
+    await confirmBtn.trigger('click')
     await flushPromises()
 
     expect(transactionsApi.approve).toHaveBeenLastCalledWith('tx-pending-1', {
       confirmOverBudget: true,
     })
     expect(toast.error).toHaveBeenCalledTimes(1)
-    expect(wrapper.text()).not.toContain('Konfirmasi Melebihi Anggaran')
+    expect(
+      wrapper.find('[data-testid="over-budget-confirm-dialog"]').exists(),
+    ).toBe(false)
     wrapper.unmount()
   })
 })

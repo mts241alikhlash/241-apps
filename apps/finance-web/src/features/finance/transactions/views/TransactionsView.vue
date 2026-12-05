@@ -1,20 +1,25 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
+import { useQuery } from '@tanstack/vue-query'
 import { Filter, Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
+import { fundsService } from '../../settings/services/fundsService'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import VoidReasonDialog from '../../shared/components/VoidReasonDialog.vue'
 import {
   extractFinanceError,
   extractFinanceErrorCode,
+  extractOverBudgetDetails,
+  type OverBudgetDetails,
 } from '../../shared/format'
 import type {
   CashTransactionItem,
   CreateCashTransactionPayload,
   UpdateCashTransactionPayload,
 } from '../../shared/types'
+import OverBudgetConfirmDialog from '../components/OverBudgetConfirmDialog.vue'
 import TransactionDetailDialog from '../components/TransactionDetailDialog.vue'
 import TransactionFilterFields from '../components/TransactionFilterFields.vue'
 import TransactionFormDialog from '../components/TransactionFormDialog.vue'
@@ -63,6 +68,39 @@ const formOpen = ref(false)
 const editingTx = ref<CashTransactionItem | null>(null)
 const formError = ref<string | null>(null)
 const overBudgetRequired = ref(false)
+const overBudgetCreateState = ref<{
+  payload: CreateCashTransactionPayload
+  proofFile: File | null
+  details: OverBudgetDetails
+} | null>(null)
+
+const overBudgetCategoriesQuery = useQuery({
+  queryKey: computed(() => [
+    'finance',
+    'categories',
+    overBudgetCreateState.value?.payload.fundId ?? '',
+  ]),
+  queryFn: () =>
+    fundsService.listCategories(
+      overBudgetCreateState.value?.payload.fundId ?? '',
+    ),
+  enabled: computed(() => Boolean(overBudgetCreateState.value?.payload.fundId)),
+})
+
+const overBudgetFundName = computed(() => {
+  const fundId = overBudgetCreateState.value?.payload.fundId
+  if (!fundId) return null
+  return fundsById.value.get(fundId)?.name ?? null
+})
+
+const overBudgetCategoryName = computed(() => {
+  const categoryId = overBudgetCreateState.value?.payload.categoryId
+  if (!categoryId) return null
+  return (
+    overBudgetCategoriesQuery.data.value?.find((cat) => cat.id === categoryId)
+      ?.name ?? null
+  )
+})
 
 const detailOpen = ref(false)
 const detailTxId = ref<string | null>(null)
@@ -78,6 +116,7 @@ function openCreate() {
   editingTx.value = null
   formError.value = null
   overBudgetRequired.value = false
+  overBudgetCreateState.value = null
   formOpen.value = true
 }
 
@@ -85,6 +124,7 @@ function openEdit(tx: CashTransactionItem) {
   editingTx.value = tx
   formError.value = null
   overBudgetRequired.value = false
+  overBudgetCreateState.value = null
   formOpen.value = true
 }
 
@@ -110,14 +150,42 @@ async function handleCreate(payload: {
     })
     formOpen.value = false
     overBudgetRequired.value = false
+    overBudgetCreateState.value = null
   } catch (error: unknown) {
     if (
       extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
     ) {
       overBudgetRequired.value = true
+      overBudgetCreateState.value = {
+        payload: payload.data,
+        proofFile: payload.proofFile,
+        details: extractOverBudgetDetails(error, payload.data.amount),
+      }
     } else {
       overBudgetRequired.value = false
+      overBudgetCreateState.value = null
     }
+    formError.value = extractFinanceError(
+      error,
+      'Gagal menyimpan transaksi kas.',
+    )
+  }
+}
+
+async function handleConfirmOverBudgetCreate() {
+  const pending = overBudgetCreateState.value
+  if (!pending) return
+  formError.value = null
+  try {
+    await createMutation.mutateAsync({
+      payload: { ...pending.payload, confirmOverBudget: true },
+      proofFile: pending.proofFile,
+    })
+    overBudgetCreateState.value = null
+    overBudgetRequired.value = false
+    formOpen.value = false
+  } catch (error: unknown) {
+    overBudgetCreateState.value = null
     formError.value = extractFinanceError(
       error,
       'Gagal menyimpan transaksi kas.',
@@ -380,6 +448,16 @@ const columns = computed(() =>
       :over-budget-required="overBudgetRequired"
       @create="handleCreate"
       @update="handleUpdate"
+    />
+
+    <OverBudgetConfirmDialog
+      :open="overBudgetCreateState !== null"
+      :fund-name="overBudgetFundName"
+      :category-name="overBudgetCategoryName"
+      :details="overBudgetCreateState?.details ?? null"
+      :submitting="createMutation.isPending.value"
+      @update:open="(val) => val || (overBudgetCreateState = null)"
+      @confirm="() => void handleConfirmOverBudgetCreate()"
     />
 
     <TransactionDetailDialog

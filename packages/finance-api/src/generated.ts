@@ -143,6 +143,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/finance-budgets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List RAPBM budget plans */
+        get: operations["BudgetController_list"];
+        put?: never;
+        /** Create a DRAFT RAPBM budget plan */
+        post: operations["BudgetController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-budgets/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get a single RAPBM budget plan with lines */
+        get: operations["BudgetController_getById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update a DRAFT RAPBM budget plan and its lines */
+        patch: operations["BudgetController_update"];
+        trace?: never;
+    };
+    "/finance-budgets/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve a DRAFT RAPBM plan and supersede any prior APPROVED plan */
+        post: operations["BudgetController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-budgets/{id}/realization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get RAPBM cash-basis realization breakdown */
+        get: operations["BudgetRealizationController_getRealization"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-budgets/{id}/realization/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export RAPBM cash-basis realization to Excel */
+        get: operations["BudgetRealizationController_exportRealization"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-budgets/{id}/revise": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clone an APPROVED RAPBM plan into a new version DRAFT */
+        post: operations["BudgetController_revise"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/finance-cash-accounts": {
         parameters: {
             query?: never;
@@ -490,6 +594,74 @@ export interface paths {
         head?: never;
         /** Activate or deactivate a fund */
         patch: operations["FundController_setStatus"];
+        trace?: never;
+    };
+    "/finance-integrations/admission-payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List verified and imported PPDB payments with import status flags */
+        get: operations["IntegrationController_getAdmissionPayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-integrations/admission-payments/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import verified PPDB payments into cash ledger (ADMISSION_IMPORT) */
+        post: operations["IntegrationController_postAdmissions"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-integrations/payroll-runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List approved payroll runs annotated with posted net, unposted delta, and superseded flags */
+        get: operations["IntegrationController_getPayrollRuns"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-integrations/payroll-runs/post": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post approved payroll run delta across allocated funds (PAYROLL_IMPORT) */
+        post: operations["IntegrationController_postPayroll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/finance-journals": {
@@ -1378,6 +1550,35 @@ export interface components {
             /** @example Keringanan biaya santri */
             reason: string;
         };
+        AdmissionPaymentBankAccountResponseDto: {
+            accountHolder: string;
+            accountNumber: string;
+            bankName: string;
+            /** Format: uuid */
+            id: string;
+        };
+        AdmissionPaymentIntegrationItemDto: {
+            /** @example 200000 */
+            amount: number;
+            applicantName: string;
+            /** Format: uuid */
+            applicationId: string;
+            bankAccount: components["schemas"]["AdmissionPaymentBankAccountResponseDto"] | null;
+            importedEntryNumber: string | null;
+            /** Format: uuid */
+            importedJournalId: string | null;
+            /** Format: uuid */
+            paymentId: string;
+            registrationNumber: string;
+            /** @enum {string} */
+            status: "UNPAID" | "PENDING" | "VERIFIED" | "REJECTED";
+            statusMismatch: boolean;
+            /** Format: date-time */
+            transferDate: string | null;
+            /** Format: date-time */
+            verifiedAt: string | null;
+            waveName: string;
+        };
         ApplicantRefResponseDto: {
             fullName: string;
             /** Format: uuid */
@@ -1500,6 +1701,145 @@ export interface components {
             waivedAmount: number;
             /** @example 0 */
             writtenOffAmount: number;
+        };
+        BudgetLineInputDto: {
+            /** Format: uuid */
+            categoryId: string;
+            /** Format: uuid */
+            fundId: string;
+            note?: string | null;
+            /** @example 1500000 */
+            plannedAmount: number;
+        };
+        BudgetLineResponseDto: {
+            /** Format: uuid */
+            budgetPlanId: string;
+            /** @example OPERASIONAL_UTILITAS */
+            categoryCode: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** @example Listrik & Internet */
+            categoryName: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            direction: "INFLOW" | "OUTFLOW";
+            /** @example SPP */
+            fundCode: string;
+            /** Format: uuid */
+            fundId: string;
+            /** @example SPP & Operasional */
+            fundName: string;
+            /** Format: uuid */
+            id: string;
+            note: string | null;
+            /** @example 1500000 */
+            plannedAmount: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        BudgetPlanResponseDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: date-time */
+            approvedAt: string | null;
+            /** Format: uuid */
+            approvedBy: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdBy: string | null;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["BudgetLineResponseDto"][];
+            /** @example RAPBM Tahun Ajaran 2026/2027 */
+            name: string;
+            /** Format: date-time */
+            startDate: string;
+            /** @enum {string} */
+            status: "DRAFT" | "APPROVED" | "SUPERSEDED";
+            /** @example 1500000 */
+            totalPlannedInflow: number;
+            /** @example 300000 */
+            totalPlannedOutflow: number;
+            /** Format: date-time */
+            updatedAt: string;
+            /** @example 1 */
+            version: number;
+        };
+        BudgetRealizationLineResponseDto: {
+            /** @example 20 */
+            absorptionPercent: number | null;
+            /** @example PPDB_DAFTAR_ULANG */
+            categoryCode: string;
+            /** Format: uuid */
+            categoryId: string;
+            /** @example Daftar Ulang PPDB */
+            categoryName: string;
+            /** @enum {string} */
+            direction: "INFLOW" | "OUTFLOW";
+            /** @example PPDB */
+            fundCode: string;
+            /** Format: uuid */
+            fundId: string;
+            /** @example PPDB */
+            fundName: string;
+            isBudgeted: boolean;
+            isOverBudget: boolean;
+            /** Format: uuid */
+            lineId: string | null;
+            note: string | null;
+            /** @example 1500000 */
+            plannedAmount: number;
+            /** @example 300000 */
+            realizedAmount: number;
+            /** @example 1200000 */
+            remainingAmount: number;
+        };
+        BudgetRealizationResponseDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** Format: date-time */
+            endDate: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["BudgetRealizationLineResponseDto"][];
+            /** @example RAPBM Tahun Ajaran 2026/2027 */
+            name: string;
+            /** Format: date-time */
+            startDate: string;
+            /** @enum {string} */
+            status: "DRAFT" | "APPROVED" | "SUPERSEDED";
+            totals: components["schemas"]["BudgetRealizationTotalsResponseDto"];
+            unbudgetedLines: components["schemas"]["BudgetRealizationLineResponseDto"][];
+            /** @example 1 */
+            version: number;
+        };
+        BudgetRealizationTotalsResponseDto: {
+            /** @example 20 */
+            inflowRealizationPercent: number | null;
+            /** @example 50 */
+            outflowAbsorptionPercent: number | null;
+            /** @example 0 */
+            overBudgetCategoriesCount: number;
+            /** @example 1500000 */
+            plannedInflow: number;
+            /** @example 300000 */
+            plannedOutflow: number;
+            /** @example 300000 */
+            realizedInflow: number;
+            /** @example 150000 */
+            realizedOutflow: number;
+            /** @example 300000 */
+            totalInflowRealized: number;
+            /** @example 150000 */
+            totalOutflowRealized: number;
+            /** @example 0 */
+            unbudgetedInflow: number;
+            /** @example 0 */
+            unbudgetedOutflow: number;
         };
         BulkSppRequestDto: {
             /** Format: uuid */
@@ -1759,6 +2099,17 @@ export interface components {
             /** @enum {string} */
             type: "ASSET" | "LIABILITY" | "NET_ASSET" | "REVENUE" | "EXPENSE";
         };
+        CreateBudgetPlanRequestDto: {
+            /** Format: uuid */
+            academicYearId: string;
+            /** @example 2027-06-30 */
+            endDate: string;
+            lines: components["schemas"]["BudgetLineInputDto"][];
+            /** @example RAPBM Tahun Ajaran 2026/2027 */
+            name: string;
+            /** @example 2026-07-01 */
+            startDate: string;
+        };
         CreateCashAccountRequestDto: {
             accountHolder?: string | null;
             accountNumber?: string | null;
@@ -1968,9 +2319,13 @@ export interface components {
             year: number;
         };
         DashboardResponseDto: {
+            /** @example 42.5 */
+            activeBudgetAbsorptionPercent: number | null;
             cashAccounts: components["schemas"]["DashboardCashAccountDto"][];
             funds: components["schemas"]["DashboardFundDto"][];
             monthlySeries: components["schemas"]["DashboardMonthlyPointDto"][];
+            /** @example 0 */
+            overBudgetCategoriesCount: number;
             /** @example 300000 */
             overdueReceivables: number;
             /** @example 2 */
@@ -2258,6 +2613,48 @@ export interface components {
             /** @example Kelas VII */
             name: string | null;
         };
+        IntegrationJournalEntryResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdBy: string;
+            description: string;
+            /** Format: date-time */
+            entryDate: string;
+            /** @example KM-202612-0001 */
+            entryNumber: string;
+            /** Format: uuid */
+            id: string;
+            lines: components["schemas"]["IntegrationJournalLineResponseDto"][];
+            /** Format: uuid */
+            reversedByEntryId: string | null;
+            /** Format: uuid */
+            reversesEntryId: string | null;
+            /** Format: uuid */
+            sourceId: string | null;
+            sourceRef: string | null;
+            /** @enum {string} */
+            sourceType: "OPENING_BALANCE" | "CASH_INFLOW" | "CASH_OUTFLOW" | "CASH_TRANSFER" | "FUND_TRANSFER" | "BILL_ISSUE" | "BILL_PAYMENT" | "BILL_WAIVER" | "BILL_WRITEOFF" | "SAVINGS_DEPOSIT" | "SAVINGS_WITHDRAWAL" | "ADMISSION_IMPORT" | "PAYROLL_IMPORT" | "MANUAL_ADJUSTMENT" | "REVERSAL";
+            /** @enum {string} */
+            status: "POSTED" | "REVERSED";
+        };
+        IntegrationJournalLineResponseDto: {
+            /** Format: uuid */
+            accountId: string;
+            /** Format: uuid */
+            categoryId: string | null;
+            /** @example 0 */
+            credit: number;
+            /** @example 200000 */
+            debit: number;
+            /** Format: uuid */
+            fundId: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @example 1 */
+            lineOrder: number;
+            memo: string | null;
+        };
         Isak35AccountRowDto: {
             /** @example 4101 */
             accountCode: string;
@@ -2531,6 +2928,56 @@ export interface components {
             totalAmount: number;
             voidReason: string | null;
         };
+        PayrollRunIntegrationItemDto: {
+            /** Format: date-time */
+            approvedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @example 500000 */
+            deltaNet: number;
+            /** Format: uuid */
+            id: string;
+            importedEntryNumber: string | null;
+            /** Format: uuid */
+            importedJournalId: string | null;
+            /** @enum {string} */
+            kind: "ORIGINAL" | "ADJUSTMENT";
+            /** @example 11 */
+            month: number;
+            note: string | null;
+            /** @example 147000000 */
+            postedNet: number;
+            /** @example 1 */
+            sequence: number;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "APPROVED";
+            superseded: boolean;
+            totals: components["schemas"]["PayrollRunIntegrationTotalsDto"];
+            /** @example 2026 */
+            year: number;
+        };
+        PayrollRunIntegrationTotalsDto: {
+            /** @example 3000000 */
+            deductions: number;
+            employeeCount: number;
+            /** @example 150000000 */
+            gross: number;
+            /** @example 147000000 */
+            net: number;
+        };
+        PostAdmissionPaymentsRequestDto: {
+            /** Format: uuid */
+            cashAccountId: string;
+            paymentIds: string[];
+            /** @example 2026-12-04 */
+            transactionDate: string;
+        };
+        PostAdmissionPaymentsResponseDto: {
+            entries: components["schemas"]["IntegrationJournalEntryResponseDto"][];
+            importedCount: number;
+            /** @example 200000 */
+            totalAmount: number;
+        };
         PostManualJournalRequestDto: {
             /** @example Penyesuaian beban listrik Desember */
             description: string;
@@ -2544,6 +2991,42 @@ export interface components {
             /** @example 2026-12-01 */
             entryDate: string;
             lines: components["schemas"]["OpeningBalanceLineRequestDto"][];
+        };
+        PostPayrollRunAllocationDto: {
+            /** @example 300000 */
+            amount: number;
+            /** Format: uuid */
+            fundId: string;
+        };
+        PostPayrollRunRequestDto: {
+            allocations: components["schemas"]["PostPayrollRunAllocationDto"][];
+            /** Format: uuid */
+            cashAccountId: string;
+            /** Format: uuid */
+            payrollRunId: string;
+            /** @example 5101 */
+            recoveryAccountCode?: string;
+            /** @example 2026-12-04 */
+            transactionDate: string;
+        };
+        PostPayrollRunResponseDto: {
+            /** @example 500000 */
+            deltaNet: number;
+            journal: components["schemas"]["IntegrationJournalEntryResponseDto"];
+            /** @enum {string} */
+            kind: "ORIGINAL" | "ADJUSTMENT";
+            /** @example 11 */
+            month: number;
+            /** Format: uuid */
+            payrollRunId: string;
+            /** @example 147500000 */
+            postedNetAfter: number;
+            /** @example 147000000 */
+            postedNetBefore: number;
+            /** @example 1 */
+            sequence: number;
+            /** @example 2026 */
+            year: number;
         };
         ReceiptSchoolLetterheadDto: {
             address: string | null;
@@ -3018,6 +3501,14 @@ export interface components {
             /** @enum {string} */
             type?: "ASSET" | "LIABILITY" | "NET_ASSET" | "REVENUE" | "EXPENSE";
         };
+        UpdateBudgetPlanRequestDto: {
+            /** @example 2027-06-30 */
+            endDate?: string;
+            lines?: components["schemas"]["BudgetLineInputDto"][];
+            name?: string;
+            /** @example 2026-07-01 */
+            startDate?: string;
+        };
         UpdateCashAccountRequestDto: {
             accountHolder?: string | null;
             accountNumber?: string | null;
@@ -3473,6 +3964,224 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["BulkSppResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetController_list: {
+        parameters: {
+            query?: {
+                academicYearId?: string;
+                status?: "DRAFT" | "APPROVED" | "SUPERSEDED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetPlanResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateBudgetPlanRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetPlanResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetController_getById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetPlanResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBudgetPlanRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetPlanResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetPlanResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetRealizationController_getRealization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetRealizationResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    BudgetRealizationController_exportRealization: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Excel RAPBM realization workbook bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                };
+            };
+        };
+    };
+    BudgetController_revise: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["BudgetPlanResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -4345,6 +5054,118 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["FundResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationController_getAdmissionPayments: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["AdmissionPaymentIntegrationItemDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationController_postAdmissions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostAdmissionPaymentsRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PostAdmissionPaymentsResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationController_getPayrollRuns: {
+        parameters: {
+            query?: {
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PayrollRunIntegrationItemDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IntegrationController_postPayroll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PostPayrollRunRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["PostPayrollRunResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

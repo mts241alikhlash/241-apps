@@ -303,6 +303,51 @@ export type SavingsCardReportQuery = NonNullable<
   operations['ReportBillingSavingsController_getSavingsCard']['parameters']['query']
 >
 
+export type AdmissionPaymentStatus =
+  components['schemas']['AdmissionPaymentIntegrationItemDto']['status']
+export type AdmissionPaymentIntegrationItem =
+  components['schemas']['AdmissionPaymentIntegrationItemDto']
+export type PostAdmissionPaymentsPayload =
+  components['schemas']['PostAdmissionPaymentsRequestDto']
+export type PostAdmissionPaymentsResult =
+  components['schemas']['PostAdmissionPaymentsResponseDto']
+export type ListAdmissionPaymentsQuery = NonNullable<
+  operations['IntegrationController_getAdmissionPayments']['parameters']['query']
+>
+
+export type PayrollRunKind =
+  components['schemas']['PayrollRunIntegrationItemDto']['kind']
+export type PayrollRunIntegrationItem =
+  components['schemas']['PayrollRunIntegrationItemDto']
+export type PostPayrollRunAllocation =
+  components['schemas']['PostPayrollRunAllocationDto']
+export type PostPayrollRunPayload =
+  components['schemas']['PostPayrollRunRequestDto']
+export type PostPayrollRunResult =
+  components['schemas']['PostPayrollRunResponseDto']
+export type ListPayrollRunsQuery = NonNullable<
+  operations['IntegrationController_getPayrollRuns']['parameters']['query']
+>
+
+export type BudgetPlanStatus =
+  components['schemas']['BudgetPlanResponseDto']['status']
+export type BudgetLineInput = components['schemas']['BudgetLineInputDto']
+export type BudgetLineItem = components['schemas']['BudgetLineResponseDto']
+export type BudgetPlanItem = components['schemas']['BudgetPlanResponseDto']
+export type CreateBudgetPlanPayload =
+  components['schemas']['CreateBudgetPlanRequestDto']
+export type UpdateBudgetPlanPayload =
+  components['schemas']['UpdateBudgetPlanRequestDto']
+export type ListBudgetsQuery = NonNullable<
+  operations['BudgetController_list']['parameters']['query']
+>
+export type BudgetRealizationLineItem =
+  components['schemas']['BudgetRealizationLineResponseDto']
+export type BudgetRealizationTotals =
+  components['schemas']['BudgetRealizationTotalsResponseDto']
+export type BudgetRealizationResponse =
+  components['schemas']['BudgetRealizationResponseDto']
+
 export interface DateRangeValue {
   start: string
   end: string

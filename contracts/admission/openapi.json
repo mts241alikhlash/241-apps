@@ -5393,6 +5393,77 @@
           "Admission — Internal"
         ]
       }
+    },
+    "/admissions/internal/payments": {
+      "get": {
+        "operationId": "AdmissionInternalController_listPayments",
+        "parameters": [
+          {
+            "name": "statuses",
+            "required": false,
+            "in": "query",
+            "description": "Filter by payment statuses (comma-separated or repeated)",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "UNPAID",
+                  "PENDING",
+                  "VERIFIED",
+                  "REJECTED"
+                ]
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdmissionInternalPaymentDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "List admission payments for internal services",
+        "tags": [
+          "Admission — Internal"
+        ]
+      }
     }
   },
   "info": {
@@ -15868,6 +15939,106 @@
         },
         "required": [
           "userIds"
+        ]
+      },
+      "AdmissionInternalBankAccountDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "accountNumber": {
+            "type": "string"
+          },
+          "accountHolder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bankName",
+          "accountNumber",
+          "accountHolder"
+        ]
+      },
+      "AdmissionInternalPaymentDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string"
+          },
+          "applicationId": {
+            "type": "string"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "applicantName": {
+            "type": "string"
+          },
+          "waveName": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "UNPAID",
+              "PENDING",
+              "VERIFIED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "transferDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "bankAccount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionInternalBankAccountDto"
+              }
+            ]
+          }
+        },
+        "required": [
+          "paymentId",
+          "applicationId",
+          "registrationNumber",
+          "applicantName",
+          "waveName",
+          "amount",
+          "status",
+          "transferDate",
+          "verifiedAt",
+          "bankAccount"
+        ]
+      },
+      "AdmissionInternalPaymentListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdmissionInternalPaymentDto"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       }
     }

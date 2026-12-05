@@ -675,14 +675,23 @@ describe('TransactionsView', () => {
     await flushPromises()
 
     vi.clearAllMocks()
-    vi.mocked(transactionsApi.create).mockRejectedValue({
-      response: {
-        data: {
-          code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
-          message: 'Melebihi anggaran',
+    vi.mocked(transactionsApi.create)
+      .mockRejectedValueOnce({
+        response: {
+          data: {
+            code: 'OVER_BUDGET_CONFIRMATION_REQUIRED',
+            message:
+              'Outflow exceeds RAPBM budget line limit (planned: 800000, realized: 300000, projected: 1299000, overage: 499000). Confirm with confirmOverBudget: true to proceed.',
+          },
         },
-      },
-    })
+      })
+      .mockResolvedValueOnce({
+        ...sampleTransactions[0],
+        id: 'tx-over-ok',
+        status: 'APPROVED',
+        budgetWarningConfirmed: true,
+        amount: 999000,
+      })
 
     await wrapper.get('[data-testid="add-transaction-button"]').trigger('click')
     await flushPromises()
@@ -709,6 +718,31 @@ describe('TransactionsView', () => {
     expect(createDialog.text()).toContain(
       'Konfirmasi lanjutkan transaksi meskipun melebihi anggaran',
     )
+    const overBudgetDialog = wrapper.get(
+      '[data-testid="over-budget-confirm-dialog"]',
+    )
+    expect(overBudgetDialog.text()).toContain('Dana SPP')
+    expect(overBudgetDialog.text()).toContain('Pembelian ATK')
+    expect(overBudgetDialog.text()).toContain('800.000')
+    expect(overBudgetDialog.text()).toContain('300.000')
+    expect(overBudgetDialog.text()).toContain('999.000')
+    expect(overBudgetDialog.text()).toContain('499.000')
+
+    await overBudgetDialog
+      .get('[data-testid="confirm-over-budget-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    expect(transactionsApi.create).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        amount: 999000,
+        approveImmediately: true,
+        confirmOverBudget: true,
+      }),
+    )
+    expect(
+      wrapper.find('[data-testid="over-budget-confirm-dialog"]').exists(),
+    ).toBe(false)
     wrapper.unmount()
 
     vi.clearAllMocks()

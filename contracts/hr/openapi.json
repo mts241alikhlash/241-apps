@@ -2766,6 +2766,72 @@
         ]
       }
     },
+    "/payroll/internal/runs": {
+      "get": {
+        "operationId": "PayrollRunInternalController_listRuns",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "SUBMITTED",
+                "APPROVED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PayrollRunResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "List payroll runs for internal services",
+        "tags": [
+          "Payroll — Internal"
+        ]
+      }
+    },
     "/payroll/runs": {
       "get": {
         "operationId": "PayrollRunController_list",
@@ -4883,6 +4949,20 @@
           "createdBy",
           "submittedBy",
           "approvedBy"
+        ]
+      },
+      "PayrollRunInternalListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PayrollRunResponseDto"
+            }
+          }
+        },
+        "required": [
+          "data"
         ]
       },
       "CreatePayrollRunDto": {

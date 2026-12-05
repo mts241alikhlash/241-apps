@@ -22,6 +22,8 @@ export default {
     accountingReports: 'Ledger & Balance Sheet',
     arrearsReport: 'Arrears & Receivables',
     savingsReport: 'Savings Recap',
+    budgets: 'RAPBM Budgets',
+    integrations: 'Pull PPDB & Payroll',
     funds: 'Funds & Categories',
     accounts: 'COA & Cash Accounts',
     periods: 'Periods & Opening',

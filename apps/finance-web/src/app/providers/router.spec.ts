@@ -104,6 +104,15 @@ describe('finance route tree', () => {
       'finance-bills.read-own',
       'finance-savings.read-own',
     ])
+    expect(instance.resolve('/integrations').meta.requiredPermission).toBe(
+      'finance-integrations.post',
+    )
+    expect(instance.resolve('/budgets').meta.requiredPermission).toBe(
+      'finance-budgets.read',
+    )
+    expect(instance.resolve('/budgets/plan-1').meta.requiredPermission).toBe(
+      'finance-budgets.read',
+    )
   })
 
   it('routes users via landingPath based on held permissions and routes STUDENT to /my-finance', () => {
@@ -115,6 +124,8 @@ describe('finance route tree', () => {
     expect(landingPath(['finance-savings.transact'])).toBe('/savings')
     expect(landingPath(['finance-reports.read'])).toBe('/reports/cashbook')
     expect(landingPath(['finance-fee-configs.manage'])).toBe('/fee-configs')
+    expect(landingPath(['finance-budgets.read'])).toBe('/budgets')
+    expect(landingPath(['finance-integrations.post'])).toBe('/integrations')
     expect(landingPath(['finance-bills.read-own'])).toBe('/my-finance')
     expect(landingPath(['finance-savings.read-own'])).toBe('/my-finance')
     expect(
@@ -140,6 +151,8 @@ describe('finance route tree', () => {
     })
 
     await router.push('/approvals')
+    expect(router.currentRoute.value.path).toBe('/')
+    await router.push('/integrations')
     expect(router.currentRoute.value.path).toBe('/')
 
     store.setUser({

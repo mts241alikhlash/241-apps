@@ -38,6 +38,8 @@ const FINANCE_STAFF_PERMISSIONS = [
   'finance-payments.create',
   'finance-savings.read',
   'finance-savings.transact',
+  'finance-integrations.read',
+  'finance-budgets.read',
 ]
 
 const TREASURER_PERMISSIONS = [
@@ -55,6 +57,9 @@ const TREASURER_PERMISSIONS = [
   'finance-bills.void',
   'finance-payments.void',
   'finance-savings.void',
+  'finance-integrations.post',
+  'finance-budgets.manage',
+  'finance-budgets.approve',
 ]
 
 const PRINCIPAL_PERMISSIONS = [
@@ -71,6 +76,8 @@ const PRINCIPAL_PERMISSIONS = [
   'finance-bills.read',
   'finance-payments.read',
   'finance-savings.read',
+  'finance-integrations.read',
+  'finance-budgets.read',
 ]
 
 const STUDENT_PERMISSIONS = [
@@ -94,8 +101,10 @@ describe('menuConfig RBAC visibility', () => {
       '/reports/accounting',
       '/reports/arrears',
       '/reports/savings',
+      '/budgets',
     ])
     expect(urls).not.toContain('/approvals')
+    expect(urls).not.toContain('/integrations')
     expect(urls).not.toContain('/journals')
     expect(urls).not.toContain('/settings/funds')
     expect(urls).not.toContain('/settings/accounts')
@@ -121,6 +130,8 @@ describe('menuConfig RBAC visibility', () => {
       '/reports/accounting',
       '/reports/arrears',
       '/reports/savings',
+      '/budgets',
+      '/integrations',
       '/settings/funds',
       '/settings/accounts',
       '/settings/periods',
@@ -139,8 +150,10 @@ describe('menuConfig RBAC visibility', () => {
       '/reports/accounting',
       '/reports/arrears',
       '/reports/savings',
+      '/budgets',
     ])
     expect(urls).not.toContain('/approvals')
+    expect(urls).not.toContain('/integrations')
     expect(urls).not.toContain('/transactions')
     expect(urls).not.toContain('/transfers')
     expect(urls).not.toContain('/bills')

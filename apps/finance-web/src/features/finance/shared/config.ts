@@ -1,12 +1,15 @@
 import type {
   AccountItem,
+  AdmissionPaymentStatus,
   BillAdjustmentItem,
+  BudgetPlanStatus,
   CashAccountItem,
   CashTransactionItem,
   CashTransferItem,
   FeeTypeItem,
   FundItem,
   JournalEntryItem,
+  PayrollRunKind,
   StudentBillItem,
   StudentFeeConcessionItem,
   StudentPaymentItem,
@@ -264,6 +267,46 @@ export const SAVINGS_TX_STATUS_VARIANTS: Record<
   VOIDED: 'outline',
 }
 
+export const BUDGET_PLAN_STATUS_LABELS: Record<BudgetPlanStatus, string> = {
+  DRAFT: 'Draf',
+  APPROVED: 'Disetujui',
+  SUPERSEDED: 'Digantikan',
+}
+
+export const BUDGET_PLAN_STATUS_VARIANTS: Record<
+  BudgetPlanStatus,
+  'secondary' | 'success' | 'outline'
+> = {
+  DRAFT: 'secondary',
+  APPROVED: 'success',
+  SUPERSEDED: 'outline',
+}
+
+export const ADMISSION_PAYMENT_STATUS_LABELS: Record<
+  AdmissionPaymentStatus,
+  string
+> = {
+  UNPAID: 'Belum Dibayar',
+  PENDING: 'Menunggu Verifikasi',
+  VERIFIED: 'Terverifikasi',
+  REJECTED: 'Ditolak',
+}
+
+export const ADMISSION_PAYMENT_STATUS_VARIANTS: Record<
+  AdmissionPaymentStatus,
+  'outline' | 'secondary' | 'success' | 'destructive'
+> = {
+  UNPAID: 'outline',
+  PENDING: 'secondary',
+  VERIFIED: 'success',
+  REJECTED: 'destructive',
+}
+
+export const PAYROLL_RUN_KIND_LABELS: Record<PayrollRunKind, string> = {
+  ORIGINAL: 'Gaji Utama',
+  ADJUSTMENT: 'Penyesuaian',
+}
+
 export const SUBLEDGER_REVERSAL_BLOCKED_SOURCES = new Set<
   JournalEntryItem['sourceType']
 >(['CASH_INFLOW', 'CASH_OUTFLOW', 'CASH_TRANSFER', 'FUND_TRANSFER'])
@@ -301,4 +344,18 @@ export const FINANCE_ERROR_MESSAGES: Record<string, string> = {
   PAYMENT_ALREADY_VOIDED: 'Pembayaran sudah berstatus dibatalkan.',
   INSUFFICIENT_SAVINGS_BALANCE: 'Saldo tabungan santri tidak mencukupi.',
   SAVINGS_TX_ALREADY_VOIDED: 'Transaksi tabungan sudah berstatus dibatalkan.',
+  ALREADY_IMPORTED:
+    'Item PPDB atau daftar gaji tersebut sudah pernah diposting ke jurnal.',
+  SUPERSEDED_PAYROLL_RUN:
+    'Daftar gaji tersebut sudah digantikan oleh daftar gaji penyesuaian berikutnya.',
+  INVALID_PAYROLL_ALLOCATION:
+    'Alokasi gaji per pos atau akun pemulihan tidak valid.',
+  INVALID_ADMISSION_PAYMENT:
+    'Data pembayaran PPDB tidak valid atau tidak dapat diposting.',
+  BUDGET_PLAN_NOT_DRAFT:
+    'Hanya rencana anggaran berstatus Draf yang dapat diubah.',
+  BUDGET_PLAN_EMPTY:
+    'Rencana anggaran harus memiliki minimal satu baris pos dan kategori.',
+  INVALID_BUDGET_CONFIGURATION:
+    'Konfigurasi tahun ajaran, tanggal, atau baris anggaran RAPBM tidak valid.',
 }

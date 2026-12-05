@@ -22,6 +22,8 @@ export default {
     accountingReports: 'Buku Besar & Neraca',
     arrearsReport: 'Tunggakan & Piutang',
     savingsReport: 'Rekap Tabungan',
+    budgets: 'Anggaran RAPBM',
+    integrations: 'Tarik PPDB & Gaji',
     funds: 'Pos & Kategori',
     accounts: 'Bagan Akun & Kas',
     periods: 'Periode & Saldo Awal',

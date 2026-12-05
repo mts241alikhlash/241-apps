@@ -2290,6 +2290,416 @@
         ]
       }
     },
+    "/finance-budgets": {
+      "get": {
+        "operationId": "BudgetController_list",
+        "parameters": [
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "APPROVED",
+                "SUPERSEDED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BudgetPlanResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List RAPBM budget plans",
+        "tags": [
+          "Finance Budgets"
+        ]
+      },
+      "post": {
+        "operationId": "BudgetController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateBudgetPlanRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetPlanResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a DRAFT RAPBM budget plan",
+        "tags": [
+          "Finance Budgets"
+        ]
+      }
+    },
+    "/finance-budgets/{id}": {
+      "get": {
+        "operationId": "BudgetController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetPlanResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a single RAPBM budget plan with lines",
+        "tags": [
+          "Finance Budgets"
+        ]
+      },
+      "patch": {
+        "operationId": "BudgetController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateBudgetPlanRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetPlanResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a DRAFT RAPBM budget plan and its lines",
+        "tags": [
+          "Finance Budgets"
+        ]
+      }
+    },
+    "/finance-budgets/{id}/approve": {
+      "post": {
+        "operationId": "BudgetController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetPlanResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve a DRAFT RAPBM plan and supersede any prior APPROVED plan",
+        "tags": [
+          "Finance Budgets"
+        ]
+      }
+    },
+    "/finance-budgets/{id}/revise": {
+      "post": {
+        "operationId": "BudgetController_revise",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetPlanResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Clone an APPROVED RAPBM plan into a new version DRAFT",
+        "tags": [
+          "Finance Budgets"
+        ]
+      }
+    },
+    "/finance-budgets/{id}/realization/export": {
+      "get": {
+        "operationId": "BudgetRealizationController_exportRealization",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Excel RAPBM realization workbook bytes",
+            "content": {
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Export RAPBM cash-basis realization to Excel",
+        "tags": [
+          "Finance Budgets"
+        ]
+      }
+    },
+    "/finance-budgets/{id}/realization": {
+      "get": {
+        "operationId": "BudgetRealizationController_getRealization",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetRealizationResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get RAPBM cash-basis realization breakdown",
+        "tags": [
+          "Finance Budgets"
+        ]
+      }
+    },
     "/finance-cash-transfers": {
       "get": {
         "operationId": "CashTransferController_list",
@@ -6584,6 +6994,216 @@
         ]
       }
     },
+    "/finance-integrations/admission-payments": {
+      "get": {
+        "operationId": "IntegrationController_getAdmissionPayments",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 200,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdmissionPaymentIntegrationItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List verified and imported PPDB payments with import status flags",
+        "tags": [
+          "Finance Integrations"
+        ]
+      }
+    },
+    "/finance-integrations/admission-payments/post": {
+      "post": {
+        "operationId": "IntegrationController_postAdmissions",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostAdmissionPaymentsRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PostAdmissionPaymentsResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Import verified PPDB payments into cash ledger (ADMISSION_IMPORT)",
+        "tags": [
+          "Finance Integrations"
+        ]
+      }
+    },
+    "/finance-integrations/payroll-runs": {
+      "get": {
+        "operationId": "IntegrationController_getPayrollRuns",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PayrollRunIntegrationItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List approved payroll runs annotated with posted net, unposted delta, and superseded flags",
+        "tags": [
+          "Finance Integrations"
+        ]
+      }
+    },
+    "/finance-integrations/payroll-runs/post": {
+      "post": {
+        "operationId": "IntegrationController_postPayroll",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PostPayrollRunRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PostPayrollRunResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Post approved payroll run delta across allocated funds (PAYROLL_IMPORT)",
+        "tags": [
+          "Finance Integrations"
+        ]
+      }
+    },
     "/health": {
       "get": {
         "operationId": "HealthController_check",
@@ -8321,6 +8941,473 @@
           "voidReason"
         ]
       },
+      "BudgetLineResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "budgetPlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundCode": {
+            "type": "string",
+            "example": "SPP"
+          },
+          "fundName": {
+            "type": "string",
+            "example": "SPP & Operasional"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryCode": {
+            "type": "string",
+            "example": "OPERASIONAL_UTILITAS"
+          },
+          "categoryName": {
+            "type": "string",
+            "example": "Listrik & Internet"
+          },
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "plannedAmount": {
+            "type": "number",
+            "example": 1500000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "budgetPlanId",
+          "fundId",
+          "fundCode",
+          "fundName",
+          "categoryId",
+          "categoryCode",
+          "categoryName",
+          "direction",
+          "plannedAmount",
+          "note",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "BudgetPlanResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "RAPBM Tahun Ajaran 2026/2027"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "SUPERSEDED"
+            ],
+            "type": "string"
+          },
+          "approvedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totalPlannedInflow": {
+            "type": "number",
+            "example": 1500000
+          },
+          "totalPlannedOutflow": {
+            "type": "number",
+            "example": 300000
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetLineResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "academicYearId",
+          "name",
+          "startDate",
+          "endDate",
+          "version",
+          "status",
+          "approvedBy",
+          "approvedAt",
+          "createdBy",
+          "createdAt",
+          "updatedAt",
+          "totalPlannedInflow",
+          "totalPlannedOutflow",
+          "lines"
+        ]
+      },
+      "BudgetLineInputDto": {
+        "type": "object",
+        "properties": {
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plannedAmount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 1500000
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "fundId",
+          "categoryId",
+          "plannedAmount"
+        ]
+      },
+      "CreateBudgetPlanRequestDto": {
+        "type": "object",
+        "properties": {
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "RAPBM Tahun Ajaran 2026/2027"
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2026-07-01"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-06-30"
+          },
+          "lines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetLineInputDto"
+            }
+          }
+        },
+        "required": [
+          "academicYearId",
+          "name",
+          "startDate",
+          "endDate",
+          "lines"
+        ]
+      },
+      "UpdateBudgetPlanRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "startDate": {
+            "type": "string",
+            "example": "2026-07-01"
+          },
+          "endDate": {
+            "type": "string",
+            "example": "2027-06-30"
+          },
+          "lines": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetLineInputDto"
+            }
+          }
+        }
+      },
+      "BudgetRealizationLineResponseDto": {
+        "type": "object",
+        "properties": {
+          "lineId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundCode": {
+            "type": "string",
+            "example": "PPDB"
+          },
+          "fundName": {
+            "type": "string",
+            "example": "PPDB"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryCode": {
+            "type": "string",
+            "example": "PPDB_DAFTAR_ULANG"
+          },
+          "categoryName": {
+            "type": "string",
+            "example": "Daftar Ulang PPDB"
+          },
+          "direction": {
+            "enum": [
+              "INFLOW",
+              "OUTFLOW"
+            ],
+            "type": "string"
+          },
+          "plannedAmount": {
+            "type": "number",
+            "example": 1500000
+          },
+          "realizedAmount": {
+            "type": "number",
+            "example": 300000
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 1200000
+          },
+          "absorptionPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 20
+          },
+          "isOverBudget": {
+            "type": "boolean"
+          },
+          "isBudgeted": {
+            "type": "boolean"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "lineId",
+          "fundId",
+          "fundCode",
+          "fundName",
+          "categoryId",
+          "categoryCode",
+          "categoryName",
+          "direction",
+          "plannedAmount",
+          "realizedAmount",
+          "remainingAmount",
+          "absorptionPercent",
+          "isOverBudget",
+          "isBudgeted",
+          "note"
+        ]
+      },
+      "BudgetRealizationTotalsResponseDto": {
+        "type": "object",
+        "properties": {
+          "plannedInflow": {
+            "type": "number",
+            "example": 1500000
+          },
+          "realizedInflow": {
+            "type": "number",
+            "example": 300000
+          },
+          "unbudgetedInflow": {
+            "type": "number",
+            "example": 0
+          },
+          "totalInflowRealized": {
+            "type": "number",
+            "example": 300000
+          },
+          "inflowRealizationPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 20
+          },
+          "plannedOutflow": {
+            "type": "number",
+            "example": 300000
+          },
+          "realizedOutflow": {
+            "type": "number",
+            "example": 150000
+          },
+          "unbudgetedOutflow": {
+            "type": "number",
+            "example": 0
+          },
+          "totalOutflowRealized": {
+            "type": "number",
+            "example": 150000
+          },
+          "outflowAbsorptionPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 50
+          },
+          "overBudgetCategoriesCount": {
+            "type": "number",
+            "example": 0
+          }
+        },
+        "required": [
+          "plannedInflow",
+          "realizedInflow",
+          "unbudgetedInflow",
+          "totalInflowRealized",
+          "inflowRealizationPercent",
+          "plannedOutflow",
+          "realizedOutflow",
+          "unbudgetedOutflow",
+          "totalOutflowRealized",
+          "outflowAbsorptionPercent",
+          "overBudgetCategoriesCount"
+        ]
+      },
+      "BudgetRealizationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "academicYearId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "RAPBM Tahun Ajaran 2026/2027"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "number",
+            "example": 1
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "APPROVED",
+              "SUPERSEDED"
+            ],
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetRealizationLineResponseDto"
+            }
+          },
+          "unbudgetedLines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BudgetRealizationLineResponseDto"
+            }
+          },
+          "totals": {
+            "$ref": "#/components/schemas/BudgetRealizationTotalsResponseDto"
+          }
+        },
+        "required": [
+          "id",
+          "academicYearId",
+          "name",
+          "startDate",
+          "endDate",
+          "version",
+          "status",
+          "lines",
+          "unbudgetedLines",
+          "totals"
+        ]
+      },
       "CashTransferResponseDto": {
         "type": "object",
         "properties": {
@@ -9028,6 +10115,15 @@
             "type": "number",
             "example": 450000
           },
+          "activeBudgetAbsorptionPercent": {
+            "type": "number",
+            "nullable": true,
+            "example": 42.5
+          },
+          "overBudgetCategoriesCount": {
+            "type": "number",
+            "example": 0
+          },
           "cashAccounts": {
             "type": "array",
             "items": {
@@ -9054,6 +10150,8 @@
           "totalReceivables",
           "overdueReceivables",
           "totalSavingsLiability",
+          "activeBudgetAbsorptionPercent",
+          "overBudgetCategoriesCount",
           "cashAccounts",
           "funds",
           "monthlySeries"
@@ -12672,6 +13770,527 @@
         "required": [
           "data",
           "meta"
+        ]
+      },
+      "AdmissionPaymentBankAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bankName": {
+            "type": "string"
+          },
+          "accountNumber": {
+            "type": "string"
+          },
+          "accountHolder": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "bankName",
+          "accountNumber",
+          "accountHolder"
+        ]
+      },
+      "AdmissionPaymentIntegrationItemDto": {
+        "type": "object",
+        "properties": {
+          "paymentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "applicationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "applicantName": {
+            "type": "string"
+          },
+          "waveName": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "example": 200000
+          },
+          "status": {
+            "enum": [
+              "UNPAID",
+              "PENDING",
+              "VERIFIED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "transferDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "bankAccount": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdmissionPaymentBankAccountResponseDto"
+              }
+            ]
+          },
+          "importedJournalId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "importedEntryNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "statusMismatch": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "paymentId",
+          "applicationId",
+          "registrationNumber",
+          "applicantName",
+          "waveName",
+          "amount",
+          "status",
+          "transferDate",
+          "verifiedAt",
+          "bankAccount",
+          "importedJournalId",
+          "importedEntryNumber",
+          "statusMismatch"
+        ]
+      },
+      "PostAdmissionPaymentsRequestDto": {
+        "type": "object",
+        "properties": {
+          "paymentIds": {
+            "uniqueItems": true,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          }
+        },
+        "required": [
+          "paymentIds",
+          "cashAccountId",
+          "transactionDate"
+        ]
+      },
+      "IntegrationJournalLineResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lineOrder": {
+            "type": "number",
+            "example": 1
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fundId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "debit": {
+            "type": "number",
+            "example": 200000
+          },
+          "credit": {
+            "type": "number",
+            "example": 0
+          },
+          "memo": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "lineOrder",
+          "accountId",
+          "fundId",
+          "categoryId",
+          "debit",
+          "credit",
+          "memo"
+        ]
+      },
+      "IntegrationJournalEntryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "entryNumber": {
+            "type": "string",
+            "example": "KM-202612-0001"
+          },
+          "entryDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "sourceType": {
+            "enum": [
+              "OPENING_BALANCE",
+              "CASH_INFLOW",
+              "CASH_OUTFLOW",
+              "CASH_TRANSFER",
+              "FUND_TRANSFER",
+              "BILL_ISSUE",
+              "BILL_PAYMENT",
+              "BILL_WAIVER",
+              "BILL_WRITEOFF",
+              "SAVINGS_DEPOSIT",
+              "SAVINGS_WITHDRAWAL",
+              "ADMISSION_IMPORT",
+              "PAYROLL_IMPORT",
+              "MANUAL_ADJUSTMENT",
+              "REVERSAL"
+            ],
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "sourceRef": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "POSTED",
+              "REVERSED"
+            ],
+            "type": "string"
+          },
+          "reversesEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "reversedByEntryId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationJournalLineResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "entryNumber",
+          "entryDate",
+          "description",
+          "sourceType",
+          "sourceId",
+          "sourceRef",
+          "status",
+          "reversesEntryId",
+          "reversedByEntryId",
+          "createdBy",
+          "createdAt",
+          "lines"
+        ]
+      },
+      "PostAdmissionPaymentsResponseDto": {
+        "type": "object",
+        "properties": {
+          "importedCount": {
+            "type": "number"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 200000
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IntegrationJournalEntryResponseDto"
+            }
+          }
+        },
+        "required": [
+          "importedCount",
+          "totalAmount",
+          "entries"
+        ]
+      },
+      "PayrollRunIntegrationTotalsDto": {
+        "type": "object",
+        "properties": {
+          "employeeCount": {
+            "type": "number"
+          },
+          "gross": {
+            "type": "number",
+            "example": 150000000
+          },
+          "deductions": {
+            "type": "number",
+            "example": 3000000
+          },
+          "net": {
+            "type": "number",
+            "example": 147000000
+          }
+        },
+        "required": [
+          "employeeCount",
+          "gross",
+          "deductions",
+          "net"
+        ]
+      },
+      "PayrollRunIntegrationItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "month": {
+            "type": "number",
+            "example": 11
+          },
+          "kind": {
+            "enum": [
+              "ORIGINAL",
+              "ADJUSTMENT"
+            ],
+            "type": "string"
+          },
+          "sequence": {
+            "type": "number",
+            "example": 1
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "APPROVED"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "approvedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/PayrollRunIntegrationTotalsDto"
+          },
+          "postedNet": {
+            "type": "number",
+            "example": 147000000
+          },
+          "deltaNet": {
+            "type": "number",
+            "example": 500000
+          },
+          "superseded": {
+            "type": "boolean"
+          },
+          "importedJournalId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "importedEntryNumber": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "year",
+          "month",
+          "kind",
+          "sequence",
+          "status",
+          "note",
+          "approvedAt",
+          "createdAt",
+          "totals",
+          "postedNet",
+          "deltaNet",
+          "superseded",
+          "importedJournalId",
+          "importedEntryNumber"
+        ]
+      },
+      "PostPayrollRunAllocationDto": {
+        "type": "object",
+        "properties": {
+          "fundId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 300000
+          }
+        },
+        "required": [
+          "fundId",
+          "amount"
+        ]
+      },
+      "PostPayrollRunRequestDto": {
+        "type": "object",
+        "properties": {
+          "payrollRunId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transactionDate": {
+            "type": "string",
+            "example": "2026-12-04"
+          },
+          "allocations": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostPayrollRunAllocationDto"
+            }
+          },
+          "recoveryAccountCode": {
+            "type": "string",
+            "maxLength": 20,
+            "example": "5101"
+          }
+        },
+        "required": [
+          "payrollRunId",
+          "cashAccountId",
+          "transactionDate",
+          "allocations"
+        ]
+      },
+      "PostPayrollRunResponseDto": {
+        "type": "object",
+        "properties": {
+          "payrollRunId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "month": {
+            "type": "number",
+            "example": 11
+          },
+          "kind": {
+            "enum": [
+              "ORIGINAL",
+              "ADJUSTMENT"
+            ],
+            "type": "string"
+          },
+          "sequence": {
+            "type": "number",
+            "example": 1
+          },
+          "postedNetBefore": {
+            "type": "number",
+            "example": 147000000
+          },
+          "deltaNet": {
+            "type": "number",
+            "example": 500000
+          },
+          "postedNetAfter": {
+            "type": "number",
+            "example": 147500000
+          },
+          "journal": {
+            "$ref": "#/components/schemas/IntegrationJournalEntryResponseDto"
+          }
+        },
+        "required": [
+          "payrollRunId",
+          "year",
+          "month",
+          "kind",
+          "sequence",
+          "postedNetBefore",
+          "deltaNet",
+          "postedNetAfter",
+          "journal"
         ]
       }
     }

@@ -9,6 +9,7 @@ export function useFinanceDashboard() {
   const canViewApprovals = computed(() =>
     hasPermission('finance-transactions.approve'),
   )
+  const canViewBudgets = computed(() => hasPermission('finance-budgets.read'))
 
   const query = useQuery({
     queryKey: ['finance', 'dashboard'],
@@ -17,6 +18,7 @@ export function useFinanceDashboard() {
 
   return {
     canViewApprovals,
+    canViewBudgets,
     dashboard: query.data,
     isPending: query.isPending,
     isError: query.isError,

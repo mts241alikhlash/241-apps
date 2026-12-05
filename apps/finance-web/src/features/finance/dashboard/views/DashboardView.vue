@@ -10,14 +10,21 @@ import {
 } from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { formatRupiah } from '../../shared/format'
+import DashboardBudgetCard from '../components/DashboardBudgetCard.vue'
 import DashboardCashSummaryCard from '../components/DashboardCashSummaryCard.vue'
 import DashboardFundsCard from '../components/DashboardFundsCard.vue'
 import DashboardMonthlyFlowsCard from '../components/DashboardMonthlyFlowsCard.vue'
 import DashboardPendingApprovalsAlert from '../components/DashboardPendingApprovalsAlert.vue'
 import { useFinanceDashboard } from '../composables/useFinanceDashboard'
 
-const { canViewApprovals, dashboard, isPending, isError, refetch } =
-  useFinanceDashboard()
+const {
+  canViewApprovals,
+  canViewBudgets,
+  dashboard,
+  isPending,
+  isError,
+  refetch,
+} = useFinanceDashboard()
 </script>
 
 <template>
@@ -128,7 +135,7 @@ const { canViewApprovals, dashboard, isPending, isError, refetch } =
         />
       </div>
 
-      <div class="grid gap-4 md:grid-cols-3">
+      <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
         <Card
           gap="none"
           data-testid="dashboard-total-receivables-card"
@@ -188,6 +195,14 @@ const { canViewApprovals, dashboard, isPending, isError, refetch } =
             </p>
           </CardContent>
         </Card>
+
+        <DashboardBudgetCard
+          :active-budget-absorption-percent="
+            dashboard.activeBudgetAbsorptionPercent
+          "
+          :over-budget-categories-count="dashboard.overBudgetCategoriesCount"
+          :can-view-budgets="canViewBudgets"
+        />
       </div>
 
       <div class="grid gap-4 lg:grid-cols-2">

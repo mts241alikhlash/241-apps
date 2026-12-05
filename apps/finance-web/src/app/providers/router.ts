@@ -8,8 +8,10 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { billsRoutes } from '@/features/finance/bills/routes'
+import { budgetsRoutes } from '@/features/finance/budgets/routes'
 import { dashboardRoutes } from '@/features/finance/dashboard/routes'
 import { feeConfigsRoutes } from '@/features/finance/fee-configs/routes'
+import { integrationsRoutes } from '@/features/finance/integrations/routes'
 import { journalsRoutes } from '@/features/finance/journals/routes'
 import { paymentsRoutes } from '@/features/finance/payments/routes'
 import { reportsRoutes } from '@/features/finance/reports/routes'
@@ -55,6 +57,8 @@ export function landingPath(permissions: readonly string[]): string {
   ) {
     return '/settings/periods'
   }
+  if (permissions.includes('finance-budgets.read')) return '/budgets'
+  if (permissions.includes('finance-integrations.post')) return '/integrations'
   if (
     permissions.includes('finance-bills.read-own') ||
     permissions.includes('finance-savings.read-own')
@@ -79,6 +83,8 @@ export const routes: RouteRecordRaw[] = [
       ...savingsRoutes,
       ...myFinanceRoutes,
       ...journalsRoutes,
+      ...budgetsRoutes,
+      ...integrationsRoutes,
       ...reportsRoutes,
       ...settingsRoutes,
       ...feeConfigsRoutes,

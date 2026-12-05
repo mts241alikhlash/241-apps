@@ -10,6 +10,7 @@ export async function invalidateFinanceLedgerQueries(
     ['finance', 'cash-accounts'],
     ['finance', 'funds'],
     ['finance', 'journals'],
+    ['finance', 'budgets'],
   ]
   const seen = new Set<string>()
   const uniqueKeys: (readonly string[])[] = []
