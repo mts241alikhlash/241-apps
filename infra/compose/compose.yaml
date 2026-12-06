@@ -106,7 +106,7 @@ services:
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:7e332e220613f91710598cdbb26470e7703d6ffe9069079e2887a4e03cc14604
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:d3245ea2a18f85d1c4f1ad77467bfbe0f4dd7e60d04740e6ab108b74ff14c65f
 
   hr-web:
     <<: *web-defaults
@@ -126,7 +126,7 @@ services:
 
   exam-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/exam-web@sha256:b17619e503c7fffb3084fba2584a987f4f27d69920787ff49e6093dce145e546
+    image: ghcr.io/mts241alikhlash/exam-web@sha256:d05667478339eb53fd9cd9692633b251ac7f53cf276f0c60bab8d6c0af061153
 
   finance-web:
     <<: *web-defaults
@@ -245,7 +245,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:93aff20ce48f3555bf8cf8a95c375981a4070b43fc37ae3f92af33408953a1b5
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:7d631790a10e614f82bdb16ec46a23ca1113e7ebd3678517ea087e87567f789b
     env_file:
       - path: env/assessment-service.env
     expose:
@@ -259,7 +259,7 @@ services:
 
   exam-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/exam-service@sha256:c34a478f02dc1bf6a74544a8ed0eea36e9b037398187cc9ff13178089668cdbb
+    image: ghcr.io/mts241alikhlash/exam-service@sha256:07f212f9592f524255d8a24a4719956d06fa966059e5be6c322c2a6e17bf8e40
     logging:
       driver: json-file
       options:
@@ -352,14 +352,14 @@ services:
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:93aff20ce48f3555bf8cf8a95c375981a4070b43fc37ae3f92af33408953a1b5
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:7d631790a10e614f82bdb16ec46a23ca1113e7ebd3678517ea087e87567f789b
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
 
   exam-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/exam-service@sha256:c34a478f02dc1bf6a74544a8ed0eea36e9b037398187cc9ff13178089668cdbb
+    image: ghcr.io/mts241alikhlash/exam-service@sha256:07f212f9592f524255d8a24a4719956d06fa966059e5be6c322c2a6e17bf8e40
     profiles: ['migrate']
     env_file:
       - path: env/exam-service.env
