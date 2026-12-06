@@ -132,6 +132,16 @@ describe('StudentScoreRecapSheet', () => {
     expect(secondRow?.text()).toContain('25 / 55')
   })
 
+  it('marks a student who sat the makeup', () => {
+    const wrapper = mountSheet({
+      students: [{ ...students[0], makeup: true }, students[1]],
+    })
+
+    const rows = wrapper.findAll('.sheet-table tbody tr')
+    expect(rows[0]?.text()).toContain('Ahmad Fauzan (Susulan)')
+    expect(rows[1]?.text()).not.toContain('Susulan')
+  })
+
   it('adds page breaks when stacked and falls back to blank signature when teacher missing', () => {
     const stacked = mountSheet({
       students: [...students],

@@ -21,7 +21,9 @@ const ITEM_MAX_SCORE = 100
 export const raporItemNameOf = (
   score: Pick<PublishedExamScore, 'eventName' | 'examTitle'>,
 ): string =>
-  (score.eventName ?? score.examTitle).trim().slice(0, ITEM_NAME_MAX_LENGTH)
+  (score.eventName ?? score.examTitle.replace(/\s*\(Susulan\)\s*$/, ''))
+    .trim()
+    .slice(0, ITEM_NAME_MAX_LENGTH)
 
 export const raporItemTypeOf = (
   score: Pick<PublishedExamScore, 'examType'>,

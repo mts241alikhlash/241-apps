@@ -173,4 +173,56 @@ describe('gradingSheetService.loadSheet', () => {
       'q-essay',
     ])
   })
+
+  it('marks sessions sat on a makeup of the schedule', async () => {
+    const detail = (sessionId: string, scheduleId: string, name: string) => ({
+      session: {
+        sessionId,
+        scheduleId,
+        studentId: sessionId,
+        studentName: name,
+        studentNis: null,
+        status: 'GRADED',
+        rawScore: 10,
+        maxScore: 10,
+      },
+      items: [
+        {
+          questionId: 'q',
+          number: 1,
+          type: 'MULTIPLE_CHOICE',
+          manual: false,
+          bodyHtml: '',
+          points: 10,
+          guideHtml: null,
+          acceptedAnswers: null,
+          choices: [],
+          correctKeys: ['A'],
+          correctValue: null,
+          answer: { key: 'A' },
+          score: 10,
+          note: null,
+          gradedAt: null,
+          needsGrading: false,
+        },
+      ],
+    })
+    getScheduleSessionDetails.mockResolvedValue([
+      detail('ses-a', 'sch-1', 'Ahmad'),
+      detail('ses-h', 'mk-1', 'Hanifah'),
+    ])
+    lookupNumbers.mockResolvedValue([])
+
+    const sheet = await gradingSheetService.loadSheet(
+      baseSchedule,
+      'Matematika',
+      undefined,
+      { manualOnly: false, includeTeacher: false },
+    )
+
+    expect(sheet.students.map((s) => [s.name, s.makeup])).toEqual([
+      ['Ahmad', false],
+      ['Hanifah', true],
+    ])
+  })
 })

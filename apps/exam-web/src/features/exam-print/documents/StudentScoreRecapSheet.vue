@@ -113,7 +113,9 @@ function cellScore(
           >
             <td class="col-no">{{ index + 1 }}</td>
             <td class="col-number">{{ student.participantNumber ?? '-' }}</td>
-            <td class="is-left">{{ student.name ?? '-' }}</td>
+            <td class="is-left">
+              {{ student.name ?? '-' }}{{ student.makeup ? ' (Susulan)' : '' }}
+            </td>
             <td
               v-for="column in typeColumns"
               :key="column.type"

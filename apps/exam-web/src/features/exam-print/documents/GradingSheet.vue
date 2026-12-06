@@ -64,7 +64,10 @@ const shownAnswer = (item: GradingItem): string =>
               <tr>
                 <td class="sheet-label">Nama Peserta</td>
                 <td class="sheet-colon">:</td>
-                <td class="sheet-value">{{ student.name ?? '-' }}</td>
+                <td class="sheet-value">
+                  {{ student.name ?? '-'
+                  }}{{ student.makeup ? ' (Susulan)' : '' }}
+                </td>
               </tr>
               <tr>
                 <td class="sheet-label">Kelas</td>

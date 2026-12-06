@@ -8,5 +8,6 @@ export interface GradingSheetStudent {
   status?: string
   rawScore?: number | null
   maxScore?: number | null
+  makeup?: boolean
   items: GradingItem[]
 }

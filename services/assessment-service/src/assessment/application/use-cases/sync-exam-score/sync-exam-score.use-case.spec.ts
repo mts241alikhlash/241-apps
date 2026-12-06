@@ -2,7 +2,10 @@ import { AssessmentType } from '@mts241alikhlash/nest-core/domain'
 import type { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import type { IAssessmentItemRepository } from '../../../domain/repositories/assessment-item.repository.js'
 import type { BulkUpsertStudentScoresUseCase } from '../bulk-upsert-student-scores/bulk-upsert-student-scores.use-case.js'
-import { SyncExamScoreUseCase } from './sync-exam-score.use-case.js'
+import {
+  raporItemNameOf,
+  SyncExamScoreUseCase,
+} from './sync-exam-score.use-case.js'
 
 const score = {
   enrollmentId: 'enr-1',
@@ -78,5 +81,22 @@ describe('SyncExamScoreUseCase', () => {
 
     await expect(useCase.execute(score)).resolves.toBe(false)
     expect(bulkUpsert.execute).not.toHaveBeenCalled()
+  })
+})
+
+describe('raporItemNameOf', () => {
+  it('names a makeup without an event after its original exam', () => {
+    expect(
+      raporItemNameOf({
+        eventName: null,
+        examTitle: 'ASAS Fikih Tingkat 7 (Susulan)',
+      }),
+    ).toBe('ASAS Fikih Tingkat 7')
+  })
+
+  it('prefers the event name', () => {
+    expect(
+      raporItemNameOf({ eventName: 'ASAS', examTitle: 'Fikih (Susulan)' }),
+    ).toBe('ASAS')
   })
 })

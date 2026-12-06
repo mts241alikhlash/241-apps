@@ -51,22 +51,32 @@ export class ListScheduleGradingDetailsUseCase {
       throw new NotFoundException('Jadwal tidak ditemukan')
     }
 
-    const sessions = await this.sessions.listByScheduleStatuses(
-      scheduleId,
-      FINISHED_STATUSES,
-    )
+    const makeups =
+      schedule.kind === 'REGULAR'
+        ? await this.schedules.findMakeupsOf(scheduleId)
+        : []
+    const scheduleIds = [scheduleId, ...makeups.map((makeup) => makeup.id)]
+    const sessions = (
+      await Promise.all(
+        scheduleIds.map((id) =>
+          this.sessions.listByScheduleStatuses(id, FINISHED_STATUSES),
+        ),
+      )
+    ).flat()
     if (sessions.length === 0) return []
 
     const sessionIds = sessions.map((session) => session.id)
     const studentIds = [
       ...new Set(sessions.map((session) => session.studentId)),
     ]
-    const [sources, answers, refs, numbers] = await Promise.all([
-      loadPaperSources(
-        this.schedules,
-        this.packages,
-        this.questions,
-        scheduleId,
+    const withSessions = scheduleIds.filter((id) =>
+      sessions.some((session) => session.scheduleId === id),
+    )
+    const [sourceLists, answers, refs, numbers] = await Promise.all([
+      Promise.all(
+        withSessions.map((id) =>
+          loadPaperSources(this.schedules, this.packages, this.questions, id),
+        ),
       ),
       this.sessions.listAnswersBySessionIds(sessionIds),
       this.students.refsByIds(studentIds),
@@ -80,11 +90,14 @@ export class ListScheduleGradingDetailsUseCase {
       answersBySession.set(answer.sessionId, list)
     }
     const refOf = new Map(refs.map((ref) => [ref.id, ref]))
+    const sourcesOf = new Map(
+      withSessions.map((id, index) => [id, sourceLists[index]]),
+    )
 
     return sessions.map((session) =>
       toGradingSessionDetail(
         session,
-        sources,
+        sourcesOf.get(session.scheduleId) ?? [],
         answersBySession.get(session.id) ?? [],
         refOf.get(session.studentId) ?? null,
         numbers.get(session.studentId) ?? null,
