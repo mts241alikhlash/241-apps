@@ -49,12 +49,31 @@ export class FinalScoreStudentDto {
   }
 }
 
+export class FinalScoreSubmissionDto {
+  @ApiProperty({ type: String, format: 'date-time' }) submittedAt!: Date
+  @ApiProperty({ type: String, nullable: true })
+  submittedByName!: string | null
+}
+
 export class FinalScoreSubjectDto {
   @ApiProperty({ type: String, format: 'uuid' }) subjectId!: string
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: String, nullable: true }) code!: string | null
   @ApiProperty({ type: Number }) passingScore!: number
   @ApiProperty({ type: Boolean }) canEditManual!: boolean
+  @ApiProperty({
+    type: () => FinalScoreSubmissionDto,
+    nullable: true,
+    description:
+      'The latest send to the homeroom teacher; null when the subject was never sent',
+  })
+  submission!: FinalScoreSubmissionDto | null
+  @ApiProperty({
+    type: Boolean,
+    description:
+      'True for an editor whose current scores differ from the latest send',
+  })
+  hasUnsentChanges!: boolean
   @ApiProperty({ type: () => [FinalScoreStudentDto] })
   students!: FinalScoreStudentDto[]
 

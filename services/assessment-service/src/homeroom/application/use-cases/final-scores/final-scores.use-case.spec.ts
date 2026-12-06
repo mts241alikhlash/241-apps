@@ -3,6 +3,9 @@ import type { IAcademicLookupPort } from '../../../../platform/academic-lookup/a
 import type { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import type { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import type { IStudentScoreRepository } from '../../../../assessment/domain/repositories/student-score.repository.js'
+import type { IScoreSubmissionRepository } from '../../../../assessment/domain/repositories/score-submission.repository.js'
+import type { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
+import { toSubmittedRows } from '../../../../assessment/infrastructure/persistence/prisma/submission-rows.js'
 import { FinalScoresUseCase } from './final-scores.use-case.js'
 
 const score = (
@@ -41,6 +44,8 @@ function build(options: {
   passingScore?: number | null
   curriculum?: { subjectId: string; passingScore: number }[]
   extraScores?: ReturnType<typeof score>[]
+  submitted?: ReturnType<typeof score>[]
+  submissions?: Map<string, unknown>
 }) {
   const academic = {
     findPassingScores: vi.fn().mockResolvedValue(
@@ -86,29 +91,41 @@ function build(options: {
           { id: 'enr-1', studentName: 'Ali', studentNis: '1' },
         ]),
     } as unknown as IEnrollmentLookupPort,
+    (() => {
+      const live = [
+        score('mtk', 'DAILY', 80, [
+          { type: 'DAILY', weight: 1 },
+          { type: 'FINAL', weight: 3 },
+        ]),
+        score('mtk', 'FINAL', 60),
+        score('ipa', 'FINAL', 90),
+        ...(options.extraScores ?? []),
+      ].map((row) => {
+        if (options.passingScore !== null) return row
+        const { teachingAssignment } = row.assessmentItem
+        return {
+          ...row,
+          assessmentItem: {
+            ...row.assessmentItem,
+            teachingAssignment: { ...teachingAssignment, passingScore: null },
+          },
+        }
+      })
+      return {
+        findLiveForReportCard: vi.fn().mockResolvedValue(live),
+        findAllForReportCard: vi
+          .fn()
+          .mockResolvedValue(options.submitted ?? live),
+      }
+    })() as unknown as IStudentScoreRepository,
     {
-      findAllForReportCard: vi.fn().mockResolvedValue(
-        [
-          score('mtk', 'DAILY', 80, [
-            { type: 'DAILY', weight: 1 },
-            { type: 'FINAL', weight: 3 },
-          ]),
-          score('mtk', 'FINAL', 60),
-          score('ipa', 'FINAL', 90),
-          ...(options.extraScores ?? []),
-        ].map((row) => {
-          if (options.passingScore !== null) return row
-          const { teachingAssignment } = row.assessmentItem
-          return {
-            ...row,
-            assessmentItem: {
-              ...row.assessmentItem,
-              teachingAssignment: { ...teachingAssignment, passingScore: null },
-            },
-          }
-        }),
-      ),
-    } as unknown as IStudentScoreRepository,
+      latestFor: vi.fn().mockResolvedValue(options.submissions ?? new Map()),
+    } as unknown as IScoreSubmissionRepository,
+    {
+      findByUserIds: vi
+        .fn()
+        .mockResolvedValue([{ userId: 'u9', name: 'Bu Guru' }]),
+    } as unknown as IProfileLookupPort,
   )
   return useCase
 }
@@ -224,5 +241,86 @@ describe('FinalScoresUseCase', () => {
 
     await expect(passingOf(set)).resolves.toBe(65)
     await expect(passingOf(unset)).resolves.toBe(70)
+  })
+
+  describe('sending scores to the homeroom teacher', () => {
+    const mtkWeights = [
+      { type: 'DAILY', weight: 1 },
+      { type: 'FINAL', weight: 3 },
+    ]
+    const liveMtk = () => [
+      score('mtk', 'DAILY', 80, mtkWeights),
+      score('mtk', 'FINAL', 60),
+    ]
+    const submission = (rows: ReturnType<typeof score>[]) => ({
+      id: 'sub-1',
+      teachingAssignmentId: 'ta-mtk',
+      submittedById: 'u9',
+      submittedAt: new Date('2026-12-05T03:20:00Z'),
+      weights: mtkWeights,
+      rows: toSubmittedRows(rows as never),
+    })
+    const homeroom = ['student-scores.read']
+
+    it('shows an editor the live draft and when it was sent', async () => {
+      const useCase = build({
+        submitted: [score('mtk', 'FINAL', 50, mtkWeights)],
+        submissions: new Map([
+          ['ta-mtk', submission([score('mtk', 'FINAL', 50, mtkWeights)])],
+        ]),
+      })
+
+      const result = await useCase.forClassroom(
+        caller(['student-scores.manage']),
+        'cls-1',
+      )
+
+      const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
+      expect(mtk?.students[0]).toMatchObject({ daily: 80, final: 60 })
+      expect(mtk?.submission).toEqual({
+        submittedAt: new Date('2026-12-05T03:20:00Z'),
+        submittedByName: 'Bu Guru',
+      })
+    })
+
+    it('shows a reader the submitted copy, not later edits', async () => {
+      const useCase = build({
+        supervises: true,
+        submitted: [score('mtk', 'FINAL', 50, mtkWeights)],
+        submissions: new Map([
+          ['ta-mtk', submission([score('mtk', 'FINAL', 50, mtkWeights)])],
+        ]),
+      })
+
+      const result = await useCase.forClassroom(caller(homeroom), 'cls-1')
+
+      const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
+      expect(mtk?.students[0]).toMatchObject({ daily: null, final: 50 })
+    })
+
+    it('shows a reader an unsent subject with no scores and submission null', async () => {
+      const useCase = build({ supervises: true, submitted: [] })
+
+      const result = await useCase.forClassroom(caller(homeroom), 'cls-1')
+
+      const ipa = result.subjects.find((s) => s.subjectId === 'ipa')
+      expect(ipa?.submission).toBeNull()
+      expect(ipa?.students[0]).toMatchObject({ score: null, final: null })
+    })
+
+    it('flags unsent changes when the live rows differ from the submission', async () => {
+      const useCase = build({
+        submissions: new Map([['ta-mtk', submission(liveMtk())]]),
+      })
+
+      const result = await useCase.forClassroom(
+        caller(['student-scores.manage']),
+        'cls-1',
+      )
+
+      const byId = new Map(result.subjects.map((s) => [s.subjectId, s]))
+      expect(byId.get('mtk')?.hasUnsentChanges).toBe(false)
+      expect(byId.get('ipa')?.hasUnsentChanges).toBe(true)
+    })
   })
 })
