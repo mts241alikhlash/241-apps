@@ -5182,6 +5182,75 @@
         ]
       }
     },
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/submissions": {
+      "post": {
+        "operationId": "FinalScoreController_submit",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "subjectId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/ScoreSubmissionResultDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a subject's current scores in a class to the homeroom teacher; homeroom views read the latest send",
+        "tags": [
+          "Final Scores"
+        ]
+      }
+    },
     "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/manual": {
       "put": {
         "operationId": "FinalScoreController_saveManual",
@@ -10011,6 +10080,23 @@
           "saved"
         ]
       },
+      "FinalScoreSubmissionDto": {
+        "type": "object",
+        "properties": {
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedByName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "submittedAt",
+          "submittedByName"
+        ]
+      },
       "FinalScoreItemDto": {
         "type": "object",
         "properties": {
@@ -10167,6 +10253,20 @@
           "canEditManual": {
             "type": "boolean"
           },
+          "submission": {
+            "nullable": true,
+            "description": "The latest send to the homeroom teacher; null when the subject was never sent",
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinalScoreSubmissionDto"
+              }
+            ]
+          },
+          "hasUnsentChanges": {
+            "type": "boolean",
+            "description": "True for an editor whose current scores differ from the latest send"
+          },
           "students": {
             "type": "array",
             "items": {
@@ -10180,6 +10280,8 @@
           "code",
           "passingScore",
           "canEditManual",
+          "submission",
+          "hasUnsentChanges",
           "students"
         ]
       },
@@ -10216,6 +10318,18 @@
         },
         "required": [
           "data"
+        ]
+      },
+      "ScoreSubmissionResultDto": {
+        "type": "object",
+        "properties": {
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "submittedAt"
         ]
       },
       "ManualScoreInputDto": {

@@ -1,12 +1,22 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { Filter, Loader2, Pencil, Printer, Save } from '@lucide/vue'
+import { Filter, Loader2, Pencil, Printer, Save, Send } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { Input } from '@mts241alikhlash/ui/input'
 import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@mts241alikhlash/ui/alert-dialog'
 import {
   Card,
   CardContent,
@@ -77,9 +87,55 @@ const current = computed(() => {
     subjectName: subject.name,
     passingScore: subject.passingScore,
     canEditManual: subject.canEditManual ?? false,
-    students: subject.students,
+    submission: subject.submission ?? null,
+    hasUnsentChanges: subject.hasUnsentChanges ?? false,
+    students:
+      !subject.canEditManual && !subject.submission ? [] : subject.students,
   }
 })
+
+const sentAt = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Asia/Jakarta',
+})
+
+const sendStatus = computed(() => {
+  const target = current.value
+  if (!target) return null
+  if (!target.submission) return 'Belum dikirim ke wali kelas'
+  const by = target.submission.submittedByName
+    ? ` oleh ${target.submission.submittedByName}`
+    : ''
+  const sent = `Dikirim ${sentAt.format(new Date(target.submission.submittedAt))}${by}`
+  return target.canEditManual && target.hasUnsentChanges
+    ? `${sent} · Ada perubahan yang belum dikirim`
+    : sent
+})
+
+const confirmSendOpen = ref(false)
+const sending = ref(false)
+
+async function sendToHomeroom() {
+  const target = current.value
+  if (!target) return
+  sending.value = true
+  try {
+    await finalScoreApi.submit(
+      target.classroomId,
+      target.subjectId,
+      selectedSemesterId.value || undefined,
+    )
+    confirmSendOpen.value = false
+    toast.success('Nilai dikirim ke wali kelas.')
+    await load()
+  } finally {
+    sending.value = false
+  }
+}
 
 const editing = ref(false)
 const saving = ref(false)
@@ -294,6 +350,8 @@ const emptyMessage = computed(() => {
   if (!classroomId.value) return 'Pilih tingkat dan kelas terlebih dahulu.'
   if (subjects.value.length === 0) return 'Belum ada nilai di kelas ini.'
   if (!current.value) return 'Pilih mata pelajaran terlebih dahulu.'
+  if (!current.value.canEditManual && !current.value.submission)
+    return 'Guru pengampu belum mengirim nilai mapel ini.'
   return 'Belum ada siswa di kelas ini.'
 })
 
@@ -355,7 +413,15 @@ onMounted(() => void loadSemesters())
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Nilai Akhir</CardTitle>
+        <div class="min-w-0">
+          <CardTitle size="lg">Nilai Akhir</CardTitle>
+          <p
+            v-if="sendStatus"
+            class="text-muted-foreground mt-1 text-sm"
+          >
+            {{ sendStatus }}
+          </p>
+        </div>
         <div
           v-if="current && !editing"
           class="flex shrink-0 gap-2"
@@ -370,10 +436,19 @@ onMounted(() => void loadSemesters())
           </Button>
           <Button
             v-if="current.canEditManual"
+            variant="outline"
             @click="startEditing"
           >
             <Pencil />
             Ubah
+          </Button>
+          <Button
+            v-if="current.canEditManual"
+            :disabled="studentRows.length === 0 || sending"
+            @click="confirmSendOpen = true"
+          >
+            <Send />
+            Kirim ke Wali Kelas
           </Button>
         </div>
       </CardHeader>
@@ -456,6 +531,31 @@ onMounted(() => void loadSemesters())
         plain
       />
     </Card>
+
+    <AlertDialog
+      :open="confirmSendOpen"
+      @update:open="confirmSendOpen = $event"
+    >
+      <AlertDialogContent class="border bg-card ring-0">
+        <AlertDialogHeader>
+          <AlertDialogTitle>Kirim nilai ke wali kelas?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Nilai {{ current?.subjectName }} saat ini akan dipakai wali kelas
+            untuk nilai akhir, legger, dan rapor. Perubahan setelah ini baru
+            terlihat oleh wali kelas setelah Anda mengirim lagi.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel :disabled="sending">Batal</AlertDialogCancel>
+          <AlertDialogAction
+            :disabled="sending"
+            @click="sendToHomeroom"
+          >
+            {{ sending ? 'Mengirim...' : 'Ya, Kirim' }}
+          </AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
 
     <FinalScoreDetailDialog
       v-model:open="detailOpen"

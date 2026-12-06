@@ -3,7 +3,16 @@ import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academ
 import type { SupervisedClassroom } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
-import { IStudentScoreRepository } from '../../../../assessment/domain/repositories/student-score.repository.js'
+import {
+  IStudentScoreRepository,
+  type ReportCardScoreRow,
+} from '../../../../assessment/domain/repositories/student-score.repository.js'
+import {
+  IScoreSubmissionRepository,
+  type ScoreSubmission,
+} from '../../../../assessment/domain/repositories/score-submission.repository.js'
+import { toSubmittedRows } from '../../../../assessment/infrastructure/persistence/prisma/submission-rows.js'
+import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { resolveDefaultPassingScore } from '../../services/resolve-default-passing-score.js'
 import {
   calculateSubjectGrades,
@@ -65,6 +74,8 @@ export interface FinalScoreSubject {
   code: string | null
   passingScore: number
   canEditManual: boolean
+  submission: { submittedAt: Date; submittedByName: string | null } | null
+  hasUnsentChanges: boolean
   students: FinalScoreStudent[]
 }
 
@@ -80,6 +91,49 @@ interface Scope {
   employeeId: string | null
 }
 
+function canonical(value: unknown): string {
+  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`
+  if (value !== null && typeof value === 'object') {
+    return `{${Object.keys(value)
+      .sort()
+      .map(
+        (key) =>
+          `${JSON.stringify(key)}:${canonical((value as Record<string, unknown>)[key])}`,
+      )
+      .join(',')}}`
+  }
+  return JSON.stringify(value ?? null)
+}
+
+const rowKey = (row: { enrollmentId: string; assessmentItemId: string }) =>
+  `${row.enrollmentId}:${row.assessmentItemId}`
+
+function hasUnsent(
+  live: ReportCardScoreRow[],
+  submission: ScoreSubmission | undefined,
+  listed: Set<string>,
+): boolean {
+  if (!submission) return live.length > 0
+  const sortRows = <
+    T extends { enrollmentId: string; assessmentItemId: string },
+  >(
+    rows: T[],
+  ) => [...rows].sort((a, b) => rowKey(a).localeCompare(rowKey(b)))
+  const sortWeights = (weights: { type: string; weight: number }[]) =>
+    [...weights].sort((a, b) => a.type.localeCompare(b.type))
+  const liveWeights =
+    live[0]?.assessmentItem.teachingAssignment.assessmentWeights ??
+    submission.weights
+  return (
+    canonical(sortRows(toSubmittedRows(live))) !==
+      canonical(
+        sortRows(submission.rows.filter((row) => listed.has(row.enrollmentId))),
+      ) ||
+    canonical(sortWeights(liveWeights)) !==
+      canonical(sortWeights(submission.weights))
+  )
+}
+
 function calculatedOf(input: SubjectGradeInput): number | null {
   const score = calculateSubjectScore({ ...input, manualScore: undefined })
   return score === null ? null : Math.round(score * 100) / 100
@@ -92,6 +146,8 @@ export class FinalScoresUseCase {
     private readonly employees: IEmployeeIdentityReadPort,
     private readonly enrollments: IEnrollmentLookupPort,
     private readonly studentScores: IStudentScoreRepository,
+    private readonly submissions: IScoreSubmissionRepository,
+    private readonly profiles: IProfileLookupPort,
   ) {}
 
   async classrooms(
@@ -163,18 +219,59 @@ export class FinalScoresUseCase {
           curriculumPassing.get(assignment.subjectId) ??
           defaultPassingScore,
         canEditManual: false,
+        submission: null,
+        hasUnsentChanges: false,
         students: [],
       })
     }
 
+    const editable = await this.editableSubjects(caller, scope, classroomId)
+    const isEditable = (subjectId: string) =>
+      editable === null || editable.has(subjectId)
+    const inScope = (row: ReportCardScoreRow) =>
+      taught === null ||
+      taught.has(row.assessmentItem.teachingAssignment.subject.id)
+    const subjectOf = (row: ReportCardScoreRow) =>
+      row.assessmentItem.teachingAssignment.subject.id
+    const assignmentBySubject = new Map<string, string>(
+      [...(taught?.values() ?? [])].map((a) => [a.subjectId, a.id]),
+    )
+    const liveByAssignment = new Map<string, ReportCardScoreRow[]>()
+
     for (const enrollment of enrollments) {
-      const scores = (
-        await this.studentScores.findAllForReportCard(enrollment.id)
-      ).filter(
-        (row) =>
-          taught === null ||
-          taught.has(row.assessmentItem.teachingAssignment.subject.id),
-      )
+      const live = (
+        await this.studentScores.findLiveForReportCard(enrollment.id)
+      ).filter(inScope)
+      const submitted =
+        editable === null
+          ? []
+          : (await this.studentScores.findAllForReportCard(enrollment.id))
+              .filter(inScope)
+              .filter((row) => !isEditable(subjectOf(row)))
+      for (const row of live) {
+        const assignmentId = row.assessmentItem.teachingAssignment.id
+        assignmentBySubject.set(subjectOf(row), assignmentId)
+        const list = liveByAssignment.get(assignmentId) ?? []
+        list.push(row)
+        liveByAssignment.set(assignmentId, list)
+      }
+      const scores = [
+        ...live.filter((row) => isEditable(subjectOf(row))),
+        ...submitted,
+      ]
+      for (const input of groupScoresBySubject(live, await resolverFor(live))) {
+        if (subjects.has(input.subjectId)) continue
+        subjects.set(input.subjectId, {
+          subjectId: input.subjectId,
+          name: input.subjectName,
+          code: input.subjectCode,
+          passingScore: input.passingScore,
+          canEditManual: false,
+          submission: null,
+          hasUnsentChanges: false,
+          students: [],
+        })
+      }
       const inputs = groupScoresBySubject(scores, await resolverFor(scores))
       for (const input of inputs) {
         const known = subjects.get(input.subjectId)
@@ -186,6 +283,8 @@ export class FinalScoresUseCase {
             code: input.subjectCode,
             passingScore: input.passingScore,
             canEditManual: false,
+            submission: null,
+            hasUnsentChanges: false,
             students: [],
           })
         }
@@ -236,7 +335,41 @@ export class FinalScoresUseCase {
     const byName = (a: { studentName: string | null }, b: typeof a) =>
       (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id')
 
-    const editable = await this.editableSubjects(caller, scope, classroomId)
+    const listed = new Set(enrollments.map((enrollment) => enrollment.id))
+    const latest = await this.submissions.latestFor([
+      ...new Set(assignmentBySubject.values()),
+    ])
+    const senders = [...latest.values()]
+      .map((submission) => submission.submittedById)
+      .filter((id): id is string => id !== null)
+    const senderNames = new Map(
+      senders.length === 0
+        ? []
+        : (await this.profiles.findByUserIds([...new Set(senders)])).map(
+            (profile) => [profile.userId, profile.name],
+          ),
+    )
+    const sendStatus = (subjectId: string) => {
+      const assignmentId = assignmentBySubject.get(subjectId)
+      const submission = assignmentId ? latest.get(assignmentId) : undefined
+      return {
+        submission: submission
+          ? {
+              submittedAt: submission.submittedAt,
+              submittedByName: submission.submittedById
+                ? (senderNames.get(submission.submittedById) ?? null)
+                : null,
+            }
+          : null,
+        hasUnsentChanges:
+          isEditable(subjectId) &&
+          hasUnsent(
+            (assignmentId && liveByAssignment.get(assignmentId)) || [],
+            submission,
+            listed,
+          ),
+      }
+    }
 
     return {
       classroomId,
@@ -246,7 +379,8 @@ export class FinalScoresUseCase {
           const rows = rowsBySubject.get(subject.subjectId)
           return {
             ...subject,
-            canEditManual: editable === null || editable.has(subject.subjectId),
+            ...sendStatus(subject.subjectId),
+            canEditManual: isEditable(subject.subjectId),
             students: enrollments
               .map(
                 (enrollment) =>

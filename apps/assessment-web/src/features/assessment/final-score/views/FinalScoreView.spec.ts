@@ -47,11 +47,14 @@ const classroom = vi.hoisted(() => (id: string, level: number) => ({
 }))
 const fixture = vi.hoisted(() => ({
   classrooms: [] as ReturnType<typeof classroom>[],
+  subject: {},
 }))
+const submit = vi.hoisted(() => vi.fn().mockResolvedValue({}))
 
 vi.mock('../api/finalScoreApi', () => ({
   finalScoreApi: {
     saveManual,
+    submit,
     downloadPdf,
     getClassrooms: vi.fn(() =>
       Promise.resolve({ data: { data: fixture.classrooms } }),
@@ -69,10 +72,13 @@ vi.mock('../api/finalScoreApi', () => ({
                 code: null,
                 passingScore: 75,
                 canEditManual: true,
+                submission: null,
+                hasUnsentChanges: false,
                 students:
                   classroomId === 'c7a'
                     ? [student('a', 80, true), student('b', 60, false)]
                     : [student('c', 90, true)],
+                ...fixture.subject,
               },
             ],
           },
@@ -103,7 +109,11 @@ const rows = (w: ReturnType<typeof mount>) =>
 
 afterEach(() => {
   document.body.innerHTML = ''
+  fixture.subject = {}
 })
+
+const button = (w: ReturnType<typeof mount>, label: string) =>
+  w.findAll('button').find((b) => b.text() === label)
 
 describe('FinalScoreView', () => {
   it('waits for a class when several are open', async () => {
@@ -159,5 +169,66 @@ describe('FinalScoreView', () => {
 
     expect(downloadPdf).toHaveBeenCalledWith('c7a', 'mtk', 'sem-1')
     expect(open).toHaveBeenCalledOnce()
+  })
+
+  describe('sending to the homeroom teacher', () => {
+    it('sends the subject after confirming', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      const { w } = await mountAt('/report-card/final-scores')
+
+      await button(w, 'Kirim ke Wali Kelas')!.trigger('click')
+      await flushPromises()
+      expect(document.body.textContent).toContain('Kirim nilai ke wali kelas?')
+      const confirm = [...document.body.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Ya, Kirim',
+      )!
+      confirm.click()
+      await flushPromises()
+
+      expect(submit).toHaveBeenCalledWith('c7a', 'mtk', 'sem-1')
+    })
+
+    it('shows when the subject was sent', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      fixture.subject = {
+        submission: {
+          submittedAt: '2026-12-05T03:20:00Z',
+          submittedByName: 'Bu Guru',
+        },
+      }
+      const { w } = await mountAt('/report-card/final-scores')
+
+      expect(w.text()).toContain('Dikirim 5 Des 2026')
+      expect(w.text()).toContain('oleh Bu Guru')
+    })
+
+    it('warns about unsent changes', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      fixture.subject = {
+        submission: {
+          submittedAt: '2026-12-05T03:20:00Z',
+          submittedByName: null,
+        },
+        hasUnsentChanges: true,
+      }
+      const { w } = await mountAt('/report-card/final-scores')
+
+      expect(w.text()).toContain('Ada perubahan yang belum dikirim')
+    })
+
+    it('shows an unsent subject to the homeroom teacher as Belum dikirim', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      fixture.subject = {
+        canEditManual: false,
+        students: [student('a', null, null)],
+      }
+      const { w } = await mountAt('/report-card/final-scores')
+
+      expect(button(w, 'Kirim ke Wali Kelas')).toBeUndefined()
+      expect(w.text()).toContain('Belum dikirim')
+      expect(w.text()).toContain(
+        'Guru pengampu belum mengirim nilai mapel ini.',
+      )
+    })
   })
 })

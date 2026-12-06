@@ -635,6 +635,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/final-scores/classrooms/{classroomId}/subjects/{subjectId}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a subject's current scores in a class to the homeroom teacher; homeroom views read the latest send */
+        post: operations["FinalScoreController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -1734,11 +1751,20 @@ export interface components {
         FinalScoreSubjectDto: {
             canEditManual: boolean;
             code: string | null;
+            /** @description True for an editor whose current scores differ from the latest send */
+            hasUnsentChanges: boolean;
             name: string;
             passingScore: number;
             students: components["schemas"]["FinalScoreStudentDto"][];
             /** Format: uuid */
             subjectId: string;
+            /** @description The latest send to the homeroom teacher; null when the subject was never sent */
+            submission: components["schemas"]["FinalScoreSubmissionDto"] | null;
+        };
+        FinalScoreSubmissionDto: {
+            /** Format: date-time */
+            submittedAt: string;
+            submittedByName: string | null;
         };
         GenerateReportCardDto: {
             employeeNote?: string;
@@ -2285,6 +2311,10 @@ export interface components {
             classroomName: string;
             expected: number;
             filled: number;
+        };
+        ScoreSubmissionResultDto: {
+            /** Format: date-time */
+            submittedAt: string;
         };
         SetTeachersDto: {
             employeeIds: string[];
@@ -3890,6 +3920,37 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["StreamableFile"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    FinalScoreController_submit: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+                subjectId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["ScoreSubmissionResultDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

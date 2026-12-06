@@ -38,6 +38,8 @@ export interface FinalScoreSubject {
   code: string | null
   passingScore: number
   canEditManual?: boolean
+  submission?: { submittedAt: string; submittedByName: string | null } | null
+  hasUnsentChanges?: boolean
   students: FinalScoreStudent[]
 }
 
@@ -62,6 +64,12 @@ export const finalScoreApi = {
     api.put(
       `/final-scores/classrooms/${classroomId}/subjects/${subjectId}/manual`,
       { scores },
+      { params: { semesterId } },
+    ),
+  submit: (classroomId: string, subjectId: string, semesterId?: string) =>
+    api.post(
+      `/final-scores/classrooms/${classroomId}/subjects/${subjectId}/submissions`,
+      null,
       { params: { semesterId } },
     ),
   downloadPdf: (classroomId: string, subjectId: string, semesterId?: string) =>

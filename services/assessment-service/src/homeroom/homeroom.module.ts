@@ -13,6 +13,7 @@ import { ListHomeroomClassroomsUseCase } from './application/use-cases/list-home
 import { FinalScoresUseCase } from './application/use-cases/final-scores/final-scores.use-case.js'
 import { ExportFinalScorePdfUseCase } from './application/use-cases/export-final-score-pdf/export-final-score-pdf.use-case.js'
 import { SaveManualScoresUseCase } from './application/use-cases/save-manual-scores/save-manual-scores.use-case.js'
+import { SubmitScoresUseCase } from './application/use-cases/submit-scores/submit-scores.use-case.js'
 import { FinalScoreController } from './presentation/http/final-score.controller.js'
 import { HomeroomController } from './presentation/http/homeroom.controller.js'
 
@@ -33,6 +34,7 @@ import { HomeroomController } from './presentation/http/homeroom.controller.js'
     ListHomeroomClassroomsUseCase,
     FinalScoresUseCase,
     SaveManualScoresUseCase,
+    SubmitScoresUseCase,
     ExportFinalScorePdfUseCase,
   ],
 })

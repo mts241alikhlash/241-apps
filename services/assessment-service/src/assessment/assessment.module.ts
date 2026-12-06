@@ -5,6 +5,8 @@ import { StudentScoreController } from './presentation/http/student-score.contro
 import { PrismaAssessmentItemRepository } from './infrastructure/persistence/prisma/prisma-assessment-item.repository.js'
 import { PrismaAssessmentWeightRepository } from './infrastructure/persistence/prisma/prisma-assessment-weight.repository.js'
 import { PrismaStudentScoreRepository } from './infrastructure/persistence/prisma/prisma-student-score.repository.js'
+import { PrismaScoreSubmissionRepository } from './infrastructure/persistence/prisma/prisma-score-submission.repository.js'
+import { IScoreSubmissionRepository } from './domain/repositories/score-submission.repository.js'
 import { IAssessmentItemRepository } from './domain/repositories/assessment-item.repository.js'
 import { IAssessmentWeightRepository } from './domain/repositories/assessment-weight.repository.js'
 import { IStudentScoreRepository } from './domain/repositories/student-score.repository.js'
@@ -65,6 +67,10 @@ import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persiste
       provide: IStudentScoreRepository,
       useClass: PrismaStudentScoreRepository,
     },
+    {
+      provide: IScoreSubmissionRepository,
+      useClass: PrismaScoreSubmissionRepository,
+    },
     GetAssessmentItemsUseCase,
     GetAssessmentItemByIdUseCase,
     CreateAssessmentItemUseCase,
@@ -92,6 +98,7 @@ import { PrismaExamScoreRepository } from '../exam-score/infrastructure/persiste
     IAssessmentItemRepository,
     IAssessmentWeightRepository,
     IStudentScoreRepository,
+    IScoreSubmissionRepository,
     IGradingScopeReadPort,
   ],
 })

@@ -7,6 +7,8 @@ import { resolveAssessmentRefs } from '../../../../shared/utils/assessment-refs.
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
+import { IScoreSubmissionRepository } from '../../../domain/repositories/score-submission.repository.js'
+import { toReportCardRows } from './submission-rows.js'
 import type {
   StudentScoreQueryInput,
   CreateStudentScoreRepositoryInput,
@@ -40,6 +42,7 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
     private readonly profileLookupPort: IProfileLookupPort,
     private readonly academicLookup: IAcademicLookupPort,
     private readonly enrollmentLookup: IEnrollmentLookupPort,
+    private readonly submissions: IScoreSubmissionRepository,
   ) {
     super()
   }
@@ -160,6 +163,23 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
   }
 
   async findAllForReportCard(
+    enrollmentId: string,
+  ): Promise<ReportCardScoreRow[]> {
+    const ids = await this.submissions.teachingAssignmentsFor(enrollmentId)
+    if (ids.length === 0) return []
+    const [latest, assignments] = await Promise.all([
+      this.submissions.latestFor(ids),
+      this.academicLookup.listTeachingAssignments(ids),
+    ])
+    return assignments.flatMap((assignment) => {
+      const submission = latest.get(assignment.id)
+      return submission
+        ? toReportCardRows(submission, enrollmentId, assignment)
+        : []
+    })
+  }
+
+  async findLiveForReportCard(
     enrollmentId: string,
   ): Promise<ReportCardScoreRow[]> {
     const rows = await this.prisma.studentScore.findMany({
