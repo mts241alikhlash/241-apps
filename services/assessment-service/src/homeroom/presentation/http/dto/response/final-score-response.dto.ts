@@ -85,3 +85,11 @@ export class ClassFinalScoresResponseDto {
     return dto
   }
 }
+
+export class ScoreSubmissionResultDto {
+  @ApiProperty({ type: String, format: 'date-time' }) submittedAt!: Date
+
+  static fromDomain(result: { submittedAt: Date }): ScoreSubmissionResultDto {
+    return Object.assign(new ScoreSubmissionResultDto(), result)
+  }
+}

@@ -5,6 +5,7 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Post,
   Put,
   Query,
   Res,
@@ -26,10 +27,14 @@ import type { HomeroomCaller } from '../../application/services/homeroom-access.
 import { FinalScoresUseCase } from '../../application/use-cases/final-scores/final-scores.use-case.js'
 import { ExportFinalScorePdfUseCase } from '../../application/use-cases/export-final-score-pdf/export-final-score-pdf.use-case.js'
 import { SaveManualScoresUseCase } from '../../application/use-cases/save-manual-scores/save-manual-scores.use-case.js'
+import { SubmitScoresUseCase } from '../../application/use-cases/submit-scores/submit-scores.use-case.js'
 import { SaveManualScoresDto } from './dto/request/save-manual-scores.dto.js'
 import { HomeroomSemesterQueryDto } from './dto/request/homeroom-semester-query.dto.js'
 import { HomeroomClassroomListResponseDto } from './dto/response/homeroom-classroom-response.dto.js'
-import { ClassFinalScoresResponseDto } from './dto/response/final-score-response.dto.js'
+import {
+  ClassFinalScoresResponseDto,
+  ScoreSubmissionResultDto,
+} from './dto/response/final-score-response.dto.js'
 
 @ApiTags('Final Scores')
 @ApiBearerAuth()
@@ -40,6 +45,7 @@ export class FinalScoreController {
     private readonly finalScores: FinalScoresUseCase,
     private readonly manualScores: SaveManualScoresUseCase,
     private readonly finalScorePdf: ExportFinalScorePdfUseCase,
+    private readonly submitScores: SubmitScoresUseCase,
   ) {}
 
   @Get('classrooms')
@@ -108,6 +114,31 @@ export class FinalScoreController {
       'Content-Length': pdf.length,
     })
     res.end(pdf)
+  }
+
+  @Post('classrooms/:classroomId/subjects/:subjectId/submissions')
+  @HttpCode(201)
+  @RequirePermissions('student-scores.update')
+  @ApiOperation({
+    summary:
+      "Send a subject's current scores in a class to the homeroom teacher; homeroom views read the latest send",
+  })
+  @ApiResponse({ status: 201, type: ScoreSubmissionResultDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  @ApiParam({ name: 'subjectId', format: 'uuid' })
+  async submit(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Param('subjectId', ParseUUIDPipe) subjectId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<ScoreSubmissionResultDto> {
+    return ScoreSubmissionResultDto.fromDomain(
+      await this.submitScores.execute(user, {
+        classroomId,
+        subjectId,
+        semesterId: query.semesterId,
+      }),
+    )
   }
 
   @Put('classrooms/:classroomId/subjects/:subjectId/manual')

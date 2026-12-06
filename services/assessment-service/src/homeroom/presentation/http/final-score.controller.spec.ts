@@ -14,6 +14,16 @@ describe('FinalScoreController', () => {
     ).toEqual(['student-scores.update'])
   })
 
+  it('guards submit with student-scores.update', () => {
+    expect(
+      Reflect.getMetadata(
+        PERMISSIONS_KEY,
+        (FinalScoreController.prototype as unknown as Record<string, object>)
+          .submit,
+      ),
+    ).toEqual(['student-scores.update'])
+  })
+
   it.each(['classrooms', 'forClassroom'])(
     'guards %s with student-scores.read',
     (method) => {
@@ -36,6 +46,7 @@ describe('FinalScoreController', () => {
     })
     const controller = new FinalScoreController(
       { forClassroom } as unknown as FinalScoresUseCase,
+      {} as never,
       {} as never,
       {} as never,
     )
