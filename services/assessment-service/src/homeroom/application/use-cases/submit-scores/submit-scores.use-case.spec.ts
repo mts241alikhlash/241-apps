@@ -1,4 +1,8 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ForbiddenException,
+  NotFoundException,
+} from '@nestjs/common'
 import type { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import type { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import type { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
@@ -36,9 +40,19 @@ const live = (
 })
 
 function build(
-  options: { teaches?: boolean; assignment?: string | null } = {},
+  options: {
+    teaches?: boolean
+    assignment?: string | null
+    enrollments?: { id: string }[]
+    previous?: unknown
+  } = {},
 ) {
   const submissions = {
+    latestFor: vi
+      .fn()
+      .mockResolvedValue(
+        new Map(options.previous ? [['ta-1', options.previous]] : []),
+      ),
     create: vi.fn().mockImplementation((input) =>
       Promise.resolve({
         ...input,
@@ -74,7 +88,9 @@ function build(
       findEmployeeIdByUserId: vi.fn().mockResolvedValue('emp-1'),
     } as unknown as IEmployeeIdentityReadPort,
     {
-      listByClassroom: vi.fn().mockResolvedValue([{ id: 'e1' }, { id: 'e2' }]),
+      listByClassroom: vi
+        .fn()
+        .mockResolvedValue(options.enrollments ?? [{ id: 'e1' }, { id: 'e2' }]),
     } as unknown as IEnrollmentLookupPort,
     scores as unknown as IStudentScoreRepository,
     submissions as unknown as IScoreSubmissionRepository,
@@ -138,5 +154,57 @@ describe('SubmitScoresUseCase', () => {
     await expect(useCase.execute(teacher, input)).rejects.toThrow(
       new NotFoundException('Belum ada pengampu mapel ini di kelas tersebut'),
     )
+  })
+
+  it('keeps the sent rows of students no longer active in the class', async () => {
+    const gone = {
+      enrollmentId: 'e9',
+      assessmentItemId: 'item-ta-1',
+      score: 65,
+      originalScore: 65,
+      adjusted: false,
+      note: null,
+      item: {
+        name: 'ASAS',
+        type: 'FINAL',
+        weight: 1,
+        maxScore: 100,
+        isFinalOverride: false,
+        material: null,
+      },
+    }
+    const { useCase, submissions } = build({
+      previous: {
+        id: 'sub-0',
+        teachingAssignmentId: 'ta-1',
+        submittedById: 'u1',
+        submittedAt: new Date('2026-12-01T00:00:00Z'),
+        weights: [],
+        rows: [{ ...gone, enrollmentId: 'e1', score: 10 }, gone],
+      },
+    })
+
+    await useCase.execute(teacher, input)
+
+    const saved = submissions.create.mock.calls[0][0]
+    expect(
+      saved.rows.map((row: { enrollmentId: string; score: number }) => [
+        row.enrollmentId,
+        row.score,
+      ]),
+    ).toEqual([
+      ['e1', 70],
+      ['e2', 90],
+      ['e9', 65],
+    ])
+  })
+
+  it('refuses to send a class with no active students', async () => {
+    const { useCase, submissions } = build({ enrollments: [] })
+
+    await expect(useCase.execute(teacher, input)).rejects.toThrow(
+      new BadRequestException('Belum ada siswa aktif di kelas ini'),
+    )
+    expect(submissions.create).not.toHaveBeenCalled()
   })
 })

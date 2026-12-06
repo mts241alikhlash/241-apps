@@ -58,13 +58,28 @@ export class PrismaScoreSubmissionRepository extends IScoreSubmissionRepository 
   ): Promise<Map<string, ScoreSubmission>> {
     const latest = new Map<string, ScoreSubmission>()
     if (teachingAssignmentIds.length === 0) return latest
-    const rows = await this.prisma.scoreSubmission.findMany({
-      where: { teachingAssignmentId: { in: teachingAssignmentIds } },
-      orderBy: { submittedAt: 'desc' },
-    })
+    const rows = await this.prisma.$queryRaw<
+      {
+        id: string
+        teaching_assignment_id: string
+        submitted_by_id: string | null
+        submitted_at: Date
+        weights: Prisma.JsonValue
+        rows: Prisma.JsonValue
+      }[]
+    >`SELECT DISTINCT ON ("teaching_assignment_id") "id", "teaching_assignment_id", "submitted_by_id", "submitted_at", "weights", "rows" FROM "score_submissions" WHERE "teaching_assignment_id" = ANY(${teachingAssignmentIds}::uuid[]) ORDER BY "teaching_assignment_id", "submitted_at" DESC`
     for (const row of rows) {
-      if (!latest.has(row.teachingAssignmentId))
-        latest.set(row.teachingAssignmentId, toSubmission(row))
+      latest.set(
+        row.teaching_assignment_id,
+        toSubmission({
+          id: row.id,
+          teachingAssignmentId: row.teaching_assignment_id,
+          submittedById: row.submitted_by_id,
+          submittedAt: row.submitted_at,
+          weights: row.weights,
+          rows: row.rows,
+        }),
+      )
     }
     return latest
   }

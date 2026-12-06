@@ -111,6 +111,7 @@ const rowKey = (row: { enrollmentId: string; assessmentItemId: string }) =>
 function hasUnsent(
   live: ReportCardScoreRow[],
   submission: ScoreSubmission | undefined,
+  listed: Set<string>,
 ): boolean {
   if (!submission) return live.length > 0
   const sortRows = <
@@ -125,7 +126,9 @@ function hasUnsent(
     submission.weights
   return (
     canonical(sortRows(toSubmittedRows(live))) !==
-      canonical(sortRows(submission.rows)) ||
+      canonical(
+        sortRows(submission.rows.filter((row) => listed.has(row.enrollmentId))),
+      ) ||
     canonical(sortWeights(liveWeights)) !==
       canonical(sortWeights(submission.weights))
   )
@@ -332,6 +335,7 @@ export class FinalScoresUseCase {
     const byName = (a: { studentName: string | null }, b: typeof a) =>
       (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id')
 
+    const listed = new Set(enrollments.map((enrollment) => enrollment.id))
     const latest = await this.submissions.latestFor([
       ...new Set(assignmentBySubject.values()),
     ])
@@ -362,6 +366,7 @@ export class FinalScoresUseCase {
           hasUnsent(
             (assignmentId && liveByAssignment.get(assignmentId)) || [],
             submission,
+            listed,
           ),
       }
     }

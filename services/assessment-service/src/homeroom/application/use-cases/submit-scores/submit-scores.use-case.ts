@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable } from '@nestjs/common'
 import { IStudentScoreRepository } from '../../../../assessment/domain/repositories/student-score.repository.js'
 import { IScoreSubmissionRepository } from '../../../../assessment/domain/repositories/score-submission.repository.js'
 import { toSubmittedRows } from '../../../../assessment/infrastructure/persistence/prisma/submission-rows.js'
@@ -45,6 +45,10 @@ export class SubmitScoresUseCase {
       scope.semesterId,
       HOMEROOM_ENROLLMENT_LIMIT,
     )
+    if (enrollments.length === 0) {
+      throw new BadRequestException('Belum ada siswa aktif di kelas ini')
+    }
+    const active = new Set(enrollments.map((enrollment) => enrollment.id))
     const rows = (
       await Promise.all(
         enrollments.map((enrollment) =>
@@ -60,11 +64,17 @@ export class SubmitScoresUseCase {
       )
     const weights =
       rows[0]?.assessmentItem.teachingAssignment.assessmentWeights ?? []
+    const previous = (
+      await this.submissions.latestFor([scope.teachingAssignmentId])
+    ).get(scope.teachingAssignmentId)
+    const kept = (previous?.rows ?? []).filter(
+      (row) => !active.has(row.enrollmentId),
+    )
     const saved = await this.submissions.create({
       teachingAssignmentId: scope.teachingAssignmentId,
       submittedById: caller.id,
       weights,
-      rows: toSubmittedRows(rows),
+      rows: [...toSubmittedRows(rows), ...kept],
     })
     return { submittedAt: saved.submittedAt }
   }

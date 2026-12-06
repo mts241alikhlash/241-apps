@@ -208,6 +208,7 @@ model ScoreSubmission {
   rows                 Json     @default("[]")
 
   @@index([teachingAssignmentId, submittedAt])
+  @@index([rows(ops: JsonbPathOps)], type: Gin)
   @@map("score_submissions")
 }
 

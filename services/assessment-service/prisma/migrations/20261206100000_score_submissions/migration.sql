@@ -11,6 +11,8 @@ CREATE TABLE "score_submissions" (
 
 CREATE INDEX "score_submissions_teaching_assignment_id_submitted_at_idx" ON "score_submissions"("teaching_assignment_id", "submitted_at");
 
+CREATE INDEX "score_submissions_rows_idx" ON "score_submissions" USING GIN ("rows" jsonb_path_ops);
+
 INSERT INTO "score_submissions" ("id", "teaching_assignment_id", "submitted_by_id", "weights", "rows")
 SELECT
     gen_random_uuid(),

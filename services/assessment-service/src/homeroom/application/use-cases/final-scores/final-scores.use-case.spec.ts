@@ -322,5 +322,31 @@ describe('FinalScoresUseCase', () => {
       expect(byId.get('mtk')?.hasUnsentChanges).toBe(false)
       expect(byId.get('ipa')?.hasUnsentChanges).toBe(true)
     })
+
+    it('ignores sent rows of students no longer listed in the class', async () => {
+      const sent = submission(liveMtk())
+      const useCase = build({
+        submissions: new Map([
+          [
+            'ta-mtk',
+            {
+              ...sent,
+              rows: [
+                ...sent.rows,
+                { ...sent.rows[0], enrollmentId: 'enr-transferred' },
+              ],
+            },
+          ],
+        ]),
+      })
+
+      const result = await useCase.forClassroom(
+        caller(['student-scores.manage']),
+        'cls-1',
+      )
+
+      const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
+      expect(mtk?.hasUnsentChanges).toBe(false)
+    })
   })
 })

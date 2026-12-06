@@ -1,45 +1,51 @@
 import { PrismaScoreSubmissionRepository } from './prisma-score-submission.repository.js'
 
-const stored = (id: string, teachingAssignmentId: string, at: string) => ({
-  id,
-  teachingAssignmentId,
-  submittedById: null,
-  submittedAt: new Date(at),
-  weights: [{ type: 'FINAL', weight: 40 }],
-  rows: [],
-})
-
 describe('PrismaScoreSubmissionRepository', () => {
-  it('latestFor returns only the newest submission per teaching assignment', async () => {
-    const findMany = vi
-      .fn()
-      .mockResolvedValue([
-        stored('new', 'ta-1', '2026-12-06T03:00:00Z'),
-        stored('ta2', 'ta-2', '2026-12-05T03:00:00Z'),
-        stored('old', 'ta-1', '2026-12-04T03:00:00Z'),
-      ])
+  it('latestFor asks the database for only the newest submission per teaching assignment', async () => {
+    const queryRaw = vi.fn().mockResolvedValue([
+      {
+        id: 'new',
+        teaching_assignment_id: 'ta-1',
+        submitted_by_id: null,
+        submitted_at: new Date('2026-12-06T03:00:00Z'),
+        weights: [{ type: 'FINAL', weight: 40 }],
+        rows: [],
+      },
+      {
+        id: 'ta2',
+        teaching_assignment_id: 'ta-2',
+        submitted_by_id: 'u1',
+        submitted_at: new Date('2026-12-05T03:00:00Z'),
+        weights: [],
+        rows: [],
+      },
+    ])
     const repository = new PrismaScoreSubmissionRepository({
-      scoreSubmission: { findMany },
+      $queryRaw: queryRaw,
     } as never)
 
     const latest = await repository.latestFor(['ta-1', 'ta-2'])
 
-    expect(findMany).toHaveBeenCalledWith({
-      where: { teachingAssignmentId: { in: ['ta-1', 'ta-2'] } },
-      orderBy: { submittedAt: 'desc' },
-    })
+    const sql = (queryRaw.mock.calls[0][0] as string[]).join('?')
+    expect(sql).toContain('DISTINCT ON ("teaching_assignment_id")')
+    expect(sql).toContain('"submitted_at" DESC')
     expect(latest.size).toBe(2)
-    expect(latest.get('ta-1')?.id).toBe('new')
+    expect(latest.get('ta-1')).toMatchObject({
+      id: 'new',
+      teachingAssignmentId: 'ta-1',
+      submittedById: null,
+    })
+    expect(latest.get('ta-2')?.submittedById).toBe('u1')
   })
 
   it('latestFor asks nothing for an empty list', async () => {
-    const findMany = vi.fn()
+    const queryRaw = vi.fn()
     const repository = new PrismaScoreSubmissionRepository({
-      scoreSubmission: { findMany },
+      $queryRaw: queryRaw,
     } as never)
 
     expect((await repository.latestFor([])).size).toBe(0)
-    expect(findMany).not.toHaveBeenCalled()
+    expect(queryRaw).not.toHaveBeenCalled()
   })
 
   it('create stores rows and weights as JSON', async () => {
