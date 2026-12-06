@@ -91,6 +91,7 @@ function toSheetStudent(
   detail: GradingDetail,
   participantNumber: string | null,
   manualOnly: boolean,
+  scheduleId: string,
 ): GradingSheetStudent | null {
   const items = (
     manualOnly ? detail.items.filter((item) => item.manual) : [...detail.items]
@@ -104,6 +105,7 @@ function toSheetStudent(
     status: detail.session.status,
     rawScore: detail.session.rawScore,
     maxScore: detail.session.maxScore,
+    makeup: detail.session.scheduleId !== scheduleId,
     items,
   }
 }
@@ -172,6 +174,7 @@ export const gradingSheetService = {
           detail.data,
           person.participantNumber,
           manualOnly,
+          schedule.id,
         )
         if (student !== null) students.push(student)
       }
@@ -193,6 +196,7 @@ export const gradingSheetService = {
           detail,
           numbers.get(detail.session.studentId) ?? null,
           manualOnly,
+          schedule.id,
         )
         if (student !== null) students.push(student)
       }

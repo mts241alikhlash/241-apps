@@ -1,3 +1,4 @@
+import { withoutSupersededSessions } from '../../superseded-sessions.js'
 import { Injectable, NotFoundException } from '@nestjs/common'
 import { IExamScheduleRepository } from '../../../../exam-schedule/domain/repositories/exam-schedule.repository.js'
 import type {
@@ -73,10 +74,12 @@ export class ListGradingSessionsUseCase {
         query.limit,
         query.status,
       )
+      const kept = withoutSupersededSessions(page.data, scheduleId)
       return {
         ...page,
+        total: page.total - (page.data.length - kept.length),
         data: await this.toRows(
-          page.data.map((session) => ({
+          kept.map((session) => ({
             studentId: session.studentId,
             session,
             makeup: session.scheduleId !== scheduleId,
@@ -91,7 +94,8 @@ export class ListGradingSessionsUseCase {
       1,
       ROSTER_LIMIT,
     )
-    const sat = new Set(sessions.data.map((session) => session.studentId))
+    const current = withoutSupersededSessions(sessions.data, scheduleId)
+    const sat = new Set(current.map((session) => session.studentId))
     const onMakeup = new Set<string>()
     for (const makeup of makeups) {
       for (const row of await this.schedules.listParticipants(makeup.id)) {
@@ -103,7 +107,7 @@ export class ListGradingSessionsUseCase {
     ).filter((studentId) => !sat.has(studentId))
     const rows = await this.toRows(
       [
-        ...sessions.data.map((session) => ({
+        ...current.map((session) => ({
           studentId: session.studentId,
           session,
           makeup: session.scheduleId !== scheduleId,
@@ -116,9 +120,9 @@ export class ListGradingSessionsUseCase {
       ],
       schedule.semesterId,
     )
-    const sessionRows = rows.slice(0, sessions.data.length)
+    const sessionRows = rows.slice(0, current.length)
     const absentRows = rows
-      .slice(sessions.data.length)
+      .slice(current.length)
       .sort((a, b) =>
         (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id'),
       )
