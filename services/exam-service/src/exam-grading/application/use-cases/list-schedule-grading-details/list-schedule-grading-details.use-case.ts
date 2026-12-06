@@ -11,6 +11,7 @@ import {
   toGradingSessionDetail,
   type GradingSessionDetail,
 } from '../../grading-item.js'
+import { withoutSupersededSessions } from '../../superseded-sessions.js'
 import {
   GradingScopeService,
   type GradingUser,
@@ -56,13 +57,16 @@ export class ListScheduleGradingDetailsUseCase {
         ? await this.schedules.findMakeupsOf(scheduleId)
         : []
     const scheduleIds = [scheduleId, ...makeups.map((makeup) => makeup.id)]
-    const sessions = (
-      await Promise.all(
-        scheduleIds.map((id) =>
-          this.sessions.listByScheduleStatuses(id, FINISHED_STATUSES),
-        ),
-      )
-    ).flat()
+    const sessions = withoutSupersededSessions(
+      (
+        await Promise.all(
+          scheduleIds.map((id) =>
+            this.sessions.listByScheduleStatuses(id, FINISHED_STATUSES),
+          ),
+        )
+      ).flat(),
+      scheduleId,
+    )
     if (sessions.length === 0) return []
 
     const sessionIds = sessions.map((session) => session.id)

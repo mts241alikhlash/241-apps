@@ -28,7 +28,10 @@ function build(makeups: ReturnType<typeof schedule>[]) {
     string,
     { id: string; studentId: string; scheduleId: string }[]
   > = {
-    reg: [{ id: 's1', studentId: 'a', scheduleId: 'reg' }],
+    reg: [
+      { id: 's1', studentId: 'a', scheduleId: 'reg' },
+      { id: 's0', studentId: 'b', scheduleId: 'reg' },
+    ],
     mk1: [{ id: 's2', studentId: 'b', scheduleId: 'mk1' }],
   }
   const listByScheduleStatuses = vi.fn((id: string) =>
