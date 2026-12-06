@@ -18,10 +18,19 @@ export interface PublishedExamScore {
 const ITEM_NAME_MAX_LENGTH = 100
 const ITEM_MAX_SCORE = 100
 
+const MAKEUP_SUFFIX = '(Susulan)'
+
+const withoutMakeupSuffix = (title: string): string => {
+  const trimmed = title.trim()
+  return trimmed.endsWith(MAKEUP_SUFFIX)
+    ? trimmed.slice(0, -MAKEUP_SUFFIX.length)
+    : trimmed
+}
+
 export const raporItemNameOf = (
   score: Pick<PublishedExamScore, 'eventName' | 'examTitle'>,
 ): string =>
-  (score.eventName ?? score.examTitle.replace(/\s*\(Susulan\)\s*$/, ''))
+  (score.eventName ?? withoutMakeupSuffix(score.examTitle))
     .trim()
     .slice(0, ITEM_NAME_MAX_LENGTH)
 
