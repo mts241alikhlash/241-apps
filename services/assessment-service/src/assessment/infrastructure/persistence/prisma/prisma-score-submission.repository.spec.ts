@@ -87,4 +87,22 @@ describe('PrismaScoreSubmissionRepository', () => {
     })
     expect(saved.rows).toEqual(rows)
   })
+
+  it('teachingAssignmentsFor lists the teaching assignments whose submissions hold the enrollment', async () => {
+    const queryRaw = vi
+      .fn()
+      .mockResolvedValue([
+        { teaching_assignment_id: 'ta-1' },
+        { teaching_assignment_id: 'ta-2' },
+      ])
+    const repository = new PrismaScoreSubmissionRepository({
+      $queryRaw: queryRaw,
+    } as never)
+
+    expect(await repository.teachingAssignmentsFor('enr-1')).toEqual([
+      'ta-1',
+      'ta-2',
+    ])
+    expect(JSON.stringify(queryRaw.mock.calls[0])).toContain('enr-1')
+  })
 })

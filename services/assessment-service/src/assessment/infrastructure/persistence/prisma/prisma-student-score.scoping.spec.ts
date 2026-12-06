@@ -30,6 +30,7 @@ describe('student score list scoping', () => {
         profileLookupPort,
         academicLookup,
         enrollmentLookup,
+        {} as never,
       ),
       findMany,
       search,

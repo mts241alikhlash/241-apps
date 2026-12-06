@@ -45,6 +45,14 @@ export class PrismaScoreSubmissionRepository extends IScoreSubmissionRepository 
     )
   }
 
+  async teachingAssignmentsFor(enrollmentId: string): Promise<string[]> {
+    const containing = JSON.stringify([{ enrollmentId }])
+    const rows = await this.prisma.$queryRaw<
+      { teaching_assignment_id: string }[]
+    >`SELECT DISTINCT "teaching_assignment_id" FROM "score_submissions" WHERE "rows" @> ${containing}::jsonb`
+    return rows.map((row) => row.teaching_assignment_id)
+  }
+
   async latestFor(
     teachingAssignmentIds: string[],
   ): Promise<Map<string, ScoreSubmission>> {

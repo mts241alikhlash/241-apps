@@ -158,6 +158,9 @@ export abstract class IStudentScoreRepository {
     records: ScoreAdjustmentRecord[],
     adjustedById: string,
   ): Promise<void>
+  abstract findLiveForReportCard(
+    enrollmentId: string,
+  ): Promise<ReportCardScoreRow[]>
   abstract findAllForReportCard(
     enrollmentId: string,
   ): Promise<ReportCardScoreRow[]>

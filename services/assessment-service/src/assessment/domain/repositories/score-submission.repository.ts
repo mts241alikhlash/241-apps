@@ -30,6 +30,7 @@ export abstract class IScoreSubmissionRepository {
   abstract create(
     input: Omit<ScoreSubmission, 'id' | 'submittedAt'>,
   ): Promise<ScoreSubmission>
+  abstract teachingAssignmentsFor(enrollmentId: string): Promise<string[]>
   abstract latestFor(
     teachingAssignmentIds: string[],
   ): Promise<Map<string, ScoreSubmission>>
