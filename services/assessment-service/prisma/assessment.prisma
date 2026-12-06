@@ -199,6 +199,18 @@ model RdmSetting {
 /// record is keyed by enrollment. Kept apart from ReportCard so a published
 /// card is not touched when the homeroom data changes; a null column means the
 /// field was never saved.
+model ScoreSubmission {
+  id                   String   @id @default(uuid()) @db.Uuid
+  teachingAssignmentId String   @map("teaching_assignment_id") @db.Uuid
+  submittedById        String?  @map("submitted_by_id") @db.Uuid
+  submittedAt          DateTime @default(now()) @map("submitted_at")
+  weights              Json     @default("[]")
+  rows                 Json     @default("[]")
+
+  @@index([teachingAssignmentId, submittedAt])
+  @@map("score_submissions")
+}
+
 model HomeroomRecord {
   id               String   @id @default(uuid()) @db.Uuid
   enrollmentId     String   @unique @map("enrollment_id") @db.Uuid
