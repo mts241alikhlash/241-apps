@@ -188,6 +188,23 @@ describe('FinalScoreView', () => {
       expect(submit).toHaveBeenCalledWith('c7a', 'mtk', 'sem-1')
     })
 
+    it('keeps the page when sending fails', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      submit.mockRejectedValueOnce(new Error('400'))
+      const { w } = await mountAt('/report-card/final-scores')
+
+      await button(w, 'Kirim ke Wali Kelas')!.trigger('click')
+      await flushPromises()
+      ;[...document.body.querySelectorAll('button')]
+        .find((b) => b.textContent?.trim() === 'Ya, Kirim')!
+        .click()
+      await flushPromises()
+
+      expect(submit).toHaveBeenCalled()
+      expect(w.text()).toContain('Nilai Akhir')
+      expect(button(w, 'Kirim ke Wali Kelas')).toBeDefined()
+    })
+
     it('shows when the subject was sent', async () => {
       fixture.classrooms = [classroom('c7a', 7)]
       fixture.subject = {

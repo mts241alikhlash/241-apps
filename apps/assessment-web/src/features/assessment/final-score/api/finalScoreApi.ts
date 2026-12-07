@@ -69,7 +69,7 @@ export const finalScoreApi = {
   submit: (classroomId: string, subjectId: string, semesterId?: string) =>
     api.post(
       `/final-scores/classrooms/${classroomId}/subjects/${subjectId}/submissions`,
-      null,
+      {},
       { params: { semesterId } },
     ),
   downloadPdf: (classroomId: string, subjectId: string, semesterId?: string) =>
