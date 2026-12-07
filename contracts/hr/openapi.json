@@ -1215,6 +1215,47 @@
         ]
       }
     },
+    "/employees/directory": {
+      "get": {
+        "operationId": "EmployeeInternalController_directory",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeDirectoryItemDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Active employees with NIP and active positions for internal services",
+        "tags": [
+          "Employees"
+        ]
+      }
+    },
     "/employees/by-ids": {
       "post": {
         "description": "academic-service holds `employee_id` on teaching assignments and classroom supervisors and renders a name beside each. Ids that match nothing are absent from the response rather than returned as null.",
@@ -3708,6 +3749,47 @@
             "type": "array",
             "items": {
               "type": "string"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "EmployeeDirectoryItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "nip": {
+            "type": "string",
+            "nullable": true
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "nip",
+          "positions"
+        ]
+      },
+      "EmployeeDirectoryListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeDirectoryItemDto"
             }
           }
         },

@@ -740,6 +740,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/students/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Students with NIS, NISN, and latest active classroom for internal services */
+        get: operations["StudentInternalController_directory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/students/enroll": {
         parameters: {
             query?: never;
@@ -2153,6 +2170,16 @@ export interface components {
             /** @enum {string} */
             status: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
             userId: string;
+        };
+        StudentDirectoryItemDto: {
+            activeClassroomId: string | null;
+            id: string;
+            nis: string;
+            nisn: string;
+            userId: string;
+        };
+        StudentDirectoryListResponseDto: {
+            data: components["schemas"]["StudentDirectoryItemDto"][];
         };
         StudentEnrollmentListItemResponseClassroomDto: {
             academicYearId: string;
@@ -4840,6 +4867,40 @@ export interface operations {
                     "application/json": {
                         /** @description null when the account owns no student record */
                         data?: components["schemas"]["StudentIdByUserDataDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StudentInternalController_directory: {
+        parameters: {
+            query?: {
+                status?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["StudentDirectoryItemDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

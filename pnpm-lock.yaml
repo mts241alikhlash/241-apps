@@ -1683,6 +1683,16 @@ importers:
         specifier: workspace:*
         version: link:../typescript-config
 
+  packages/correspondence-api:
+    dependencies:
+      openapi-fetch:
+        specifier: 'catalog:'
+        version: 0.17.0
+    devDependencies:
+      '@mts241alikhlash/typescript-config':
+        specifier: workspace:*
+        version: link:../typescript-config
+
   packages/eslint-config:
     dependencies:
       '@eslint-community/eslint-plugin-eslint-comments':
