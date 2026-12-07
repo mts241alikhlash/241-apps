@@ -147,7 +147,9 @@ const pickerDegraded = ref(false)
 const initializedKey = ref<string | null>(null)
 
 const isFrozen = computed(
-  () => letter.value?.status === 'ISSUED' || letter.value?.status === 'VOID',
+  () =>
+    !isNewMode.value &&
+    (letter.value?.status === 'ISSUED' || letter.value?.status === 'VOID'),
 )
 const isEditable = computed(() => {
   if (isNewMode.value) return canCreate.value
@@ -302,6 +304,44 @@ function applyPlaceholdersToFields(
   }
 }
 
+function resetNewEditorState(): void {
+  const defaultCat = activeCategories.value[0]
+  const defaultSigner =
+    signers.value.find((item) => item.isDefault && item.isActive) ??
+    signers.value.find((item) => item.isActive)
+  const defaultDate = toDateInputValue(null)
+
+  categoryId.value = defaultCat?.id ?? ''
+  templateId.value = 'NONE'
+  mode.value = 'COMPOSED'
+  layoutType.value = defaultCat?.defaultLayout ?? 'FORMAL_LETTER'
+  letterDate.value = defaultDate
+  hijriCustomized.value = false
+  hijriDateText.value = tryFormatHijriDate(defaultDate)
+  city.value = setting.value?.defaultCity ?? 'Bandung'
+  subject.value = ''
+  recipientSummary.value = ''
+  attachmentLabel.value = '-'
+  showRecipientBlock.value = true
+  recipientHtml.value = '<p>Kepada Yth.<br>di Tempat</p>'
+  showBasmalah.value = false
+  showHijriDate.value = true
+  showClosingMotto.value = true
+  bodyHtml.value = '<p></p>'
+  decreeSections.value = createEmptyDecreeSections()
+  hasAppendix.value = false
+  appendixTitle.value = ''
+  appendixHtml.value = '<p></p>'
+  signerId.value = defaultSigner?.id ?? null
+  useDigitalSignature.value = false
+  useDigitalStamp.value = false
+  subjectEntityType.value = null
+  subjectEntityId.value = null
+  notes.value = ''
+  formError.value = null
+  pickerDegraded.value = false
+}
+
 watch(
   () => [
     isNewMode.value,
@@ -315,15 +355,7 @@ watch(
     if (isNewMode.value) {
       if (initializedKey.value !== 'new') {
         initializedKey.value = 'new'
-        const defaultCat = activeCategories.value[0]
-        categoryId.value = defaultCat?.id ?? ''
-        layoutType.value = defaultCat?.defaultLayout ?? 'FORMAL_LETTER'
-        city.value = setting.value?.defaultCity ?? 'Bandung'
-        const defaultSigner =
-          signers.value.find((item) => item.isDefault && item.isActive) ??
-          signers.value.find((item) => item.isActive)
-        signerId.value = defaultSigner?.id ?? null
-        hijriDateText.value = tryFormatHijriDate(letterDate.value)
+        resetNewEditorState()
       } else {
         if (!categoryId.value && activeCategories.value[0]) {
           categoryId.value = activeCategories.value[0].id
@@ -535,8 +567,11 @@ function handleApplyEmployeesTable(payload: {
     applyPlaceholdersToFields(buildGeneralPlaceholderMap(), {
       tabel_pegawai: payload.tableHtml,
     })
-  } else if (hasAppendix.value) {
-    appendixHtml.value = `${appendixHtml.value || ''}${payload.tableHtml}`
+  } else if (hasAppendix.value || layoutType.value === 'DECREE') {
+    hasAppendix.value = true
+    const baseAppendix =
+      appendixHtml.value === '<p></p>' ? '' : appendixHtml.value || ''
+    appendixHtml.value = `${baseAppendix}${payload.tableHtml}`
   } else {
     bodyHtml.value = `${bodyHtml.value || ''}${payload.tableHtml}`
   }
@@ -581,14 +616,10 @@ async function handleSave(issueAfterSave: boolean): Promise<void> {
   const validated = validateBeforeSave(issueAfterSave)
   if (!validated) return
 
-  const resolvedDigitalSignature = canSignDigital.value
-    ? useDigitalSignature.value
-    : false
-  const resolvedDigitalStamp = canSignDigital.value
-    ? useDigitalStamp.value
-    : false
   const resolvedMode: OutgoingLetterMode =
-    letter.value?.status === 'RESERVED' && mode.value === 'COMPOSED'
+    !isNewMode.value &&
+    letter.value?.status === 'RESERVED' &&
+    mode.value === 'COMPOSED'
       ? 'COMPOSED'
       : mode.value
 
@@ -625,8 +656,10 @@ async function handleSave(issueAfterSave: boolean): Promise<void> {
           : null,
         appendixHtml: hasAppendix.value ? appendixHtml.value || null : null,
         signerId: signerId.value,
-        useDigitalSignature: resolvedDigitalSignature,
-        useDigitalStamp: resolvedDigitalStamp,
+        useDigitalSignature: canSignDigital.value
+          ? useDigitalSignature.value
+          : false,
+        useDigitalStamp: canSignDigital.value ? useDigitalStamp.value : false,
         subjectEntityType: subjectEntityType.value,
         subjectEntityId: subjectEntityId.value,
         notes: notes.value.trim() || null,
@@ -672,8 +705,12 @@ async function handleSave(issueAfterSave: boolean): Promise<void> {
         : null,
       appendixHtml: hasAppendix.value ? appendixHtml.value || null : null,
       signerId: signerId.value,
-      useDigitalSignature: resolvedDigitalSignature,
-      useDigitalStamp: resolvedDigitalStamp,
+      ...(canSignDigital.value
+        ? {
+            useDigitalSignature: useDigitalSignature.value,
+            useDigitalStamp: useDigitalStamp.value,
+          }
+        : {}),
       subjectEntityType: subjectEntityType.value,
       subjectEntityId: subjectEntityId.value,
       notes: notes.value.trim() || null,
@@ -743,7 +780,7 @@ const LAYOUT_OPTIONS = Object.entries(LAYOUT_TYPE_LABELS) as [
             }}
           </CardTitle>
           <Badge
-            v-if="letter"
+            v-if="!isNewMode && letter"
             :variant="OUTGOING_STATUS_VARIANTS[letter.status]"
           >
             {{ OUTGOING_STATUS_LABELS[letter.status] }}
@@ -752,7 +789,7 @@ const LAYOUT_OPTIONS = Object.entries(LAYOUT_TYPE_LABELS) as [
 
         <div class="flex flex-wrap items-center gap-2">
           <Button
-            v-if="letter?.archiveFileStorageKey"
+            v-if="!isNewMode && letter?.archiveFileStorageKey"
             type="button"
             variant="outline"
             @click="() => letter && void downloadArchive(letter)"
@@ -761,7 +798,7 @@ const LAYOUT_OPTIONS = Object.entries(LAYOUT_TYPE_LABELS) as [
             Unduh Arsip
           </Button>
           <Button
-            v-if="letter && letter.mode !== 'RESERVED_ONLY'"
+            v-if="!isNewMode && letter && letter.mode !== 'RESERVED_ONLY'"
             type="button"
             variant="outline"
             data-testid="open-print-view-button"
@@ -771,7 +808,7 @@ const LAYOUT_OPTIONS = Object.entries(LAYOUT_TYPE_LABELS) as [
             Cetak A4
           </Button>
           <Button
-            v-if="letter && isFrozen && canCreate"
+            v-if="!isNewMode && letter && isFrozen && canCreate"
             type="button"
             variant="outline"
             :disabled="duplicateMutation.isPending.value"
@@ -1251,14 +1288,20 @@ const LAYOUT_OPTIONS = Object.entries(LAYOUT_TYPE_LABELS) as [
                 Pratinjau Dokumen A4
               </p>
               <span class="text-control text-muted-foreground tabular-nums">
-                {{ letter?.letterNumber || 'Nomor Otomatis Saat Terbit' }}
+                {{
+                  isNewMode
+                    ? 'Nomor Otomatis Saat Terbit'
+                    : letter?.letterNumber || 'Nomor Otomatis Saat Terbit'
+                }}
               </span>
             </div>
             <div class="overflow-x-auto rounded-md border bg-muted/30 p-3">
               <LetterPrintDocument
                 :layout-type="layoutType"
-                :status="letter?.status ?? 'DRAFT'"
-                :letter-number="letter?.letterNumber ?? null"
+                :status="isNewMode ? 'DRAFT' : (letter?.status ?? 'DRAFT')"
+                :letter-number="
+                  isNewMode ? null : (letter?.letterNumber ?? null)
+                "
                 :letter-date="letterDate"
                 :hijri-date-text="hijriDateText"
                 :city="city"

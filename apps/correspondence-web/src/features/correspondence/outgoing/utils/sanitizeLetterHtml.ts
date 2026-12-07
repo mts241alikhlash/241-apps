@@ -71,6 +71,7 @@ export interface EmployeeTableRow {
 
 export function sanitizeLetterHtml(html: string | null | undefined): string {
   if (!html) return ''
+  if (!DOMPurify.isSupported) return escapeLetterText(html)
   return DOMPurify.sanitize(html, {
     ALLOWED_TAGS,
     ALLOWED_ATTR,
@@ -117,7 +118,9 @@ export function substituteHtmlPlaceholders(
       'g',
     )
     const inlinePattern = new RegExp(`\\{\\{\\s*${escapedKey}\\s*\\}\\}`, 'g')
-    result = result.replace(paragraphPattern, html).replace(inlinePattern, html)
+    result = result
+      .replace(paragraphPattern, () => html)
+      .replace(inlinePattern, () => html)
   }
 
   return result.replace(

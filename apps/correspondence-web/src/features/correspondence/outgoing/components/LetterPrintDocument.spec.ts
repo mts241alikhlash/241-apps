@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
 import { mount } from '@vue/test-utils'
 import { describe, expect, it } from 'vitest'
 import LetterPrintDocument from './LetterPrintDocument.vue'
@@ -172,5 +174,24 @@ describe('LetterPrintDocument', () => {
     expect(
       wrapper.get('[data-testid="digital-stamp-image"]').attributes('src'),
     ).toBe('blob:stamp')
+  })
+
+  it('uses overflow: visible in @media print and block eslint-disable vue/no-v-html directives', () => {
+    const source = readFileSync(
+      path.resolve(import.meta.dirname, './LetterPrintDocument.vue'),
+      'utf8',
+    )
+
+    expect(source).not.toContain('eslint-disable-next-line')
+    expect(source).toContain(
+      '<!-- eslint-disable vue/no-v-html -- sanitized correspondence HTML -->',
+    )
+    expect(source).toContain('<!-- eslint-enable vue/no-v-html -->')
+
+    const printBlock = /@media print\s*\{([\s\S]*)\}\s*<\/style>/.exec(
+      source,
+    )?.[1]
+    expect(printBlock).toBeDefined()
+    expect(printBlock).toContain('overflow: visible;')
   })
 })

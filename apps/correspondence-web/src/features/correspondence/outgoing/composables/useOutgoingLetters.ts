@@ -1,4 +1,11 @@
-import { computed, type ComputedRef, ref, type Ref, watch } from 'vue'
+import {
+  computed,
+  type ComputedRef,
+  onScopeDispose,
+  ref,
+  type Ref,
+  watch,
+} from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
@@ -343,6 +350,13 @@ export function useSiakadLookup(
     timer = setTimeout(() => {
       debouncedSearch.value = next
     }, 200)
+  })
+
+  onScopeDispose(() => {
+    if (timer) {
+      clearTimeout(timer)
+      timer = undefined
+    }
   })
 
   const studentsQuery = useQuery({

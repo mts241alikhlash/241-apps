@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import DOMPurify from 'dompurify'
 import { describe, expect, it } from 'vitest'
 import {
   buildEmployeeTableHtml,
@@ -87,5 +88,42 @@ describe('sanitizeLetterHtml', () => {
         },
       ),
     ).toBe('PANITIA MTs & MA 241 (2026/2027)')
+  })
+
+  it('preserves $ sequences inside html placeholder replacements literally', () => {
+    const htmlWithDollar =
+      "<table><tbody><tr><td>Ustadz $&amp; $1 $` $'</td></tr></tbody></table>"
+
+    expect(
+      substituteHtmlPlaceholders(
+        '<p>{{tabel_pegawai}}</p><p>Rincian: {{inline_html}}</p>',
+        {},
+        {
+          tabel_pegawai: htmlWithDollar,
+          inline_html: '<span>Biaya $100 $&amp;</span>',
+        },
+      ),
+    ).toBe(`${htmlWithDollar}<p>Rincian: <span>Biaya $100 $&amp;</span></p>`)
+  })
+
+  it('fails closed to escaped text when DOMPurify.isSupported is false', () => {
+    const originalDescriptor = Object.getOwnPropertyDescriptor(
+      DOMPurify,
+      'isSupported',
+    )
+    Object.defineProperty(DOMPurify, 'isSupported', {
+      configurable: true,
+      value: false,
+    })
+
+    try {
+      expect(sanitizeLetterHtml('<p>Halo</p><script>alert(1)</script>')).toBe(
+        '&lt;p&gt;Halo&lt;/p&gt;&lt;script&gt;alert(1)&lt;/script&gt;',
+      )
+    } finally {
+      if (originalDescriptor) {
+        Object.defineProperty(DOMPurify, 'isSupported', originalDescriptor)
+      }
+    }
   })
 })

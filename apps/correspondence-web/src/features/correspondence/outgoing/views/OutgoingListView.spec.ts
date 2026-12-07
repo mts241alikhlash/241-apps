@@ -3,6 +3,7 @@ import { defineComponent } from 'vue'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast } from 'vue-sonner'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { templatesService } from '@/features/correspondence/templates/services/templatesService'
 import { settingsService } from '@/features/correspondence/settings/services/settingsService'
@@ -267,5 +268,44 @@ describe('OutgoingListView', () => {
     expect(cell.props('hideEdit')).toBe(false)
     expect(cell.props('hideDelete')).toBe(false)
     wrapper.unmount()
+  })
+
+  it('uses fire-and-forget mutate for row-level issue so failed requests do not leak unhandled rejections', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+    ]
+    const unhandled: unknown[] = []
+    const onUnhandled = (reason: unknown) => {
+      unhandled.push(reason)
+    }
+    process.on('unhandledRejection', onUnhandled)
+
+    vi.mocked(outgoingService.issue).mockRejectedValueOnce(
+      new Error('Penandatangan wajib dipilih'),
+    )
+
+    try {
+      const wrapper = mountListView()
+      await flushPromises()
+
+      const cell = wrapper.findComponent(ActionCell)
+      const items = cell.props('items') as
+        { label: string; onClick: () => void }[] | undefined
+      const issueAction = items?.find((item) => item.label === 'Terbitkan')
+      expect(issueAction).toBeDefined()
+
+      issueAction!.onClick()
+      await new Promise((resolve) => setTimeout(resolve, 25))
+      await flushPromises()
+
+      expect(outgoingService.issue).toHaveBeenCalledWith('letter-1')
+      expect(toast.error).toHaveBeenCalled()
+      expect(unhandled).toHaveLength(0)
+      wrapper.unmount()
+    } finally {
+      process.off('unhandledRejection', onUnhandled)
+    }
   })
 })

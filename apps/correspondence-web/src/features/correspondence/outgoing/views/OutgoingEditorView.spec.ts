@@ -9,24 +9,32 @@ import { outgoingService } from '../services/outgoingService'
 import OutgoingEditorView from './OutgoingEditorView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
-const routeState = vi.hoisted((): { params: Record<string, string> } => ({
-  params: {},
+const routeHolder = vi.hoisted(() => ({
+  route: null as { params: Record<string, string> } | null,
 }))
 const mockRouterPush = vi.hoisted(() => vi.fn())
 
-vi.mock('vue-router', () => ({
-  useRoute: () => ({
-    params: routeState.params,
+vi.mock('vue-router', async () => {
+  const { reactive } = await import('vue')
+  const route = reactive<{
+    params: Record<string, string>
+    meta: { breadcrumbs: never[] }
+  }>({
+    params: {},
     meta: { breadcrumbs: [] },
-  }),
-  useRouter: () => ({
-    push: mockRouterPush,
-  }),
-  RouterLink: defineComponent({
-    props: { to: [String, Object] },
-    template: '<a><slot /></a>',
-  }),
-}))
+  })
+  routeHolder.route = route
+  return {
+    useRoute: () => route,
+    useRouter: () => ({
+      push: mockRouterPush,
+    }),
+    RouterLink: defineComponent({
+      props: { to: [String, Object] },
+      template: '<a><slot /></a>',
+    }),
+  }
+})
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useAuthSession: () => ({
@@ -209,7 +217,9 @@ function mountEditor() {
 describe('OutgoingEditorView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    routeState.params = {}
+    if (routeHolder.route) {
+      routeHolder.route.params = {}
+    }
     vi.mocked(templatesService.listCategories).mockResolvedValue([
       sampleCategory,
     ])
@@ -342,6 +352,205 @@ describe('OutgoingEditorView', () => {
     expect(appendixPreview.find('table').exists()).toBe(true)
     expect(appendixPreview.text()).toContain('Ustadz Ahmad')
     expect(appendixPreview.html()).not.toContain('&lt;table&gt;')
+    wrapper.unmount()
+  })
+
+  it('omits useDigitalSignature and useDigitalStamp on draft update when caller lacks sign-digital permission', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.update',
+    ]
+    const existingDraft = {
+      id: 'draft-signed-1',
+      categoryId: sampleCategory.id,
+      templateId: null,
+      mode: 'COMPOSED' as const,
+      status: 'DRAFT' as const,
+      layoutType: 'FORMAL_LETTER' as const,
+      letterYear: 2026,
+      sequenceNumber: null,
+      letterNumber: null,
+      letterDate: '2026-12-07T00:00:00.000Z',
+      hijriDateText: '27 Jumadil Akhir 1448 H',
+      city: 'Bandung',
+      subject: 'Draf Bertanda Tangan Digital',
+      recipientSummary: 'Wali Santri',
+      attachmentLabel: '-',
+      showRecipientBlock: true,
+      recipientHtml: '<p>Kepada Yth.</p>',
+      showBasmalah: false,
+      showHijriDate: true,
+      showClosingMotto: true,
+      bodyHtml: '<p>Isi awal</p>',
+      decreeSections: null,
+      hasAppendix: false,
+      appendixTitle: null,
+      appendixHtml: null,
+      signerId: sampleSigners[0].id,
+      useDigitalSignature: true,
+      useDigitalStamp: true,
+      subjectEntityType: null,
+      subjectEntityId: null,
+      letterheadSnapshot: null,
+      signerSnapshot: null,
+      archiveFileStorageKey: null,
+      archiveFileOriginalName: null,
+      archiveFileMimeType: null,
+      archiveFileSizeBytes: null,
+      issuedAt: null,
+      issuedById: null,
+      voidedAt: null,
+      voidedById: null,
+      voidReason: null,
+      notes: 'Catatan lama',
+      createdById: 'user-1',
+      updatedById: 'user-1',
+      createdAt: '2026-12-07T00:00:00.000Z',
+      updatedAt: '2026-12-07T00:00:00.000Z',
+    }
+    vi.mocked(outgoingService.getById).mockResolvedValue(existingDraft)
+    vi.mocked(outgoingService.update).mockResolvedValueOnce({
+      ...existingDraft,
+      subject: 'Draf Diubah Tanpa Sign-Digital',
+      updatedAt: '2026-12-07T01:00:00.000Z',
+    })
+    routeHolder.route!.params = { id: existingDraft.id }
+
+    const wrapper = mountEditor()
+    await flushPromises()
+
+    await wrapper
+      .get('[data-testid="outgoing-subject-input"]')
+      .setValue('Draf Diubah Tanpa Sign-Digital')
+    await wrapper.get('[data-testid="save-draft-button"]').trigger('click')
+    await flushPromises()
+
+    expect(outgoingService.update).toHaveBeenCalledTimes(1)
+    const updateArgs = vi.mocked(outgoingService.update).mock.calls[0]
+    expect(updateArgs?.[0]).toBe(existingDraft.id)
+    expect(updateArgs?.[1]).not.toHaveProperty('useDigitalSignature')
+    expect(updateArgs?.[1]).not.toHaveProperty('useDigitalStamp')
+    wrapper.unmount()
+  })
+
+  it('resets all editor fields when navigating from an existing letter to /outgoing/new', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+      'correspondence-letters.sign-digital',
+    ]
+    const existingDraft = {
+      id: 'draft-stale-1',
+      categoryId: sampleCategory.id,
+      templateId: null,
+      mode: 'COMPOSED' as const,
+      status: 'DRAFT' as const,
+      layoutType: 'FORMAL_LETTER' as const,
+      letterYear: 2026,
+      sequenceNumber: null,
+      letterNumber: null,
+      letterDate: '2026-12-07T00:00:00.000Z',
+      hijriDateText: '27 Jumadil Akhir 1448 H',
+      city: 'Garut',
+      subject: 'Perihal Lama Yang Harus Hilang',
+      recipientSummary: 'Tujuan Lama',
+      attachmentLabel: '2 berkas',
+      showRecipientBlock: true,
+      recipientHtml: '<p>Kepada Yth. Lama</p>',
+      showBasmalah: true,
+      showHijriDate: true,
+      showClosingMotto: false,
+      bodyHtml: '<p>Isi lama</p>',
+      decreeSections: null,
+      hasAppendix: true,
+      appendixTitle: 'Lampiran Lama',
+      appendixHtml: '<p>Lampiran</p>',
+      signerId: sampleSigners[0].id,
+      useDigitalSignature: true,
+      useDigitalStamp: true,
+      subjectEntityType: 'STUDENT',
+      subjectEntityId: 'student-1',
+      letterheadSnapshot: null,
+      signerSnapshot: null,
+      archiveFileStorageKey: null,
+      archiveFileOriginalName: null,
+      archiveFileMimeType: null,
+      archiveFileSizeBytes: null,
+      issuedAt: null,
+      issuedById: null,
+      voidedAt: null,
+      voidedById: null,
+      voidReason: null,
+      notes: 'Catatan lama',
+      createdById: 'user-1',
+      updatedById: 'user-1',
+      createdAt: '2026-12-07T00:00:00.000Z',
+      updatedAt: '2026-12-07T00:00:00.000Z',
+    }
+    vi.mocked(outgoingService.getById).mockResolvedValue(existingDraft)
+    routeHolder.route!.params = { id: existingDraft.id }
+
+    const wrapper = mountEditor()
+    await flushPromises()
+
+    expect(
+      (
+        wrapper.get('[data-testid="outgoing-subject-input"]')
+          .element as HTMLInputElement
+      ).value,
+    ).toBe('Perihal Lama Yang Harus Hilang')
+    expect(wrapper.find('[data-testid="letter-appendix"]').exists()).toBe(true)
+
+    routeHolder.route!.params = {}
+    await flushPromises()
+
+    expect(
+      (
+        wrapper.get('[data-testid="outgoing-subject-input"]')
+          .element as HTMLInputElement
+      ).value,
+    ).toBe('')
+    expect(wrapper.find('[data-testid="letter-appendix"]').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain('Isi lama')
+    expect(wrapper.text()).not.toContain('Lampiran Lama')
+    wrapper.unmount()
+  })
+
+  it('auto-enables appendix and inserts employee table into appendixHtml when layoutType is DECREE without {{tabel_pegawai}}', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+    ]
+    const wrapper = mountEditor()
+    await flushPromises()
+
+    const layoutSelect = wrapper
+      .findAllComponents(selectStub)
+      .find(
+        (comp) => comp.attributes('data-testid') === 'outgoing-layout-select',
+      )
+    expect(layoutSelect).toBeDefined()
+    layoutSelect!.vm.$emit('update:modelValue', 'DECREE')
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="letter-appendix"]').exists()).toBe(false)
+
+    await wrapper
+      .get('[data-testid="siakad-mode-EMPLOYEES_MULTI"]')
+      .trigger('click')
+    await flushPromises()
+    await wrapper
+      .get('[data-testid="siakad-employee-toggle-emp-1"]')
+      .trigger('click')
+    await wrapper
+      .get('[data-testid="siakad-apply-employees-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    const appendixPreview = wrapper.get('[data-testid="letter-appendix"]')
+    expect(appendixPreview.find('table').exists()).toBe(true)
+    expect(appendixPreview.text()).toContain('Ustadz Ahmad')
     wrapper.unmount()
   })
 })

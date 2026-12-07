@@ -308,7 +308,7 @@ function buildRowItems(row: OutgoingLetter) {
       label: 'Terbitkan',
       icon: Send,
       onClick: () => {
-        void issueMutation.mutateAsync(row.id)
+        issueMutation.mutate(row.id)
       },
     })
   }

@@ -213,13 +213,15 @@ function letterIndex(index: number): string {
           v-if="showRecipientBlock && sanitizedRecipientHtml"
           class="letter-recipient"
         >
-          <!-- eslint-disable-next-line vue/no-v-html -- sanitized correspondence HTML -->
+          <!-- eslint-disable vue/no-v-html -- sanitized correspondence HTML -->
           <div v-html="sanitizedRecipientHtml" />
+          <!-- eslint-enable vue/no-v-html -->
         </div>
 
         <div class="letter-body">
-          <!-- eslint-disable-next-line vue/no-v-html -- sanitized correspondence HTML -->
+          <!-- eslint-disable vue/no-v-html -- sanitized correspondence HTML -->
           <div v-html="sanitizedBodyHtml" />
+          <!-- eslint-enable vue/no-v-html -->
         </div>
       </template>
 
@@ -413,8 +415,9 @@ function letterIndex(index: number): string {
       </div>
 
       <div class="letter-body">
-        <!-- eslint-disable-next-line vue/no-v-html -- sanitized correspondence HTML -->
+        <!-- eslint-disable vue/no-v-html -- sanitized correspondence HTML -->
         <div v-html="sanitizedAppendixHtml" />
+        <!-- eslint-enable vue/no-v-html -->
       </div>
     </section>
   </article>
@@ -861,6 +864,7 @@ function letterIndex(index: number): string {
     border: none;
     border-radius: 0;
     box-shadow: none;
+    overflow: visible;
     padding: 0;
     margin-top: 0;
   }
