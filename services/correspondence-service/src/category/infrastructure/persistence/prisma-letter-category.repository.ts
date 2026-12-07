@@ -139,24 +139,32 @@ export class PrismaLetterCategoryRepository extends ILetterCategoryRepository {
   }
 
   allocateNextSequence(
-    tx: CategorySequenceTx | undefined,
+    tx: CategorySequenceTx,
     categoryId: string,
     year: number,
   ): Promise<number> {
-    const client =
-      (tx as unknown as Prisma.TransactionClient | undefined) ?? this.prisma
-    return allocateCategorySequence(client, categoryId, year)
+    return allocateCategorySequence(
+      tx as unknown as Prisma.TransactionClient,
+      categoryId,
+      year,
+    )
   }
 
   findMaxUsedSequence(categoryId: string, year: number): Promise<number> {
     return findMaxUsedSequenceWithClient(this.prisma, categoryId, year)
   }
 
-  setSequenceOffset(
+  async setSequenceOffset(
     categoryId: string,
     year: number,
     lastNumber: number,
   ): Promise<number> {
-    return setCategorySequenceOffset(this.prisma, categoryId, year, lastNumber)
+    const record = await setCategorySequenceOffset(
+      this.prisma,
+      categoryId,
+      year,
+      lastNumber,
+    )
+    return record.lastNumber
   }
 }

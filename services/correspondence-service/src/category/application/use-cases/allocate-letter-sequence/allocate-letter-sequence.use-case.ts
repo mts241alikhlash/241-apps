@@ -7,7 +7,7 @@ import {
 export interface AllocateLetterSequenceInput {
   categoryId: string
   year: number
-  tx?: CategorySequenceTx
+  tx: CategorySequenceTx
 }
 
 @Injectable()

@@ -46,7 +46,7 @@ export abstract class ILetterCategoryRepository {
   ): Promise<LetterCategoryRecord>
   abstract softDelete(id: string): Promise<void>
   abstract allocateNextSequence(
-    tx: CategorySequenceTx | undefined,
+    tx: CategorySequenceTx,
     categoryId: string,
     year: number,
   ): Promise<number>

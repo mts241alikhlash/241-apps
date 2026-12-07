@@ -1,7 +1,14 @@
-import { randomUUID } from 'node:crypto'
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import type { PrismaService } from '../../../core/database/prisma.service.js'
 import { Prisma } from '../../../generated/prisma/client.js'
+import type { CategorySequenceRecord } from '../../domain/entities/letter-category.entity.js'
+
+interface SequenceCounterSqlRow {
+  id: string
+  categoryId: string
+  year: number
+  lastNumber: number
+}
 
 export function isPrismaKnownError(error: unknown, code: string): boolean {
   return (
@@ -41,12 +48,12 @@ async function assertSequenceNotBelowMaxUsed(
 }
 
 export async function allocateCategorySequence(
-  client: PrismaService | Prisma.TransactionClient,
+  tx: Prisma.TransactionClient,
   categoryId: string,
   year: number,
 ): Promise<number> {
   try {
-    const rows = await client.$queryRaw<{ last_number: number }[]>`
+    const rows = await tx.$queryRaw<{ last_number: number }[]>`
       INSERT INTO "letter_sequence_counters" ("id", "category_id", "year", "last_number")
       VALUES (gen_random_uuid(), ${categoryId}::uuid, ${year}, 1)
       ON CONFLICT ("category_id", "year")
@@ -73,7 +80,7 @@ export async function setCategorySequenceOffset(
   categoryId: string,
   year: number,
   lastNumber: number,
-): Promise<number> {
+): Promise<CategorySequenceRecord> {
   return prisma.$transaction(async (tx) => {
     const category = await tx.letterCategory.findFirst({
       where: { id: categoryId, deletedAt: null },
@@ -84,14 +91,26 @@ export async function setCategorySequenceOffset(
 
     await assertSequenceNotBelowMaxUsed(tx, categoryId, year, lastNumber)
 
-    const counter = await tx.letterSequenceCounter.upsert({
-      where: { categoryId_year: { categoryId, year } },
-      create: { id: randomUUID(), categoryId, year, lastNumber },
-      update: { lastNumber },
-    })
+    const rows = await tx.$queryRaw<SequenceCounterSqlRow[]>`
+      INSERT INTO "letter_sequence_counters" ("id", "category_id", "year", "last_number")
+      VALUES (gen_random_uuid(), ${categoryId}::uuid, ${year}, ${lastNumber})
+      ON CONFLICT ("category_id", "year")
+      DO UPDATE SET "last_number" = EXCLUDED."last_number"
+      RETURNING "id", "category_id" AS "categoryId", "year", "last_number" AS "lastNumber"
+    `
+    const row = rows[0]
+    if (!row) {
+      throw new Error(
+        `Failed to set sequence offset for category ${categoryId} (${year})`,
+      )
+    }
 
     await assertSequenceNotBelowMaxUsed(tx, categoryId, year, lastNumber)
 
-    return counter.lastNumber
+    return {
+      categoryId: row.categoryId,
+      year: Number(row.year),
+      lastNumber: Number(row.lastNumber),
+    }
   })
 }

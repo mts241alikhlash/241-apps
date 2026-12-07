@@ -1,6 +1,7 @@
 import { ConflictException, NotFoundException } from '@nestjs/common'
 import type { PrismaService } from '../../../core/database/prisma.service.js'
 import { Prisma } from '../../../generated/prisma/client.js'
+import { setCategorySequenceOffset } from './letter-category.writer.js'
 import { PrismaLetterCategoryRepository } from './prisma-letter-category.repository.js'
 
 const NOW = new Date('2026-12-07T00:00:00.000Z')
@@ -109,19 +110,28 @@ describe('PrismaLetterCategoryRepository', () => {
     })
   })
 
-  it('guards setSequenceOffset inside transaction using findMaxUsedSequence across RESERVED/ISSUED/VOID', async () => {
+  it('guards setSequenceOffset inside transaction using atomic $queryRaw upsert and findMaxUsedSequence', async () => {
     const aggregate = vi
       .fn()
       .mockResolvedValueOnce({ _max: { sequenceNumber: 22 } })
       .mockResolvedValueOnce({ _max: { sequenceNumber: 15 } })
       .mockResolvedValueOnce({ _max: { sequenceNumber: 15 } })
-    const upsert = vi.fn().mockResolvedValue({ lastNumber: 20 })
+      .mockResolvedValueOnce({ _max: { sequenceNumber: 15 } })
+      .mockResolvedValueOnce({ _max: { sequenceNumber: 15 } })
+    const queryRaw = vi.fn().mockResolvedValue([
+      {
+        id: 'counter-1',
+        categoryId: CATEGORY_ID,
+        year: 2026,
+        lastNumber: 20,
+      },
+    ])
     const findFirst = vi.fn().mockResolvedValue(makeCategoryRow())
 
     const tx = {
       letterCategory: { findFirst },
       outgoingLetter: { aggregate },
-      letterSequenceCounter: { upsert },
+      $queryRaw: queryRaw,
     }
     const prisma = {
       $transaction: vi.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
@@ -132,7 +142,7 @@ describe('PrismaLetterCategoryRepository', () => {
     await expect(
       repo.setSequenceOffset(CATEGORY_ID, 2026, 10),
     ).rejects.toBeInstanceOf(ConflictException)
-    expect(upsert).not.toHaveBeenCalled()
+    expect(queryRaw).not.toHaveBeenCalled()
     expect(aggregate).toHaveBeenCalledWith({
       where: {
         categoryId: CATEGORY_ID,
@@ -145,17 +155,27 @@ describe('PrismaLetterCategoryRepository', () => {
 
     const saved = await repo.setSequenceOffset(CATEGORY_ID, 2026, 20)
     expect(saved).toBe(20)
-    expect(upsert).toHaveBeenCalledWith({
-      where: {
-        categoryId_year: { categoryId: CATEGORY_ID, year: 2026 },
-      },
-      create: {
-        id: expect.any(String),
-        categoryId: CATEGORY_ID,
-        year: 2026,
-        lastNumber: 20,
-      },
-      update: { lastNumber: 20 },
+    expect(queryRaw).toHaveBeenCalledTimes(1)
+    const sql = (queryRaw.mock.calls[0][0] as readonly string[]).join('?')
+    expect(sql).toContain('INSERT INTO "letter_sequence_counters"')
+    expect(sql).toContain('ON CONFLICT ("category_id", "year")')
+    expect(sql).toContain(
+      'DO UPDATE SET "last_number" = EXCLUDED."last_number"',
+    )
+    expect(sql).toContain(
+      'RETURNING "id", "category_id" AS "categoryId", "year", "last_number" AS "lastNumber"',
+    )
+
+    const record = await setCategorySequenceOffset(
+      prisma,
+      CATEGORY_ID,
+      2026,
+      20,
+    )
+    expect(record).toEqual({
+      categoryId: CATEGORY_ID,
+      year: 2026,
+      lastNumber: 20,
     })
   })
 })

@@ -48,6 +48,7 @@ describe('AllocateLetterSequenceUseCase', () => {
   })
 
   it('throws 404 when category does not exist', async () => {
+    const tx = { $queryRaw: vi.fn() } as CategorySequenceTx
     const repo = {
       findById: vi.fn().mockResolvedValue(null),
       allocateNextSequence: vi.fn(),
@@ -55,7 +56,7 @@ describe('AllocateLetterSequenceUseCase', () => {
     const useCase = new AllocateLetterSequenceUseCase(repo)
 
     await expect(
-      useCase.execute({ categoryId: CATEGORY_ID, year: 2026 }),
+      useCase.execute({ categoryId: CATEGORY_ID, year: 2026, tx }),
     ).rejects.toBeInstanceOf(NotFoundException)
   })
 })
