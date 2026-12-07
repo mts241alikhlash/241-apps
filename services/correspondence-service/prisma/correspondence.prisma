@@ -1,0 +1,194 @@
+enum LetterLayoutType {
+  FORMAL_LETTER
+  DECREE
+}
+
+enum TemplateEntitySource {
+  NONE
+  STUDENT
+  EMPLOYEE
+  EMPLOYEES_MULTI
+}
+
+enum OutgoingLetterStatus {
+  DRAFT
+  RESERVED
+  ISSUED
+  VOID
+}
+
+enum OutgoingLetterMode {
+  COMPOSED
+  EXTERNAL_UPLOAD
+  RESERVED_ONLY
+}
+
+model CorrespondenceSetting {
+  id                    String   @id @default(uuid()) @db.Uuid
+  key                   String   @unique @default("default") @db.VarChar(40)
+  institutionCode       String   @default("PPI-MTs") @map("institution_code") @db.VarChar(40)
+  defaultCity           String   @default("Bandung") @map("default_city") @db.VarChar(80)
+  arabicInstitutionName String   @map("arabic_institution_name") @db.VarChar(200)
+  institutionTitle      String   @map("institution_title") @db.VarChar(200)
+  addressLines          String   @map("address_lines") @db.Text
+  phone                 String?  @db.VarChar(40)
+  email                 String?  @db.VarChar(150)
+  accreditationBar      String?  @map("accreditation_bar") @db.VarChar(255)
+  logoStorageKey        String?  @map("logo_storage_key") @db.VarChar(500)
+  stampStorageKey       String?  @map("stamp_storage_key") @db.VarChar(500)
+  basmalahStorageKey    String?  @map("basmalah_storage_key") @db.VarChar(500)
+  closingMottoArabic    String   @map("closing_motto_arabic") @db.Text
+  defaultNumberPattern  String   @default("{seq}/{inst}/{code}/{romanMonth}/{year}") @map("default_number_pattern") @db.VarChar(120)
+  updatedById           String?  @map("updated_by_id") @db.Uuid
+  createdAt             DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt             DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("correspondence_settings")
+}
+
+model CorrespondenceSigner {
+  id                  String    @id @default(uuid()) @db.Uuid
+  employeeId          String?   @map("employee_id") @db.Uuid
+  userId              String?   @map("user_id") @db.Uuid
+  name                String    @db.VarChar(150)
+  title               String    @db.VarChar(150)
+  nip                 String?   @db.VarChar(50)
+  signatureStorageKey String?   @map("signature_storage_key") @db.VarChar(500)
+  isDefault           Boolean   @default(false) @map("is_default")
+  isActive            Boolean   @default(true) @map("is_active")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt           DateTime? @map("deleted_at") @db.Timestamptz()
+
+  outgoingLetters OutgoingLetter[]
+
+  @@index([isActive, isDefault])
+  @@map("correspondence_signers")
+}
+
+model LetterCategory {
+  id              String           @id @default(uuid()) @db.Uuid
+  name            String           @db.VarChar(100)
+  code            String           @db.VarChar(30)
+  defaultLayout   LetterLayoutType @default(FORMAL_LETTER) @map("default_layout")
+  numberPattern   String?          @map("number_pattern") @db.VarChar(120)
+  sequencePadding Int              @default(3) @map("sequence_padding")
+  description     String?          @db.VarChar(300)
+  isActive        Boolean          @default(true) @map("is_active")
+  sortOrder       Int              @default(0) @map("sort_order")
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz()
+
+  sequenceCounters LetterSequenceCounter[]
+  templates        LetterTemplate[]
+  outgoingLetters  OutgoingLetter[]
+
+  @@unique([code], map: "letter_categories_code_active_key", where: { deletedAt: null })
+  @@index([isActive, sortOrder])
+  @@map("letter_categories")
+}
+
+model LetterSequenceCounter {
+  id         String @id @default(uuid()) @db.Uuid
+  categoryId String @map("category_id") @db.Uuid
+  year       Int
+  lastNumber Int    @default(0) @map("last_number")
+
+  category LetterCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([categoryId, year])
+  @@map("letter_sequence_counters")
+}
+
+model LetterTemplate {
+  id                     String               @id @default(uuid()) @db.Uuid
+  categoryId             String               @map("category_id") @db.Uuid
+  name                   String               @db.VarChar(150)
+  layoutType             LetterLayoutType     @map("layout_type")
+  entitySource           TemplateEntitySource @default(NONE) @map("entity_source")
+  defaultSubject         String               @map("default_subject") @db.VarChar(255)
+  defaultAttachmentLabel String               @default("-") @map("default_attachment_label") @db.VarChar(100)
+  showRecipientBlock     Boolean              @default(true) @map("show_recipient_block")
+  defaultRecipientHtml   String?              @map("default_recipient_html") @db.Text
+  showBasmalah           Boolean              @default(false) @map("show_basmalah")
+  showHijriDate          Boolean              @default(true) @map("show_hijri_date")
+  showClosingMotto       Boolean              @default(true) @map("show_closing_motto")
+  bodyHtml               String               @map("body_html") @db.Text
+  decreeSections         Json?                @map("decree_sections")
+  hasAppendix            Boolean              @default(false) @map("has_appendix")
+  appendixTitle          String?              @map("appendix_title") @db.VarChar(255)
+  appendixHtml           String?              @map("appendix_html") @db.Text
+  isActive               Boolean              @default(true) @map("is_active")
+  createdById            String?              @map("created_by_id") @db.Uuid
+  updatedById            String?              @map("updated_by_id") @db.Uuid
+  createdAt              DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt              DateTime             @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt              DateTime?            @map("deleted_at") @db.Timestamptz()
+
+  category        LetterCategory   @relation(fields: [categoryId], references: [id])
+  outgoingLetters OutgoingLetter[]
+
+  @@index([categoryId, isActive])
+  @@map("letter_templates")
+}
+
+model OutgoingLetter {
+  id                      String               @id @default(uuid()) @db.Uuid
+  categoryId              String               @map("category_id") @db.Uuid
+  templateId              String?              @map("template_id") @db.Uuid
+  mode                    OutgoingLetterMode
+  status                  OutgoingLetterStatus
+  layoutType              LetterLayoutType     @map("layout_type")
+  letterYear              Int                  @map("letter_year")
+  sequenceNumber          Int?                 @map("sequence_number")
+  letterNumber            String?              @unique @map("letter_number") @db.VarChar(120)
+  letterDate              DateTime             @map("letter_date") @db.Date
+  hijriDateText           String?              @map("hijri_date_text") @db.VarChar(80)
+  city                    String               @db.VarChar(80)
+  subject                 String               @db.VarChar(300)
+  recipientSummary        String?              @map("recipient_summary") @db.VarChar(255)
+  attachmentLabel         String               @default("-") @map("attachment_label") @db.VarChar(100)
+  showRecipientBlock      Boolean              @default(true) @map("show_recipient_block")
+  recipientHtml           String?              @map("recipient_html") @db.Text
+  showBasmalah            Boolean              @default(false) @map("show_basmalah")
+  showHijriDate           Boolean              @default(true) @map("show_hijri_date")
+  showClosingMotto        Boolean              @default(true) @map("show_closing_motto")
+  bodyHtml                String?              @map("body_html") @db.Text
+  decreeSections          Json?                @map("decree_sections")
+  hasAppendix             Boolean              @default(false) @map("has_appendix")
+  appendixTitle           String?              @map("appendix_title") @db.VarChar(255)
+  appendixHtml            String?              @map("appendix_html") @db.Text
+  signerId                String?              @map("signer_id") @db.Uuid
+  useDigitalSignature     Boolean              @default(false) @map("use_digital_signature")
+  useDigitalStamp         Boolean              @default(false) @map("use_digital_stamp")
+  subjectEntityType       String?              @map("subject_entity_type") @db.VarChar(20)
+  subjectEntityId         String?              @map("subject_entity_id") @db.Uuid
+  letterheadSnapshot      Json?                @map("letterhead_snapshot")
+  signerSnapshot          Json?                @map("signer_snapshot")
+  archiveFileStorageKey   String?              @map("archive_file_storage_key") @db.VarChar(500)
+  archiveFileOriginalName String?              @map("archive_file_original_name") @db.VarChar(255)
+  archiveFileMimeType     String?              @map("archive_file_mime_type") @db.VarChar(100)
+  archiveFileSizeBytes    Int?                 @map("archive_file_size_bytes")
+  issuedAt                DateTime?            @map("issued_at") @db.Timestamptz()
+  issuedById              String?              @map("issued_by_id") @db.Uuid
+  voidedAt                DateTime?            @map("voided_at") @db.Timestamptz()
+  voidedById              String?              @map("voided_by_id") @db.Uuid
+  voidReason              String?              @map("void_reason") @db.VarChar(300)
+  notes                   String?              @db.Text
+  createdById             String               @map("created_by_id") @db.Uuid
+  updatedById             String?              @map("updated_by_id") @db.Uuid
+  createdAt               DateTime             @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt               DateTime             @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt               DateTime?            @map("deleted_at") @db.Timestamptz()
+
+  category LetterCategory        @relation(fields: [categoryId], references: [id])
+  template LetterTemplate?       @relation(fields: [templateId], references: [id])
+  signer   CorrespondenceSigner? @relation(fields: [signerId], references: [id])
+
+  @@unique([categoryId, letterYear, sequenceNumber], map: "outgoing_letters_category_year_seq_key", where: { sequenceNumber: { not: null } })
+  @@index([letterYear, categoryId, status])
+  @@index([letterDate])
+  @@index([status])
+  @@map("outgoing_letters")
+}
