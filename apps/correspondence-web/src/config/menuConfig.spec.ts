@@ -56,10 +56,10 @@ describe('correspondence menuConfig', () => {
     }
   })
 
-  it('shows dashboard to correspondence staff and employees while hiding from unprivileged roles', () => {
+  it('shows dashboard and outgoing letters to correspondence staff while hiding from unprivileged roles', () => {
     expect(
       visibleUrls(['correspondence-letters.read'], ['STUDENT_AFFAIRS_STAFF']),
-    ).toEqual(['/'])
+    ).toEqual(['/', '/outgoing'])
     expect(
       visibleUrls(['correspondence-dispositions.read-own'], ['EMPLOYEE']),
     ).toEqual(['/'])
@@ -72,7 +72,7 @@ describe('correspondence menuConfig', () => {
         ],
         ['HEAD_OF_ADMINISTRATION'],
       ),
-    ).toEqual(['/', '/templates', '/settings'])
+    ).toEqual(['/', '/outgoing', '/templates', '/settings'])
     expect(visibleUrls(['students.read-own'], ['STUDENT'])).toEqual([])
   })
 

@@ -1,4 +1,4 @@
-import { FileText, LayoutDashboard, Settings } from '@lucide/vue'
+import { FileText, LayoutDashboard, Send, Settings } from '@lucide/vue'
 
 export type {
   SubMenuItem,
@@ -23,6 +23,19 @@ export const menuSections: MenuSection[] = [
           'correspondence-dispositions.read',
           'correspondence-dispositions.read-own',
         ],
+      },
+    ],
+  },
+  {
+    key: 'correspondence',
+    label: 'menu.section.correspondence',
+    items: [
+      {
+        key: 'outgoing',
+        title: 'menu.outgoing',
+        url: '/outgoing',
+        icon: Send,
+        requiredPermission: 'correspondence-letters.read',
       },
     ],
   },

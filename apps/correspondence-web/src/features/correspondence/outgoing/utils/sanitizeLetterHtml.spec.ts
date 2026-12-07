@@ -1,0 +1,91 @@
+// @vitest-environment jsdom
+import { describe, expect, it } from 'vitest'
+import {
+  buildEmployeeTableHtml,
+  escapeLetterText,
+  sanitizeLetterHtml,
+  substituteHtmlPlaceholders,
+  substituteTextPlaceholders,
+} from './sanitizeLetterHtml'
+
+describe('sanitizeLetterHtml', () => {
+  it('strips script tags, event handlers, and javascript URIs while preserving letter formatting and tables', () => {
+    const dirty =
+      '<p>Halo <strong>Dunia</strong></p><script>alert(1)</script><img src="x" onerror="alert(1)"><a href="javascript:alert(1)">klik</a><p onclick="evil()">Aman</p><table><thead><tr><th>No</th><th>Nama</th></tr></thead><tbody><tr><td>1</td><td>Budi</td></tr></tbody></table><ol><li>Satu</li></ol>'
+
+    const clean = sanitizeLetterHtml(dirty)
+
+    expect(clean).toContain('<p>Halo <strong>Dunia</strong></p>')
+    expect(clean).toContain('<table>')
+    expect(clean).toContain('<thead>')
+    expect(clean).toContain('<tbody>')
+    expect(clean).toContain('<tr>')
+    expect(clean).toContain('<th>No</th>')
+    expect(clean).toContain('<td>Budi</td>')
+    expect(clean).toContain('<ol><li>Satu</li></ol>')
+    expect(clean).not.toContain('<script')
+    expect(clean).not.toContain('onerror')
+    expect(clean).not.toContain('onclick')
+    expect(clean).not.toContain('javascript:')
+    expect(clean).not.toContain('<img')
+  })
+
+  it('strips iframe, object, embed, and inline style attributes', () => {
+    const dirty =
+      '<div style="position:fixed" dir="rtl" lang="ar">Teks</div><iframe src="https://evil.example"></iframe><object data="x"></object><embed src="x">'
+
+    const clean = sanitizeLetterHtml(dirty)
+
+    expect(clean).toContain('<div dir="rtl" lang="ar">Teks</div>')
+    expect(clean).not.toContain('style=')
+    expect(clean).not.toContain('<iframe')
+    expect(clean).not.toContain('<object')
+    expect(clean).not.toContain('<embed')
+  })
+
+  it('escapes plain text and builds employee table HTML matching backend structure without double-escaping table tags', () => {
+    expect(escapeLetterText(`A & B <C> "D" 'E'`)).toBe(
+      'A &amp; B &lt;C&gt; &quot;D&quot; &#39;E&#39;',
+    )
+
+    const tableHtml = buildEmployeeTableHtml([
+      {
+        name: 'Ustadz <Fulan>',
+        position: 'Wakamad & Kurikulum',
+        role: 'Ketua Panitia',
+      },
+      {
+        name: "Siti A'isyah",
+        position: 'Guru Mapel',
+      },
+    ])
+
+    expect(tableHtml).toBe(
+      '<table><thead><tr><th>No</th><th>Nama</th><th>Jabatan</th><th>Tugas</th></tr></thead><tbody><tr><td>1</td><td>Ustadz &lt;Fulan&gt;</td><td>Wakamad &amp; Kurikulum</td><td>Ketua Panitia</td></tr><tr><td>2</td><td>Siti A&#39;isyah</td><td>Guru Mapel</td><td>-</td></tr></tbody></table>',
+    )
+    expect(buildEmployeeTableHtml([])).toBe('')
+
+    const substituted = substituteHtmlPlaceholders(
+      '<p>Kepada {{nama_pegawai}}</p><p>{{tabel_pegawai}}</p>',
+      { nama_pegawai: 'Ahmad & <Rekan>' },
+      { tabel_pegawai: tableHtml },
+    )
+
+    expect(substituted).toContain('<p>Kepada Ahmad &amp; &lt;Rekan&gt;</p>')
+    expect(substituted).toContain('<table><thead><tr><th>No</th>')
+    expect(substituted).not.toContain('&lt;table&gt;')
+    expect(substituted).not.toContain('<p><table>')
+  })
+
+  it('substitutes plain text placeholders without HTML-encoding decree text', () => {
+    expect(
+      substituteTextPlaceholders(
+        'PANITIA {{nama_sekolah}} ({{tahun_ajaran}})',
+        {
+          nama_sekolah: 'MTs & MA 241',
+          tahun_ajaran: '2026/2027',
+        },
+      ),
+    ).toBe('PANITIA MTs & MA 241 (2026/2027)')
+  })
+})

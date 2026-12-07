@@ -81,6 +81,11 @@
     margin: 0 !important;
   }
 
+  .letter-appendix {
+    break-before: page;
+    page-break-before: always;
+  }
+
   @page {
     size: A4 portrait;
     margin: 18mm 20mm 20mm 20mm;
