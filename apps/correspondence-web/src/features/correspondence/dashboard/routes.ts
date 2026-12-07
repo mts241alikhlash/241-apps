@@ -11,7 +11,6 @@ export const dashboardRoutes: RouteRecordRaw[] = [
         'correspondence-letters.read',
         'correspondence-incoming.read',
         'correspondence-dispositions.read',
-        'correspondence-dispositions.read-own',
       ],
       title: 'Beranda · 241 Persuratan',
       breadcrumbs: [{ title: 'Ringkasan', href: '#' }, { title: 'Beranda' }],

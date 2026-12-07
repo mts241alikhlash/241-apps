@@ -1,4 +1,11 @@
-import { FileText, Inbox, LayoutDashboard, Send, Settings } from '@lucide/vue'
+import {
+  ClipboardList,
+  FileText,
+  Inbox,
+  LayoutDashboard,
+  Send,
+  Settings,
+} from '@lucide/vue'
 
 export type {
   SubMenuItem,
@@ -21,7 +28,6 @@ export const menuSections: MenuSection[] = [
           'correspondence-letters.read',
           'correspondence-incoming.read',
           'correspondence-dispositions.read',
-          'correspondence-dispositions.read-own',
         ],
       },
     ],
@@ -43,6 +49,19 @@ export const menuSections: MenuSection[] = [
         url: '/incoming',
         icon: Inbox,
         requiredPermission: 'correspondence-incoming.read',
+      },
+    ],
+  },
+  {
+    key: 'disposition',
+    label: 'menu.section.disposition',
+    items: [
+      {
+        key: 'my-dispositions',
+        title: 'menu.myDispositions',
+        url: '/my-dispositions',
+        icon: ClipboardList,
+        requiredPermission: 'correspondence-dispositions.read-own',
       },
     ],
   },

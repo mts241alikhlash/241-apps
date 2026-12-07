@@ -83,6 +83,10 @@ describe('Correspondence DashboardView', () => {
     vi.clearAllMocks()
     held.codes = [
       'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-incoming.read',
+      'correspondence-incoming.create',
+      'correspondence-dispositions.read-own',
       'correspondence-settings.read',
       'correspondence-categories.read',
     ]
@@ -95,17 +99,18 @@ describe('Correspondence DashboardView', () => {
     vi.restoreAllMocks()
   })
 
-  it('renders KPI counters, school context, and active academic year', async () => {
+  it('renders the 4 primary KPI cards with reserved counter info, school context, and active academic year', async () => {
     const wrapper = await renderDashboard()
     await flushPromises()
+
+    expect(wrapper.findAll('[data-testid^="dashboard-kpi-"]')).toHaveLength(4)
 
     const text = wrapper.text()
     expect(text).toContain('Surat Keluar Terbit')
     expect(text).toContain('14')
-    expect(text).toContain('Draf')
+    expect(text).toContain('Draf Aktif')
     expect(text).toContain('4')
-    expect(text).toContain('Nomor Dipesan')
-    expect(text).toContain('3')
+    expect(text).toContain('3 nomor dipesan')
     expect(text).toContain('Surat Masuk')
     expect(text).toContain('9')
     expect(text).toContain('Disposisi Menunggu')
@@ -153,38 +158,60 @@ describe('Correspondence DashboardView', () => {
   })
 
   it('shows quick action links only for registered routes that match user permissions', async () => {
-    const stage1Only = await renderDashboard(['/profile'])
+    const profileOnly = await renderDashboard(['/profile'])
     await flushPromises()
-    expect(stage1Only.find('a[href="/outgoing"]').exists()).toBe(false)
-    expect(stage1Only.find('a[href="/settings"]').exists()).toBe(false)
-    expect(stage1Only.find('a[href="/profile"]').exists()).toBe(true)
-    stage1Only.unmount()
+    expect(profileOnly.find('a[href="/outgoing/new"]').exists()).toBe(false)
+    expect(profileOnly.find('a[href="/incoming"]').exists()).toBe(false)
+    expect(profileOnly.find('a[href="/my-dispositions"]').exists()).toBe(false)
+    expect(profileOnly.find('a[href="/settings"]').exists()).toBe(false)
+    expect(profileOnly.find('a[href="/profile"]').exists()).toBe(true)
+    profileOnly.unmount()
 
     const withAllRoutes = await renderDashboard([
       '/profile',
       '/outgoing',
+      '/outgoing/new',
+      '/incoming',
+      '/my-dispositions',
       '/templates',
       '/settings',
     ])
     await flushPromises()
-    expect(withAllRoutes.find('a[href="/outgoing"]').exists()).toBe(true)
-    expect(withAllRoutes.find('a[href="/templates"]').exists()).toBe(true)
-    expect(withAllRoutes.find('a[href="/settings"]').exists()).toBe(true)
+    expect(withAllRoutes.find('a[href="/outgoing/new"]').text()).toContain(
+      'Buat Surat Keluar',
+    )
+    expect(withAllRoutes.find('a[href="/incoming"]').text()).toContain(
+      'Catat Surat Masuk',
+    )
+    expect(withAllRoutes.find('a[href="/my-dispositions"]').text()).toContain(
+      'Disposisi Saya',
+    )
+    expect(withAllRoutes.find('a[href="/templates"]').text()).toContain(
+      'Kategori & Template',
+    )
+    expect(withAllRoutes.find('a[href="/settings"]').text()).toContain(
+      'Pengaturan',
+    )
     withAllRoutes.unmount()
 
-    held.codes = ['correspondence-dispositions.read-own']
-    const employeeOnly = await renderDashboard([
+    held.codes = ['correspondence-letters.read', 'correspondence-incoming.read']
+    const readOnlyRoutes = await renderDashboard([
       '/profile',
       '/outgoing',
-      '/templates',
-      '/settings',
+      '/outgoing/new',
+      '/incoming',
+      '/my-dispositions',
     ])
     await flushPromises()
-    expect(employeeOnly.find('a[href="/outgoing"]').exists()).toBe(false)
-    expect(employeeOnly.find('a[href="/templates"]').exists()).toBe(false)
-    expect(employeeOnly.find('a[href="/settings"]').exists()).toBe(false)
-    expect(employeeOnly.find('a[href="/profile"]').exists()).toBe(true)
-    employeeOnly.unmount()
+    expect(readOnlyRoutes.find('a[href="/outgoing/new"]').exists()).toBe(false)
+    expect(readOnlyRoutes.find('a[href="/outgoing"]').exists()).toBe(true)
+    expect(readOnlyRoutes.find('a[href="/incoming"]').text()).toContain(
+      'Surat Masuk',
+    )
+    expect(readOnlyRoutes.find('a[href="/my-dispositions"]').exists()).toBe(
+      false,
+    )
+    readOnlyRoutes.unmount()
   })
 
   it('refetches summary when year selector changes', async () => {

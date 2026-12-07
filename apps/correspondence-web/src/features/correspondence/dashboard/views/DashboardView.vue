@@ -36,6 +36,10 @@ const {
   yearOptions,
   setYear,
   canReadLetters,
+  canCreateLetters,
+  canReadIncoming,
+  canCreateIncoming,
+  canReadMyDispositions,
   canReadTemplates,
   canReadSettings,
   summary,
@@ -53,30 +57,28 @@ const kpiCards = computed(() => {
       key: 'issued',
       label: 'Surat Keluar Terbit',
       value: summary.value.outgoingIssuedCount,
+      hint: null as string | null,
       tone: 'text-foreground',
     },
     {
       key: 'draft',
-      label: 'Draf',
+      label: 'Draf Aktif',
       value: summary.value.outgoingDraftCount,
-      tone: 'text-foreground',
-    },
-    {
-      key: 'reserved',
-      label: 'Nomor Dipesan',
-      value: summary.value.outgoingReservedCount,
+      hint: `${summary.value.outgoingReservedCount} nomor dipesan`,
       tone: 'text-foreground',
     },
     {
       key: 'incoming',
       label: 'Surat Masuk',
       value: summary.value.incomingCount,
+      hint: null as string | null,
       tone: 'text-foreground',
     },
     {
       key: 'pending-disposition',
       label: 'Disposisi Menunggu',
       value: summary.value.pendingDispositionCount,
+      hint: null as string | null,
       tone:
         summary.value.pendingDispositionCount > 0
           ? 'text-warning'
@@ -94,11 +96,39 @@ function isRouteRegistered(target: string): boolean {
 const quickActions = computed(() => {
   const candidates: QuickActionItem[] = [
     {
+      key: 'outgoing-new',
+      label: 'Buat Surat Keluar',
+      description: 'Susun draf atau terbitkan surat keluar baru.',
+      to: '/outgoing/new',
+      allowed: canCreateLetters.value,
+    },
+    {
       key: 'outgoing',
       label: 'Surat Keluar',
       description: 'Kelola arsip, draf, dan penomoran surat keluar.',
       to: '/outgoing',
-      allowed: canReadLetters.value,
+      allowed: canReadLetters.value && !canCreateLetters.value,
+    },
+    {
+      key: 'incoming-create',
+      label: 'Catat Surat Masuk',
+      description: 'Catat surat masuk baru, unggah scan, dan kelola disposisi.',
+      to: '/incoming',
+      allowed: canReadIncoming.value && canCreateIncoming.value,
+    },
+    {
+      key: 'incoming',
+      label: 'Surat Masuk',
+      description: 'Lihat arsip surat masuk dan tindak lanjut disposisi.',
+      to: '/incoming',
+      allowed: canReadIncoming.value && !canCreateIncoming.value,
+    },
+    {
+      key: 'my-dispositions',
+      label: 'Disposisi Saya',
+      description: 'Tindak lanjuti disposisi yang ditugaskan kepada Anda.',
+      to: '/my-dispositions',
+      allowed: canReadMyDispositions.value,
     },
     {
       key: 'templates',
@@ -174,9 +204,9 @@ function handleYearChange(value: AcceptableValue): void {
       class="space-y-4"
       data-testid="dashboard-loading"
     >
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card
-          v-for="n in 5"
+          v-for="n in 4"
           :key="n"
           gap="none"
         >
@@ -236,7 +266,7 @@ function handleYearChange(value: AcceptableValue): void {
     </Alert>
 
     <template v-else-if="summary">
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card
           v-for="item in kpiCards"
           :key="item.key"
@@ -246,12 +276,21 @@ function handleYearChange(value: AcceptableValue): void {
           <CardHeader standard>
             <CardTitle size="md">{{ item.label }}</CardTitle>
           </CardHeader>
-          <CardContent variant="standard">
+          <CardContent
+            variant="standard"
+            class="space-y-1"
+          >
             <p
               class="text-2xl font-semibold tabular-nums"
               :class="item.tone"
             >
               {{ item.value }}
+            </p>
+            <p
+              v-if="item.hint"
+              class="text-control text-muted-foreground tabular-nums"
+            >
+              {{ item.hint }}
             </p>
           </CardContent>
         </Card>

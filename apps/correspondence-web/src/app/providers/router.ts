@@ -9,6 +9,7 @@ import {
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/correspondence/dashboard/routes'
 import { incomingRoutes } from '@/features/correspondence/incoming/routes'
+import { myDispositionsRoutes } from '@/features/correspondence/my-dispositions/routes'
 import { outgoingRoutes } from '@/features/correspondence/outgoing/routes'
 import { settingsRoutes } from '@/features/correspondence/settings/routes'
 import { templatesRoutes } from '@/features/correspondence/templates/routes'
@@ -17,10 +18,12 @@ export function landingPath(permissions: readonly string[]): string {
   if (
     permissions.includes('correspondence-letters.read') ||
     permissions.includes('correspondence-incoming.read') ||
-    permissions.includes('correspondence-dispositions.read') ||
-    permissions.includes('correspondence-dispositions.read-own')
+    permissions.includes('correspondence-dispositions.read')
   ) {
     return '/'
+  }
+  if (permissions.includes('correspondence-dispositions.read-own')) {
+    return '/my-dispositions'
   }
   if (permissions.includes('correspondence-categories.read')) {
     return '/templates'
@@ -41,6 +44,7 @@ export const routes: RouteRecordRaw[] = [
       ...dashboardRoutes,
       ...outgoingRoutes,
       ...incomingRoutes,
+      ...myDispositionsRoutes,
       ...templatesRoutes,
       ...settingsRoutes,
       ...profileRoutes,

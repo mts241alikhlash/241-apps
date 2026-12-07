@@ -18,18 +18,30 @@ function catalogPermissionCodes(): Set<string> {
   )
 }
 
-function visibleUrls(permissions: string[], roles: string[] = []) {
+function visibleItems(permissions: string[], roles: string[] = []) {
   const { filteredSections } = useMenuVisibility(menuSections, {
     roles: ref(roles),
     permissions: ref(permissions),
   })
   return computed(() =>
     filteredSections.value.flatMap((section) =>
-      section.items.flatMap((item) =>
-        item.items ? item.items.map((sub) => sub.url) : [item.url],
-      ),
+      section.items.flatMap((item) => item.items ?? [item]),
     ),
   ).value
+}
+
+function visibleUrls(permissions: string[], roles: string[] = []) {
+  return visibleItems(permissions, roles).map((item) => item.url)
+}
+
+function resolveLocaleLabel(obj: unknown, key: string): string {
+  const value = key.split('.').reduce<unknown>((acc, part) => {
+    if (acc && typeof acc === 'object' && part in acc) {
+      return (acc as Record<string, unknown>)[part]
+    }
+    return undefined
+  }, obj)
+  return typeof value === 'string' ? value : ''
 }
 
 describe('correspondence menuConfig', () => {
@@ -56,7 +68,7 @@ describe('correspondence menuConfig', () => {
     }
   })
 
-  it('shows dashboard and outgoing letters to correspondence staff while hiding from unprivileged roles', () => {
+  it('shows only Disposisi Saya for read-own/update-own staff and full menu for correspondence roles', () => {
     expect(
       visibleUrls(['correspondence-letters.read'], ['STUDENT_AFFAIRS_STAFF']),
     ).toEqual(['/', '/outgoing'])
@@ -69,9 +81,21 @@ describe('correspondence menuConfig', () => {
         ['ADMINISTRATION_STAFF'],
       ),
     ).toEqual(['/', '/outgoing', '/incoming'])
+
+    const selfServiceItems = visibleItems(
+      [
+        'correspondence-dispositions.read-own',
+        'correspondence-dispositions.update-own',
+      ],
+      ['EMPLOYEE'],
+    )
+    expect(selfServiceItems.map((item) => item.url)).toEqual([
+      '/my-dispositions',
+    ])
     expect(
-      visibleUrls(['correspondence-dispositions.read-own'], ['EMPLOYEE']),
-    ).toEqual(['/'])
+      selfServiceItems.map((item) => resolveLocaleLabel(id, item.title)),
+    ).toEqual(['Disposisi Saya'])
+
     expect(
       visibleUrls(
         [
@@ -86,14 +110,6 @@ describe('correspondence menuConfig', () => {
   })
 
   it('keeps every menu label at most 26 characters in both locales', () => {
-    const read = (obj: unknown, key: string) =>
-      key.split('.').reduce<unknown>((acc, part) => {
-        if (acc && typeof acc === 'object' && part in acc) {
-          return (acc as Record<string, unknown>)[part]
-        }
-        return undefined
-      }, obj)
-
     for (const key of menuSections.flatMap((section) => [
       section.label,
       ...section.items.flatMap((item) => [
@@ -101,14 +117,11 @@ describe('correspondence menuConfig', () => {
         ...(item.items ?? []).map((sub) => sub.title),
       ]),
     ])) {
-      const idLabel = read(id, key)
-      const enLabel = read(en, key)
-      expect(idLabel, `id missing ${key}`).toBeTypeOf('string')
-      expect(enLabel, `en missing ${key}`).toBeTypeOf('string')
-      expect(
-        (idLabel as string).length,
-        `${key} exceeds 26 chars`,
-      ).toBeLessThanOrEqual(26)
+      const idLabel = resolveLocaleLabel(id, key)
+      const enLabel = resolveLocaleLabel(en, key)
+      expect(idLabel, `id missing ${key}`).not.toBe('')
+      expect(enLabel, `en missing ${key}`).not.toBe('')
+      expect(idLabel.length, `${key} exceeds 26 chars`).toBeLessThanOrEqual(26)
     }
 
     for (const key of [

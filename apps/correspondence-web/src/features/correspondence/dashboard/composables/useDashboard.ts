@@ -25,6 +25,18 @@ export function useDashboard() {
   const canReadLetters = computed(() =>
     hasPermission('correspondence-letters.read'),
   )
+  const canCreateLetters = computed(() =>
+    hasPermission('correspondence-letters.create'),
+  )
+  const canReadIncoming = computed(() =>
+    hasPermission('correspondence-incoming.read'),
+  )
+  const canCreateIncoming = computed(() =>
+    hasPermission('correspondence-incoming.create'),
+  )
+  const canReadMyDispositions = computed(() =>
+    hasPermission('correspondence-dispositions.read-own'),
+  )
   const canReadTemplates = computed(() =>
     hasPermission('correspondence-categories.read'),
   )
@@ -74,6 +86,10 @@ export function useDashboard() {
     yearOptions,
     setYear,
     canReadLetters,
+    canCreateLetters,
+    canReadIncoming,
+    canCreateIncoming,
+    canReadMyDispositions,
     canReadTemplates,
     canReadSettings,
     summary: summaryQuery.data,
