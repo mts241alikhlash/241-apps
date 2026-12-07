@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -335,6 +336,7 @@ function openPreview(room: AttendanceRoom) {
 async function printRooms(rooms: AttendanceRoom[]) {
   if (printing.value || rooms.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     batch.value = [...rooms].sort(
       (left, right) =>
@@ -343,8 +345,9 @@ async function printRooms(rooms: AttendanceRoom[]) {
     )
     await nextTick()
     await waitForPrintImages()
-    printSheet()
+    await printStack()
   } finally {
+    closePrintTab()
     batch.value = []
     printing.value = false
   }
@@ -352,6 +355,7 @@ async function printRooms(rooms: AttendanceRoom[]) {
 
 async function printEvent(event: ExamEvent) {
   if (printing.value) return
+  openPrintTab()
   const result =
     dataForEvent.value === event.id && pack.value !== null
       ? {
@@ -363,6 +367,7 @@ async function printEvent(event: ExamEvent) {
       : await fetchAttendanceBundle(event.id)
   if (!result.success) {
     toast.error(result.error)
+    closePrintTab()
     return
   }
   const rooms = buildAttendanceDays(
@@ -373,15 +378,15 @@ async function printEvent(event: ExamEvent) {
   ).flatMap((day) => day.subjects.flatMap((subject) => subject.rooms))
   if (rooms.length === 0) {
     toast.info('Belum ada daftar hadir pada periode ini.')
+    closePrintTab()
     return
   }
   await printRooms(rooms)
 }
 
 function printSheet() {
-  document.body.classList.add('printing-stack')
-  window.print()
-  document.body.classList.remove('printing-stack')
+  openPrintTab()
+  void printStack()
 }
 
 const printItem = (action: () => void) => ({

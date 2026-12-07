@@ -74,6 +74,10 @@ const roster: OfflineRosterRow[] = [
 ]
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'open',
+    vi.fn(() => null),
+  )
   vi.clearAllMocks()
   printed.length = 0
   service.loadSchedules.mockResolvedValue({

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { h, nextTick, ref } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
 import { toast } from 'vue-sonner'
@@ -61,15 +62,14 @@ async function loadSheet(schedule: OfflineSchedule): Promise<LoadedSheet> {
 async function print(targets: OfflineSchedule[]) {
   if (printing.value || targets.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     const loaded: LoadedSheet[] = []
     for (const schedule of targets) loaded.push(await loadSheet(schedule))
     printList.value = loaded
     await nextTick()
     await waitForPrintImages()
-    document.body.classList.add('printing-stack')
-    window.print()
-    document.body.classList.remove('printing-stack')
+    await printStack()
   } catch (err: unknown) {
     toast.error(
       err instanceof Error && err.message !== ''
@@ -77,6 +77,7 @@ async function print(targets: OfflineSchedule[]) {
         : 'Gagal memuat daftar siswa.',
     )
   } finally {
+    closePrintTab()
     printList.value = []
     printing.value = false
   }

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { openPrintTab, printStack } from '../../exam-print/printDocument'
 import { computed, onMounted, ref, useId } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -65,9 +66,8 @@ const printableSheets = computed(() =>
 )
 
 function print() {
-  document.body.classList.add('printing-stack')
-  window.print()
-  document.body.classList.remove('printing-stack')
+  openPrintTab()
+  void printStack()
 }
 
 async function loadAll(target: string) {

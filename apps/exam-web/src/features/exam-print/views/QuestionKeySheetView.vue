@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -309,10 +310,8 @@ async function printLoadedTargets(list: QuestionKeyTarget[]) {
   try {
     await nextTick()
     await waitForPrintImages()
-    document.body.classList.add('printing-stack')
-    window.print()
+    await printStack()
   } finally {
-    document.body.classList.remove('printing-stack')
     printList.value = []
   }
 }
@@ -320,11 +319,13 @@ async function printLoadedTargets(list: QuestionKeyTarget[]) {
 async function printTargets(list: QuestionKeyTarget[]) {
   if (printing.value || list.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     await printLoadedTargets(list)
   } catch {
     toast.error('Gagal memuat daftar soal dan kunci.')
   } finally {
+    closePrintTab()
     printing.value = false
   }
 }
@@ -332,6 +333,7 @@ async function printTargets(list: QuestionKeyTarget[]) {
 async function printEvent(targetEventId: string) {
   if (printing.value) return
   printing.value = true
+  openPrintTab()
   try {
     const list =
       targetsForEvent.value === targetEventId && targetsLoaded.value
@@ -345,6 +347,7 @@ async function printEvent(targetEventId: string) {
   } catch {
     toast.error('Gagal memuat daftar soal dan kunci.')
   } finally {
+    closePrintTab()
     printing.value = false
   }
 }

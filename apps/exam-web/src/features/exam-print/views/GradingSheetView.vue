@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -531,6 +532,7 @@ async function printSchedules(
 ) {
   if (printing.value || targets.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     const sorted = [...targets].sort(
       (left, right) =>
@@ -550,12 +552,11 @@ async function printSchedules(
     printList.value = loaded
     await nextTick()
     await waitForPrintImages()
-    document.body.classList.add('printing-stack')
-    window.print()
-    document.body.classList.remove('printing-stack')
+    await printStack()
   } catch {
     toast.error('Gagal memuat jawaban siswa.')
   } finally {
+    closePrintTab()
     printList.value = []
     printing.value = false
   }
@@ -563,6 +564,7 @@ async function printSchedules(
 
 async function printEvent(event: ExamEvent) {
   if (printing.value) return
+  openPrintTab()
   const all = schedulesLoaded.value
     ? loadedSchedules.value
     : await loadSchedules()
@@ -571,6 +573,7 @@ async function printEvent(event: ExamEvent) {
   )
   if (targets.length === 0) {
     toast.info('Belum ada ujian yang dikerjakan siswa pada periode ini.')
+    closePrintTab()
     return
   }
   await printSchedules(targets)
