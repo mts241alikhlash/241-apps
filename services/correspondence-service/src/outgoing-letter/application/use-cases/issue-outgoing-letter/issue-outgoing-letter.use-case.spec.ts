@@ -187,6 +187,7 @@ describe('IssueOutgoingLetterUseCase', () => {
       1,
       'letter-1',
       expect.objectContaining({
+        expectedUpdatedAt: draft.updatedAt,
         letterheadSnapshot: expect.objectContaining({
           logoStorageKey: 'correspondence/assets/logo-1.png',
           stampStorageKey: 'correspondence/assets/stamp-1.png',
@@ -207,6 +208,7 @@ describe('IssueOutgoingLetterUseCase', () => {
       2,
       'letter-1',
       expect.objectContaining({
+        expectedUpdatedAt: reserved.updatedAt,
         signerSnapshot: null,
       }),
     )
@@ -282,5 +284,34 @@ describe('IssueOutgoingLetterUseCase', () => {
     ).resolves.toMatchObject({
       status: 'ISSUED',
     })
+  })
+
+  it('propagates 409 ConflictException without writing audit log when concurrent update invalidates expectedUpdatedAt', async () => {
+    const audit = {
+      execute: vi.fn(),
+    } as unknown as CreateAuditLogUseCase
+    const useCase = new IssueOutgoingLetterUseCase(
+      {
+        findById: vi.fn().mockResolvedValue(makeLetter()),
+        issueInTransaction: vi
+          .fn()
+          .mockRejectedValue(new ConflictException('Data surat berubah')),
+      } as unknown as IOutgoingLetterRepository,
+      {
+        findById: vi.fn().mockResolvedValue(CATEGORY),
+      } as unknown as ILetterCategoryRepository,
+      {
+        findDefault: vi.fn().mockResolvedValue(SETTING),
+      } as unknown as ICorrespondenceSettingRepository,
+      {
+        findById: vi.fn().mockResolvedValue(SIGNER),
+      } as unknown as ICorrespondenceSignerRepository,
+      audit,
+    )
+
+    await expect(
+      useCase.execute('letter-1', ACTOR_BASIC),
+    ).rejects.toBeInstanceOf(ConflictException)
+    expect(audit.execute).not.toHaveBeenCalled()
   })
 })

@@ -86,6 +86,7 @@ export class IssueOutgoingLetterUseCase {
     const signerSnapshot = signer ? buildSignerSnapshot(signer) : null
 
     const issued = await this.letters.issueInTransaction(existing.id, {
+      expectedUpdatedAt: existing.updatedAt,
       subject,
       letterheadSnapshot,
       signerSnapshot,

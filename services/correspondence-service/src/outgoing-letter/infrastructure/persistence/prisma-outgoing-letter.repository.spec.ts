@@ -206,6 +206,7 @@ describe('PrismaOutgoingLetterRepository', () => {
     )
 
     const issued = await repo.issueInTransaction(LETTER_ID, {
+      expectedUpdatedAt: NOW,
       subject: 'Surat Tugas',
       letterheadSnapshot: SNAPSHOT,
       signerSnapshot: null,
@@ -261,6 +262,7 @@ describe('PrismaOutgoingLetterRepository', () => {
     const repo = new PrismaOutgoingLetterRepository(prisma, categories)
 
     const issued = await repo.issueInTransaction(LETTER_ID, {
+      expectedUpdatedAt: NOW,
       subject: 'Surat Tugas',
       letterheadSnapshot: SNAPSHOT,
       signerSnapshot: null,
@@ -312,6 +314,7 @@ describe('PrismaOutgoingLetterRepository', () => {
 
     await expect(
       repo.issueInTransaction(LETTER_ID, {
+        expectedUpdatedAt: NOW,
         subject: 'X',
         letterheadSnapshot: SNAPSHOT,
         signerSnapshot: null,
@@ -333,5 +336,48 @@ describe('PrismaOutgoingLetterRepository', () => {
       ConflictException,
     )
     expect(categories.allocateNextSequence).not.toHaveBeenCalled()
+  })
+
+  it('rejects stale expectedUpdatedAt in issueInTransaction with 409 without allocating sequence or updating', async () => {
+    const allocateNextSequence = vi.fn()
+    const update = vi.fn()
+    const tx = {
+      $executeRaw: vi.fn().mockResolvedValue(1),
+      outgoingLetter: {
+        findFirst: vi.fn().mockResolvedValue({
+          ...makeOutgoingRow({ status: 'DRAFT' }),
+          updatedAt: new Date('2026-12-07T00:05:00.000Z'),
+        }),
+        update,
+      },
+    }
+    const prisma = {
+      $transaction: vi.fn((fn: (client: typeof tx) => unknown) => fn(tx)),
+    } as unknown as PrismaService
+    const categories = {
+      allocateNextSequence,
+    } as unknown as ILetterCategoryRepository
+
+    const repo = new PrismaOutgoingLetterRepository(prisma, categories)
+
+    await expect(
+      repo.issueInTransaction(LETTER_ID, {
+        expectedUpdatedAt: NOW,
+        subject: 'Surat Tugas',
+        letterheadSnapshot: SNAPSHOT,
+        signerSnapshot: null,
+        issuedAt: NOW,
+        issuedById: ACTOR_ID,
+        numbering: {
+          pattern: '{seq}/{inst}/{code}/{romanMonth}/{year}',
+          padding: 3,
+          institutionCode: 'PPI-MTs',
+          categoryCode: 'STug',
+        },
+      }),
+    ).rejects.toBeInstanceOf(ConflictException)
+
+    expect(allocateNextSequence).not.toHaveBeenCalled()
+    expect(update).not.toHaveBeenCalled()
   })
 })

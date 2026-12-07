@@ -100,6 +100,12 @@ export class UpdateOutgoingLetterUseCase {
       input.useDigitalStamp,
     )
 
+    if (input.mode === 'RESERVED_ONLY' && existing.mode !== 'RESERVED_ONLY') {
+      throw new BadRequestException(
+        'Mode surat tidak dapat diubah menjadi reservasi nomor',
+      )
+    }
+
     if (
       input.categoryId !== undefined &&
       input.categoryId !== existing.categoryId

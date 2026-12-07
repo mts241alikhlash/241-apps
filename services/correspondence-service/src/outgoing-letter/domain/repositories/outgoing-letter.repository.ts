@@ -118,6 +118,7 @@ export interface UpdateOutgoingLetterRepoInput {
 }
 
 export interface IssueOutgoingLetterRepoInput {
+  expectedUpdatedAt: Date
   subject: string
   letterheadSnapshot: LetterheadSnapshot
   signerSnapshot: SignerSnapshot | null

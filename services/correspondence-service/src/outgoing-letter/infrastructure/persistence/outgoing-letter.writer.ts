@@ -119,6 +119,11 @@ export async function issueInTx(
 ): Promise<OutgoingLetterRecord> {
   const current = await lockAndFindActiveLetter(tx, id)
   assertOutgoingLetterIssuable(current.status)
+  if (current.updatedAt.getTime() !== input.expectedUpdatedAt.getTime()) {
+    throw new ConflictException(
+      'Data surat telah diubah oleh permintaan lain, silakan muat ulang',
+    )
+  }
 
   let sequenceNumber = current.sequenceNumber
   let letterNumber = current.letterNumber

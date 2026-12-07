@@ -1,4 +1,8 @@
-import { ConflictException, ForbiddenException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+} from '@nestjs/common'
 import type { CreateAuditLogUseCase } from '@mts241alikhlash/nest-core/audit-log'
 import { HtmlSanitizerService } from '@mts241alikhlash/nest-core/helpers'
 import { SchoolTimeService } from '@mts241alikhlash/nest-core/time'
@@ -192,5 +196,68 @@ describe('UpdateOutgoingLetterUseCase', () => {
 
     expect(updated.bodyHtml).toContain('<table>')
     expect(updated.bodyHtml).not.toContain('<script>')
+  })
+
+  it('rejects switching COMPOSED or EXTERNAL_UPLOAD draft to RESERVED_ONLY while preserving existing RESERVED_ONLY', async () => {
+    const update = vi
+      .fn()
+      .mockImplementation((_id, input) =>
+        Promise.resolve({ ...makeLetter('RESERVED'), ...input }),
+      )
+
+    const useCase = new UpdateOutgoingLetterUseCase(
+      {
+        findById: vi
+          .fn()
+          .mockResolvedValueOnce({
+            ...makeLetter('DRAFT'),
+            mode: 'COMPOSED',
+          })
+          .mockResolvedValueOnce({
+            ...makeLetter('DRAFT'),
+            mode: 'EXTERNAL_UPLOAD',
+          })
+          .mockResolvedValueOnce({
+            ...makeLetter('RESERVED'),
+            mode: 'RESERVED_ONLY',
+          }),
+        update,
+      } as unknown as IOutgoingLetterRepository,
+      { findById: vi.fn() } as unknown as ILetterCategoryRepository,
+      { findById: vi.fn() } as unknown as ILetterTemplateRepository,
+      { findById: vi.fn() } as unknown as ICorrespondenceSignerRepository,
+      new HtmlSanitizerService(),
+      schoolTime,
+      {
+        execute: vi.fn().mockResolvedValue(undefined),
+      } as unknown as CreateAuditLogUseCase,
+    )
+
+    await expect(
+      useCase.execute({
+        id: 'letter-1',
+        caller: ACTOR_BASIC,
+        mode: 'RESERVED_ONLY',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException)
+
+    await expect(
+      useCase.execute({
+        id: 'letter-1',
+        caller: ACTOR_BASIC,
+        mode: 'RESERVED_ONLY',
+      }),
+    ).rejects.toBeInstanceOf(BadRequestException)
+
+    expect(update).not.toHaveBeenCalled()
+
+    const preserved = await useCase.execute({
+      id: 'letter-1',
+      caller: ACTOR_BASIC,
+      mode: 'RESERVED_ONLY',
+      notes: 'Catatan reservasi',
+    })
+    expect(preserved.mode).toBe('RESERVED_ONLY')
+    expect(update).toHaveBeenCalledTimes(1)
   })
 })
