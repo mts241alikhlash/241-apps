@@ -25,6 +25,7 @@ import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
 import { CategoryModule } from './category/category.module.js'
 import { DashboardModule } from './dashboard/dashboard.module.js'
+import { IncomingLetterModule } from './incoming-letter/incoming-letter.module.js'
 import { LookupModule } from './lookup/lookup.module.js'
 import { OutgoingLetterModule } from './outgoing-letter/outgoing-letter.module.js'
 import { SchoolProfileModule } from './platform/school-profile/school-profile.module.js'
@@ -62,6 +63,7 @@ import { TemplateModule } from './template/template.module.js'
     CategoryModule,
     TemplateModule,
     OutgoingLetterModule,
+    IncomingLetterModule,
     LookupModule,
     DashboardModule,
   ],

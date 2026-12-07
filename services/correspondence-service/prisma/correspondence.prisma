@@ -23,6 +23,18 @@ enum OutgoingLetterMode {
   RESERVED_ONLY
 }
 
+enum IncomingLetterUrgency {
+  NORMAL
+  IMPORTANT
+  URGENT
+}
+
+enum DispositionStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+}
+
 model CorrespondenceSetting {
   id                    String   @id @default(uuid()) @db.Uuid
   key                   String   @unique @default("default") @db.VarChar(40)
@@ -192,4 +204,65 @@ model OutgoingLetter {
   @@index([letterDate])
   @@index([status])
   @@map("outgoing_letters")
+}
+
+model IncomingAgendaCounter {
+  id         String @id @default(uuid()) @db.Uuid
+  year       Int    @unique
+  lastNumber Int    @default(0) @map("last_number")
+
+  @@map("incoming_agenda_counters")
+}
+
+model IncomingLetter {
+  id                 String                @id @default(uuid()) @db.Uuid
+  agendaYear         Int                   @map("agenda_year")
+  agendaNumber       Int                   @map("agenda_number")
+  originLetterNumber String                @map("origin_letter_number") @db.VarChar(150)
+  letterDate         DateTime              @map("letter_date") @db.Date
+  receivedDate       DateTime              @map("received_date") @db.Date
+  senderName         String                @map("sender_name") @db.VarChar(200)
+  subject            String                @db.VarChar(300)
+  urgency            IncomingLetterUrgency @default(NORMAL)
+  summary            String?               @db.Text
+  fileStorageKey     String?               @map("file_storage_key") @db.VarChar(500)
+  fileOriginalName   String?               @map("file_original_name") @db.VarChar(255)
+  fileMimeType       String?               @map("file_mime_type") @db.VarChar(100)
+  fileSizeBytes      Int?                  @map("file_size_bytes")
+  createdById        String                @map("created_by_id") @db.Uuid
+  updatedById        String?               @map("updated_by_id") @db.Uuid
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt          DateTime?             @map("deleted_at") @db.Timestamptz()
+
+  dispositions LetterDisposition[]
+
+  @@unique([agendaYear, agendaNumber])
+  @@index([agendaYear, receivedDate])
+  @@index([urgency])
+  @@map("incoming_letters")
+}
+
+model LetterDisposition {
+  id                       String            @id @default(uuid()) @db.Uuid
+  incomingLetterId         String            @map("incoming_letter_id") @db.Uuid
+  assigneeUserId           String            @map("assignee_user_id") @db.Uuid
+  assigneeNameSnapshot     String            @map("assignee_name_snapshot") @db.VarChar(150)
+  assigneePositionSnapshot String?           @map("assignee_position_snapshot") @db.VarChar(150)
+  instruction              String            @db.Text
+  dueDate                  DateTime?         @map("due_date") @db.Date
+  status                   DispositionStatus @default(PENDING)
+  completionNote           String?           @map("completion_note") @db.Text
+  assignedById             String            @map("assigned_by_id") @db.Uuid
+  updatedById              String?           @map("updated_by_id") @db.Uuid
+  completedAt              DateTime?         @map("completed_at") @db.Timestamptz()
+  createdAt                DateTime          @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt                DateTime          @updatedAt @map("updated_at") @db.Timestamptz()
+  deletedAt                DateTime?         @map("deleted_at") @db.Timestamptz()
+
+  incomingLetter IncomingLetter @relation(fields: [incomingLetterId], references: [id], onDelete: Cascade)
+
+  @@index([incomingLetterId])
+  @@index([assigneeUserId, status])
+  @@map("letter_dispositions")
 }

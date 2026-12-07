@@ -23,3 +23,13 @@ export const OUTGOING_LETTER_MODES = [
   'RESERVED_ONLY',
 ] as const
 export type OutgoingLetterMode = (typeof OUTGOING_LETTER_MODES)[number]
+
+export const INCOMING_LETTER_URGENCIES = [
+  'NORMAL',
+  'IMPORTANT',
+  'URGENT',
+] as const
+export type IncomingLetterUrgency = (typeof INCOMING_LETTER_URGENCIES)[number]
+
+export const DISPOSITION_STATUSES = ['PENDING', 'IN_PROGRESS', 'DONE'] as const
+export type DispositionStatus = (typeof DISPOSITION_STATUSES)[number]
