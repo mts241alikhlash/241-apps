@@ -215,6 +215,89 @@ describe('IssueOutgoingLetterUseCase', () => {
     expect(audit.execute).toHaveBeenCalledTimes(2)
   })
 
+  it('rejects RESERVED_ONLY placeholders with BadRequestException while allowing RESERVED letters updated to COMPOSED or EXTERNAL_UPLOAD', async () => {
+    const reservedOnly = makeLetter({
+      status: 'RESERVED',
+      mode: 'RESERVED_ONLY',
+      subject: '',
+      signerId: null,
+    })
+    const reservedComposed = makeLetter({
+      status: 'RESERVED',
+      mode: 'COMPOSED',
+      subject: 'Surat Reservasi Tertulis',
+      signerId: 'signer-1',
+      sequenceNumber: 15,
+      letterNumber: '015/PPI-MTs/STug/XII/2026',
+    })
+    const reservedExternal = makeLetter({
+      status: 'RESERVED',
+      mode: 'EXTERNAL_UPLOAD',
+      subject: 'Surat Reservasi Eksternal',
+      signerId: null,
+      sequenceNumber: 16,
+      letterNumber: '016/PPI-MTs/STug/XII/2026',
+    })
+
+    const issueInTransaction = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ...reservedComposed,
+        status: 'ISSUED',
+      })
+      .mockResolvedValueOnce({
+        ...reservedExternal,
+        status: 'ISSUED',
+      })
+    const audit = {
+      execute: vi.fn().mockResolvedValue(undefined),
+    } as unknown as CreateAuditLogUseCase
+
+    const useCase = new IssueOutgoingLetterUseCase(
+      {
+        findById: vi
+          .fn()
+          .mockResolvedValueOnce(reservedOnly)
+          .mockResolvedValueOnce(reservedComposed)
+          .mockResolvedValueOnce(reservedExternal),
+        issueInTransaction,
+      } as unknown as IOutgoingLetterRepository,
+      {
+        findById: vi.fn().mockResolvedValue(CATEGORY),
+      } as unknown as ILetterCategoryRepository,
+      {
+        findDefault: vi.fn().mockResolvedValue(SETTING),
+      } as unknown as ICorrespondenceSettingRepository,
+      {
+        findById: vi.fn().mockResolvedValue(SIGNER),
+      } as unknown as ICorrespondenceSignerRepository,
+      audit,
+    )
+
+    await expect(useCase.execute('letter-1', ACTOR_BASIC)).rejects.toThrow(
+      'Surat reservasi nomor harus dilengkapi sebagai surat tertulis atau arsip eksternal sebelum diterbitkan',
+    )
+    expect(issueInTransaction).not.toHaveBeenCalled()
+    expect(audit.execute).not.toHaveBeenCalled()
+
+    await expect(
+      useCase.execute('letter-1', ACTOR_BASIC),
+    ).resolves.toMatchObject({
+      status: 'ISSUED',
+      sequenceNumber: 15,
+      letterNumber: '015/PPI-MTs/STug/XII/2026',
+    })
+    await expect(
+      useCase.execute('letter-1', ACTOR_BASIC),
+    ).resolves.toMatchObject({
+      status: 'ISSUED',
+      sequenceNumber: 16,
+      letterNumber: '016/PPI-MTs/STug/XII/2026',
+    })
+    expect(issueInTransaction).toHaveBeenCalledTimes(2)
+    expect(audit.execute).toHaveBeenCalledTimes(2)
+  })
+
   it('rejects ISSUED or VOID with 409, missing sign-digital with 403, and invalid subject/signer/decree with 400', async () => {
     const useCase = new IssueOutgoingLetterUseCase(
       {

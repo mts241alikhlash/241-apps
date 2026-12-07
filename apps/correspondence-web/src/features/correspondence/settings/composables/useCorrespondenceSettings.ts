@@ -143,16 +143,23 @@ export function useCorrespondenceSettings() {
       signatureFile?: File | null
     }) => {
       const created = await settingsService.createSigner(input.payload)
-      if (input.signatureFile) {
-        return settingsService.uploadSignerSignature(
+      if (!input.signatureFile) {
+        return { signer: created, uploadError: null as unknown }
+      }
+      try {
+        const updated = await settingsService.uploadSignerSignature(
           created.id,
           input.signatureFile,
         )
+        return { signer: updated, uploadError: null as unknown }
+      } catch (error: unknown) {
+        return { signer: created, uploadError: error }
       }
-      return created
     },
-    onSuccess: () => {
-      toast.success('Penandatangan berhasil ditambahkan.')
+    onSuccess: (result) => {
+      if (!result.uploadError) {
+        toast.success('Penandatangan berhasil ditambahkan.')
+      }
     },
     onSettled: () => {
       void queryClient.invalidateQueries({

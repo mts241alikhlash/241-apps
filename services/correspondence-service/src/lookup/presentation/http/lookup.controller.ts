@@ -34,6 +34,7 @@ export class LookupController {
     'correspondence-settings.read',
     'correspondence-incoming.read',
     'correspondence-dispositions.read-own',
+    'correspondence-dispositions.read',
   )
   @ApiOperation({
     summary: 'Get active academic year and school profile context',

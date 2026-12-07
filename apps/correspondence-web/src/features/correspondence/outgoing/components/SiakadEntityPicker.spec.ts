@@ -14,9 +14,10 @@ vi.mock('../services/outgoingService', () => ({
 
 function mountPicker(
   entitySource: 'NONE' | 'STUDENT' | 'EMPLOYEE' | 'EMPLOYEES_MULTI',
+  disabled = false,
 ) {
   return mount(SiakadEntityPicker, {
-    props: { entitySource },
+    props: { entitySource, disabled },
     global: {
       plugins: [
         [
@@ -103,6 +104,15 @@ describe('SiakadEntityPicker', () => {
     expect(payload.tableHtml).toContain('<table><thead><tr><th>No</th>')
     expect(payload.tableHtml).toContain('Ahmad &amp; Budi')
     expect(payload.tableHtml).not.toContain('&lt;table&gt;')
+    wrapper.unmount()
+  })
+
+  it('disables the search input when disabled prop is true', async () => {
+    const wrapper = mountPicker('STUDENT', true)
+    await flushPromises()
+
+    const searchInput = wrapper.get('input[type="search"]')
+    expect((searchInput.element as HTMLInputElement).disabled).toBe(true)
     wrapper.unmount()
   })
 })

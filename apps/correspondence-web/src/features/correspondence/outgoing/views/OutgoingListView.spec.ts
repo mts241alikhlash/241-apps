@@ -308,4 +308,66 @@ describe('OutgoingListView', () => {
       process.off('unhandledRejection', onUnhandled)
     }
   })
+
+  it('hides Terbitkan and Pratinjau actions on RESERVED_ONLY rows while keeping edit enabled', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+    ]
+    vi.mocked(outgoingService.list).mockResolvedValueOnce({
+      data: [
+        {
+          ...sampleLetters[0],
+          id: 'letter-reserved-only',
+          mode: 'RESERVED_ONLY',
+          status: 'RESERVED',
+          sequenceNumber: 1,
+          letterNumber: '001/PPI-MTs/SUnd/XII/2026',
+          subject: '',
+        },
+        {
+          ...sampleLetters[0],
+          id: 'letter-reserved-composed',
+          mode: 'COMPOSED',
+          status: 'RESERVED',
+          sequenceNumber: 2,
+          letterNumber: '002/PPI-MTs/SUnd/XII/2026',
+          subject: 'Undangan Siap Terbit',
+        },
+      ],
+      meta: { total: 2, page: 1, limit: 10, totalPages: 1 },
+    })
+
+    const wrapper = mountListView()
+    await flushPromises()
+
+    const cells = wrapper.findAllComponents(ActionCell)
+    const reservedOnlyCell = cells.find(
+      (cell) => cell.attributes('data-letter-id') === 'letter-reserved-only',
+    )
+    const reservedComposedCell = cells.find(
+      (cell) =>
+        cell.attributes('data-letter-id') === 'letter-reserved-composed',
+    )
+    expect(reservedOnlyCell).toBeDefined()
+    expect(reservedComposedCell).toBeDefined()
+
+    const reservedOnlyItems = reservedOnlyCell!.props('items') as
+      { label: string }[] | undefined
+    expect(reservedOnlyItems?.some((item) => item.label === 'Terbitkan')).toBe(
+      false,
+    )
+    expect(
+      reservedOnlyItems?.some((item) => item.label === 'Pratinjau / Cetak A4'),
+    ).toBe(false)
+    expect(reservedOnlyCell!.props('hideEdit')).toBe(false)
+
+    const reservedComposedItems = reservedComposedCell!.props('items') as
+      { label: string }[] | undefined
+    expect(
+      reservedComposedItems?.some((item) => item.label === 'Terbitkan'),
+    ).toBe(true)
+    wrapper.unmount()
+  })
 })

@@ -385,10 +385,14 @@ watch(
     mode.value =
       loaded.mode === 'EXTERNAL_UPLOAD' ? 'EXTERNAL_UPLOAD' : 'COMPOSED'
     layoutType.value = loaded.layoutType
-    letterDate.value = toDateInputValue(loaded.letterDate)
-    hijriDateText.value =
-      loaded.hijriDateText ?? tryFormatHijriDate(loaded.letterDate)
-    hijriCustomized.value = Boolean(loaded.hijriDateText)
+    const loadedDate = toDateInputValue(loaded.letterDate)
+    const syncedHijri = tryFormatHijriDate(loadedDate)
+    const trimmedHijri = loaded.hijriDateText?.trim() ?? ''
+    letterDate.value = loadedDate
+    hijriDateText.value = trimmedHijri || syncedHijri
+    hijriCustomized.value = Boolean(
+      trimmedHijri && trimmedHijri !== syncedHijri,
+    )
     city.value = loaded.city
     subject.value = loaded.subject
     recipientSummary.value = loaded.recipientSummary ?? ''
@@ -561,7 +565,9 @@ function handleApplyEmployeesTable(payload: {
   const hasAppendixToken = /\{\{\s*tabel_pegawai\s*\}\}/.test(
     appendixHtml.value,
   )
-  const hasBodyToken = /\{\{\s*tabel_pegawai\s*\}\}/.test(bodyHtml.value)
+  const hasBodyToken =
+    layoutType.value === 'FORMAL_LETTER' &&
+    /\{\{\s*tabel_pegawai\s*\}\}/.test(bodyHtml.value)
 
   if (hasAppendixToken || hasBodyToken) {
     applyPlaceholdersToFields(buildGeneralPlaceholderMap(), {
@@ -682,7 +688,9 @@ async function handleSave(issueAfterSave: boolean): Promise<void> {
       mode: resolvedMode,
       layoutType: layoutType.value,
       letterDate: letterDate.value,
-      hijriDateText: hijriDateText.value.trim() || null,
+      hijriDateText: hijriCustomized.value
+        ? hijriDateText.value.trim() || null
+        : tryFormatHijriDate(letterDate.value) || null,
       city: city.value.trim(),
       subject: subject.value.trim(),
       recipientSummary: recipientSummary.value.trim() || null,
@@ -1103,6 +1111,7 @@ const LAYOUT_OPTIONS = Object.entries(LAYOUT_TYPE_LABELS) as [
 
             <SiakadEntityPicker
               v-if="isEditable"
+              :key="letterId ?? 'new'"
               :entity-source="activeEntitySource"
               :disabled="isSaving"
               @apply-student="handleApplyStudent"

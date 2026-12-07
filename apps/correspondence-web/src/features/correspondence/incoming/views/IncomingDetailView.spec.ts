@@ -420,4 +420,43 @@ describe('IncomingDetailView', () => {
     expect(mockRouterPush).toHaveBeenCalledWith('/incoming')
     wrapper.unmount()
   })
+
+  it('reloads scan preview only once when uploading a replacement scan file', async () => {
+    held.codes = [
+      'correspondence-incoming.read',
+      'correspondence-incoming.update',
+    ]
+    const updatedLetter = {
+      ...sampleLetter,
+      fileStorageKey: 'incoming/inc-2.png',
+      fileOriginalName: 'scan-baru.png',
+      updatedAt: '2026-12-08T09:00:00.000Z',
+    }
+    vi.mocked(incomingService.getById)
+      .mockResolvedValueOnce(sampleLetter)
+      .mockResolvedValue(updatedLetter)
+    vi.mocked(incomingService.downloadFile).mockResolvedValue(
+      new Blob(['png'], { type: 'image/png' }),
+    )
+    vi.mocked(incomingService.uploadFile).mockResolvedValueOnce(updatedLetter)
+
+    const wrapper = mountDetailView()
+    await flushPromises()
+    expect(incomingService.downloadFile).toHaveBeenCalledTimes(1)
+
+    const fileInput = wrapper
+      .get('[data-testid="incoming-scan-card"]')
+      .get('input[type="file"]')
+    const pngFile = new File(['png-2'], 'scan-baru.png', { type: 'image/png' })
+    Object.defineProperty(fileInput.element, 'files', {
+      value: [pngFile],
+      configurable: true,
+    })
+    await fileInput.trigger('change')
+    await flushPromises()
+
+    expect(incomingService.uploadFile).toHaveBeenCalledTimes(1)
+    expect(incomingService.downloadFile).toHaveBeenCalledTimes(2)
+    wrapper.unmount()
+  })
 })

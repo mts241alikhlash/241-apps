@@ -2,8 +2,6 @@
 import { computed, onBeforeUnmount, watch } from 'vue'
 import { EditorContent, useEditor } from '@tiptap/vue-3'
 import StarterKit from '@tiptap/starter-kit'
-import Subscript from '@tiptap/extension-subscript'
-import Superscript from '@tiptap/extension-superscript'
 import {
   Table,
   TableCell,
@@ -15,8 +13,6 @@ import {
   Italic,
   List,
   ListOrdered,
-  Subscript as SubscriptIcon,
-  Superscript as SuperscriptIcon,
   Table2,
   Trash2,
   Underline,
@@ -50,8 +46,6 @@ const editor = useEditor({
       horizontalRule: false,
       link: false,
     }),
-    Subscript,
-    Superscript,
     Table.configure({ resizable: false }),
     TableRow,
     TableHeader,
@@ -119,20 +113,6 @@ const formatActions = computed(() => {
       icon: Underline,
       active: instance.isActive('underline'),
       run: () => instance.chain().focus().toggleUnderline().run(),
-    },
-    {
-      key: 'superscript',
-      label: 'Pangkat (superskrip)',
-      icon: SuperscriptIcon,
-      active: instance.isActive('superscript'),
-      run: () => instance.chain().focus().toggleSuperscript().run(),
-    },
-    {
-      key: 'subscript',
-      label: 'Indeks (subskrip)',
-      icon: SubscriptIcon,
-      active: instance.isActive('subscript'),
-      run: () => instance.chain().focus().toggleSubscript().run(),
     },
     {
       key: 'bulletList',

@@ -53,4 +53,20 @@ describe('RichTextEditor', () => {
     expect(wrapper.props('modelValue')).toBe('<p>Diperbarui</p>')
     wrapper.unmount()
   })
+
+  it('omits unsupported subscript and superscript buttons while keeping supported formatting actions', async () => {
+    const wrapper = mountRichEditor('<p>Isi surat</p>')
+    await flushPromises()
+
+    expect(wrapper.find('button[aria-label="Tebal"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Miring"]').exists()).toBe(true)
+    expect(wrapper.find('button[aria-label="Garis bawah"]').exists()).toBe(true)
+    expect(
+      wrapper.find('button[aria-label="Pangkat (superskrip)"]').exists(),
+    ).toBe(false)
+    expect(
+      wrapper.find('button[aria-label="Indeks (subskrip)"]').exists(),
+    ).toBe(false)
+    wrapper.unmount()
+  })
 })

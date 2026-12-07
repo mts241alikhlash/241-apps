@@ -3,9 +3,11 @@ import { defineComponent } from 'vue'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DatePicker } from '@mts241alikhlash/ui'
 import { settingsService } from '@/features/correspondence/settings/services/settingsService'
 import { templatesService } from '@/features/correspondence/templates/services/templatesService'
 import { outgoingService } from '../services/outgoingService'
+import { tryFormatHijriDate } from '../utils/hijriDate'
 import OutgoingEditorView from './OutgoingEditorView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
@@ -551,6 +553,249 @@ describe('OutgoingEditorView', () => {
     const appendixPreview = wrapper.get('[data-testid="letter-appendix"]')
     expect(appendixPreview.find('table').exists()).toBe(true)
     expect(appendixPreview.text()).toContain('Ustadz Ahmad')
+    wrapper.unmount()
+  })
+
+  it('updates hijriDateText when changing letterDate on a saved draft with auto-matched Hijri date, and preserves customized hijriDateText', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.update',
+    ]
+    const initialDate = '2026-12-07'
+    const nextDate = '2026-12-10'
+    const syncedInitialHijri = tryFormatHijriDate(initialDate)
+    const syncedNextHijri = tryFormatHijriDate(nextDate)
+
+    const existingDraft = {
+      id: 'draft-hijri-1',
+      categoryId: sampleCategory.id,
+      templateId: null,
+      mode: 'COMPOSED' as const,
+      status: 'DRAFT' as const,
+      layoutType: 'FORMAL_LETTER' as const,
+      letterYear: 2026,
+      sequenceNumber: null,
+      letterNumber: null,
+      letterDate: `${initialDate}T00:00:00.000Z`,
+      hijriDateText: syncedInitialHijri,
+      city: 'Bandung',
+      subject: 'Uji Tanggal Hijriah',
+      recipientSummary: null,
+      attachmentLabel: '-',
+      showRecipientBlock: true,
+      recipientHtml: '<p>Kepada Yth.</p>',
+      showBasmalah: false,
+      showHijriDate: true,
+      showClosingMotto: true,
+      bodyHtml: '<p>Isi</p>',
+      decreeSections: null,
+      hasAppendix: false,
+      appendixTitle: null,
+      appendixHtml: null,
+      signerId: sampleSigners[0].id,
+      useDigitalSignature: false,
+      useDigitalStamp: false,
+      subjectEntityType: null,
+      subjectEntityId: null,
+      letterheadSnapshot: null,
+      signerSnapshot: null,
+      archiveFileStorageKey: null,
+      archiveFileOriginalName: null,
+      archiveFileMimeType: null,
+      archiveFileSizeBytes: null,
+      issuedAt: null,
+      issuedById: null,
+      voidedAt: null,
+      voidedById: null,
+      voidReason: null,
+      notes: null,
+      createdById: 'user-1',
+      updatedById: 'user-1',
+      createdAt: '2026-12-07T00:00:00.000Z',
+      updatedAt: '2026-12-07T00:00:00.000Z',
+    }
+    vi.mocked(outgoingService.getById).mockResolvedValueOnce(existingDraft)
+    vi.mocked(outgoingService.update).mockResolvedValueOnce({
+      ...existingDraft,
+      letterDate: `${nextDate}T00:00:00.000Z`,
+      hijriDateText: syncedNextHijri,
+      updatedAt: '2026-12-07T01:00:00.000Z',
+    })
+    routeHolder.route!.params = { id: existingDraft.id }
+
+    const wrapper = mountEditor()
+    await flushPromises()
+
+    const hijriField = wrapper
+      .findAll('[data-slot="form-item"]')
+      .find((item) => item.text().includes('Tanggal Hijriah'))
+    expect(hijriField).toBeDefined()
+    const hijriInput = hijriField!.get('input')
+    expect((hijriInput.element as HTMLInputElement).value).toBe(
+      syncedInitialHijri,
+    )
+
+    wrapper.findComponent(DatePicker).vm.$emit('update:modelValue', nextDate)
+    await flushPromises()
+
+    expect((hijriInput.element as HTMLInputElement).value).toBe(syncedNextHijri)
+
+    await wrapper.get('[data-testid="save-draft-button"]').trigger('click')
+    await flushPromises()
+
+    expect(outgoingService.update).toHaveBeenCalledWith(
+      existingDraft.id,
+      expect.objectContaining({
+        letterDate: nextDate,
+        hijriDateText: syncedNextHijri,
+      }),
+    )
+
+    await hijriInput.setValue('15 Rajab 1448 H')
+    wrapper
+      .findComponent(DatePicker)
+      .vm.$emit('update:modelValue', '2026-12-15')
+    await flushPromises()
+
+    expect((hijriInput.element as HTMLInputElement).value).toBe(
+      '15 Rajab 1448 H',
+    )
+    wrapper.unmount()
+  })
+
+  it('inserts employee table into appendix for DECREE even when hidden bodyHtml contains {{tabel_pegawai}}', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+    ]
+    const formalTemplateWithTableToken = {
+      ...sampleDecreeTemplate,
+      id: '44444444-4444-4444-8444-444444444444',
+      name: 'Surat Tugas Tabel',
+      layoutType: 'FORMAL_LETTER' as const,
+      bodyHtml: '<p>{{tabel_pegawai}}</p>',
+      decreeSections: null,
+      hasAppendix: false,
+      appendixTitle: null,
+      appendixHtml: null,
+    }
+    vi.mocked(templatesService.listTemplates).mockResolvedValueOnce([
+      formalTemplateWithTableToken,
+    ])
+
+    const wrapper = mountEditor()
+    await flushPromises()
+
+    const templateSelect = wrapper
+      .findAllComponents(selectStub)
+      .find(
+        (comp) => comp.attributes('data-testid') === 'outgoing-template-select',
+      )
+    templateSelect!.vm.$emit(
+      'update:modelValue',
+      formalTemplateWithTableToken.id,
+    )
+    await flushPromises()
+
+    const layoutSelect = wrapper
+      .findAllComponents(selectStub)
+      .find(
+        (comp) => comp.attributes('data-testid') === 'outgoing-layout-select',
+      )
+    layoutSelect!.vm.$emit('update:modelValue', 'DECREE')
+    await flushPromises()
+
+    await wrapper
+      .get('[data-testid="siakad-mode-EMPLOYEES_MULTI"]')
+      .trigger('click')
+    await flushPromises()
+    await wrapper
+      .get('[data-testid="siakad-employee-toggle-emp-1"]')
+      .trigger('click')
+    await wrapper
+      .get('[data-testid="siakad-apply-employees-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    const appendixPreview = wrapper.get('[data-testid="letter-appendix"]')
+    expect(appendixPreview.find('table').exists()).toBe(true)
+    expect(appendixPreview.text()).toContain('Ustadz Ahmad')
+    wrapper.unmount()
+  })
+
+  it('remounts SiakadEntityPicker cleanly when navigating between letters and /outgoing/new', async () => {
+    held.codes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+    ]
+    const existingDraft = {
+      id: 'draft-picker-reset',
+      categoryId: sampleCategory.id,
+      templateId: null,
+      mode: 'COMPOSED' as const,
+      status: 'DRAFT' as const,
+      layoutType: 'FORMAL_LETTER' as const,
+      letterYear: 2026,
+      sequenceNumber: null,
+      letterNumber: null,
+      letterDate: '2026-12-07T00:00:00.000Z',
+      hijriDateText: '27 Jumadil Akhir 1448 H',
+      city: 'Bandung',
+      subject: 'Draf Picker',
+      recipientSummary: null,
+      attachmentLabel: '-',
+      showRecipientBlock: true,
+      recipientHtml: '<p>Kepada Yth.</p>',
+      showBasmalah: false,
+      showHijriDate: true,
+      showClosingMotto: true,
+      bodyHtml: '<p>Isi</p>',
+      decreeSections: null,
+      hasAppendix: false,
+      appendixTitle: null,
+      appendixHtml: null,
+      signerId: sampleSigners[0].id,
+      useDigitalSignature: false,
+      useDigitalStamp: false,
+      subjectEntityType: null,
+      subjectEntityId: null,
+      letterheadSnapshot: null,
+      signerSnapshot: null,
+      archiveFileStorageKey: null,
+      archiveFileOriginalName: null,
+      archiveFileMimeType: null,
+      archiveFileSizeBytes: null,
+      issuedAt: null,
+      issuedById: null,
+      voidedAt: null,
+      voidedById: null,
+      voidReason: null,
+      notes: null,
+      createdById: 'user-1',
+      updatedById: 'user-1',
+      createdAt: '2026-12-07T00:00:00.000Z',
+      updatedAt: '2026-12-07T00:00:00.000Z',
+    }
+    vi.mocked(outgoingService.getById).mockResolvedValueOnce(existingDraft)
+    routeHolder.route!.params = { id: existingDraft.id }
+
+    const wrapper = mountEditor()
+    await flushPromises()
+
+    const searchInput = wrapper
+      .get('[data-testid="siakad-entity-picker"]')
+      .get('input[type="search"]')
+    await searchInput.setValue('Zaid')
+    expect((searchInput.element as HTMLInputElement).value).toBe('Zaid')
+
+    routeHolder.route!.params = {}
+    await flushPromises()
+
+    const resetInput = wrapper
+      .get('[data-testid="siakad-entity-picker"]')
+      .get('input[type="search"]')
+    expect((resetInput.element as HTMLInputElement).value).toBe('')
     wrapper.unmount()
   })
 })

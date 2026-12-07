@@ -94,7 +94,12 @@ const { handleSubmit, resetForm, values, setFieldValue } = useForm({
 
 watch(
   () => [props.open, props.editing] as const,
-  ([isOpen, editing]) => {
+  ([isOpen, editing], prev) => {
+    const wasOpen = prev?.[0] ?? false
+    const prevEditing = prev?.[1] ?? null
+    if (isOpen && wasOpen && prevEditing === null && editing !== null) {
+      return
+    }
     clearPendingFile()
     if (!isOpen) {
       existingSignatureAsset.clear()

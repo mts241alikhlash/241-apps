@@ -336,7 +336,6 @@ export function useIncomingLetterDetail(letterId: ComputedRef<string>) {
         updated,
       )
       invalidateDetail()
-      void scanAsset.reload()
       toast.success('Berkas scan surat masuk berhasil diunggah.')
     },
     onError: (error: unknown) => {

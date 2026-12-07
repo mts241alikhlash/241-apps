@@ -302,6 +302,7 @@ function buildRowItems(row: OutgoingLetter) {
 
   if (
     canCreate.value &&
+    row.mode !== 'RESERVED_ONLY' &&
     (row.status === 'DRAFT' || row.status === 'RESERVED')
   ) {
     items.push({

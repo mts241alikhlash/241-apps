@@ -123,7 +123,7 @@ function goBack(): void {
           Unduh Berkas Arsip
         </Button>
         <Button
-          v-if="letter && letter.mode !== 'EXTERNAL_UPLOAD'"
+          v-if="letter && letter.mode === 'COMPOSED'"
           type="button"
           data-testid="print-trigger-button"
           @click="triggerPrint"
@@ -135,7 +135,7 @@ function goBack(): void {
     </div>
 
     <Alert
-      v-if="letter && letter.mode !== 'EXTERNAL_UPLOAD'"
+      v-if="letter && letter.mode === 'COMPOSED'"
       class="no-print"
     >
       <AlertTitle>Panduan Cetak Browser</AlertTitle>
@@ -195,6 +195,30 @@ function goBack(): void {
         >
           <Download aria-hidden="true" />
           Unduh Berkas Arsip
+        </Button>
+      </AlertDescription>
+    </Alert>
+
+    <Alert
+      v-else-if="letter.mode === 'RESERVED_ONLY'"
+      data-testid="reserved-only-print-alert"
+      class="no-print"
+    >
+      <AlertTitle>Surat Reservasi Nomor Belum Dilengkapi</AlertTitle>
+      <AlertDescription
+        class="flex flex-wrap items-center justify-between gap-2"
+      >
+        <span>
+          Nomor surat ini masih berupa reservasi dan belum memiliki isi surat
+          atau arsip eksternal. Lengkapi surat terlebih dahulu sebelum mencetak.
+        </span>
+        <Button
+          type="button"
+          variant="outline"
+          data-testid="open-reserved-editor-button"
+          @click="goBack"
+        >
+          Lengkapi Surat
         </Button>
       </AlertDescription>
     </Alert>

@@ -251,6 +251,7 @@ const MODE_OPTIONS: readonly { value: SiakadLookupMode; label: string }[] = [
     <SearchInput
       v-model="searchTerm"
       class="w-full sm:w-full"
+      :disabled="disabled"
       :label="
         activeMode === 'STUDENT'
           ? 'Cari nama atau NIS santri'

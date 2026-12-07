@@ -1,9 +1,26 @@
+import { PERMISSIONS_ANY_KEY } from '@mts241alikhlash/nest-core/access-control'
 import type { GetLookupContextUseCase } from '../../application/use-cases/get-context/get-context.use-case.js'
 import type { SearchEmployeesUseCase } from '../../application/use-cases/search-employees/search-employees.use-case.js'
 import type { SearchStudentsUseCase } from '../../application/use-cases/search-students/search-students.use-case.js'
 import { LookupController } from './lookup.controller.js'
 
 describe('LookupController', () => {
+  it('allows correspondence-dispositions.read on getContext()', () => {
+    const permissions = Reflect.getMetadata(
+      PERMISSIONS_ANY_KEY,
+      LookupController.prototype.getContext,
+    ) as string[] | undefined
+    expect(permissions).toEqual(
+      expect.arrayContaining([
+        'correspondence-letters.read',
+        'correspondence-settings.read',
+        'correspondence-incoming.read',
+        'correspondence-dispositions.read-own',
+        'correspondence-dispositions.read',
+      ]),
+    )
+  })
+
   it('returns context, student lookup envelope without PII, and employee lookup envelope', async () => {
     const controller = new LookupController(
       {

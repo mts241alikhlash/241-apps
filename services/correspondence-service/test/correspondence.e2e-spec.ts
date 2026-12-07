@@ -410,6 +410,14 @@ describe('Correspondence Stage 1 & 2 Full HTTP & Postgres Lifecycle (e2e)', () =
     expect(reserved.sequenceNumber).toBe(1)
     expect(reserved.letterNumber).toBe('001/PPI-MTs/SKet/XII/2026')
 
+    const directIssueRes = await request(ctx.server)
+      .post(`/correspondence/outgoing-letters/${reserved.id}/issue`)
+      .set('Authorization', ctx.tokens.TU_USER)
+      .expect(400)
+    expect(JSON.stringify(directIssueRes.body)).toContain(
+      'Surat reservasi nomor harus dilengkapi sebagai surat tertulis atau arsip eksternal sebelum diterbitkan',
+    )
+
     await request(ctx.server)
       .patch(`/correspondence/outgoing-letters/${reserved.id}`)
       .set('Authorization', ctx.tokens.TU_USER)

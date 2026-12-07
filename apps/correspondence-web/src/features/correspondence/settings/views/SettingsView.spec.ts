@@ -20,6 +20,7 @@ vi.mock('@mts241alikhlash/platform/auth', () => ({
 vi.mock('vue-sonner', () => ({
   toast: {
     success: vi.fn(),
+    warning: vi.fn(),
     error: vi.fn(),
   },
 }))
@@ -232,6 +233,91 @@ describe('SettingsView', () => {
         name: 'Wakil Kepala',
         title: 'Wakamad Kurikulum',
       }),
+    )
+    wrapper.unmount()
+  })
+
+  it('switches to edit mode on signature upload failure after signer creation so retry updates instead of creating a duplicate', async () => {
+    held.codes = [
+      'correspondence-settings.read',
+      'correspondence-settings.manage',
+    ]
+    const createdSigner = {
+      ...sampleSigners[0],
+      id: '44444444-4444-4444-8444-444444444444',
+      name: 'Pejabat Baru',
+      title: 'Wakamad Kesiswaan',
+      nip: null,
+      isDefault: false,
+      isActive: true,
+      signatureStorageKey: null,
+    }
+    vi.mocked(settingsService.createSigner).mockResolvedValue(createdSigner)
+    vi.mocked(settingsService.updateSigner).mockResolvedValue(createdSigner)
+    vi.mocked(settingsService.uploadSignerSignature)
+      .mockRejectedValueOnce(new Error('Upload tanda tangan gagal'))
+      .mockResolvedValueOnce({
+        ...createdSigner,
+        signatureStorageKey: 'correspondence/signatures/new.png',
+      })
+
+    const wrapper = mountSettingsView()
+    await flushPromises()
+
+    const signersTab = wrapper
+      .findAll('[role="tab"]')
+      .find((tab) => tab.text().includes('Penandatangan'))
+    await signersTab!.trigger('mousedown')
+    await flushPromises()
+
+    await wrapper.get('[data-testid="add-signer-button"]').trigger('click')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="signer-form-dialog"]')
+    await dialog.get('input[name="name"]').setValue('Pejabat Baru')
+    await dialog.get('input[name="title"]').setValue('Wakamad Kesiswaan')
+
+    const fileInput = dialog.get('input[type="file"]')
+    const pngFile = new File(['png-bytes'], 'ttd.png', { type: 'image/png' })
+    Object.defineProperty(fileInput.element, 'files', {
+      value: [pngFile],
+      configurable: true,
+    })
+    await fileInput.trigger('change')
+    await flushPromises()
+
+    await dialog.get('form').trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(settingsService.createSigner).toHaveBeenCalledTimes(1)
+    expect(settingsService.uploadSignerSignature).toHaveBeenCalledTimes(1)
+    expect(wrapper.find('[data-testid="signer-form-dialog"]').exists()).toBe(
+      true,
+    )
+
+    await wrapper
+      .get('[data-testid="signer-form-dialog"] form')
+      .trigger('submit')
+    await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(settingsService.createSigner).toHaveBeenCalledTimes(1)
+    expect(settingsService.updateSigner).toHaveBeenCalledTimes(1)
+    expect(settingsService.updateSigner).toHaveBeenCalledWith(
+      createdSigner.id,
+      expect.objectContaining({
+        name: 'Pejabat Baru',
+        title: 'Wakamad Kesiswaan',
+      }),
+    )
+    expect(settingsService.uploadSignerSignature).toHaveBeenCalledTimes(2)
+    expect(settingsService.uploadSignerSignature).toHaveBeenLastCalledWith(
+      createdSigner.id,
+      pngFile,
+    )
+    expect(wrapper.find('[data-testid="signer-form-dialog"]').exists()).toBe(
+      false,
     )
     wrapper.unmount()
   })

@@ -178,4 +178,37 @@ describe('OutgoingPrintView', () => {
     expect(printSpy).toHaveBeenCalledTimes(1)
     wrapper.unmount()
   })
+
+  it('shows reserved-only alert with edit action instead of blank print document for RESERVED_ONLY letters', async () => {
+    routeState.params = { id: 'letter-reserved-1' }
+    vi.mocked(outgoingService.getById).mockResolvedValueOnce({
+      ...issuedLetter,
+      id: 'letter-reserved-1',
+      mode: 'RESERVED_ONLY',
+      status: 'RESERVED',
+      subject: '',
+      bodyHtml: '<p></p>',
+      letterheadSnapshot: null,
+      signerSnapshot: null,
+      issuedAt: null,
+      issuedById: null,
+    })
+
+    const wrapper = mountPrintView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="print-trigger-button"]').exists()).toBe(
+      false,
+    )
+    expect(wrapper.find('[data-testid="letter-print-document"]').exists()).toBe(
+      false,
+    )
+    expect(wrapper.text()).toMatch(/reservasi/i)
+
+    await wrapper
+      .get('[data-testid="open-reserved-editor-button"]')
+      .trigger('click')
+    expect(mockRouterPush).toHaveBeenCalledWith('/outgoing/letter-reserved-1')
+    wrapper.unmount()
+  })
 })

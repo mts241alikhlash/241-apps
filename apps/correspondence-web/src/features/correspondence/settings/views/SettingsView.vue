@@ -74,10 +74,20 @@ async function handleCreateSigner(payload: {
 }): Promise<void> {
   signerError.value = null
   try {
-    await createSignerMutation.mutateAsync({
+    const result = await createSignerMutation.mutateAsync({
       payload: payload.data,
       signatureFile: payload.signatureFile,
     })
+    if (result.uploadError) {
+      const message = extractCorrespondenceError(
+        result.uploadError,
+        'Penandatangan berhasil ditambahkan, tetapi unggah tanda tangan gagal. Klik Simpan untuk mengunggah ulang.',
+      )
+      editingSigner.value = result.signer
+      signerError.value = message
+      ;(toast.warning ?? toast.error)(message)
+      return
+    }
     signerDialogOpen.value = false
   } catch (error: unknown) {
     signerError.value = extractCorrespondenceError(

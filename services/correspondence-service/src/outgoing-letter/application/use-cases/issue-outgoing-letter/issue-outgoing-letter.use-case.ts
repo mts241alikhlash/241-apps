@@ -53,6 +53,12 @@ export class IssueOutgoingLetterUseCase {
       existing.useDigitalStamp,
     )
 
+    if (existing.mode === 'RESERVED_ONLY') {
+      throw new BadRequestException(
+        'Surat reservasi nomor harus dilengkapi sebagai surat tertulis atau arsip eksternal sebelum diterbitkan',
+      )
+    }
+
     const subject = requireNonBlankText(existing.subject, 'Perihal surat')
 
     const category = await this.categories.findById(existing.categoryId)
