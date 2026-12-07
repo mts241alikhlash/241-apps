@@ -1,3 +1,4 @@
+import { KOP_SURAT_IMG } from '../../../shared/print/kop-surat.js'
 import type { Legger } from '../use-cases/get-legger/get-legger.use-case.js'
 
 export interface LeggerPrintHeader {
@@ -71,6 +72,9 @@ function leggerBlock(
     )
     .join('')
   return `<section class="block">
+  <header class="head">
+  ${KOP_SURAT_IMG}
+  <div class="headtext">
   <h1>LEGGER NILAI</h1>
   <table class="info">
     <tr>${infoCell('Kelas', header.className)}${infoCell('Tahun Ajaran', header.academicYearName)}</tr>
@@ -80,6 +84,8 @@ function leggerBlock(
         : `${infoCell('Semester', header.semesterName)}<td></td><td></td><td></td>`
     }</tr>
   </table>
+  </div>
+  </header>
   <table class="data">
     <thead><tr><th>No</th><th>Nama</th>${subjectHeads}${summaryHeads}</tr></thead>
     <tbody>${rows}</tbody>
@@ -106,6 +112,9 @@ export function buildLeggerHtml(
   <style>
     @page { size: A4 landscape; margin: 8mm; }
     body { font-family: 'P052', 'Book Antiqua', Palatino, serif; font-size: 8.5pt; margin: 0; color: #000; }
+    .head { display: flex; align-items: center; gap: 6mm; margin: 0 0 2mm; }
+    .kop { display: block; height: 20mm; width: auto; flex: none; }
+    .headtext { flex: 1; }
     h1 { font-size: 12pt; margin: 0 0 1px; text-align: center; }
     .info { table-layout: fixed; margin: 2px 0 6px; font-size: 9pt; }
     .info td { border: 0; padding: 1px 3px; }
