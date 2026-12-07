@@ -23,8 +23,10 @@ import { PrismaModule } from './core/database/prisma.module.js'
 import { PrismaService } from './core/database/prisma.service.js'
 import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
+import { CategoryModule } from './category/category.module.js'
 import { SettingModule } from './setting/setting.module.js'
 import { SignerModule } from './signer/signer.module.js'
+import { TemplateModule } from './template/template.module.js'
 
 @Module({
   imports: [
@@ -52,6 +54,8 @@ import { SignerModule } from './signer/signer.module.js'
     AuditLogModule,
     SettingModule,
     SignerModule,
+    CategoryModule,
+    TemplateModule,
   ],
   controllers: [],
   providers: [
