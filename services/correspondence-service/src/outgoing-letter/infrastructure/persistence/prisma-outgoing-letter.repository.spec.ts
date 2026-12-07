@@ -380,4 +380,32 @@ describe('PrismaOutgoingLetterRepository', () => {
     expect(allocateNextSequence).not.toHaveBeenCalled()
     expect(update).not.toHaveBeenCalled()
   })
+
+  it('counts ISSUED, DRAFT, and RESERVED letters by year while excluding deleted rows', async () => {
+    const groupBy = vi.fn().mockResolvedValue([
+      { status: 'ISSUED', _count: { _all: 9 } },
+      { status: 'DRAFT', _count: { _all: 4 } },
+    ])
+    const prisma = {
+      outgoingLetter: { groupBy },
+    } as unknown as PrismaService
+    const categories = {} as ILetterCategoryRepository
+
+    const repo = new PrismaOutgoingLetterRepository(prisma, categories)
+    await expect(repo.countStatusByYear(2026)).resolves.toEqual({
+      issued: 9,
+      draft: 4,
+      reserved: 0,
+    })
+
+    expect(groupBy).toHaveBeenCalledWith({
+      by: ['status'],
+      where: {
+        deletedAt: null,
+        letterYear: 2026,
+        status: { in: ['ISSUED', 'DRAFT', 'RESERVED'] },
+      },
+      _count: { _all: true },
+    })
+  })
 })

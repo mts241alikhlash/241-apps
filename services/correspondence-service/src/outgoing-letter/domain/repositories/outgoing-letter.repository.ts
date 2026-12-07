@@ -141,11 +141,20 @@ export interface SetOutgoingArchiveFileRepoInput {
   updatedById: string
 }
 
+export interface OutgoingLetterYearStatusCounts {
+  issued: number
+  draft: number
+  reserved: number
+}
+
 export abstract class IOutgoingLetterRepository {
   abstract findPage(
     query: FindOutgoingLettersFilter,
   ): Promise<PaginatedResult<OutgoingLetterRecord>>
   abstract findById(id: string): Promise<OutgoingLetterRecord | null>
+  abstract countStatusByYear(
+    year: number,
+  ): Promise<OutgoingLetterYearStatusCounts>
   abstract create(
     input: CreateOutgoingLetterRepoInput,
   ): Promise<OutgoingLetterRecord>

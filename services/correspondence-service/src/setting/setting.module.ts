@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common'
 import { AuditLogModule } from '@mts241alikhlash/nest-core/audit-log'
+import { SchoolProfileModule } from '../platform/school-profile/school-profile.module.js'
 import { DownloadSettingAssetUseCase } from './application/use-cases/download-setting-asset/download-setting-asset.use-case.js'
 import { GetSettingUseCase } from './application/use-cases/get-setting/get-setting.use-case.js'
 import { UpdateSettingUseCase } from './application/use-cases/update-setting/update-setting.use-case.js'
@@ -9,7 +10,7 @@ import { PrismaCorrespondenceSettingRepository } from './infrastructure/persiste
 import { SettingController } from './presentation/http/setting.controller.js'
 
 @Module({
-  imports: [AuditLogModule],
+  imports: [AuditLogModule, SchoolProfileModule],
   controllers: [SettingController],
   providers: [
     {

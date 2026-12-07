@@ -24,7 +24,10 @@ import { PrismaService } from './core/database/prisma.service.js'
 import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
 import { CategoryModule } from './category/category.module.js'
+import { DashboardModule } from './dashboard/dashboard.module.js'
+import { LookupModule } from './lookup/lookup.module.js'
 import { OutgoingLetterModule } from './outgoing-letter/outgoing-letter.module.js'
+import { SchoolProfileModule } from './platform/school-profile/school-profile.module.js'
 import { SettingModule } from './setting/setting.module.js'
 import { SignerModule } from './signer/signer.module.js'
 import { TemplateModule } from './template/template.module.js'
@@ -53,11 +56,14 @@ import { TemplateModule } from './template/template.module.js'
     AuthModule,
     PermissionModule,
     AuditLogModule,
+    SchoolProfileModule,
     SettingModule,
     SignerModule,
     CategoryModule,
     TemplateModule,
     OutgoingLetterModule,
+    LookupModule,
+    DashboardModule,
   ],
   controllers: [],
   providers: [

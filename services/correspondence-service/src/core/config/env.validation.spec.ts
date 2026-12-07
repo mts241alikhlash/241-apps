@@ -20,6 +20,7 @@ describe('envSchema', () => {
     expect(result.success).toBe(true)
     if (result.success) {
       expect(result.data.PORT).toBe(4300)
+      expect(result.data.PROFILE_LOOKUP_CACHE_TTL_MS).toBe(60000)
     }
   })
 

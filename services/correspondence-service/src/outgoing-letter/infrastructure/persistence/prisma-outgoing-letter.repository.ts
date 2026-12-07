@@ -11,6 +11,7 @@ import {
   IOutgoingLetterRepository,
   type IssueOutgoingLetterRepoInput,
   type MarkVoidOutgoingLetterRepoInput,
+  type OutgoingLetterYearStatusCounts,
   type ReserveOutgoingLetterRepoInput,
   type SetOutgoingArchiveFileRepoInput,
   type UpdateOutgoingLetterRepoInput,
@@ -73,6 +74,31 @@ export class PrismaOutgoingLetterRepository extends IOutgoingLetterRepository {
       where: { id, deletedAt: null },
     })
     return row ? mapOutgoingLetterRow(row) : null
+  }
+
+  async countStatusByYear(
+    year: number,
+  ): Promise<OutgoingLetterYearStatusCounts> {
+    const groups = await this.prisma.outgoingLetter.groupBy({
+      by: ['status'],
+      where: {
+        deletedAt: null,
+        letterYear: year,
+        status: { in: ['ISSUED', 'DRAFT', 'RESERVED'] },
+      },
+      _count: { _all: true },
+    })
+    const counts: OutgoingLetterYearStatusCounts = {
+      issued: 0,
+      draft: 0,
+      reserved: 0,
+    }
+    for (const group of groups) {
+      if (group.status === 'ISSUED') counts.issued = group._count._all
+      else if (group.status === 'DRAFT') counts.draft = group._count._all
+      else if (group.status === 'RESERVED') counts.reserved = group._count._all
+    }
+    return counts
   }
 
   async create(

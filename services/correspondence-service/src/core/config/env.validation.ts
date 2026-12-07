@@ -69,6 +69,7 @@ export const envSchema = z
       .min(1)
       .max(1000)
       .default(100),
+    PROFILE_LOOKUP_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000),
     JWT_ACCESS_EXPIRATION: z
       .string()
       .regex(
