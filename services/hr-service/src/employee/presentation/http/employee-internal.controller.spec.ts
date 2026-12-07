@@ -47,4 +47,44 @@ describe('EmployeeInternalController', () => {
     })
     expect(execute).toHaveBeenCalledTimes(1)
   })
+
+  it('returns employee directory mapped through EmployeeDirectoryListResponseDto', async () => {
+    const listDirectory = vi.fn().mockResolvedValue([
+      {
+        id: 'emp-1',
+        userId: 'user-1',
+        nip: '19800101',
+        positions: ['Kepala Madrasah', 'Guru Matematika'],
+      },
+      {
+        id: 'emp-2',
+        userId: 'user-2',
+        nip: null,
+        positions: [],
+      },
+    ])
+
+    const controller = new EmployeeInternalController(
+      { listDirectory } as unknown as IEmployeeIdentityReadPort,
+      {} as unknown as GetEmployeePublicSummaryUseCase,
+    )
+
+    await expect(controller.directory()).resolves.toEqual({
+      data: [
+        {
+          id: 'emp-1',
+          userId: 'user-1',
+          nip: '19800101',
+          positions: ['Kepala Madrasah', 'Guru Matematika'],
+        },
+        {
+          id: 'emp-2',
+          userId: 'user-2',
+          nip: null,
+          positions: [],
+        },
+      ],
+    })
+    expect(listDirectory).toHaveBeenCalledTimes(1)
+  })
 })

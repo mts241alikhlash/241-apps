@@ -1,8 +1,18 @@
+import { StudentStatusEnum } from '@mts241alikhlash/nest-core/domain'
+
 export interface StudentRefRow {
   id: string
   userId: string
   nis: string
   gradeId: string | null
+}
+
+export interface StudentDirectoryRow {
+  id: string
+  userId: string
+  nis: string
+  nisn: string
+  activeClassroomId: string | null
 }
 
 export interface StudentBiodataRow {
@@ -31,4 +41,7 @@ export abstract class IStudentIdentityReadPort {
   abstract listRefsByIds(ids: string[]): Promise<StudentRefRow[]>
   abstract listBiodataByIds(ids: string[]): Promise<StudentBiodataRow[]>
   abstract countPublicSummary(): Promise<StudentPublicSummary>
+  abstract listDirectory(
+    status?: StudentStatusEnum,
+  ): Promise<StudentDirectoryRow[]>
 }

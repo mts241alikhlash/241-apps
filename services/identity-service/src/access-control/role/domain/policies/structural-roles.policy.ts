@@ -7,6 +7,8 @@ export interface StructuralRole {
 }
 
 export const EMPLOYEE_SELF_SERVICE_PERMISSIONS = [
+  'correspondence-dispositions.read-own',
+  'correspondence-dispositions.update-own',
   'employees.read-own',
   'leave-requests.create',
   'leave-requests.read-own',

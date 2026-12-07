@@ -80,6 +80,8 @@ describe('default roles', () => {
 
   it('limits EMPLOYEE to self-service permissions', () => {
     expect(resolveGrants('EMPLOYEE')).toEqual([
+      'correspondence-dispositions.read-own',
+      'correspondence-dispositions.update-own',
       'employees.read-own',
       'leave-requests.create',
       'leave-requests.read-own',
@@ -912,6 +914,181 @@ describe('default roles', () => {
       ]) {
         expect(
           [...codesOf(role)].filter((code) => code.startsWith('finance-')),
+        ).toEqual([])
+      }
+    })
+  })
+
+  describe('correspondence permissions', () => {
+    const explicitOnlyCodes = [
+      'correspondence-letters.void',
+      'correspondence-letters.sign-digital',
+      'correspondence-settings.manage',
+    ]
+
+    const allCorrespondenceCodes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+      'correspondence-letters.delete',
+      'correspondence-letters.void',
+      'correspondence-letters.sign-digital',
+      'correspondence-incoming.read',
+      'correspondence-incoming.create',
+      'correspondence-incoming.update',
+      'correspondence-incoming.delete',
+      'correspondence-dispositions.read',
+      'correspondence-dispositions.manage',
+      'correspondence-dispositions.read-own',
+      'correspondence-dispositions.update-own',
+      'correspondence-categories.read',
+      'correspondence-categories.manage',
+      'correspondence-settings.read',
+      'correspondence-settings.manage',
+    ]
+
+    const curriculumCodes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+      'correspondence-letters.delete',
+      'correspondence-letters.void',
+      'correspondence-letters.sign-digital',
+      'correspondence-incoming.read',
+      'correspondence-incoming.create',
+      'correspondence-incoming.update',
+      'correspondence-incoming.delete',
+      'correspondence-dispositions.read',
+      'correspondence-dispositions.manage',
+      'correspondence-categories.read',
+      'correspondence-categories.manage',
+      'correspondence-settings.read',
+    ]
+
+    const studentAffairsCodes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+      'correspondence-letters.sign-digital',
+      'correspondence-incoming.read',
+      'correspondence-incoming.create',
+      'correspondence-incoming.update',
+      'correspondence-categories.read',
+      'correspondence-settings.read',
+      'correspondence-dispositions.read-own',
+      'correspondence-dispositions.update-own',
+    ]
+
+    it('marks void, sign-digital, and settings.manage as EXPLICIT_ONLY', () => {
+      for (const code of explicitOnlyCodes) {
+        expect(isExplicitOnly(code)).toBe(true)
+      }
+      for (const code of allCorrespondenceCodes.filter(
+        (c) => !explicitOnlyCodes.includes(c),
+      )) {
+        expect(isExplicitOnly(code)).toBe(false)
+      }
+    })
+
+    it('grants all correspondence codes to HEAD_OF_ADMINISTRATION and OPERATOR', () => {
+      for (const role of ['HEAD_OF_ADMINISTRATION', 'OPERATOR']) {
+        for (const code of allCorrespondenceCodes) {
+          expect(codesOf(role).has(code)).toBe(true)
+        }
+      }
+    })
+
+    it('grants curriculum correspondence codes to CURRICULUM_STAFF and VICE_PRINCIPAL_CURRICULUM', () => {
+      expect(contains('VICE_PRINCIPAL_CURRICULUM', 'CURRICULUM_STAFF')).toBe(
+        true,
+      )
+      for (const role of ['CURRICULUM_STAFF', 'VICE_PRINCIPAL_CURRICULUM']) {
+        const granted = [...codesOf(role)].filter((c) =>
+          c.startsWith('correspondence-'),
+        )
+        expect(granted.sort()).toEqual([...curriculumCodes].sort())
+      }
+    })
+
+    it('grants student affairs correspondence codes to STUDENT_AFFAIRS_STAFF and VICE_PRINCIPAL_STUDENT_AFFAIRS', () => {
+      expect(
+        contains('VICE_PRINCIPAL_STUDENT_AFFAIRS', 'STUDENT_AFFAIRS_STAFF'),
+      ).toBe(true)
+      for (const role of [
+        'STUDENT_AFFAIRS_STAFF',
+        'VICE_PRINCIPAL_STUDENT_AFFAIRS',
+      ]) {
+        const granted = [...codesOf(role)].filter((c) =>
+          c.startsWith('correspondence-'),
+        )
+        expect(granted.sort()).toEqual([...studentAffairsCodes].sort())
+      }
+    })
+
+    it('grants PRINCIPAL read, dispositions.manage, settings.manage, void, and sign-digital without create/update/delete', () => {
+      const principal = codesOf('PRINCIPAL')
+      for (const code of [
+        'correspondence-letters.read',
+        'correspondence-incoming.read',
+        'correspondence-dispositions.read',
+        'correspondence-categories.read',
+        'correspondence-settings.read',
+        'correspondence-dispositions.manage',
+        'correspondence-settings.manage',
+        'correspondence-letters.void',
+        'correspondence-letters.sign-digital',
+      ]) {
+        expect(principal.has(code)).toBe(true)
+      }
+      expect(
+        [...principal].filter(
+          (c) =>
+            c.startsWith('correspondence-') &&
+            /\.(create|update|delete)$/.test(c),
+        ),
+      ).toEqual([])
+    })
+
+    it('grants own-disposition permissions to EMPLOYEE and TEACHER', () => {
+      for (const role of ['EMPLOYEE', 'TEACHER']) {
+        expect(resolveGrants(role)).toContain(
+          'correspondence-dispositions.read-own',
+        )
+        expect(resolveGrants(role)).toContain(
+          'correspondence-dispositions.update-own',
+        )
+      }
+    })
+
+    it('keeps correspondence permissions away from non-correspondence roles', () => {
+      for (const role of [
+        'ACADEMIC_ADMIN',
+        'EXAM_ADMIN',
+        'ADMISSION_ADMIN',
+        'HR_ADMIN',
+        'PRESENCE_ADMIN',
+        'PAYROLL_ADMIN',
+        'INVENTORY_ADMIN',
+        'PORTAL_ADMIN',
+        'SYSTEM_ADMIN',
+        'FINANCE_STAFF',
+        'TREASURER',
+        'PUBLIC_RELATIONS',
+        'HOMEROOM_TEACHER',
+        'EXAM_SUPERVISOR',
+        'EXAM_TECHNICIAN',
+        'EXTRACURRICULAR_COACH',
+        'EXTRACURRICULAR_COORDINATOR',
+        'COCURRICULAR_TEACHER',
+        'COCURRICULAR_COORDINATOR',
+        'PARENT',
+        'STUDENT',
+        'APPLICANT',
+      ]) {
+        expect(
+          [...codesOf(role)].filter((code) =>
+            code.startsWith('correspondence-'),
+          ),
         ).toEqual([])
       }
     })

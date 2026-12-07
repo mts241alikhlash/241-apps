@@ -16,13 +16,17 @@ describe('StudentInternalController', () => {
   let baseUrl: string
   const listParticipantNumbers = { execute: vi.fn() }
   const studentFindAll = vi.fn()
+  const studentListDirectory = vi.fn()
   const getStudentPublicSummary = { execute: vi.fn() }
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
       controllers: [StudentInternalController],
       providers: [
-        { provide: IStudentIdentityReadPort, useValue: {} },
+        {
+          provide: IStudentIdentityReadPort,
+          useValue: { listDirectory: studentListDirectory },
+        },
         { provide: IStudentRepository, useValue: { findAll: studentFindAll } },
         { provide: GetStudentBiodataUseCase, useValue: {} },
         { provide: GetParticipantNumberUseCase, useValue: {} },
@@ -61,6 +65,7 @@ describe('StudentInternalController', () => {
   beforeEach(() => {
     listParticipantNumbers.execute.mockReset()
     studentFindAll.mockReset()
+    studentListDirectory.mockReset()
     getStudentPublicSummary.execute.mockReset()
   })
 
@@ -264,5 +269,57 @@ describe('StudentInternalController', () => {
       },
     })
     expect(getStudentPublicSummary.execute).toHaveBeenCalledTimes(1)
+  })
+
+  describe('directory', () => {
+    it('returns student directory filtered by status=ACTIVE', async () => {
+      const studentId = randomUUID()
+      const userId = randomUUID()
+      const classroomId = randomUUID()
+      studentListDirectory.mockResolvedValue([
+        {
+          id: studentId,
+          userId,
+          nis: '241001',
+          nisn: '0098765432',
+          activeClassroomId: classroomId,
+        },
+      ])
+
+      const response = await fetch(
+        `${baseUrl}/students/directory?status=ACTIVE`,
+      )
+
+      expect(response.status).toBe(200)
+      await expect(response.json()).resolves.toEqual({
+        data: [
+          {
+            id: studentId,
+            userId,
+            nis: '241001',
+            nisn: '0098765432',
+            activeClassroomId: classroomId,
+          },
+        ],
+      })
+      expect(studentListDirectory).toHaveBeenCalledWith('ACTIVE')
+    })
+
+    it('accepts omitted or empty status and rejects invalid status', async () => {
+      studentListDirectory.mockResolvedValue([])
+
+      const allResponse = await fetch(`${baseUrl}/students/directory`)
+      const emptyResponse = await fetch(`${baseUrl}/students/directory?status=`)
+      const badResponse = await fetch(
+        `${baseUrl}/students/directory?status=UNKNOWN`,
+      )
+
+      expect(allResponse.status).toBe(200)
+      expect(emptyResponse.status).toBe(200)
+      expect(badResponse.status).toBe(400)
+      expect(studentListDirectory).toHaveBeenCalledTimes(2)
+      expect(studentListDirectory).toHaveBeenNthCalledWith(1, undefined)
+      expect(studentListDirectory).toHaveBeenNthCalledWith(2, undefined)
+    })
   })
 })

@@ -178,4 +178,72 @@ describe('IEmployeeIdentityReadPort', () => {
       expect(query.select.employee.select).not.toHaveProperty('nuptk')
     })
   })
+
+  describe('directory', () => {
+    function directoryPortWith(
+      rows: {
+        id: string
+        userId: string
+        nip: string | null
+        positions: { position: { name: string } }[]
+      }[],
+    ) {
+      const findMany = vi.fn().mockResolvedValue(rows)
+      const prisma = { employee: { findMany } } as unknown as PrismaService
+      return { port: new PrismaEmployeeIdentityReadPort(prisma), findMany }
+    }
+
+    it('returns active employees with nip and all deduplicated active position names', async () => {
+      const { port } = directoryPortWith([
+        {
+          id: 'emp-1',
+          userId: 'user-1',
+          nip: '19800101',
+          positions: [
+            { position: { name: 'Kepala Madrasah' } },
+            { position: { name: 'Guru Matematika' } },
+            { position: { name: 'Guru Matematika' } },
+          ],
+        },
+        {
+          id: 'emp-2',
+          userId: 'user-2',
+          nip: null,
+          positions: [],
+        },
+      ])
+
+      await expect(port.listDirectory()).resolves.toEqual([
+        {
+          id: 'emp-1',
+          userId: 'user-1',
+          nip: '19800101',
+          positions: ['Kepala Madrasah', 'Guru Matematika'],
+        },
+        {
+          id: 'emp-2',
+          userId: 'user-2',
+          nip: null,
+          positions: [],
+        },
+      ])
+    })
+
+    it('filters non-deleted employees and active positions without filtering on isPrimary', async () => {
+      const { port, findMany } = directoryPortWith([])
+      await port.listDirectory()
+
+      const query = findMany.mock.calls[0][0]
+      expect(query.where).toEqual({ deletedAt: null })
+      expect(query.orderBy).toEqual([{ id: 'asc' }])
+      expect(query.select.positions.where).toEqual({
+        deletedAt: null,
+        position: {
+          deletedAt: null,
+          isActive: true,
+        },
+      })
+      expect(query.select.positions.where).not.toHaveProperty('isPrimary')
+    })
+  })
 })

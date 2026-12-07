@@ -12,6 +12,7 @@ import {
   BookOpenCheck,
   ClipboardList,
   GraduationCap,
+  Mail,
   Newspaper,
   Package,
   ShieldCheck,
@@ -26,6 +27,7 @@ const LABELS: Record<string, string> = {
   admin: 'Administrasi',
   admission: 'PPDB',
   assessment: 'Penilaian',
+  correspondence: 'Persuratan',
   exam: 'Ujian',
   finance: 'Keuangan',
   hr: 'Kepegawaian',
@@ -72,6 +74,13 @@ const DETAILS: Record<
     mark: 'text-chart-2',
     description: 'Nilai, rapor, dan presensi kelas',
   },
+  correspondence: {
+    icon: Mail,
+    tile: 'bg-chart-4',
+    wash: 'from-chart-4/8',
+    mark: 'text-chart-4',
+    description: 'Surat keluar, surat masuk, template, dan disposisi',
+  },
   exam: {
     icon: ClipboardList,
     tile: 'bg-info',
@@ -112,7 +121,10 @@ const DETAILS: Record<
 
 const GROUPS = [
   { title: 'Pembelajaran', keys: ['academic', 'assessment', 'exam'] },
-  { title: 'Administrasi dan Keuangan', keys: ['hr', 'finance', 'inventory'] },
+  {
+    title: 'Administrasi dan Keuangan',
+    keys: ['hr', 'finance', 'inventory', 'correspondence'],
+  },
   { title: 'Penerimaan dan Publikasi', keys: ['admission', 'portal'] },
   { title: 'Pengaturan', keys: ['admin'] },
 ]
