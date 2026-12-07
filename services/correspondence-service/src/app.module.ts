@@ -24,6 +24,7 @@ import { PrismaService } from './core/database/prisma.service.js'
 import { StorageModule } from './core/storage/storage.module.js'
 import { UserThrottlerGuard } from './core/throttling/user-throttler.guard.js'
 import { CategoryModule } from './category/category.module.js'
+import { OutgoingLetterModule } from './outgoing-letter/outgoing-letter.module.js'
 import { SettingModule } from './setting/setting.module.js'
 import { SignerModule } from './signer/signer.module.js'
 import { TemplateModule } from './template/template.module.js'
@@ -56,6 +57,7 @@ import { TemplateModule } from './template/template.module.js'
     SignerModule,
     CategoryModule,
     TemplateModule,
+    OutgoingLetterModule,
   ],
   controllers: [],
   providers: [

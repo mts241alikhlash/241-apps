@@ -1,3 +1,3 @@
 import { describeNoIgnoredCaller } from '@mts241alikhlash/nest-core/testing'
 
-describeNoIgnoredCaller({ minControllers: 3 })
+describeNoIgnoredCaller({ minControllers: 5 })
