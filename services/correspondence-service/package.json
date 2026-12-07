@@ -29,6 +29,7 @@
     "validate": "pnpm run lint && pnpm run typecheck && pnpm test && pnpm run build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:e2e": "vitest run --config vitest.e2e.config.mts",
     "openapi:emit": "nest build && node dist/src/openapi/emit-openapi.js",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
