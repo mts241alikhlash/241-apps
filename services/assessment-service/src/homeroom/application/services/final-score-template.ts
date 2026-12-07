@@ -1,3 +1,4 @@
+import { KOP_SURAT_IMG } from '../../../shared/print/kop-surat.js'
 import type {
   FinalScoreStudent,
   FinalScoreSubject,
@@ -83,6 +84,7 @@ export function buildFinalScoreHtml(
   <style>
     @page { size: A4 portrait; margin: 12mm 10mm; }
     body { font-family: 'P052', 'Book Antiqua', Palatino, serif; font-size: 10pt; margin: 0; color: #000; }
+    .kop { display: block; width: 100%; margin: 0 0 3mm; }
     h1 { font-size: 13pt; margin: 0 0 2px; text-align: center; }
     .info { table-layout: fixed; width: 100%; margin: 4px 0 8px; font-size: 10pt; }
     .info td { border: 0; padding: 1px 3px; }
@@ -100,6 +102,7 @@ export function buildFinalScoreHtml(
   </style>
 </head>
 <body>
+  ${KOP_SURAT_IMG}
   <h1>NILAI AKHIR</h1>
   <table class="info">
     <tr>${infoCell('Mata Pelajaran', subject.name)}${infoCell('Tahun Ajaran', header.academicYearName)}</tr>

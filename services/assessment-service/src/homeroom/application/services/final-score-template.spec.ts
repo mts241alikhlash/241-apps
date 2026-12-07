@@ -3,6 +3,7 @@ import type {
   FinalScoreStudent,
   FinalScoreSubject,
 } from '../use-cases/final-scores/final-scores.use-case.js'
+import { KOP_SURAT } from '../../../shared/print/kop-surat.js'
 import { buildFinalScoreHtml } from './final-score-template.js'
 
 function student(overrides: Partial<FinalScoreStudent>): FinalScoreStudent {
@@ -77,5 +78,15 @@ describe('buildFinalScoreHtml', () => {
     expect(html).toContain('75*')
     expect(html).toContain('* Nilai akhir diubah.')
     expect(html).toContain('&lt;b&gt;Ali&lt;/b&gt;')
+  })
+
+  it('opens with the madrasah letterhead', () => {
+    const html = buildFinalScoreHtml(header, subject([student({})]))
+
+    expect(KOP_SURAT.startsWith('data:image/jpeg;base64,')).toBe(true)
+    expect(html.indexOf(`src="${KOP_SURAT}"`)).toBeGreaterThanOrEqual(0)
+    expect(html.indexOf(`src="${KOP_SURAT}"`)).toBeLessThan(
+      html.indexOf('<h1>NILAI AKHIR</h1>'),
+    )
   })
 })
