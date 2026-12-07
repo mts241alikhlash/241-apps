@@ -1,4 +1,4 @@
-import { FileText, LayoutDashboard, Send, Settings } from '@lucide/vue'
+import { FileText, Inbox, LayoutDashboard, Send, Settings } from '@lucide/vue'
 
 export type {
   SubMenuItem,
@@ -36,6 +36,13 @@ export const menuSections: MenuSection[] = [
         url: '/outgoing',
         icon: Send,
         requiredPermission: 'correspondence-letters.read',
+      },
+      {
+        key: 'incoming',
+        title: 'menu.incoming',
+        url: '/incoming',
+        icon: Inbox,
+        requiredPermission: 'correspondence-incoming.read',
       },
     ],
   },
