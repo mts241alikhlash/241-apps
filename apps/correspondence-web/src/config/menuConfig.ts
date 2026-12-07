@@ -1,4 +1,4 @@
-import { LayoutDashboard } from '@lucide/vue'
+import { FileText, LayoutDashboard, Settings } from '@lucide/vue'
 
 export type {
   SubMenuItem,
@@ -23,6 +23,26 @@ export const menuSections: MenuSection[] = [
           'correspondence-dispositions.read',
           'correspondence-dispositions.read-own',
         ],
+      },
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'menu.section.settings',
+    items: [
+      {
+        key: 'templates',
+        title: 'menu.templates',
+        url: '/templates',
+        icon: FileText,
+        requiredPermission: 'correspondence-categories.read',
+      },
+      {
+        key: 'settings',
+        title: 'menu.settings',
+        url: '/settings',
+        icon: Settings,
+        requiredPermission: 'correspondence-settings.read',
       },
     ],
   },

@@ -8,6 +8,8 @@ import {
 } from '@mts241alikhlash/platform/auth'
 import { profileRoutes } from '@mts241alikhlash/platform/profile'
 import { dashboardRoutes } from '@/features/correspondence/dashboard/routes'
+import { settingsRoutes } from '@/features/correspondence/settings/routes'
+import { templatesRoutes } from '@/features/correspondence/templates/routes'
 
 export function landingPath(permissions: readonly string[]): string {
   if (
@@ -18,6 +20,12 @@ export function landingPath(permissions: readonly string[]): string {
   ) {
     return '/'
   }
+  if (permissions.includes('correspondence-categories.read')) {
+    return '/templates'
+  }
+  if (permissions.includes('correspondence-settings.read')) {
+    return '/settings'
+  }
   return '/profile'
 }
 
@@ -27,7 +35,12 @@ export const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: appLayout,
-    children: [...dashboardRoutes, ...profileRoutes],
+    children: [
+      ...dashboardRoutes,
+      ...templatesRoutes,
+      ...settingsRoutes,
+      ...profileRoutes,
+    ],
   },
   ...ssoAuthRoutes,
   {

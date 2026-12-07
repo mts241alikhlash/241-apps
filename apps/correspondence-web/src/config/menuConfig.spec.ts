@@ -63,6 +63,16 @@ describe('correspondence menuConfig', () => {
     expect(
       visibleUrls(['correspondence-dispositions.read-own'], ['EMPLOYEE']),
     ).toEqual(['/'])
+    expect(
+      visibleUrls(
+        [
+          'correspondence-letters.read',
+          'correspondence-categories.read',
+          'correspondence-settings.read',
+        ],
+        ['HEAD_OF_ADMINISTRATION'],
+      ),
+    ).toEqual(['/', '/templates', '/settings'])
     expect(visibleUrls(['students.read-own'], ['STUDENT'])).toEqual([])
   })
 
