@@ -1,5 +1,11 @@
 # assessment-web
 
+## 0.6.1
+
+### Patch Changes
+
+- 58b2961: "Kirim ke Wali Kelas" sends an empty JSON object instead of `null`, which the server rejected with a 400. A failed send or manual-score save now shows an error message instead of crashing the Nilai Akhir page.
+
 ## 0.6.0
 
 ### Minor Changes
