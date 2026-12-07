@@ -74,6 +74,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/correspondence/dispositions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Soft-delete a disposition */
+        delete: operations["DispositionController_remove"];
+        options?: never;
+        head?: never;
+        /** Update disposition instruction, due date, or status as manager */
+        patch: operations["DispositionController_update"];
+        trace?: never;
+    };
+    "/correspondence/incoming-letters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List incoming letters (paginated) */
+        get: operations["IncomingLetterController_list"];
+        put?: never;
+        /** Record an incoming letter with atomic agenda number */
+        post: operations["IncomingLetterController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correspondence/incoming-letters/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get incoming letter detail with dispositions */
+        get: operations["IncomingLetterController_findOne"];
+        put?: never;
+        post?: never;
+        /** Soft-delete an incoming letter */
+        delete: operations["IncomingLetterController_remove"];
+        options?: never;
+        head?: never;
+        /** Update incoming letter metadata */
+        patch: operations["IncomingLetterController_update"];
+        trace?: never;
+    };
+    "/correspondence/incoming-letters/{id}/dispositions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assign a disposition on an incoming letter */
+        post: operations["DispositionController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correspondence/incoming-letters/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download or preview incoming letter scan file */
+        get: operations["IncomingLetterController_downloadFile"];
+        put?: never;
+        /** Upload scanned PDF or image for incoming letter */
+        post: operations["IncomingLetterController_uploadFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/correspondence/lookups/context": {
         parameters: {
             query?: never;
@@ -117,6 +207,58 @@ export interface paths {
         };
         /** Search active students with degraded fallback */
         get: operations["LookupController_searchStudents"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correspondence/me/dispositions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List dispositions assigned to current user */
+        get: operations["MyDispositionController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/correspondence/me/dispositions/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get detail of own assigned disposition */
+        get: operations["MyDispositionController_findOne"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update status and completion note on own disposition */
+        patch: operations["MyDispositionController_update"];
+        trace?: never;
+    };
+    "/correspondence/me/dispositions/{id}/incoming-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download attached incoming letter scan for own disposition */
+        get: operations["MyDispositionController_downloadIncomingFile"];
         put?: never;
         post?: never;
         delete?: never;
@@ -505,6 +647,34 @@ export interface components {
             /** @default 0 */
             sortOrder: number;
         };
+        CreateDispositionRequestDto: {
+            assigneeName?: string | null;
+            assigneePosition?: string | null;
+            /** Format: uuid */
+            assigneeUserId: string;
+            /** @example 2026-12-10 */
+            dueDate?: string | null;
+            /** @example Mohon hadiri rapat koordinasi dan laporkan hasil */
+            instruction: string;
+        };
+        CreateIncomingLetterRequestDto: {
+            /** @example 2026-12-05 */
+            letterDate: string;
+            /** @example 421.3/012/DISDIK/2026 */
+            originLetterNumber: string;
+            /** @example 2026-12-07 */
+            receivedDate?: string;
+            /** @example Dinas Pendidikan Kab. Garut */
+            senderName: string;
+            /** @example Undangan Rapat Koordinasi Madrasah */
+            subject: string;
+            summary?: string | null;
+            /**
+             * @default NORMAL
+             * @enum {string}
+             */
+            urgency: "NORMAL" | "IMPORTANT" | "URGENT";
+        };
         CreateOutgoingLetterRequestDto: {
             appendixHtml?: string | null;
             appendixTitle?: string | null;
@@ -635,6 +805,38 @@ export interface components {
             /** @default [] */
             recalling: string[];
         };
+        DispositionPaginationMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        DispositionResponseDto: {
+            /** Format: uuid */
+            assignedById: string;
+            assigneeNameSnapshot: string;
+            assigneePositionSnapshot: string | null;
+            /** Format: uuid */
+            assigneeUserId: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            completionNote: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueDate: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            incomingLetterId: string;
+            instruction: string;
+            /** @enum {string} */
+            status: "PENDING" | "IN_PROGRESS" | "DONE";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            updatedById: string | null;
+        };
         EmployeeLookupItemDto: {
             /** Format: uuid */
             id: string;
@@ -647,6 +849,71 @@ export interface components {
         EmployeeLookupListResponseDto: {
             data: components["schemas"]["EmployeeLookupItemDto"][];
             meta: components["schemas"]["LookupMetaDto"];
+        };
+        IncomingLetterDispositionDto: {
+            /** Format: uuid */
+            assignedById: string;
+            assigneeNameSnapshot: string;
+            assigneePositionSnapshot: string | null;
+            /** Format: uuid */
+            assigneeUserId: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            completionNote: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueDate: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            incomingLetterId: string;
+            instruction: string;
+            /** @enum {string} */
+            status: "PENDING" | "IN_PROGRESS" | "DONE";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            updatedById: string | null;
+        };
+        IncomingLetterListResponseDto: {
+            data: components["schemas"]["IncomingLetterResponseDto"][];
+            meta: components["schemas"]["IncomingLetterPaginationMetaDto"];
+        };
+        IncomingLetterPaginationMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        IncomingLetterResponseDto: {
+            agendaNumber: number;
+            agendaYear: number;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            createdById: string;
+            dispositions: components["schemas"]["IncomingLetterDispositionDto"][];
+            fileMimeType: string | null;
+            fileOriginalName: string | null;
+            fileSizeBytes: number | null;
+            fileStorageKey: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            letterDate: string;
+            originLetterNumber: string;
+            /** Format: date-time */
+            receivedDate: string;
+            senderName: string;
+            subject: string;
+            summary: string | null;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            updatedById: string | null;
+            /** @enum {string} */
+            urgency: "NORMAL" | "IMPORTANT" | "URGENT";
         };
         LetterCategoryResponseDto: {
             /** @example STug */
@@ -750,6 +1017,57 @@ export interface components {
         };
         LookupMetaDto: {
             degraded: boolean;
+        };
+        MyDispositionIncomingLetterDto: {
+            agendaNumber: number;
+            agendaYear: number;
+            fileMimeType: string | null;
+            fileOriginalName: string | null;
+            fileSizeBytes: number | null;
+            fileStorageKey: string | null;
+            /** Format: uuid */
+            id: string;
+            /** Format: date-time */
+            letterDate: string;
+            originLetterNumber: string;
+            /** Format: date-time */
+            receivedDate: string;
+            senderName: string;
+            subject: string;
+            summary: string | null;
+            /** @enum {string} */
+            urgency: "NORMAL" | "IMPORTANT" | "URGENT";
+        };
+        MyDispositionListResponseDto: {
+            data: components["schemas"]["MyDispositionResponseDto"][];
+            meta: components["schemas"]["DispositionPaginationMetaDto"];
+        };
+        MyDispositionResponseDto: {
+            /** Format: uuid */
+            assignedById: string;
+            assigneeNameSnapshot: string;
+            assigneePositionSnapshot: string | null;
+            /** Format: uuid */
+            assigneeUserId: string;
+            /** Format: date-time */
+            completedAt: string | null;
+            completionNote: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            dueDate: string | null;
+            /** Format: uuid */
+            id: string;
+            incomingLetter: components["schemas"]["MyDispositionIncomingLetterDto"];
+            /** Format: uuid */
+            incomingLetterId: string;
+            instruction: string;
+            /** @enum {string} */
+            status: "PENDING" | "IN_PROGRESS" | "DONE";
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            updatedById: string | null;
         };
         OutgoingLetterListResponseDto: {
             data: components["schemas"]["OutgoingLetterResponseDto"][];
@@ -892,6 +1210,32 @@ export interface components {
             numberPattern?: string | null;
             sequencePadding?: number;
             sortOrder?: number;
+        };
+        UpdateDispositionRequestDto: {
+            completionNote?: string | null;
+            /** @example 2026-12-15 */
+            dueDate?: string | null;
+            /** @example Tindak lanjuti bersama wakamad */
+            instruction?: string;
+            /** @enum {string} */
+            status?: "PENDING" | "IN_PROGRESS" | "DONE";
+        };
+        UpdateIncomingLetterRequestDto: {
+            /** @example 2026-12-05 */
+            letterDate?: string;
+            originLetterNumber?: string;
+            /** @example 2026-12-07 */
+            receivedDate?: string;
+            senderName?: string;
+            subject?: string;
+            summary?: string | null;
+            /** @enum {string} */
+            urgency?: "NORMAL" | "IMPORTANT" | "URGENT";
+        };
+        UpdateMyDispositionRequestDto: {
+            completionNote?: string | null;
+            /** @enum {string} */
+            status?: "PENDING" | "IN_PROGRESS" | "DONE";
         };
         UpdateOutgoingLetterRequestDto: {
             appendixHtml?: string | null;
@@ -1156,6 +1500,286 @@ export interface operations {
             };
         };
     };
+    DispositionController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Disposition deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    DispositionController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDispositionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["DispositionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IncomingLetterController_list: {
+        parameters: {
+            query?: {
+                dispositionStatus?: "NONE" | "PENDING" | "IN_PROGRESS" | "DONE";
+                limit?: number;
+                page?: number;
+                search?: string;
+                sortBy?: "receivedDate" | "letterDate" | "agendaNumber" | "createdAt";
+                sortOrder?: "asc" | "desc";
+                urgency?: "NORMAL" | "IMPORTANT" | "URGENT";
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["IncomingLetterResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["IncomingLetterPaginationMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IncomingLetterController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateIncomingLetterRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["IncomingLetterResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IncomingLetterController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["IncomingLetterResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IncomingLetterController_remove: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Incoming letter deleted */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    IncomingLetterController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateIncomingLetterRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["IncomingLetterResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    DispositionController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateDispositionRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["DispositionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    IncomingLetterController_downloadFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Incoming letter file bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    IncomingLetterController_uploadFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["IncomingLetterResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     LookupController_getContext: {
         parameters: {
             query?: never;
@@ -1235,6 +1859,117 @@ export interface operations {
                         /** @example 200 */
                         statusCode?: number;
                     };
+                };
+            };
+        };
+    };
+    MyDispositionController_list: {
+        parameters: {
+            query?: {
+                limit?: number;
+                page?: number;
+                search?: string;
+                status?: "PENDING" | "IN_PROGRESS" | "DONE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MyDispositionResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["DispositionPaginationMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MyDispositionController_findOne: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MyDispositionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MyDispositionController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMyDispositionRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MyDispositionResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MyDispositionController_downloadIncomingFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Incoming letter file bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
         };
