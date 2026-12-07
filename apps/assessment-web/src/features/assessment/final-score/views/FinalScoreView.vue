@@ -132,6 +132,8 @@ async function sendToHomeroom() {
     confirmSendOpen.value = false
     toast.success('Nilai dikirim ke wali kelas.')
     await load()
+  } catch {
+    toast.error('Gagal mengirim nilai ke wali kelas.')
   } finally {
     sending.value = false
   }
@@ -173,6 +175,8 @@ async function saveManual() {
     editing.value = false
     toast.success('Nilai ubah disimpan.')
     await load()
+  } catch {
+    toast.error('Gagal menyimpan nilai ubah.')
   } finally {
     saving.value = false
   }
