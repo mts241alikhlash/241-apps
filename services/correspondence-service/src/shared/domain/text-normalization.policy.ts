@@ -1,6 +1,9 @@
 import { BadRequestException } from '@nestjs/common'
 
-export function requireNonBlankText(value: string, label: string): string {
+export function requireNonBlankText(value: unknown, label: string): string {
+  if (typeof value !== 'string') {
+    throw new BadRequestException(`${label} tidak valid`)
+  }
   const trimmed = value.trim()
   if (!trimmed) {
     throw new BadRequestException(`${label} tidak boleh kosong`)

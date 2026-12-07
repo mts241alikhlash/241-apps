@@ -6,6 +6,7 @@ import {
   IsOptional,
   IsString,
   MaxLength,
+  ValidateIf,
 } from 'class-validator'
 
 function emptyToNull({ value }: { value: unknown }): unknown {
@@ -17,35 +18,35 @@ function emptyToNull({ value }: { value: unknown }): unknown {
 
 export class UpdateSettingRequestDto {
   @ApiPropertyOptional({ example: 'PPI-MTs', maxLength: 40 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(40)
   institutionCode?: string
 
   @ApiPropertyOptional({ example: 'Bandung', maxLength: 80 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(80)
   defaultCity?: string
 
   @ApiPropertyOptional({ maxLength: 200 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)
   arabicInstitutionName?: string
 
   @ApiPropertyOptional({ maxLength: 200 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(200)
   institutionTitle?: string
 
   @ApiPropertyOptional({ maxLength: 2000 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
@@ -73,7 +74,7 @@ export class UpdateSettingRequestDto {
   accreditationBar?: string | null
 
   @ApiPropertyOptional({ maxLength: 2000 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(2000)
@@ -83,7 +84,7 @@ export class UpdateSettingRequestDto {
     example: '{seq}/{inst}/{code}/{romanMonth}/{year}',
     maxLength: 120,
   })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(120)

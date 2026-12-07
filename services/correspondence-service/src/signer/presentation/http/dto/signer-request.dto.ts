@@ -7,6 +7,7 @@ import {
   IsString,
   IsUUID,
   MaxLength,
+  ValidateIf,
 } from 'class-validator'
 import { toBooleanFromTransform } from '@mts241alikhlash/nest-core/validators'
 
@@ -48,12 +49,12 @@ export class CreateSignerRequestDto {
   nip?: string | null
 
   @ApiPropertyOptional({ default: false })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsBoolean()
   isDefault?: boolean
 
   @ApiPropertyOptional({ default: true })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 }
@@ -70,14 +71,14 @@ export class UpdateSignerRequestDto {
   userId?: string | null
 
   @ApiPropertyOptional({ maxLength: 150 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
   name?: string
 
   @ApiPropertyOptional({ maxLength: 150 })
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsString()
   @IsNotEmpty()
   @MaxLength(150)
@@ -90,12 +91,12 @@ export class UpdateSignerRequestDto {
   nip?: string | null
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsBoolean()
   isDefault?: boolean
 
   @ApiPropertyOptional()
-  @IsOptional()
+  @ValidateIf((_obj, value) => value !== undefined)
   @IsBoolean()
   isActive?: boolean
 }

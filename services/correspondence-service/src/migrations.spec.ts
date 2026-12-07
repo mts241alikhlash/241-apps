@@ -19,4 +19,16 @@ describe('migrations', () => {
     expect(sql).not.toMatch(/Update available/u)
     expect(sql.trimEnd().endsWith(';')).toBe(true)
   })
+
+  it('enforces single active default signer via partial unique index', () => {
+    const allSql = folders
+      .map((folder) =>
+        readFileSync(join(MIGRATIONS, folder, 'migration.sql'), 'utf8'),
+      )
+      .join('\n')
+
+    expect(allSql).toMatch(
+      /CREATE UNIQUE INDEX "correspondence_signers_single_default_key" ON "correspondence_signers"\("is_default"\) WHERE \("is_default" = true AND "deleted_at" IS NULL\);/,
+    )
+  })
 })

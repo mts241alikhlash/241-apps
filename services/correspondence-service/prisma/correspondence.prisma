@@ -62,6 +62,7 @@ model CorrespondenceSigner {
 
   outgoingLetters OutgoingLetter[]
 
+  @@unique([isDefault], map: "correspondence_signers_single_default_key", where: { isDefault: true, deletedAt: null })
   @@index([isActive, isDefault])
   @@map("correspondence_signers")
 }
