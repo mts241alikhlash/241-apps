@@ -1,5 +1,13 @@
 # assessment-web
 
+## 0.6.2
+
+### Patch Changes
+
+- Updated dependencies [675dfe6]
+  - @mts241alikhlash/ui@0.6.2
+  - @mts241alikhlash/platform@0.3.2
+
 ## 0.6.1
 
 ### Patch Changes

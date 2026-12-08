@@ -1,6 +1,6 @@
 {
   "name": "correspondence-service",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "241 Persuratan — letter categories, dynamic templates, outgoing letter numbering, archives, and school correspondence",
   "author": "mhrmnvl",
   "private": true,

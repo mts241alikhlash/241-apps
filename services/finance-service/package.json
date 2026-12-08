@@ -1,6 +1,6 @@
 {
   "name": "finance-service",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "241 Finance — double-entry ledger, cash transactions, fund accounting, and ISAK 35 financial reporting",
   "author": "mhrmnvl",
   "private": true,

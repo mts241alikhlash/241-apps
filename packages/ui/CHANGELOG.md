@@ -1,5 +1,11 @@
 # @mts241alikhlash/ui
 
+## 0.6.2
+
+### Patch Changes
+
+- 675dfe6: Add transfer confirmations from parents, cashier deposits, a richer dashboard, CSV export and WhatsApp reminders to the finance app.
+
 ## 0.6.1
 
 ### Patch Changes
