@@ -1,5 +1,17 @@
 # finance-web
 
+## 0.2.0
+
+### Minor Changes
+
+- 675dfe6: Add transfer confirmations from parents, cashier deposits, a richer dashboard, CSV export and WhatsApp reminders to the finance app.
+
+### Patch Changes
+
+- Updated dependencies [675dfe6]
+  - @mts241alikhlash/ui@0.6.2
+  - @mts241alikhlash/platform@0.3.2
+
 ## 0.1.1
 
 ### Patch Changes

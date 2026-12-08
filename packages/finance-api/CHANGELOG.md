@@ -1,5 +1,11 @@
 # @mts241alikhlash/finance-api
 
+## 0.2.0
+
+### Minor Changes
+
+- 675dfe6: Add transfer confirmations from parents, cashier deposits, a richer dashboard, CSV export and WhatsApp reminders to the finance app.
+
 ## 0.1.1
 
 ### Patch Changes

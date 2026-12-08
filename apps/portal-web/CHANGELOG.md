@@ -1,5 +1,14 @@
 # portal-web
 
+## 0.2.1
+
+### Patch Changes
+
+- Updated dependencies [675dfe6]
+  - @mts241alikhlash/ui@0.6.2
+  - @mts241alikhlash/platform@0.3.2
+  - @mts241alikhlash/reference-data@0.1.16
+
 ## 0.2.0
 
 ### Minor Changes

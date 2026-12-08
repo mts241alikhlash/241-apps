@@ -1,5 +1,14 @@
 # exam-web
 
+## 0.11.2
+
+### Patch Changes
+
+- a025e50: Exam prints (score recaps, grading sheets, question keys, attendance lists, exam schedules, cards and desk numbers, rosters and the batch room reports) now open the document alone in a new tab and print it there, instead of printing the app page with everything else hidden. The hidden app no longer adds blank pages, and a phone prints the A4 document rather than the mobile layout. When the browser blocks the tab, printing falls back to the page as before.
+- Updated dependencies [675dfe6]
+  - @mts241alikhlash/ui@0.6.2
+  - @mts241alikhlash/platform@0.3.2
+
 ## 0.11.1
 
 ### Patch Changes
