@@ -1,4 +1,9 @@
 <script setup lang="ts">
+import {
+  closePrintTab,
+  openPrintTab,
+  printDocument,
+} from '../../exam-print/printDocument'
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Filter, Printer } from '@lucide/vue'
@@ -253,13 +258,15 @@ async function waitForImages(): Promise<void> {
 async function runPrint(): Promise<void> {
   await nextTick()
   await waitForImages()
-  document.body.classList.add('printing-report')
-  window.print()
-  document.body.classList.remove('printing-report')
+  await printDocument(
+    document.querySelector('.report-print-root'),
+    'printing-report',
+  )
 }
 
 async function printPreview() {
   if (previewDoc.value === null) return
+  openPrintTab()
   printDocs.value = [{ key: 'preview', ...previewDoc.value }]
   previewOpen.value = false
   await runPrint()
@@ -267,8 +274,10 @@ async function printPreview() {
 }
 
 async function printRoomReport(row: RoomReportSummary) {
+  openPrintTab()
   await loadPrintDocs([row])
   if (printDocs.value.length === 0) {
+    closePrintTab()
     toast.error(printError.value ?? 'Dokumen tidak dapat dimuat.')
     return
   }
@@ -277,8 +286,12 @@ async function printRoomReport(row: RoomReportSummary) {
 }
 
 async function confirmPrint() {
+  openPrintTab()
   await loadPrintDocs()
-  if (printDocs.value.length === 0) return
+  if (printDocs.value.length === 0) {
+    closePrintTab()
+    return
+  }
   await runPrint()
   printOpen.value = false
 }

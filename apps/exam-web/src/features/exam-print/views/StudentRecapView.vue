@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -489,6 +490,7 @@ async function printSchedules(
 ) {
   if (printing.value || targets.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     const loaded = await loadRecapSheets(targets, onlyStudentIds)
     if (loaded.length === 0) {
@@ -498,12 +500,11 @@ async function printSchedules(
     printList.value = loaded
     await nextTick()
     await waitForPrintImages()
-    document.body.classList.add('printing-stack')
-    window.print()
+    await printStack()
   } catch {
     toast.error('Gagal memuat rekap soal siswa.')
   } finally {
-    document.body.classList.remove('printing-stack')
+    closePrintTab()
     printList.value = []
     printing.value = false
   }
@@ -512,6 +513,7 @@ async function printSchedules(
 async function printScoreSheets(targets: GradingSchedule[]) {
   if (printing.value || targets.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     const loaded = await loadRecapSheets(targets)
     if (loaded.length === 0) {
@@ -521,12 +523,11 @@ async function printScoreSheets(targets: GradingSchedule[]) {
     scorePrintList.value = loaded
     await nextTick()
     await waitForPrintImages()
-    document.body.classList.add('printing-stack')
-    window.print()
+    await printStack()
   } catch {
     toast.error('Gagal memuat rekap nilai siswa.')
   } finally {
-    document.body.classList.remove('printing-stack')
+    closePrintTab()
     scorePrintList.value = []
     printing.value = false
   }

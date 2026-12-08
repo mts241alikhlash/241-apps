@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab } from '../printDocument'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onScopeDispose, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -423,16 +424,19 @@ function reloadCurrent() {
 }
 
 async function printEvent(event: ExamEvent) {
+  openPrintTab()
   const packResult =
     dataForEvent.value === event.id && pack.value !== null
       ? { success: true as const, data: pack.value }
       : await examPrintService.loadPack(event.id)
   if (!packResult.success) {
     toast.error(packResult.error)
+    closePrintTab()
     return
   }
   if (!packResult.data.rooms.some((room) => room.students.length > 0)) {
     toast.info('Belum ada peserta pada periode ini.')
+    closePrintTab()
     return
   }
   printOverridePack.value = packResult.data

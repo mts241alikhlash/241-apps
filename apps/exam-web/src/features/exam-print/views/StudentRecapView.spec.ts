@@ -139,6 +139,10 @@ const makeSchedule = (id: string, classroomName: string) => ({
 })
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'open',
+    vi.fn(() => null),
+  )
   vi.clearAllMocks()
   window.print = printSpy
   for (const key of Object.keys(routeState.params)) {

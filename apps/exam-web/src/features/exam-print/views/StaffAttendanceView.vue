@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -375,13 +376,15 @@ async function loadReports(
 async function printAll() {
   if (printingAll.value || filteredDays.value.length === 0) return
   printingAll.value = true
+  openPrintTab()
   try {
     const loaded = await loadReports()
     stackSheets.value = filteredDays.value.map((day) => sheetOf(day, loaded))
     await nextTick()
     await waitForPrintImages()
-    printSheets()
+    await printStack()
   } finally {
+    closePrintTab()
     stackSheets.value = []
     printingAll.value = false
   }
@@ -390,6 +393,7 @@ async function printAll() {
 async function printEvent(event: ExamEvent) {
   if (printingAll.value) return
   printingAll.value = true
+  openPrintTab()
   try {
     const packResult =
       dataForEvent.value === event.id && pack.value !== null
@@ -408,8 +412,9 @@ async function printEvent(event: ExamEvent) {
     stackSheets.value = eventDays.map((day) => sheetOf(day, loaded))
     await nextTick()
     await waitForPrintImages()
-    printSheets()
+    await printStack()
   } finally {
+    closePrintTab()
     stackSheets.value = []
     printingAll.value = false
   }
@@ -422,17 +427,21 @@ function openPreview(day: DayEntry) {
 }
 
 async function printDay(day: DayEntry) {
+  openPrintTab()
   previewDay.value = day
-  await loadReports()
-  await nextTick()
-  await waitForPrintImages()
-  printSheets()
+  try {
+    await loadReports()
+    await nextTick()
+    await waitForPrintImages()
+    await printStack()
+  } finally {
+    closePrintTab()
+  }
 }
 
 function printSheets() {
-  document.body.classList.add('printing-stack')
-  window.print()
-  document.body.classList.remove('printing-stack')
+  openPrintTab()
+  void printStack()
 }
 
 const eventColumns = buildPrintEventColumns({

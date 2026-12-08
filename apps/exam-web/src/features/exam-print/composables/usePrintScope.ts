@@ -1,4 +1,5 @@
 import { nextTick, ref } from 'vue'
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 
 export const ALL_SCOPES = 'all'
 
@@ -26,13 +27,16 @@ async function waitForFonts() {
 
 export function usePrintScope() {
   async function printWith(selected: string = ALL_SCOPES) {
+    openPrintTab()
     scope.value = selected
-    await nextTick()
-    await waitForFonts()
-    document.body.classList.add('printing-stack')
-    window.print()
-    document.body.classList.remove('printing-stack')
-    scope.value = ALL_SCOPES
+    try {
+      await nextTick()
+      await waitForFonts()
+      await printStack()
+    } finally {
+      closePrintTab()
+      scope.value = ALL_SCOPES
+    }
   }
 
   return { scope, printWith }

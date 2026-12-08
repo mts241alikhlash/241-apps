@@ -85,6 +85,10 @@ const stubs = {
 }
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'open',
+    vi.fn(() => null),
+  )
   vi.clearAllMocks()
   for (const key of Object.keys(routeState.params)) {
     delete routeState.params[key]

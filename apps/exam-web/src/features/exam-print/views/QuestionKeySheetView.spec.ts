@@ -174,6 +174,10 @@ const sampleSheet = (target: (typeof sampleTargets)[number]) => ({
 })
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'open',
+    vi.fn(() => null),
+  )
   vi.clearAllMocks()
   route.params = {}
   loadEvents.mockResolvedValue({

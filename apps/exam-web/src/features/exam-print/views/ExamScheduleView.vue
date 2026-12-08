@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { closePrintTab, openPrintTab, printStack } from '../printDocument'
 import { computed, h, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -136,16 +137,19 @@ const printable = (items: PrintSchedule[]): PrintSchedule[] =>
 
 async function printEventSchedules(event: ExamEvent) {
   if (printing.value) return
+  openPrintTab()
   const notice = toast.loading('Menyiapkan jadwal...')
   const result = await examPrintService.loadActivitySchedules(event)
   toast.dismiss(notice)
   if (!result.success) {
     toast.error(result.error)
+    closePrintTab()
     return
   }
   const items = printable(result.data)
   if (items.length === 0) {
     toast.info('Belum ada jadwal pada periode ini.')
+    closePrintTab()
     return
   }
   printEvent.value = event
@@ -155,14 +159,14 @@ async function printEventSchedules(event: ExamEvent) {
 async function printSchedules(schedules: PrintSchedule[]) {
   if (printing.value || schedules.length === 0) return
   printing.value = true
+  openPrintTab()
   try {
     printList.value = schedules
     await nextTick()
     await waitForPrintImages()
-    document.body.classList.add('printing-stack')
-    window.print()
-    document.body.classList.remove('printing-stack')
+    await printStack()
   } finally {
+    closePrintTab()
     printList.value = []
     printEvent.value = null
     printing.value = false
