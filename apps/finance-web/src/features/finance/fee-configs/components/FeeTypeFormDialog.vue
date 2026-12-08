@@ -14,9 +14,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FloatingLabelField,
+  FormControl,
+} from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
 import {
   Select,
   SelectContent,
@@ -24,7 +27,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Switch } from '@mts241alikhlash/ui/switch'
 import { fundsService } from '../../settings/services/fundsService'
 import { BILLING_CYCLE_LABELS } from '../../shared/config'
 import { isOperationalFund } from '../../shared/format'
@@ -213,6 +215,7 @@ const onSubmit = handleSubmit((form) => {
     <DialogContent
       size="xl"
       data-testid="fee-type-form-dialog"
+      @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle>
@@ -393,23 +396,30 @@ const onSubmit = handleSubmit((form) => {
             </FormControl>
           </FloatingField>
 
-          <div
-            class="flex items-center justify-between rounded-md border px-3 py-2 sm:col-span-2"
+          <FloatingLabelField
+            label="Status"
+            :for="switchId"
+            floating
           >
-            <div>
-              <Label :for="switchId">Status Aktif</Label>
-              <p class="text-control text-muted-foreground">
-                Nonaktifkan jika jenis biaya ini tidak lagi dipakai untuk
-                tagihan baru.
-              </p>
-            </div>
-            <Switch
-              :id="switchId"
-              :model-value="values.isActive"
+            <Select
+              :model-value="values.isActive ? 'ACTIVE' : 'INACTIVE'"
               :disabled="submitting"
-              @update:model-value="(val) => setFieldValue('isActive', val)"
-            />
-          </div>
+              @update:model-value="
+                (val) => setFieldValue('isActive', val === 'ACTIVE')
+              "
+            >
+              <SelectTrigger
+                :id="switchId"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">Aktif</SelectItem>
+                <SelectItem value="INACTIVE">Nonaktif</SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
         </DialogBody>
 
         <DialogFooter

@@ -15,11 +15,16 @@ import {
 export class AcademicYearRefResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string
   @ApiProperty({ example: '2026/2027' }) name!: string
+  @ApiProperty() isActive!: boolean
 
-  static fromDomain(entity: AcademicYearRef): AcademicYearRefResponseDto {
+  static fromDomain(
+    entity: AcademicYearRef,
+    isActive = false,
+  ): AcademicYearRefResponseDto {
     const dto = new AcademicYearRefResponseDto()
     dto.id = entity.id
     dto.name = entity.name
+    dto.isActive = isActive
     return dto
   }
 }

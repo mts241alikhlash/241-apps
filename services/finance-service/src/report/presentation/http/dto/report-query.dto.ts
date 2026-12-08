@@ -11,6 +11,10 @@ import {
   ValidateIf,
 } from 'class-validator'
 import { toBoolean } from '@mts241alikhlash/nest-core/validators'
+import {
+  STUDENT_STATUS_FILTERS,
+  type StudentStatusFilter,
+} from '../../../../platform/student-lookup/student-lookup.port.js'
 import { PAYER_KINDS, type PayerKind } from '../../../../shared/domain/enums.js'
 import {
   EXPORT_FORMATS,
@@ -116,6 +120,11 @@ export class ExportReportQueryDto extends ActivityReportQueryDto {
   @ValidateIf((_o, value) => value !== undefined)
   @IsIn(PAYER_KINDS)
   payerKind?: PayerKind
+
+  @ApiPropertyOptional({ enum: STUDENT_STATUS_FILTERS })
+  @ValidateIf((_o, value) => value !== undefined)
+  @IsIn(STUDENT_STATUS_FILTERS)
+  studentStatus?: StudentStatusFilter
 
   @ApiPropertyOptional({ format: 'uuid' })
   @ValidateIf((_o, value) => value !== undefined)

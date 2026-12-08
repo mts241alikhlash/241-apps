@@ -284,7 +284,7 @@ describe('finance seed integrity', () => {
     }
   })
 
-  it('defines the default KAS_TUNAI cash account linked to 1101 and all 7 funds', () => {
+  it('defines the default KAS_TUNAI cash account linked to 1101 and all 8 funds', () => {
     const byCode = new Map(DEFAULT_COA_ACCOUNTS.map((a) => [a.code, a]))
     expect(DEFAULT_CASH_ACCOUNT.code).toBe('KAS_TUNAI')
     expect(DEFAULT_CASH_ACCOUNT.coaCode).toBe('1101')
@@ -299,6 +299,7 @@ describe('finance seed integrity', () => {
       'INFAQ',
       'SHODAQOH',
       'BOS',
+      'KEGIATAN',
     ])
     const savings = DEFAULT_FUNDS.find((f) => f.code === 'TABUNGAN')
     expect(savings?.kind).toBe('SAVINGS')
@@ -327,7 +328,7 @@ describe('finance seed integrity', () => {
     }
   })
 
-  it('defines default Stage 2 fee types and PAKET_PPDB_DAFTAR_ULANG package', () => {
+  it('defines default fee types and PPDB packages including PAKET_PPDB_LENGKAP', () => {
     const coaByCode = new Map(DEFAULT_COA_ACCOUNTS.map((a) => [a.code, a]))
     const categoryKeys = new Set(
       DEFAULT_TRANSACTION_CATEGORIES.filter(
@@ -337,9 +338,16 @@ describe('finance seed integrity', () => {
 
     expect(DEFAULT_FEE_TYPES.map((f) => f.code)).toEqual([
       'SPP_BULANAN',
+      'PPDB_PENDAFTARAN',
       'PPDB_GEDUNG',
-      'PPDB_SERAGAM',
+      'PPDB_TAARUF',
       'PPDB_BUKU',
+      'PPDB_SERAGAM',
+      'PPDB_ESKUL',
+      'LDKS',
+      'PAT',
+      'ASAS',
+      'UJIAN_AKHIR',
       'UJIAN',
     ])
 
@@ -367,20 +375,44 @@ describe('finance seed integrity', () => {
     ])
     const total = ppdbPkg?.items.reduce((sum, i) => sum + Number(i.amount), 0)
     expect(total).toBe(1_500_000)
+
+    const fullPpdbPkg = DEFAULT_FEE_PACKAGES.find(
+      (p) => p.code === 'PAKET_PPDB_LENGKAP',
+    )
+    expect(fullPpdbPkg).toBeDefined()
+    expect(fullPpdbPkg?.maxInstallmentSemesters).toBe(4)
+    expect(fullPpdbPkg?.items.map((i) => i.feeTypeCode)).toEqual([
+      'PPDB_PENDAFTARAN',
+      'PPDB_GEDUNG',
+      'PPDB_TAARUF',
+      'PPDB_BUKU',
+      'PPDB_SERAGAM',
+      'PPDB_ESKUL',
+    ])
   })
 
-  it('seeds idempotently across repeated runs', async () => {
+  it('seeds idempotently across repeated runs and preserves customized fee amounts', async () => {
     const store = createFakeStore()
 
     await seedFinance(store)
+    const spp = store.feeTypes.find((f) => f.code === 'SPP_BULANAN')!
+    spp.defaultAmount = '225000.00'
+    const firstPkgItem = store.feePackageItems[0]
+    if (!firstPkgItem) throw new Error('Expected seeded package item')
+    firstPkgItem.amount = '999000.00'
+
     await seedFinance(store)
 
     expect(store.accounts).toHaveLength(28)
     expect(store.cashAccounts).toHaveLength(1)
-    expect(store.funds).toHaveLength(7)
+    expect(store.funds).toHaveLength(8)
     expect(store.categories).toHaveLength(DEFAULT_TRANSACTION_CATEGORIES.length)
-    expect(store.feeTypes).toHaveLength(5)
-    expect(store.feePackages).toHaveLength(1)
-    expect(store.feePackageItems).toHaveLength(3)
+    expect(store.feeTypes).toHaveLength(12)
+    expect(store.feePackages).toHaveLength(2)
+    expect(store.feePackageItems).toHaveLength(9)
+    expect(
+      store.feeTypes.find((f) => f.code === 'SPP_BULANAN')?.defaultAmount,
+    ).toBe('225000.00')
+    expect(store.feePackageItems[0]?.amount).toBe('999000.00')
   })
 })

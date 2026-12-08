@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -46,6 +47,20 @@ export class VoidPaymentUseCase {
         throw new NotFoundException('Payment not found')
       }
       assertPaymentVoidable(payment)
+
+      const activeDeposit = await this.payments.findActiveDepositForPayment(
+        payment.id,
+        tx,
+      )
+      if (
+        activeDeposit &&
+        (activeDeposit.status === 'SUBMITTED' ||
+          activeDeposit.status === 'RECEIVED')
+      ) {
+        throw new ConflictException(
+          `Pembayaran sudah masuk setoran ${activeDeposit.depositNumber} (${activeDeposit.status}) dan tidak dapat dibatalkan`,
+        )
+      }
 
       const sortedBillIds = [
         ...new Set(payment.allocations.map((alloc) => alloc.billId)),

@@ -18,4 +18,19 @@ export const paymentsRoutes: RouteRecordRaw[] = [
       ],
     },
   },
+  {
+    path: 'payments/new',
+    name: 'finance-payments-new',
+    component: () => import('./views/PaymentFormView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'finance-payments.create',
+      title: 'Catat Pembayaran Loket',
+      breadcrumbs: [
+        { title: 'Tagihan & Tabungan', href: '#' },
+        { title: 'Pembayaran Loket', href: '/payments' },
+        { title: 'Tambah' },
+      ],
+    },
+  },
 ]

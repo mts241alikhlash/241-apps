@@ -111,7 +111,11 @@ describe('ExportReportUseCase', () => {
       reportType: 'arrears',
       format: 'xlsx',
       asOfDate: new Date('2026-12-31T00:00:00.000Z'),
+      studentStatus: 'GRADUATED',
     })
+    expect(arrearsUseCase.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ studentStatus: 'GRADUATED' }),
+    )
     expect(arrearsRes.filename).toBe('rekap-tunggakan-piutang-2026-12-31.xlsx')
     expect(arrearsRes.buffer.subarray(0, 2).toString('utf8')).toBe('PK')
 

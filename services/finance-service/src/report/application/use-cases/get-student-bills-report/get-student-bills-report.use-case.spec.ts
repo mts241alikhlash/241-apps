@@ -50,6 +50,7 @@ describe('GetStudentBillsReportUseCase', () => {
         waveName: null,
         studentId: 'stu-1',
         admissionApplicationId: null,
+        studentStatus: 'ACTIVE',
       }),
     } as unknown as PayerDirectoryService
 

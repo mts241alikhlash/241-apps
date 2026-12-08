@@ -188,6 +188,7 @@ function createHarness(budgetResult: Partial<BudgetCheckResult> = {}) {
     reject: vi.fn(),
     void: vi.fn(),
     attachProofFile: vi.fn(),
+    findActiveDepositForCashTransaction: vi.fn().mockResolvedValue(null),
   }
 
   const cashAccounts: ICashAccountRepository = {

@@ -34,10 +34,10 @@ export function useFundsSettings() {
         return
       }
       if (
-        !selectedFundId.value ||
+        selectedFundId.value &&
         !list.some((item) => item.id === selectedFundId.value)
       ) {
-        selectedFundId.value = list[0].id
+        selectedFundId.value = null
       }
     },
     { immediate: true },

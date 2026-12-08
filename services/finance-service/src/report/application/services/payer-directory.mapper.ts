@@ -37,6 +37,7 @@ export function toPayerDirectoryEntry(
       waveName: null,
       studentId: student.id,
       admissionApplicationId: fallback?.admissionApplicationId ?? null,
+      studentStatus: student.status,
     }
   }
   if (admission) {
@@ -51,6 +52,7 @@ export function toPayerDirectoryEntry(
       waveName: admission.waveName,
       studentId: fallback?.studentId ?? null,
       admissionApplicationId: admission.id,
+      studentStatus: null,
     }
   }
   return {
@@ -65,5 +67,6 @@ export function toPayerDirectoryEntry(
     waveName: null,
     studentId: fallback?.studentId ?? null,
     admissionApplicationId: fallback?.admissionApplicationId ?? null,
+    studentStatus: null,
   }
 }

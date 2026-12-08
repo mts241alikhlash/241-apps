@@ -3608,6 +3608,25 @@
               "example": 12,
               "type": "number"
             }
+          },
+          {
+            "name": "date",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-07",
+              "type": "string"
+            }
+          },
+          {
+            "name": "academicYearId",
+            "required": false,
+            "in": "query",
+            "description": "Academic year UUID or ALL for all academic years",
+            "schema": {
+              "example": "ALL",
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -3640,7 +3659,7 @@
             "bearer": []
           }
         ],
-        "summary": "Get finance dashboard summary with cash accounts, funds, approvals, and monthly flows",
+        "summary": "Get finance dashboard summary with cash accounts, funds, approvals, daily receipts, alumni receivables, monthly flows, and activity recaps by class",
         "tags": [
           "Finance Dashboard"
         ]
@@ -5582,6 +5601,20 @@
             }
           },
           {
+            "name": "studentStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "TRANSFERRED",
+                "DROPPED",
+                "GRADUATED"
+              ]
+            }
+          },
+          {
             "name": "fundId",
             "required": false,
             "in": "query",
@@ -5981,6 +6014,20 @@
               "enum": [
                 "APPLICANT",
                 "STUDENT"
+              ]
+            }
+          },
+          {
+            "name": "studentStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "TRANSFERRED",
+                "DROPPED",
+                "GRADUATED"
               ]
             }
           },
@@ -6506,6 +6553,1064 @@
         "summary": "Void a payment, reverse BILL_PAYMENT journal, and restore bills",
         "tags": [
           "Finance Payments"
+        ]
+      }
+    },
+    "/me/finance/bank-accounts": {
+      "get": {
+        "operationId": "MeTransferConfirmationController_listBankAccounts",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MeBankAccountResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List active school bank accounts for transfer",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/me/finance/transfer-confirmations": {
+      "get": {
+        "operationId": "MeTransferConfirmationController_listTransferConfirmations",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TransferConfirmationResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/TransferConfirmationListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List own transfer confirmation submissions",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      },
+      "post": {
+        "operationId": "MeTransferConfirmationController_createTransferConfirmation",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "targetCashAccountId",
+                  "transferDate",
+                  "items",
+                  "file"
+                ],
+                "properties": {
+                  "targetCashAccountId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "transferDate": {
+                    "type": "string",
+                    "example": "2026-12-07"
+                  },
+                  "items": {
+                    "type": "string",
+                    "description": "JSON array of { billId, billItemId, amount }"
+                  },
+                  "note": {
+                    "type": "string",
+                    "nullable": true
+                  },
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TransferConfirmationResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit transfer confirmation with proof file (PDF/JPG/PNG)",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/me/finance/transfer-confirmations/{id}/proof": {
+      "get": {
+        "operationId": "MeTransferConfirmationController_downloadOwnProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download own transfer confirmation proof file (404 if owned by another user)",
+        "tags": [
+          "My Finance (Student Self-Service)"
+        ]
+      }
+    },
+    "/finance-payments/transfer-confirmations": {
+      "get": {
+        "operationId": "TransferConfirmationController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "APPROVED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "targetCashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "payerUserId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TransferConfirmationResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/TransferConfirmationListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List student transfer confirmations for review",
+        "tags": [
+          "Finance Transfer Confirmations"
+        ]
+      }
+    },
+    "/finance-payments/transfer-confirmations/{id}/proof": {
+      "get": {
+        "operationId": "TransferConfirmationController_downloadProof",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proof file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download transfer confirmation proof file",
+        "tags": [
+          "Finance Transfer Confirmations"
+        ]
+      }
+    },
+    "/finance-payments/transfer-confirmations/{id}/approve": {
+      "post": {
+        "operationId": "TransferConfirmationController_approve",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveTransferConfirmationRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TransferConfirmationResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve transfer confirmation and post StudentPayment via CreatePaymentUseCase",
+        "tags": [
+          "Finance Transfer Confirmations"
+        ]
+      }
+    },
+    "/finance-payments/transfer-confirmations/{id}/reject": {
+      "post": {
+        "operationId": "TransferConfirmationController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectTransferConfirmationRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/TransferConfirmationResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject transfer confirmation with reason",
+        "tags": [
+          "Finance Transfer Confirmations"
+        ]
+      }
+    },
+    "/finance-payments/deposits/unremitted": {
+      "get": {
+        "operationId": "CashierDepositController_unremitted",
+        "parameters": [
+          {
+            "name": "sourceType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "BILL_PAYMENT",
+                "SAVINGS_DEPOSIT",
+                "CASH_INFLOW"
+              ]
+            }
+          },
+          {
+            "name": "receivedBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "cashAccountId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/UnremittedCashReceiptResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List unremitted cash receipts across bill payments, savings deposits, and cash inflows",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      }
+    },
+    "/finance-payments/deposits": {
+      "get": {
+        "operationId": "CashierDepositController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "SUBMITTED",
+                "RECEIVED",
+                "REJECTED"
+              ]
+            }
+          },
+          {
+            "name": "submittedBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fromDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "toDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "example": "2026-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CashierDepositResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/CashierDepositListMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List cashier cash handover deposit batches",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      },
+      "post": {
+        "operationId": "CashierDepositController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCashierDepositRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashierDepositResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create DRAFT cashier deposit batch",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      }
+    },
+    "/finance-payments/deposits/{id}": {
+      "get": {
+        "operationId": "CashierDepositController_getById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashierDepositDetailResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get cashier deposit detail with school letterhead for printing",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      },
+      "patch": {
+        "operationId": "CashierDepositController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCashierDepositRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashierDepositResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update DRAFT or REJECTED cashier deposit batch",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      }
+    },
+    "/finance-payments/deposits/{id}/submit": {
+      "post": {
+        "operationId": "CashierDepositController_submit",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashierDepositResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Submit DRAFT cashier deposit to treasurer",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      }
+    },
+    "/finance-payments/deposits/{id}/receive": {
+      "post": {
+        "operationId": "CashierDepositController_receive",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashierDepositResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Confirm physical cash receipt by treasurer",
+        "tags": [
+          "Finance Cashier Deposits"
+        ]
+      }
+    },
+    "/finance-payments/deposits/{id}/reject": {
+      "post": {
+        "operationId": "CashierDepositController_reject",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectCashierDepositRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CashierDepositResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reject SUBMITTED cashier deposit and release attached receipts",
+        "tags": [
+          "Finance Cashier Deposits"
         ]
       }
     },
@@ -9733,11 +10838,15 @@
           "name": {
             "type": "string",
             "example": "2026/2027"
+          },
+          "isActive": {
+            "type": "boolean"
           }
         },
         "required": [
           "id",
-          "name"
+          "name",
+          "isActive"
         ]
       },
       "SemesterRefResponseDto": {
@@ -9961,6 +11070,106 @@
           "targetGradeId"
         ]
       },
+      "DashboardDailyReceiptsDto": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "spp": {
+            "type": "number",
+            "example": 300000
+          },
+          "ppdb": {
+            "type": "number",
+            "example": 900000
+          },
+          "savings": {
+            "type": "number",
+            "example": 150000
+          },
+          "other": {
+            "type": "number",
+            "example": 250000
+          },
+          "total": {
+            "type": "number",
+            "example": 1600000
+          }
+        },
+        "required": [
+          "date",
+          "spp",
+          "ppdb",
+          "savings",
+          "other",
+          "total"
+        ]
+      },
+      "DashboardClassActivityRecapDto": {
+        "type": "object",
+        "properties": {
+          "classLabel": {
+            "type": "string",
+            "example": "VII-A"
+          },
+          "gradeLevel": {
+            "type": "number",
+            "nullable": true,
+            "example": 7
+          },
+          "feeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "feeTypeCode": {
+            "type": "string",
+            "example": "SPP_BULANAN"
+          },
+          "feeTypeName": {
+            "type": "string",
+            "example": "SPP Bulanan"
+          },
+          "fundCode": {
+            "type": "string",
+            "example": "SPP"
+          },
+          "billedAmount": {
+            "type": "number",
+            "example": 4500000
+          },
+          "paidAmount": {
+            "type": "number",
+            "example": 3000000
+          },
+          "remainingAmount": {
+            "type": "number",
+            "example": 1500000
+          },
+          "progressPercent": {
+            "type": "number",
+            "example": 66.67
+          },
+          "payerCount": {
+            "type": "number",
+            "example": 30
+          }
+        },
+        "required": [
+          "classLabel",
+          "gradeLevel",
+          "feeTypeId",
+          "feeTypeCode",
+          "feeTypeName",
+          "fundCode",
+          "billedAmount",
+          "paidAmount",
+          "remainingAmount",
+          "progressPercent",
+          "payerCount"
+        ]
+      },
       "DashboardCashAccountDto": {
         "type": "object",
         "properties": {
@@ -10111,6 +11320,23 @@
             "type": "number",
             "example": 300000
           },
+          "activeStudentReceivables": {
+            "type": "number",
+            "example": 1100000
+          },
+          "alumniReceivables": {
+            "type": "number",
+            "example": 400000
+          },
+          "alumniReceivableCount": {
+            "type": "number",
+            "example": 3
+          },
+          "resolvedAcademicYearId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
           "totalSavingsLiability": {
             "type": "number",
             "example": 450000
@@ -10123,6 +11349,15 @@
           "overBudgetCategoriesCount": {
             "type": "number",
             "example": 0
+          },
+          "dailyReceipts": {
+            "$ref": "#/components/schemas/DashboardDailyReceiptsDto"
+          },
+          "activityRecapsByClass": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DashboardClassActivityRecapDto"
+            }
           },
           "cashAccounts": {
             "type": "array",
@@ -10149,9 +11384,15 @@
           "pendingApprovalCount",
           "totalReceivables",
           "overdueReceivables",
+          "activeStudentReceivables",
+          "alumniReceivables",
+          "alumniReceivableCount",
+          "resolvedAcademicYearId",
           "totalSavingsLiability",
           "activeBudgetAbsorptionPercent",
           "overBudgetCategoriesCount",
+          "dailyReceipts",
+          "activityRecapsByClass",
           "cashAccounts",
           "funds",
           "monthlySeries"
@@ -12644,6 +13885,16 @@
             "type": "string",
             "nullable": true
           },
+          "studentStatus": {
+            "nullable": true,
+            "enum": [
+              "ACTIVE",
+              "TRANSFERRED",
+              "DROPPED",
+              "GRADUATED"
+            ],
+            "type": "string"
+          },
           "openBillCount": {
             "type": "number"
           },
@@ -12669,6 +13920,7 @@
           "payerCode",
           "gradeName",
           "waveName",
+          "studentStatus",
           "openBillCount",
           "runningInstallmentRemaining",
           "overdueAmount",
@@ -13655,6 +14907,745 @@
         },
         "required": [
           "voidReason"
+        ]
+      },
+      "MeBankAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "bankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountHolder": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "bankName",
+          "accountNumber",
+          "accountHolder",
+          "isDefault"
+        ]
+      },
+      "TransferConfirmationProofFileResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalName": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "originalName",
+          "mimeType",
+          "sizeBytes",
+          "createdAt"
+        ]
+      },
+      "TransferConfirmationItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billNumber": {
+            "type": "string",
+            "example": "INV-202612-0001"
+          },
+          "billItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billItemDescription": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          }
+        },
+        "required": [
+          "id",
+          "billId",
+          "billNumber",
+          "billItemId",
+          "billItemDescription",
+          "amount"
+        ]
+      },
+      "TransferConfirmationResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "confirmationNumber": {
+            "type": "string",
+            "example": "TRF-202612-0001"
+          },
+          "payerUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerKind": {
+            "nullable": true,
+            "enum": [
+              "APPLICANT",
+              "STUDENT"
+            ],
+            "type": "string"
+          },
+          "payerName": {
+            "type": "string"
+          },
+          "payerCode": {
+            "type": "string"
+          },
+          "targetCashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "targetCashAccountName": {
+            "type": "string"
+          },
+          "targetBankName": {
+            "type": "string",
+            "nullable": true
+          },
+          "targetAccountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "transferDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "amount": {
+            "type": "number",
+            "example": 250000
+          },
+          "proofFileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "proofFile": {
+            "$ref": "#/components/schemas/TransferConfirmationProofFileResponseDto"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "APPROVED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "studentPaymentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "studentPaymentReceiptNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferConfirmationItemResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "confirmationNumber",
+          "payerUserId",
+          "payerKind",
+          "payerName",
+          "payerCode",
+          "targetCashAccountId",
+          "targetCashAccountName",
+          "targetBankName",
+          "targetAccountNumber",
+          "transferDate",
+          "amount",
+          "proofFileId",
+          "proofFile",
+          "note",
+          "status",
+          "rejectionReason",
+          "reviewedBy",
+          "reviewedAt",
+          "studentPaymentId",
+          "studentPaymentReceiptNumber",
+          "createdAt",
+          "updatedAt",
+          "items"
+        ]
+      },
+      "TransferConfirmationListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "TransferConfirmationListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferConfirmationResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/TransferConfirmationListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "TransferConfirmationItemInputDto": {
+        "type": "object",
+        "properties": {
+          "billId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "billItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0.01,
+            "example": 150000
+          }
+        },
+        "required": [
+          "billId",
+          "billItemId",
+          "amount"
+        ]
+      },
+      "ApproveTransferConfirmationRequestDto": {
+        "type": "object",
+        "properties": {
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paymentDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "allocations": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferConfirmationItemInputDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        }
+      },
+      "RejectTransferConfirmationRequestDto": {
+        "type": "object",
+        "properties": {
+          "rejectionReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Mutasi tidak ditemukan di rekening bank"
+          }
+        },
+        "required": [
+          "rejectionReason"
+        ]
+      },
+      "UnremittedCashReceiptResponseDto": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "enum": [
+              "BILL_PAYMENT",
+              "SAVINGS_DEPOSIT",
+              "CASH_INFLOW"
+            ],
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentNumber": {
+            "type": "string",
+            "example": "KWT-202612-0001"
+          },
+          "transactionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "counterpartyName": {
+            "type": "string"
+          },
+          "counterpartyCode": {
+            "type": "string"
+          },
+          "cashAccountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cashAccountName": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          },
+          "actorId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sourceType",
+          "sourceId",
+          "documentNumber",
+          "transactionDate",
+          "description",
+          "counterpartyName",
+          "counterpartyCode",
+          "cashAccountId",
+          "cashAccountName",
+          "amount",
+          "actorId",
+          "note",
+          "createdAt"
+        ]
+      },
+      "CashierDepositItemResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceType": {
+            "enum": [
+              "BILL_PAYMENT",
+              "SAVINGS_DEPOSIT",
+              "CASH_INFLOW"
+            ],
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "documentNumber": {
+            "type": "string",
+            "example": "KWT-202612-0001"
+          },
+          "transactionDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string"
+          },
+          "counterpartyName": {
+            "type": "string"
+          },
+          "counterpartyCode": {
+            "type": "string"
+          },
+          "sourceStatus": {
+            "type": "string",
+            "example": "POSTED"
+          },
+          "amount": {
+            "type": "number",
+            "example": 150000
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "sourceType",
+          "sourceId",
+          "documentNumber",
+          "transactionDate",
+          "description",
+          "counterpartyName",
+          "counterpartyCode",
+          "sourceStatus",
+          "amount",
+          "isActive"
+        ]
+      },
+      "CashierDepositResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "depositNumber": {
+            "type": "string",
+            "example": "STR-202612-0001"
+          },
+          "depositDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "submittedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "receivedBy": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "receivedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "totalAmount": {
+            "type": "number",
+            "example": 350000
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "SUBMITTED",
+              "RECEIVED",
+              "REJECTED"
+            ],
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "nullable": true
+          },
+          "rejectionReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierDepositItemResponseDto"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "depositNumber",
+          "depositDate",
+          "submittedBy",
+          "submittedAt",
+          "receivedBy",
+          "receivedAt",
+          "totalAmount",
+          "status",
+          "note",
+          "rejectionReason",
+          "createdAt",
+          "updatedAt",
+          "items"
+        ]
+      },
+      "CashierDepositListMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "CashierDepositListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierDepositResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CashierDepositListMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CashierDepositSchoolLetterheadDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "nsm": {
+            "type": "string",
+            "nullable": true
+          },
+          "npsn": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "nsm",
+          "npsn",
+          "address"
+        ]
+      },
+      "CashierDepositDetailResponseDto": {
+        "type": "object",
+        "properties": {
+          "school": {
+            "$ref": "#/components/schemas/CashierDepositSchoolLetterheadDto"
+          },
+          "deposit": {
+            "$ref": "#/components/schemas/CashierDepositResponseDto"
+          }
+        },
+        "required": [
+          "school",
+          "deposit"
+        ]
+      },
+      "CashierDepositSourceItemInputDto": {
+        "type": "object",
+        "properties": {
+          "sourceType": {
+            "enum": [
+              "BILL_PAYMENT",
+              "SAVINGS_DEPOSIT",
+              "CASH_INFLOW"
+            ],
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "sourceType",
+          "sourceId"
+        ]
+      },
+      "CreateCashierDepositRequestDto": {
+        "type": "object",
+        "properties": {
+          "depositDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierDepositSourceItemInputDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "depositDate",
+          "items"
+        ]
+      },
+      "UpdateCashierDepositRequestDto": {
+        "type": "object",
+        "properties": {
+          "depositDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "items": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashierDepositSourceItemInputDto"
+            }
+          },
+          "note": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "depositDate",
+          "items"
+        ]
+      },
+      "RejectCashierDepositRequestDto": {
+        "type": "object",
+        "properties": {
+          "rejectionReason": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "Jumlah uang fisik tidak sesuai"
+          }
+        },
+        "required": [
+          "rejectionReason"
         ]
       },
       "MeFinanceSummaryResponseDto": {

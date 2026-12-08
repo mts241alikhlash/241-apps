@@ -3,6 +3,7 @@ import type {
   PaginationMeta,
 } from '@mts241alikhlash/nest-core/domain'
 import type { LedgerTx } from '../../../ledger/domain/ledger.port.js'
+import type { CashierDepositStatus } from '../../../shared/domain/enums.js'
 import type {
   SavingsTxStatus,
   SavingsTxType,
@@ -80,6 +81,11 @@ export interface VoidSavingsTransactionRepoInput {
   voidReason: string
 }
 
+export interface ActiveSavingsDepositRef {
+  depositNumber: string
+  status: CashierDepositStatus
+}
+
 export abstract class ISavingsRepository {
   abstract findPaginatedAccounts(
     filter: ListSavingsAccountsRepoFilter,
@@ -125,4 +131,9 @@ export abstract class ISavingsRepository {
     input: VoidSavingsTransactionRepoInput,
     tx: LedgerTx,
   ): Promise<StudentSavingsTransactionRecord>
+
+  abstract findActiveDepositForSavingsTransaction(
+    savingsTransactionId: string,
+    tx: LedgerTx,
+  ): Promise<ActiveSavingsDepositRef | null>
 }

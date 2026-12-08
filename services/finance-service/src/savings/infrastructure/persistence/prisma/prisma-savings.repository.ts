@@ -10,6 +10,7 @@ import type {
   StudentSavingsTransactionRecord,
 } from '../../../domain/entities/savings.entity.js'
 import {
+  type ActiveSavingsDepositRef,
   type CreateSavingsTransactionRepoInput,
   ISavingsRepository,
   type ListSavingsAccountsRepoFilter,
@@ -134,6 +135,11 @@ export class PrismaSavingsRepository extends ISavingsRepository {
     `
     if (lockedRows.length === 0) return null
 
+    const lockedTxRows = await client.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "student_savings_transactions" WHERE "id" = ${transactionId}::uuid FOR UPDATE
+    `
+    if (lockedTxRows.length === 0) return null
+
     const row = await client.studentSavingsAccount.findUnique({
       where: { id: savingsAccountId },
     })
@@ -192,6 +198,24 @@ export class PrismaSavingsRepository extends ISavingsRepository {
     tx: LedgerTx,
   ): Promise<StudentSavingsTransactionRecord> {
     return voidSavingsTransactionAndRecalculate(this.txClient(tx), input)
+  }
+
+  async findActiveDepositForSavingsTransaction(
+    savingsTransactionId: string,
+    tx: LedgerTx,
+  ): Promise<ActiveSavingsDepositRef | null> {
+    const item = await this.txClient(tx).cashierDepositItem.findFirst({
+      where: { savingsTransactionId, isActive: true },
+      select: {
+        deposit: {
+          select: {
+            depositNumber: true,
+            status: true,
+          },
+        },
+      },
+    })
+    return item ? item.deposit : null
   }
 
   private client(tx?: LedgerTx): Prisma.TransactionClient | PrismaService {

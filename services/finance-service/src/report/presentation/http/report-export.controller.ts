@@ -69,6 +69,7 @@ export class ReportExportController {
       fundId: query.fundId,
       accountId: query.accountId,
       payerKind: query.payerKind,
+      studentStatus: query.studentStatus,
       academicYearId: query.academicYearId,
       semesterId: query.semesterId,
       overdueOnly: query.overdueOnly,

@@ -40,6 +40,11 @@ import { PaymentController } from './presentation/http/payment.controller.js'
     UploadPaymentProofUseCase,
     DownloadPaymentProofUseCase,
   ],
-  exports: [IPaymentRepository, IPaymentReadPort, GetPaymentReceiptUseCase],
+  exports: [
+    IPaymentRepository,
+    IPaymentReadPort,
+    CreatePaymentUseCase,
+    GetPaymentReceiptUseCase,
+  ],
 })
 export class PaymentModule {}

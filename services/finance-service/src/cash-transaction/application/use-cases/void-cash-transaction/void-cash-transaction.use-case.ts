@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -46,6 +47,21 @@ export class VoidCashTransactionUseCase {
         existing.status,
         existing.journalEntryId,
       )
+
+      const activeDeposit =
+        await this.transactions.findActiveDepositForCashTransaction(
+          existing.id,
+          tx,
+        )
+      if (
+        activeDeposit &&
+        (activeDeposit.status === 'SUBMITTED' ||
+          activeDeposit.status === 'RECEIVED')
+      ) {
+        throw new ConflictException(
+          `Transaksi kas sudah masuk setoran ${activeDeposit.depositNumber} (${activeDeposit.status}) dan tidak dapat dibatalkan`,
+        )
+      }
 
       await this.ledger.reverseJournal({
         journalEntryId,

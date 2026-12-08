@@ -282,7 +282,7 @@ describe('BudgetsView', () => {
       Promise.resolve(sampleCategories.filter((cat) => cat.fundId === fundId)),
     )
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
-      { id: 'ay-1', name: '2026/2027' },
+      { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
   })
 

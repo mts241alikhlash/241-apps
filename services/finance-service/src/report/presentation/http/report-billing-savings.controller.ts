@@ -66,6 +66,7 @@ export class ReportBillingSavingsController {
       academicYearId: query.academicYearId,
       semesterId: query.semesterId,
       overdueOnly: query.overdueOnly,
+      studentStatus: query.studentStatus,
       search: query.search,
     })
     return ArrearsReportResponseDto.fromDomain(report)

@@ -4,7 +4,10 @@ import { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import { IBillRepository } from '../../../../bill/domain/repositories/bill.repository.js'
 import { ICashAccountRepository } from '../../../../cash-account/domain/repositories/cash-account.repository.js'
 import { safeWriteAudit } from '../../../../core/audit/safe-audit.helper.js'
-import { ILedgerPort } from '../../../../ledger/domain/ledger.port.js'
+import {
+  ILedgerPort,
+  type LedgerTx,
+} from '../../../../ledger/domain/ledger.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
 import type { PaymentMethod } from '../../../../shared/domain/enums.js'
 import { centsToNumber } from '../../../../shared/domain/money.policy.js'
@@ -23,6 +26,7 @@ export interface CreatePaymentInput {
   cashAccountId: string
   paymentMethod: PaymentMethod
   allocations: readonly PaymentAllocationInput[]
+  proofFileId?: string | null
   note?: string | null
   actorId: string
 }
@@ -41,66 +45,10 @@ export class CreatePaymentUseCase {
 
   async execute(input: CreatePaymentInput): Promise<StudentPaymentRecord> {
     assertValidAllocationInputs(input.allocations)
-    const note = input.note?.trim() || null
-    const sortedBillIds = [
-      ...new Set(input.allocations.map((alloc) => alloc.billId)),
-    ].sort()
 
-    const created = await this.ledger.withTransaction(async (tx) => {
-      const lockedBills = await this.bills.findByIdsForUpdate(sortedBillIds, tx)
-      const cashAccount = await this.cashAccounts.findById(
-        input.cashAccountId,
-        tx,
-      )
-      const billsById = new Map(lockedBills.map((bill) => [bill.id, bill]))
-
-      const validated = validateCreatePayment({
-        payerUserId: input.payerUserId,
-        cashAccount,
-        allocations: input.allocations,
-        billsById,
-      })
-
-      const paymentId = randomUUID()
-      const journal = await this.ledger.postJournal({
-        entryDate: input.paymentDate,
-        docPrefix: 'KWT',
-        description: `Pembayaran tagihan (${validated.payerNameSnapshot})`,
-        sourceType: 'BILL_PAYMENT',
-        sourceId: paymentId,
-        createdBy: input.actorId,
-        checkBalances: false,
-        tx,
-        lines: buildBillPaymentJournalLines({
-          cashCoaAccountId: validated.cashAccount.coaAccountId,
-          allocations: validated.resolvedAllocations,
-        }),
-      })
-
-      await this.bills.applyPaidAmounts(validated.billUpdates, tx)
-
-      return this.payments.create(
-        {
-          id: paymentId,
-          receiptNumber: journal.entryNumber,
-          paymentDate: input.paymentDate,
-          payerUserId: input.payerUserId,
-          cashAccountId: validated.cashAccount.id,
-          paymentMethod: input.paymentMethod,
-          totalAmountCents: validated.totalAmountCents,
-          note,
-          receivedBy: input.actorId,
-          journalEntryId: journal.id,
-          allocations: validated.resolvedAllocations.map((alloc) => ({
-            id: randomUUID(),
-            billId: alloc.bill.id,
-            billItemId: alloc.item.id,
-            amountCents: alloc.amountCents,
-          })),
-        },
-        tx,
-      )
-    })
+    const created = await this.ledger.withTransaction((tx) =>
+      this.executeInTransaction(input, tx),
+    )
 
     await safeWriteAudit(this.logger, this.auditLog, {
       userId: input.actorId,
@@ -118,5 +66,71 @@ export class CreatePaymentUseCase {
     })
 
     return created
+  }
+
+  async executeInTransaction(
+    input: CreatePaymentInput,
+    tx: LedgerTx,
+  ): Promise<StudentPaymentRecord> {
+    assertValidAllocationInputs(input.allocations)
+    const note = input.note?.trim() || null
+    const sortedBillIds = [
+      ...new Set(input.allocations.map((alloc) => alloc.billId)),
+    ].sort()
+
+    const lockedBills = await this.bills.findByIdsForUpdate(sortedBillIds, tx)
+    const cashAccount = await this.cashAccounts.findById(
+      input.cashAccountId,
+      tx,
+    )
+    const billsById = new Map(lockedBills.map((bill) => [bill.id, bill]))
+
+    const validated = validateCreatePayment({
+      payerUserId: input.payerUserId,
+      cashAccount,
+      allocations: input.allocations,
+      billsById,
+    })
+
+    const paymentId = randomUUID()
+    const journal = await this.ledger.postJournal({
+      entryDate: input.paymentDate,
+      docPrefix: 'KWT',
+      description: `Pembayaran tagihan (${validated.payerNameSnapshot})`,
+      sourceType: 'BILL_PAYMENT',
+      sourceId: paymentId,
+      createdBy: input.actorId,
+      checkBalances: false,
+      tx,
+      lines: buildBillPaymentJournalLines({
+        cashCoaAccountId: validated.cashAccount.coaAccountId,
+        allocations: validated.resolvedAllocations,
+      }),
+    })
+
+    await this.bills.applyPaidAmounts(validated.billUpdates, tx)
+
+    return this.payments.create(
+      {
+        id: paymentId,
+        receiptNumber: journal.entryNumber,
+        paymentDate: input.paymentDate,
+        payerUserId: input.payerUserId,
+        cashAccountId: validated.cashAccount.id,
+        paymentMethod: input.paymentMethod,
+        totalAmountCents: validated.totalAmountCents,
+        proofFileId: input.proofFileId ?? null,
+        note,
+        receivedBy: input.actorId,
+        journalEntryId: journal.id,
+        allocations: validated.resolvedAllocations.map((alloc) => ({
+          id: randomUUID(),
+          billId: alloc.bill.id,
+          billItemId: alloc.item.id,
+          amountCents: alloc.amountCents,
+        })),
+      },
+      tx,
+    )
   }
 }

@@ -47,6 +47,9 @@ function formatBillPeriod(row: StudentBillItem): string {
 
 export function createBillColumns(options: {
   onView: (row: StudentBillItem) => void
+  canPay?: boolean
+  onPay?: (row: StudentBillItem) => void
+  gradeByUserId?: ReadonlyMap<string, string>
 }): TableColumn<StudentBillItem>[] {
   return [
     {
@@ -70,15 +73,22 @@ export function createBillColumns(options: {
         mobileValue: (row) =>
           `${row.payerNameSnapshot} (${row.payerCodeSnapshot})`,
       },
-      cell: ({ row }) =>
-        h('div', { class: 'flex flex-col' }, [
+      cell: ({ row }) => {
+        const gradeName = options.gradeByUserId?.get(row.original.payerUserId)
+        const metaParts = [
+          row.original.payerCodeSnapshot,
+          ...(gradeName ? [gradeName] : []),
+          PAYER_KIND_LABELS[row.original.payerKind],
+        ]
+        return h('div', { class: 'flex flex-col' }, [
           h('span', row.original.payerNameSnapshot),
           h(
             'span',
             { class: 'text-control text-muted-foreground tabular-nums' },
-            `${row.original.payerCodeSnapshot} · ${PAYER_KIND_LABELS[row.original.payerKind]}`,
+            metaParts.join(' · '),
           ),
-        ]),
+        ])
+      },
     },
     {
       id: 'period',
@@ -170,18 +180,45 @@ export function createBillColumns(options: {
       header: 'Aksi',
       enableSorting: false,
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(
-          Button,
-          {
-            type: 'button',
-            variant: 'ghost',
-            size: 'sm',
-            'data-testid': `bill-detail-button-${row.original.id}`,
-            onClick: () => options.onView(row.original),
-          },
-          () => 'Detail',
-        ),
+      cell: ({ row }) => {
+        const payable =
+          Boolean(options.canPay && options.onPay) &&
+          (row.original.status === 'OPEN' ||
+            row.original.status === 'PARTIAL') &&
+          row.original.remainingAmount > 0
+        return h('div', { class: 'inline-flex items-center gap-1' }, [
+          payable
+            ? h(
+                Button,
+                {
+                  type: 'button',
+                  variant: 'outline',
+                  size: 'sm',
+                  'data-testid': `bill-pay-button-${row.original.id}`,
+                  onClick: (event: Event) => {
+                    event.stopPropagation()
+                    options.onPay?.(row.original)
+                  },
+                },
+                () => 'Bayar',
+              )
+            : null,
+          h(
+            Button,
+            {
+              type: 'button',
+              variant: 'ghost',
+              size: 'sm',
+              'data-testid': `bill-detail-button-${row.original.id}`,
+              onClick: (event: Event) => {
+                event.stopPropagation()
+                options.onView(row.original)
+              },
+            },
+            () => 'Detail',
+          ),
+        ])
+      },
     },
   ]
 }

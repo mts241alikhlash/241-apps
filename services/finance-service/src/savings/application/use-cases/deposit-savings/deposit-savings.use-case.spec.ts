@@ -158,6 +158,7 @@ function createHarness(options?: { studentExists?: boolean }) {
       },
     ),
     markVoidedAndRecalculate: vi.fn(),
+    findActiveDepositForSavingsTransaction: vi.fn().mockResolvedValue(null),
   }
 
   const studentExists = options?.studentExists ?? true

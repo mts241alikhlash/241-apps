@@ -13,12 +13,14 @@ import { isOperationalFund } from '../../shared/format'
 import type {
   AcademicYearRefItem,
   FundItem,
+  GradeRefItem,
   StudentBillItem,
 } from '../../shared/types'
 
 const props = defineProps<{
   funds: FundItem[]
   academicYears: AcademicYearRefItem[]
+  grades?: GradeRefItem[]
   inline?: boolean
 }>()
 
@@ -26,6 +28,7 @@ const operationalFunds = computed(() => props.funds.filter(isOperationalFund))
 
 const fundId = defineModel<string>('fundId', { required: true })
 const academicYearId = defineModel<string>('academicYearId', { required: true })
+const gradeId = defineModel<string>('gradeId', { default: 'ALL' })
 const status = defineModel<'ALL' | StudentBillItem['status']>('status', {
   required: true,
 })
@@ -39,6 +42,7 @@ const openingBalance = defineModel<'ALL' | 'OPENING' | 'REGULAR'>(
 
 const fundSelectId = useId()
 const yearSelectId = useId()
+const gradeSelectId = useId()
 const statusSelectId = useId()
 const overdueSelectId = useId()
 const openingSelectId = useId()
@@ -98,6 +102,36 @@ const openingSelectId = useId()
           :value="year.id"
         >
           {{ year.name }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  </FloatingLabelField>
+
+  <FloatingLabelField
+    v-if="grades && grades.length > 0"
+    label="Tingkat / Kelas"
+    :for="gradeSelectId"
+    :class="inline ? 'w-fit min-w-32' : undefined"
+    floating
+  >
+    <Select
+      v-model="gradeId"
+      data-testid="filter-grade-select"
+    >
+      <SelectTrigger
+        :id="gradeSelectId"
+        class="w-full"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="ALL">Semua</SelectItem>
+        <SelectItem
+          v-for="grade in grades"
+          :key="grade.id"
+          :value="grade.id"
+        >
+          {{ grade.name }}
         </SelectItem>
       </SelectContent>
     </Select>

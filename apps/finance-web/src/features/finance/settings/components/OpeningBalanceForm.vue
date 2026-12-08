@@ -8,7 +8,6 @@ import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -128,95 +127,85 @@ defineExpose({ resetEntry })
 </script>
 
 <template>
-  <Card
-    gap="none"
+  <form
+    class="space-y-4"
     data-testid="opening-balance-form"
+    @submit.prevent="onSubmit"
   >
-    <CardHeader standard>
-      <CardTitle size="md">Input Jurnal Saldo Awal</CardTitle>
-    </CardHeader>
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-    <form @submit.prevent="onSubmit">
+    <div class="grid gap-4 sm:grid-cols-2">
+      <FloatingField
+        v-slot="{ value, handleChange }"
+        name="entryDate"
+        label="Tanggal Saldo Awal"
+        required
+        always-float
+      >
+        <FormControl>
+          <DatePicker
+            :model-value="value"
+            allow-future-dates
+            :disabled="submitting"
+            @update:model-value="handleChange"
+          />
+        </FormControl>
+      </FloatingField>
+
+      <FloatingField
+        v-slot="{ componentField }"
+        name="description"
+        label="Keterangan"
+        required
+      >
+        <FormControl>
+          <Input
+            v-bind="componentField"
+            name="description"
+            :disabled="submitting"
+          />
+        </FormControl>
+      </FloatingField>
+    </div>
+
+    <Card gap="none">
+      <CardHeader standard>
+        <CardTitle size="md">Baris Akun Saldo Awal</CardTitle>
+        <Button
+          type="button"
+          class="shrink-0"
+          :disabled="submitting"
+          data-testid="add-opening-line"
+          @click="lineArray.push(createEmptyLine())"
+        >
+          <Plus aria-hidden="true" />
+          Tambah
+        </Button>
+      </CardHeader>
+
       <CardContent
         variant="standard"
-        class="space-y-4"
+        class="space-y-3"
       >
-        <p class="text-control text-muted-foreground">
-          Ekuitas penyeimbang 3101/3201 dihitung otomatis oleh sistem.
-        </p>
-        <Alert
-          v-if="errorMessage"
-          variant="destructive"
-          role="alert"
-        >
-          <AlertDescription>{{ errorMessage }}</AlertDescription>
-        </Alert>
-
-        <div class="grid gap-4 sm:grid-cols-2">
-          <FloatingField
-            v-slot="{ value, handleChange }"
-            name="entryDate"
-            label="Tanggal Saldo Awal"
-            required
-            always-float
-          >
-            <FormControl>
-              <DatePicker
-                :model-value="value"
-                allow-future-dates
-                :disabled="submitting"
-                @update:model-value="handleChange"
-              />
-            </FormControl>
-          </FloatingField>
-
-          <FloatingField
-            v-slot="{ componentField }"
-            name="description"
-            label="Keterangan"
-            required
-          >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                name="description"
-                :disabled="submitting"
-              />
-            </FormControl>
-          </FloatingField>
-        </div>
-
-        <div class="space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="text-control font-medium text-foreground">
-              Baris Akun Saldo Awal
-            </span>
-            <Button
-              type="button"
-              variant="outline"
-              :disabled="submitting"
-              data-testid="add-opening-line"
-              @click="lineArray.push(createEmptyLine())"
-            >
-              <Plus aria-hidden="true" />
-              Tambah Baris
-            </Button>
-          </div>
-
-          <OpeningBalanceLineRow
-            v-for="(field, index) in lineArray.fields.value"
-            :key="field.key"
-            :index="index"
-            :account-options="accountOptions"
-            :fund-options="operationalFundOptions"
-            :fund-required="
-              cashCoaAccountIds.has(values.lines?.[index]?.accountId ?? '')
-            "
-            :can-remove="lineArray.fields.value.length > 2"
-            :disabled="submitting"
-            @remove="lineArray.remove(index)"
-          />
-        </div>
+        <OpeningBalanceLineRow
+          v-for="(field, index) in lineArray.fields.value"
+          :key="field.key"
+          :index="index"
+          :account-options="accountOptions"
+          :fund-options="operationalFundOptions"
+          :fund-required="
+            cashCoaAccountIds.has(values.lines?.[index]?.accountId ?? '')
+          "
+          :can-remove="lineArray.fields.value.length > 2"
+          :disabled="submitting"
+          @remove="lineArray.remove(index)"
+        />
 
         <div
           class="flex flex-col gap-2 rounded-md border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between"
@@ -238,56 +227,74 @@ defineExpose({ resetEntry })
                 {{ formatRupiah(totals.totalCredit) }}
               </span>
             </div>
+            <div v-if="totals.totalDebit !== totals.totalCredit">
+              <span class="text-control text-muted-foreground">Selisih: </span>
+              <span class="font-semibold text-destructive">
+                {{
+                  formatRupiah(Math.abs(totals.totalDebit - totals.totalCredit))
+                }}
+              </span>
+            </div>
           </div>
 
           <div
             data-testid="balance-indicator"
             class="flex items-center gap-1.5 font-medium"
-            :class="totals.isBalanced ? 'text-success' : 'text-destructive'"
+            :class="
+              totals.totalDebit === 0 && totals.totalCredit === 0
+                ? 'text-muted-foreground'
+                : totals.isBalanced
+                  ? 'text-success'
+                  : 'text-destructive'
+            "
           >
             <component
               :is="totals.isBalanced ? CheckCircle2 : AlertCircle"
+              v-if="totals.totalDebit > 0 || totals.totalCredit > 0"
               class="size-4 shrink-0"
               aria-hidden="true"
             />
             <span>
               {{
-                totals.isBalanced
-                  ? 'Seimbang'
-                  : `Belum Seimbang (Selisih ${formatRupiah(
-                      Math.abs(totals.totalDebit - totals.totalCredit),
-                    )})`
+                totals.totalDebit === 0 && totals.totalCredit === 0
+                  ? 'Belum ada nominal'
+                  : totals.isBalanced
+                    ? 'Seimbang'
+                    : 'Belum Seimbang'
               }}
             </span>
           </div>
         </div>
 
         <Alert
-          v-if="errors.lines"
+          v-if="
+            errors.lines &&
+            errors.lines !== 'Total Debit harus sama dengan Total Kredit.'
+          "
           variant="destructive"
           role="alert"
         >
           <AlertDescription>{{ errors.lines }}</AlertDescription>
         </Alert>
       </CardContent>
+    </Card>
 
-      <CardFooter>
-        <Button
-          type="button"
-          variant="outline"
-          :disabled="submitting"
-          @click="resetEntry"
-        >
-          Atur Ulang
-        </Button>
-        <Button
-          type="submit"
-          :disabled="submitting"
-          data-testid="submit-opening-balance"
-        >
-          {{ submitting ? 'Memposting...' : 'Posting Saldo Awal' }}
-        </Button>
-      </CardFooter>
-    </form>
-  </Card>
+    <div class="flex items-center justify-end gap-2">
+      <Button
+        type="button"
+        variant="outline"
+        :disabled="submitting"
+        @click="resetEntry"
+      >
+        Reset
+      </Button>
+      <Button
+        type="submit"
+        :disabled="submitting"
+        data-testid="submit-opening-balance"
+      >
+        {{ submitting ? 'Memposting...' : 'Posting' }}
+      </Button>
+    </div>
+  </form>
 </template>

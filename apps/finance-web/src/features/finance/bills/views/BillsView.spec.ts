@@ -272,8 +272,8 @@ describe('BillsView', () => {
       },
     ])
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
-      { id: 'ay-1', name: '2026/2027' },
-      { id: 'ay-2', name: '2027/2028' },
+      { id: 'ay-1', name: '2026/2027', isActive: true },
+      { id: 'ay-2', name: '2027/2028', isActive: false },
     ])
     vi.mocked(referencesApi.listSemesters).mockResolvedValue([
       {

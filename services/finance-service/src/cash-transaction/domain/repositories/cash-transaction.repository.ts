@@ -1,6 +1,7 @@
 import type { PaginatedResponse } from '@mts241alikhlash/nest-core/domain'
 import type { LedgerTx } from '../../../ledger/domain/ledger.port.js'
 import type {
+  CashierDepositStatus,
   CashTransactionStatus,
   CategoryDirection,
 } from '../../../shared/domain/enums.js'
@@ -100,6 +101,11 @@ export interface AttachProofFileResult {
   replacedStorageKey: string | null
 }
 
+export interface ActiveCashTransactionDepositRef {
+  depositNumber: string
+  status: CashierDepositStatus
+}
+
 export abstract class ICashTransactionRepository {
   abstract findPaginated(
     filter: ListCashTransactionsRepoFilter,
@@ -150,4 +156,9 @@ export abstract class ICashTransactionRepository {
     input: AttachProofFileRepoInput,
     tx: LedgerTx,
   ): Promise<AttachProofFileResult>
+
+  abstract findActiveDepositForCashTransaction(
+    cashTransactionId: string,
+    tx: LedgerTx,
+  ): Promise<ActiveCashTransactionDepositRef | null>
 }

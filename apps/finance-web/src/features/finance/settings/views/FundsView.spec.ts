@@ -201,7 +201,6 @@ describe('FundsView', () => {
 
     expect(wrapper.text()).toContain('Dana SPP')
     expect(wrapper.text()).toContain('Tabungan Santri')
-    expect(wrapper.text()).toContain('1.200.000')
     expect(wrapper.text()).toContain('Terikat')
 
     const actionCells = wrapper.findAllComponents(ActionCell)
@@ -214,7 +213,8 @@ describe('FundsView', () => {
     expect(tabCell).toBeDefined()
     expect(sppCell).toBeDefined()
     expect(tabCell!.props('hideDelete')).toBe(true)
-    expect(tabCell!.props('items')).toEqual([])
+    const tabItems = tabCell!.props('items') as { label: string }[]
+    expect(tabItems.map((item) => item.label)).toEqual(['Tambah Kategori'])
     expect(sppCell!.props('hideDelete')).toBe(false)
 
     await wrapper.get('[data-testid="add-fund-button"]').trigger('click')
@@ -239,14 +239,73 @@ describe('FundsView', () => {
     wrapper.unmount()
   })
 
-  it('loads categories for selected fund and filters category COA options by INFLOW/OUTFLOW direction', async () => {
+  it('renders single main card with expandable fund rows, collapses/expands categories, and filters category COA options by direction', async () => {
     const wrapper = mountFunds()
     await flushPromises()
 
+    expect(wrapper.findAll('[data-slot="card"]')).toHaveLength(1)
+    expect(wrapper.find('[data-slot="card"] [data-slot="card"]').exists()).toBe(
+      false,
+    )
+    const findNameSpan = (label: string) =>
+      wrapper.findAll('span').find((node) => node.text() === label)
+
+    expect(
+      wrapper.find('[data-testid="fund-categories-expanded"]').exists(),
+    ).toBe(false)
+    const expandButton = wrapper.get('[data-testid="expand-fund-SPP"]')
+    expect(expandButton.attributes('aria-expanded')).toBe('false')
+    expect(expandButton.element.closest('td')?.style.width).toBe('40px')
+    expect(findNameSpan('Dana SPP')?.classes()).not.toContain('text-primary')
+
+    await expandButton.trigger('click')
+    await flushPromises()
+
+    const expandedBox = wrapper.get('[data-testid="fund-categories-expanded"]')
+    expect(expandedBox.classes()).toContain('pl-8')
+    expect(expandedBox.text()).not.toContain('Kategori Pos:')
+    expect(
+      expandedBox.find('[data-testid="add-category-button"]').exists(),
+    ).toBe(false)
+    expect(expandButton.attributes('aria-expanded')).toBe('true')
     expect(fundsApi.listCategories).toHaveBeenCalledWith('fund-spp')
     expect(wrapper.text()).toContain('Uang SPP Bulanan')
 
-    await wrapper.get('[data-testid="add-category-button"]').trigger('click')
+    expect(findNameSpan('Dana SPP')?.classes()).toContain('text-primary')
+    expect(findNameSpan('Tabungan Santri')?.classes()).not.toContain(
+      'text-primary',
+    )
+
+    await wrapper.get('[data-testid="expand-fund-SPP"]').trigger('click')
+    await flushPromises()
+    expect(
+      wrapper.find('[data-testid="fund-categories-expanded"]').exists(),
+    ).toBe(false)
+    expect(
+      wrapper
+        .get('[data-testid="expand-fund-SPP"]')
+        .attributes('aria-expanded'),
+    ).toBe('false')
+    expect(findNameSpan('Dana SPP')?.classes()).not.toContain('text-primary')
+
+    await wrapper.get('[data-testid="expand-fund-TABUNGAN"]').trigger('click')
+    await flushPromises()
+
+    expect(fundsApi.listCategories).toHaveBeenCalledWith('fund-tab')
+    expect(
+      wrapper.find('[data-testid="fund-categories-expanded"]').exists(),
+    ).toBe(true)
+    expect(findNameSpan('Tabungan Santri')?.classes()).toContain('text-primary')
+    expect(findNameSpan('Dana SPP')?.classes()).not.toContain('text-primary')
+
+    const tabCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-fund-code') === 'TABUNGAN')
+    const addCategoryItem = (
+      tabCell!.props('items') as { label: string; onClick: () => void }[]
+    ).find((item) => item.label === 'Tambah Kategori')
+    expect(addCategoryItem).toBeDefined()
+    addCategoryItem!.onClick()
     await flushPromises()
 
     const catDialog = wrapper.get('[data-testid="category-form-dialog"]')
@@ -296,7 +355,14 @@ describe('FundsView', () => {
       .trigger('click')
     await flushPromises()
 
-    await wrapper.get('[data-testid="add-category-button"]').trigger('click')
+    const sppCell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-fund-code') === 'SPP')
+    const addCategoryItem = (
+      sppCell!.props('items') as { label: string; onClick: () => void }[]
+    ).find((item) => item.label === 'Tambah Kategori')
+    expect(addCategoryItem).toBeDefined()
+    addCategoryItem!.onClick()
     await flushPromises()
 
     const catDialog = wrapper.get('[data-testid="category-form-dialog"]')

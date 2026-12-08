@@ -1,6 +1,7 @@
 import type { PaginatedResponse } from '@mts241alikhlash/nest-core/domain'
 import type { LedgerTx } from '../../../ledger/domain/ledger.port.js'
 import type {
+  CashierDepositStatus,
   PaymentMethod,
   PaymentStatus,
 } from '../../../shared/domain/enums.js'
@@ -47,6 +48,7 @@ export interface CreatePaymentRepoInput {
   cashAccountId: string
   paymentMethod: PaymentMethod
   totalAmountCents: bigint
+  proofFileId?: string | null
   note: string | null
   receivedBy: string
   journalEntryId: string
@@ -66,6 +68,11 @@ export interface AttachPaymentProofRepoInput {
 export interface AttachPaymentProofResult {
   payment: StudentPaymentRecord
   replacedStorageKey: string | null
+}
+
+export interface ActivePaymentDepositRef {
+  depositNumber: string
+  status: CashierDepositStatus
 }
 
 export abstract class IPaymentRepository {
@@ -97,4 +104,9 @@ export abstract class IPaymentRepository {
     input: AttachPaymentProofRepoInput,
     tx: LedgerTx,
   ): Promise<AttachPaymentProofResult>
+
+  abstract findActiveDepositForPayment(
+    paymentId: string,
+    tx: LedgerTx,
+  ): Promise<ActivePaymentDepositRef | null>
 }

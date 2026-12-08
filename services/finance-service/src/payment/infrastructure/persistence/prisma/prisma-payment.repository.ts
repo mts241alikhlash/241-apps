@@ -5,6 +5,7 @@ import type { Prisma } from '../../../../generated/prisma/client.js'
 import type { LedgerTx } from '../../../../ledger/domain/ledger.port.js'
 import type { StudentPaymentRecord } from '../../../domain/entities/payment.entity.js'
 import {
+  type ActivePaymentDepositRef,
   type AttachPaymentProofRepoInput,
   type AttachPaymentProofResult,
   type CreatePaymentRepoInput,
@@ -100,6 +101,24 @@ export class PrismaPaymentRepository extends IPaymentRepository {
     tx: LedgerTx,
   ): Promise<AttachPaymentProofResult> {
     return attachPaymentProof(this.txClient(tx), input)
+  }
+
+  async findActiveDepositForPayment(
+    paymentId: string,
+    tx: LedgerTx,
+  ): Promise<ActivePaymentDepositRef | null> {
+    const item = await this.txClient(tx).cashierDepositItem.findFirst({
+      where: { paymentId, isActive: true },
+      select: {
+        deposit: {
+          select: {
+            depositNumber: true,
+            status: true,
+          },
+        },
+      },
+    })
+    return item ? item.deposit : null
   }
 
   private client(tx?: LedgerTx): Prisma.TransactionClient | PrismaService {

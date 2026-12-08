@@ -158,6 +158,7 @@ function createHarness(
     create: vi.fn(),
     markVoided: vi.fn(),
     attachProofFile: vi.fn(),
+    findActiveDepositForPayment: vi.fn(),
   }
   const bills: IBillRepository = {
     findPaginated: vi.fn(),

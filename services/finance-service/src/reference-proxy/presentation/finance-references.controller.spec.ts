@@ -28,10 +28,13 @@ const WAVE_1 = '77777777-7777-4777-8777-777777777701'
 describe('FinanceReferencesController', () => {
   it('delegates all reference proxy endpoints under finance-reports.read', async () => {
     const academicLookup = {
-      activeAcademicYear: vi.fn(),
-      listAcademicYears: vi
+      activeAcademicYear: vi
         .fn()
-        .mockResolvedValue([{ id: AY_1, name: '2026/2027' }]),
+        .mockResolvedValue({ id: AY_1, name: '2026/2027' }),
+      listAcademicYears: vi.fn().mockResolvedValue([
+        { id: AY_1, name: '2026/2027' },
+        { id: '11111111-1111-4111-8111-111111111102', name: '2027/2028' },
+      ]),
       listSemesters: vi.fn().mockResolvedValue([
         {
           id: 'sem-1',
@@ -147,7 +150,12 @@ describe('FinanceReferencesController', () => {
     }
 
     await expect(controller.listAcademicYears()).resolves.toEqual([
-      { id: AY_1, name: '2026/2027' },
+      { id: AY_1, name: '2026/2027', isActive: true },
+      {
+        id: '11111111-1111-4111-8111-111111111102',
+        name: '2027/2028',
+        isActive: false,
+      },
     ])
     await expect(controller.listSemesters()).resolves.toHaveLength(1)
     await expect(controller.listGrades()).resolves.toEqual([

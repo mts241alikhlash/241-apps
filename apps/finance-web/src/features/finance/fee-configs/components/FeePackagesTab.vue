@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -23,7 +22,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  add: []
   edit: [row: FeePackageItem]
   toggleStatus: [row: FeePackageItem]
   retry: []
@@ -108,24 +106,12 @@ const columns = computed(() =>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Semua Status</SelectItem>
+              <SelectItem value="ALL">Semua</SelectItem>
               <SelectItem value="ACTIVE">Aktif</SelectItem>
               <SelectItem value="INACTIVE">Nonaktif</SelectItem>
             </SelectContent>
           </Select>
         </FloatingLabelField>
-      </template>
-
-      <template #header-left>
-        <Button
-          v-if="canManage"
-          type="button"
-          data-testid="add-fee-package-button"
-          @click="emit('add')"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
       </template>
 
       <template #header-right>

@@ -8,6 +8,7 @@ import { Button } from '@mts241alikhlash/ui/button'
 import {
   Card,
   CardContent,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
@@ -108,208 +109,197 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <div
-      v-if="!canRead"
-      class="space-y-3"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div
-        v-if="canTransact"
-        class="flex flex-wrap gap-2"
-      >
-        <Button
-          type="button"
-          data-testid="savings-deposit-button"
-          @click="openDeposit"
+      <CardHeader standard>
+        <CardTitle size="lg">Tabungan Santri</CardTitle>
+        <div
+          v-if="canTransact"
+          class="flex shrink-0 flex-wrap items-center gap-2"
         >
-          <ArrowDownCircle aria-hidden="true" />
-          Setor
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="savings-withdraw-button"
-          @click="openWithdraw"
-        >
-          <ArrowUpCircle aria-hidden="true" />
-          Tarik
-        </Button>
-      </div>
-
-      <Alert data-testid="savings-no-read-alert">
-        <AlertTitle>Akses daftar tabungan tidak tersedia</AlertTitle>
-        <AlertDescription>
-          Anda belum memiliki izin membaca daftar rekening tabungan santri
-          (finance-savings.read).
-        </AlertDescription>
-      </Alert>
-    </div>
-
-    <Alert
-      v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat data tabungan santri</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span
-          >Terjadi gangguan saat mengambil daftar rekening tabungan
-          santri.</span
-        >
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void refetch()"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
-    <template v-else>
-      <Card
-        gap="none"
-        data-testid="total-savings-liability-card"
-      >
-        <CardHeader standard>
-          <CardTitle size="md">Total Kewajiban Tabungan Santri</CardTitle>
-        </CardHeader>
-        <CardContent variant="standard">
-          <Skeleton
-            v-if="isPending"
-            class="h-8 w-44"
-            data-testid="total-savings-liability-skeleton"
-          />
-          <p
-            v-else
-            class="text-2xl font-semibold text-foreground tabular-nums"
+          <Button
+            type="button"
+            data-testid="savings-deposit-button"
+            @click="openDeposit"
           >
-            {{ formatRupiah(totalSavingsLiability) }}
-          </p>
-          <p class="mt-1 text-control text-muted-foreground">
-            Akumulasi saldo aktif seluruh rekening tabungan santri pada pos
-            Tabungan (akun 2101).
-          </p>
-        </CardContent>
-      </Card>
-
-      <DataTable
-        mobile="cards"
-        :columns="columns"
-        :data="accounts"
-        :is-loading="isPending"
-        :total-items="totalItems"
-        :page="page"
-        :page-size="pageSize"
-        :sort="sort"
-        item-label="rekening tabungan"
-        @update:page="page = $event"
-        @update:page-size="pageSize = $event"
-        @update:sort="sort = $event"
-        @row-click="openDetail"
-      >
-        <template #filters>
-          <SavingsAccountFilterFields
-            v-model:active-status="activeStatusFilter"
-            inline
-          />
-        </template>
-
-        <template #header-left>
-          <div
-            v-if="canTransact"
-            class="flex flex-wrap items-center gap-2"
-          >
-            <Button
-              type="button"
-              data-testid="savings-deposit-button"
-              @click="openDeposit"
-            >
-              <ArrowDownCircle aria-hidden="true" />
-              Setor
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              data-testid="savings-withdraw-button"
-              @click="openWithdraw"
-            >
-              <ArrowUpCircle aria-hidden="true" />
-              Tarik
-            </Button>
-          </div>
-        </template>
-
-        <template #header-right>
-          <SearchInput
-            v-model="search"
-            class="sm:w-44"
-            label="Cari nama atau NIS santri"
-          />
-        </template>
-
-        <template #mobile-filter>
+            <ArrowDownCircle aria-hidden="true" />
+            Setor
+          </Button>
           <Button
             type="button"
             variant="outline"
-            class="relative shrink-0"
-            data-testid="savings-mobile-filter"
-            @click="filterOpen = true"
+            data-testid="savings-withdraw-button"
+            @click="openWithdraw"
           >
-            <Filter aria-hidden="true" />
-            Filter
-            <span
-              v-if="activeFiltersCount"
-              class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-            >
-              {{ activeFiltersCount }}
-            </span>
+            <ArrowUpCircle aria-hidden="true" />
+            Tarik
           </Button>
-        </template>
+        </div>
+      </CardHeader>
 
-        <template #mobile-toolbar>
-          <SearchInput
-            v-model="search"
-            class="w-full"
-            label="Cari nama atau NIS santri"
-          />
-        </template>
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <Alert
+          v-if="!canRead"
+          class="shrink-0"
+          data-testid="savings-no-read-alert"
+        >
+          <AlertTitle>Akses daftar tabungan tidak tersedia</AlertTitle>
+          <AlertDescription>
+            Anda belum memiliki izin membaca daftar rekening tabungan santri
+            (finance-savings.read).
+          </AlertDescription>
+        </Alert>
 
-        <template #mobile-chips>
-          <div
-            v-if="activeFiltersCount"
-            class="flex flex-wrap gap-2"
-          >
+        <Alert
+          v-else-if="isError"
+          variant="destructive"
+          role="alert"
+          class="shrink-0"
+        >
+          <AlertTitle>Gagal memuat data tabungan santri</AlertTitle>
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span
+              >Terjadi gangguan saat mengambil daftar rekening tabungan
+              santri.</span
+            >
             <Button
               type="button"
               variant="outline"
-              @click="resetFilters"
+              @click="() => void refetch()"
             >
-              Atur Ulang Filter ({{ activeFiltersCount }})
+              Muat Ulang
             </Button>
-          </div>
-        </template>
+          </AlertDescription>
+        </Alert>
 
-        <template #empty>
-          <DataTableEmpty
-            :message="
-              activeFiltersCount || search
-                ? 'Tidak ada rekening tabungan yang cocok dengan filter saat ini.'
-                : 'Belum ada rekening tabungan santri. Gunakan tombol Setor untuk mencatat setoran pertama.'
-            "
+        <template v-else>
+          <Card
+            gap="none"
+            class="shrink-0"
+            data-testid="total-savings-liability-card"
           >
-            <Button
-              v-if="activeFiltersCount || search"
-              type="button"
-              variant="outline"
-              @click="resetFilters"
-            >
-              Atur Ulang Filter
-            </Button>
-          </DataTableEmpty>
+            <CardHeader standard>
+              <CardTitle size="md">Total Kewajiban Tabungan Santri</CardTitle>
+            </CardHeader>
+            <CardContent variant="standard">
+              <Skeleton
+                v-if="isPending"
+                class="h-8 w-44"
+                data-testid="total-savings-liability-skeleton"
+              />
+              <p
+                v-else
+                class="text-2xl font-semibold text-foreground tabular-nums"
+              >
+                {{ formatRupiah(totalSavingsLiability) }}
+              </p>
+              <p class="mt-1 text-control text-muted-foreground">
+                Akumulasi saldo aktif seluruh rekening tabungan santri pada pos
+                Tabungan (akun 2101).
+              </p>
+            </CardContent>
+          </Card>
+
+          <DataTable
+            mobile="cards"
+            :columns="columns"
+            :data="accounts"
+            :is-loading="isPending"
+            :total-items="totalItems"
+            :page="page"
+            :page-size="pageSize"
+            :sort="sort"
+            item-label="rekening tabungan"
+            @update:page="page = $event"
+            @update:page-size="pageSize = $event"
+            @update:sort="sort = $event"
+            @row-click="openDetail"
+          >
+            <template #filters>
+              <SavingsAccountFilterFields
+                v-model:active-status="activeStatusFilter"
+                inline
+              />
+            </template>
+
+            <template #header-right>
+              <SearchInput
+                v-model="search"
+                class="sm:w-44"
+                label="Cari nama atau NIS santri"
+              />
+            </template>
+
+            <template #mobile-filter>
+              <Button
+                type="button"
+                variant="outline"
+                class="relative shrink-0"
+                data-testid="savings-mobile-filter"
+                @click="filterOpen = true"
+              >
+                <Filter aria-hidden="true" />
+                Filter
+                <span
+                  v-if="activeFiltersCount"
+                  class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+                >
+                  {{ activeFiltersCount }}
+                </span>
+              </Button>
+            </template>
+
+            <template #mobile-toolbar>
+              <SearchInput
+                v-model="search"
+                class="w-full"
+                label="Cari nama atau NIS santri"
+              />
+            </template>
+
+            <template #mobile-chips>
+              <div
+                v-if="activeFiltersCount"
+                class="flex flex-wrap gap-2"
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  @click="resetFilters"
+                >
+                  Atur Ulang Filter ({{ activeFiltersCount }})
+                </Button>
+              </div>
+            </template>
+
+            <template #empty>
+              <DataTableEmpty
+                :message="
+                  activeFiltersCount || search
+                    ? 'Tidak ada rekening tabungan yang cocok dengan filter saat ini.'
+                    : 'Belum ada rekening tabungan santri. Gunakan tombol Setor untuk mencatat setoran pertama.'
+                "
+              >
+                <Button
+                  v-if="activeFiltersCount || search"
+                  type="button"
+                  variant="outline"
+                  @click="resetFilters"
+                >
+                  Atur Ulang Filter
+                </Button>
+              </DataTableEmpty>
+            </template>
+          </DataTable>
         </template>
-      </DataTable>
-    </template>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <FinanceFilterDialog
       v-model:open="filterOpen"

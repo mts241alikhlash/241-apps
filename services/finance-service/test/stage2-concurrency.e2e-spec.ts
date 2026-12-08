@@ -437,6 +437,10 @@ describe('Finance Stage 2 Counter Payments, Concurrency, Proof, Receipt & Void (
     schoolProfileValue = DEFAULT_PROFILE
     await prisma.$executeRawUnsafe(`
       TRUNCATE TABLE
+        "cashier_deposit_items",
+        "cashier_deposits",
+        "transfer_confirmation_items",
+        "transfer_confirmations",
         "student_savings_transactions",
         "student_savings_accounts",
         "student_payment_allocations",

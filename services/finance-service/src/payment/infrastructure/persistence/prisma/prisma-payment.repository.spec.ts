@@ -164,6 +164,9 @@ describe('PrismaPaymentRepository', () => {
       cashTransaction: {
         count: vi.fn().mockResolvedValue(0),
       },
+      transferConfirmation: {
+        count: vi.fn().mockResolvedValue(0),
+      },
       financeProofFile: {
         create: vi.fn().mockResolvedValue(newProof),
         delete: vi.fn().mockResolvedValue(oldProof),

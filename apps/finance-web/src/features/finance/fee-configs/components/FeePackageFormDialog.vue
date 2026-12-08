@@ -6,6 +6,12 @@ import { AppCombobox, FormattedNumberInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import {
   Dialog,
   DialogBody,
   DialogContent,
@@ -14,10 +20,19 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FloatingLabelField,
+  FormControl,
+} from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
-import { Switch } from '@mts241alikhlash/ui/switch'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@mts241alikhlash/ui/select'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { formatRupiah } from '../../shared/format'
 import type {
@@ -159,6 +174,7 @@ const onSubmit = handleSubmit((form) => {
     <DialogContent
       size="xl"
       data-testid="fee-package-form-dialog"
+      @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle>
@@ -234,17 +250,30 @@ const onSubmit = handleSubmit((form) => {
               </FormControl>
             </FloatingField>
 
-            <div
-              class="flex items-center justify-between rounded-md border px-3 py-2"
+            <FloatingLabelField
+              label="Status"
+              :for="switchId"
+              floating
             >
-              <Label :for="switchId">Status Aktif</Label>
-              <Switch
-                :id="switchId"
-                :model-value="values.isActive"
+              <Select
+                :model-value="values.isActive ? 'ACTIVE' : 'INACTIVE'"
                 :disabled="submitting"
-                @update:model-value="(val) => setFieldValue('isActive', val)"
-              />
-            </div>
+                @update:model-value="
+                  (val) => setFieldValue('isActive', val === 'ACTIVE')
+                "
+              >
+                <SelectTrigger
+                  :id="switchId"
+                  class="w-full"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVE">Aktif</SelectItem>
+                  <SelectItem value="INACTIVE">Nonaktif</SelectItem>
+                </SelectContent>
+              </Select>
+            </FloatingLabelField>
 
             <FloatingField
               v-slot="{ componentField }"
@@ -263,112 +292,117 @@ const onSubmit = handleSubmit((form) => {
             </FloatingField>
           </div>
 
-          <div class="space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="font-medium text-foreground">Komponen Biaya</span>
+          <Card gap="none">
+            <CardHeader standard>
+              <CardTitle size="md">Komponen Biaya</CardTitle>
               <Button
                 type="button"
-                variant="outline"
+                class="shrink-0"
                 :disabled="submitting"
                 data-testid="add-package-item-button"
                 @click="itemArray.push(emptyItem())"
               >
                 <Plus aria-hidden="true" />
-                Tambah Komponen
+                Tambah
               </Button>
-            </div>
+            </CardHeader>
 
-            <div
-              v-for="(field, index) in itemArray.fields.value"
-              :key="field.key"
-              class="grid items-start gap-3 rounded-md border p-3 sm:grid-cols-12"
+            <CardContent
+              variant="standard"
+              class="space-y-3"
             >
-              <FloatingField
-                v-slot="{ value, handleChange }"
-                :name="`items[${index}].feeTypeId`"
-                label="Jenis Biaya"
-                required
-                always-float
-                class="sm:col-span-7"
+              <div
+                v-for="(field, index) in itemArray.fields.value"
+                :key="field.key"
+                class="grid gap-3 rounded-md border p-3 sm:grid-cols-12 sm:items-end"
               >
-                <FormControl>
-                  <AppCombobox
-                    :model-value="value"
-                    :options="activeFeeTypeOptions"
-                    :disabled="submitting"
-                    placeholder="Pilih jenis biaya"
-                    :data-testid="`package-item-fee-type-${index}`"
-                    @update:model-value="
-                      (val) =>
-                        handleSelectFeeType(
-                          index,
-                          String(val ?? ''),
-                          handleChange,
-                        )
-                    "
-                  />
-                </FormControl>
-              </FloatingField>
-
-              <FloatingField
-                v-slot="{ value, handleChange }"
-                :name="`items[${index}].amount`"
-                label="Nominal"
-                required
-                always-float
-                class="sm:col-span-4"
-              >
-                <FormControl>
-                  <FormattedNumberInput
-                    :model-value="value"
-                    prefix="Rp "
-                    thousands
-                    numeric
-                    :disabled="submitting"
-                    :data-testid="`package-item-amount-${index}`"
-                    @update:model-value="handleChange"
-                  />
-                </FormControl>
-              </FloatingField>
-
-              <div class="flex justify-end sm:col-span-1">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  :disabled="itemArray.fields.value.length <= 1 || submitting"
-                  :aria-label="`Hapus komponen ${index + 1}`"
-                  :data-testid="`remove-package-item-${index}`"
-                  @click="itemArray.remove(index)"
+                <FloatingField
+                  v-slot="{ value, handleChange }"
+                  :name="`items[${index}].feeTypeId`"
+                  label="Jenis Biaya"
+                  required
+                  always-float
+                  class="sm:col-span-7"
                 >
-                  <Trash2
-                    class="text-destructive"
-                    aria-hidden="true"
-                  />
-                </Button>
+                  <FormControl>
+                    <AppCombobox
+                      :model-value="value"
+                      :options="activeFeeTypeOptions"
+                      :disabled="submitting"
+                      placeholder="Pilih jenis biaya"
+                      :data-testid="`package-item-fee-type-${index}`"
+                      @update:model-value="
+                        (val) =>
+                          handleSelectFeeType(
+                            index,
+                            String(val ?? ''),
+                            handleChange,
+                          )
+                      "
+                    />
+                  </FormControl>
+                </FloatingField>
+
+                <FloatingField
+                  v-slot="{ value, handleChange }"
+                  :name="`items[${index}].amount`"
+                  label="Nominal"
+                  required
+                  always-float
+                  class="sm:col-span-4"
+                >
+                  <FormControl>
+                    <FormattedNumberInput
+                      :model-value="value"
+                      prefix="Rp "
+                      thousands
+                      numeric
+                      :disabled="submitting"
+                      :data-testid="`package-item-amount-${index}`"
+                      @update:model-value="handleChange"
+                    />
+                  </FormControl>
+                </FloatingField>
+
+                <div class="flex justify-end sm:col-span-1">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    :disabled="itemArray.fields.value.length <= 1 || submitting"
+                    :aria-label="`Hapus komponen ${index + 1}`"
+                    :data-testid="`remove-package-item-${index}`"
+                    @click="itemArray.remove(index)"
+                  >
+                    <Trash2
+                      class="text-destructive"
+                      aria-hidden="true"
+                    />
+                  </Button>
+                </div>
               </div>
-            </div>
 
-            <Alert
-              v-if="errors.items"
-              variant="destructive"
-              role="alert"
-            >
-              <AlertDescription>{{ errors.items }}</AlertDescription>
-            </Alert>
-          </div>
+              <Alert
+                v-if="errors.items"
+                variant="destructive"
+                role="alert"
+              >
+                <AlertDescription>{{ errors.items }}</AlertDescription>
+              </Alert>
 
-          <div
-            class="flex items-center justify-between rounded-md border bg-muted/30 px-4 py-2"
-            data-testid="fee-package-total"
-          >
-            <span class="text-control text-muted-foreground"
-              >Total Nilai Paket</span
-            >
-            <span class="font-semibold tabular-nums text-foreground">
-              {{ formatRupiah(totalAmount) }}
-            </span>
-          </div>
+              <div
+                class="flex items-center justify-between rounded-md border bg-muted/30 px-4 py-2"
+                data-testid="fee-package-total"
+              >
+                <span class="text-control text-muted-foreground"
+                  >Total Nilai Paket</span
+                >
+                <span class="font-semibold tabular-nums text-foreground">
+                  {{ formatRupiah(totalAmount) }}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
         </DialogBody>
 
         <DialogFooter

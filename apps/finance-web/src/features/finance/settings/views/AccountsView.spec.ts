@@ -236,7 +236,7 @@ describe('AccountsView', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Kas Tunai Bendahara')
-    expect(wrapper.text()).toContain('1.500.000')
+    expect(wrapper.text()).toContain('Ya')
 
     await wrapper
       .get('[data-testid="add-cash-account-button"]')

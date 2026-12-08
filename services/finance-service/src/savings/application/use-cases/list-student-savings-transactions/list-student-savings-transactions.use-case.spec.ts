@@ -58,6 +58,7 @@ describe('ListStudentSavingsTransactionsUseCase', () => {
       }),
       recordTransactionAndRecalculate: vi.fn(),
       markVoidedAndRecalculate: vi.fn(),
+      findActiveDepositForSavingsTransaction: vi.fn().mockResolvedValue(null),
     }
 
     const studentLookup: IStudentLookupPort = {
@@ -109,6 +110,7 @@ describe('ListStudentSavingsTransactionsUseCase', () => {
       findPaginatedTransactions: vi.fn(),
       recordTransactionAndRecalculate: vi.fn(),
       markVoidedAndRecalculate: vi.fn(),
+      findActiveDepositForSavingsTransaction: vi.fn().mockResolvedValue(null),
     }
 
     const studentLookupFound: IStudentLookupPort = {

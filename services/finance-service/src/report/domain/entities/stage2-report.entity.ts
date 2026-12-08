@@ -1,5 +1,6 @@
 import type { StudentBillRecord } from '../../../bill/domain/entities/bill.entity.js'
 import type { StudentPaymentRecord } from '../../../payment/domain/entities/payment.entity.js'
+import type { StudentStatusFilter } from '../../../platform/student-lookup/student-lookup.port.js'
 import type { StudentSavingsTransactionRecord } from '../../../savings/domain/entities/savings.entity.js'
 import type { PayerKind } from '../../../shared/domain/enums.js'
 
@@ -14,6 +15,7 @@ export interface PayerDirectoryEntry {
   waveName: string | null
   studentId: string | null
   admissionApplicationId: string | null
+  studentStatus: StudentStatusFilter | null
 }
 
 export interface ArrearsPayerItem {
@@ -25,6 +27,7 @@ export interface ArrearsPayerItem {
   payerCode: string
   gradeName: string | null
   waveName: string | null
+  studentStatus: StudentStatusFilter | null
   openBillCount: number
   runningInstallmentRemainingCents: bigint
   overdueAmountCents: bigint

@@ -1,36 +1,37 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useQuery } from '@tanstack/vue-query'
-import { Filter, Plus } from '@lucide/vue'
+import { useRouter } from 'vue-router'
+import { Download, Filter, Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
-import { fundsService } from '../../settings/services/fundsService'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import VoidReasonDialog from '../../shared/components/VoidReasonDialog.vue'
 import {
-  extractFinanceError,
-  extractFinanceErrorCode,
-  extractOverBudgetDetails,
-  type OverBudgetDetails,
-} from '../../shared/format'
-import type {
-  CashTransactionItem,
-  CreateCashTransactionPayload,
-  UpdateCashTransactionPayload,
-} from '../../shared/types'
-import OverBudgetConfirmDialog from '../components/OverBudgetConfirmDialog.vue'
+  CASH_TRANSACTION_STATUS_LABELS,
+  CATEGORY_DIRECTION_LABELS,
+} from '../../shared/config'
+import { downloadCsvExcel } from '../../shared/exportCsv'
+import { extractFinanceError, formatAccountingDate } from '../../shared/format'
+import type { CashTransactionItem } from '../../shared/types'
 import TransactionDetailDialog from '../components/TransactionDetailDialog.vue'
 import TransactionFilterFields from '../components/TransactionFilterFields.vue'
-import TransactionFormDialog from '../components/TransactionFormDialog.vue'
 import { createTransactionColumns } from '../components/transactionColumns'
 import { useTransactions } from '../composables/useTransactions'
+
+const router = useRouter()
 
 const {
   canRead,
   canCreate,
   canSubmit,
-  canApprove,
   canVoid,
   page,
   pageSize,
@@ -49,8 +50,6 @@ const {
   refetch,
   cashAccounts,
   funds,
-  createMutation,
-  updateMutation,
   submitMutation,
   uploadProofMutation,
   voidMutation,
@@ -64,44 +63,6 @@ const fundsById = computed(
   () => new Map(funds.value.map((item) => [item.id, item])),
 )
 
-const formOpen = ref(false)
-const editingTx = ref<CashTransactionItem | null>(null)
-const formError = ref<string | null>(null)
-const overBudgetRequired = ref(false)
-const overBudgetCreateState = ref<{
-  payload: CreateCashTransactionPayload
-  proofFile: File | null
-  details: OverBudgetDetails
-} | null>(null)
-
-const overBudgetCategoriesQuery = useQuery({
-  queryKey: computed(() => [
-    'finance',
-    'categories',
-    overBudgetCreateState.value?.payload.fundId ?? '',
-  ]),
-  queryFn: () =>
-    fundsService.listCategories(
-      overBudgetCreateState.value?.payload.fundId ?? '',
-    ),
-  enabled: computed(() => Boolean(overBudgetCreateState.value?.payload.fundId)),
-})
-
-const overBudgetFundName = computed(() => {
-  const fundId = overBudgetCreateState.value?.payload.fundId
-  if (!fundId) return null
-  return fundsById.value.get(fundId)?.name ?? null
-})
-
-const overBudgetCategoryName = computed(() => {
-  const categoryId = overBudgetCreateState.value?.payload.categoryId
-  if (!categoryId) return null
-  return (
-    overBudgetCategoriesQuery.data.value?.find((cat) => cat.id === categoryId)
-      ?.name ?? null
-  )
-})
-
 const detailOpen = ref(false)
 const detailTxId = ref<string | null>(null)
 const detailTx = computed(
@@ -113,19 +74,40 @@ const voidError = ref<string | null>(null)
 const filterOpen = ref(false)
 
 function openCreate() {
-  editingTx.value = null
-  formError.value = null
-  overBudgetRequired.value = false
-  overBudgetCreateState.value = null
-  formOpen.value = true
+  void router.push({ name: 'finance-transaction-create' })
+}
+
+function handleExportCsv() {
+  downloadCsvExcel(
+    'transaksi-kas.csv',
+    [
+      'No. Dokumen',
+      'Tanggal',
+      'Arah',
+      'Pos Dana',
+      'Akun Kas',
+      'Uraian',
+      'Nominal',
+      'Status',
+    ],
+    transactions.value.map((tx) => [
+      tx.documentNumber,
+      formatAccountingDate(tx.transactionDate),
+      CATEGORY_DIRECTION_LABELS[tx.direction],
+      fundsById.value.get(tx.fundId)?.name ?? tx.fundId,
+      cashAccountsById.value.get(tx.cashAccountId)?.name ?? tx.cashAccountId,
+      tx.description,
+      tx.amount,
+      CASH_TRANSACTION_STATUS_LABELS[tx.status],
+    ]),
+  )
 }
 
 function openEdit(tx: CashTransactionItem) {
-  editingTx.value = tx
-  formError.value = null
-  overBudgetRequired.value = false
-  overBudgetCreateState.value = null
-  formOpen.value = true
+  void router.push({
+    name: 'finance-transaction-edit',
+    params: { id: tx.id },
+  })
 }
 
 function openDetail(tx: CashTransactionItem) {
@@ -136,82 +118,6 @@ function openDetail(tx: CashTransactionItem) {
 function openVoid(tx: CashTransactionItem) {
   voidError.value = null
   voidTarget.value = tx
-}
-
-async function handleCreate(payload: {
-  data: CreateCashTransactionPayload
-  proofFile: File | null
-}) {
-  formError.value = null
-  try {
-    await createMutation.mutateAsync({
-      payload: payload.data,
-      proofFile: payload.proofFile,
-    })
-    formOpen.value = false
-    overBudgetRequired.value = false
-    overBudgetCreateState.value = null
-  } catch (error: unknown) {
-    if (
-      extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
-    ) {
-      overBudgetRequired.value = true
-      overBudgetCreateState.value = {
-        payload: payload.data,
-        proofFile: payload.proofFile,
-        details: extractOverBudgetDetails(error, payload.data.amount),
-      }
-    } else {
-      overBudgetRequired.value = false
-      overBudgetCreateState.value = null
-    }
-    formError.value = extractFinanceError(
-      error,
-      'Gagal menyimpan transaksi kas.',
-    )
-  }
-}
-
-async function handleConfirmOverBudgetCreate() {
-  const pending = overBudgetCreateState.value
-  if (!pending) return
-  formError.value = null
-  try {
-    await createMutation.mutateAsync({
-      payload: { ...pending.payload, confirmOverBudget: true },
-      proofFile: pending.proofFile,
-    })
-    overBudgetCreateState.value = null
-    overBudgetRequired.value = false
-    formOpen.value = false
-  } catch (error: unknown) {
-    overBudgetCreateState.value = null
-    formError.value = extractFinanceError(
-      error,
-      'Gagal menyimpan transaksi kas.',
-    )
-  }
-}
-
-async function handleUpdate(payload: {
-  id: string
-  data: UpdateCashTransactionPayload
-  proofFile: File | null
-}) {
-  formError.value = null
-  try {
-    await updateMutation.mutateAsync({
-      id: payload.id,
-      payload: payload.data,
-      proofFile: payload.proofFile,
-    })
-    formOpen.value = false
-  } catch (error: unknown) {
-    formError.value = extractFinanceError(
-      error,
-      'Gagal memperbarui transaksi kas.',
-    )
-  }
 }
 
 async function handleSubmitRow(tx: CashTransactionItem) {
@@ -266,158 +172,173 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <div
-      v-if="!canRead"
-      class="space-y-3"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <div v-if="canCreate">
-        <Button
-          type="button"
-          data-testid="add-transaction-button"
-          @click="openCreate"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </div>
-      <Alert data-testid="transactions-no-read-alert">
-        <AlertTitle>Akses daftar transaksi tidak tersedia</AlertTitle>
-        <AlertDescription>
-          Anda belum memiliki izin membaca daftar kas harian
-          (finance-transactions.read).
-        </AlertDescription>
-      </Alert>
-    </div>
-
-    <Alert
-      v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat transaksi kas</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span
-          >Terjadi gangguan saat mengambil daftar transaksi kas harian.</span
-        >
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void refetch()"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
-    <DataTable
-      v-else
-      mobile="cards"
-      :columns="columns"
-      :data="transactions"
-      :is-loading="isPending"
-      :total-items="totalItems"
-      :page="page"
-      :page-size="pageSize"
-      :sort="sort"
-      item-label="transaksi kas"
-      @update:page="page = $event"
-      @update:page-size="pageSize = $event"
-      @update:sort="sort = $event"
-      @row-click="openDetail"
-    >
-      <template #filters>
-        <TransactionFilterFields
-          v-model:direction="directionFilter"
-          v-model:status="statusFilter"
-          v-model:fund-id="fundFilter"
-          v-model:date-range="dateRange"
-          :funds="funds"
-          inline
-        />
-      </template>
-
-      <template #header-left>
-        <Button
-          v-if="canCreate"
-          type="button"
-          data-testid="add-transaction-button"
-          @click="openCreate"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </template>
-
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-44"
-          label="Cari nomor bukti atau uraian"
-        />
-      </template>
-
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          data-testid="transactions-mobile-filter"
-          @click="filterOpen = true"
-        >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
-
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari nomor bukti atau uraian"
-        />
-      </template>
-
-      <template #mobile-chips>
-        <div
-          v-if="activeFiltersCount"
-          class="flex flex-wrap gap-2"
-        >
+      <CardHeader standard>
+        <CardTitle size="lg">Kas Harian</CardTitle>
+        <div class="flex shrink-0 flex-wrap items-center gap-2">
           <Button
+            v-if="canRead && transactions.length > 0"
             type="button"
             variant="outline"
-            @click="resetFilters"
+            data-testid="export-transactions-button"
+            @click="handleExportCsv"
           >
-            Atur Ulang Filter ({{ activeFiltersCount }})
+            <Download aria-hidden="true" />
+            Unduh Excel
+          </Button>
+          <Button
+            v-if="canCreate"
+            type="button"
+            class="shrink-0"
+            data-testid="add-transaction-button"
+            @click="openCreate"
+          >
+            <Plus aria-hidden="true" />
+            Tambah
           </Button>
         </div>
-      </template>
+      </CardHeader>
 
-      <template #empty>
-        <DataTableEmpty
-          :message="
-            activeFiltersCount || search
-              ? 'Tidak ada transaksi kas yang cocok dengan filter saat ini.'
-              : 'Belum ada transaksi kas harian. Gunakan tombol Tambah untuk mencatat pemasukan atau pengeluaran.'
-          "
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <Alert
+          v-if="!canRead"
+          class="shrink-0"
+          data-testid="transactions-no-read-alert"
         >
-          <Button
-            v-if="activeFiltersCount || search"
-            type="button"
-            variant="outline"
-            @click="resetFilters"
-          >
-            Atur Ulang Filter
-          </Button>
-        </DataTableEmpty>
-      </template>
-    </DataTable>
+          <AlertTitle>Akses daftar transaksi tidak tersedia</AlertTitle>
+          <AlertDescription>
+            Anda belum memiliki izin membaca daftar kas harian
+            (finance-transactions.read).
+          </AlertDescription>
+        </Alert>
+
+        <Alert
+          v-else-if="isError"
+          variant="destructive"
+          role="alert"
+          class="shrink-0"
+        >
+          <AlertTitle>Gagal memuat transaksi kas</AlertTitle>
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span
+              >Terjadi gangguan saat mengambil daftar transaksi kas
+              harian.</span
+            >
+            <Button
+              type="button"
+              variant="outline"
+              @click="() => void refetch()"
+            >
+              Muat Ulang
+            </Button>
+          </AlertDescription>
+        </Alert>
+
+        <DataTable
+          v-else
+          mobile="cards"
+          :columns="columns"
+          :data="transactions"
+          :is-loading="isPending"
+          :total-items="totalItems"
+          :page="page"
+          :page-size="pageSize"
+          :sort="sort"
+          item-label="transaksi kas"
+          @update:page="page = $event"
+          @update:page-size="pageSize = $event"
+          @update:sort="sort = $event"
+          @row-click="openDetail"
+        >
+          <template #filters>
+            <TransactionFilterFields
+              v-model:direction="directionFilter"
+              v-model:status="statusFilter"
+              v-model:fund-id="fundFilter"
+              v-model:date-range="dateRange"
+              :funds="funds"
+              inline
+            />
+          </template>
+
+          <template #header-right>
+            <SearchInput
+              v-model="search"
+              class="sm:w-44"
+              label="Cari nomor bukti atau uraian"
+            />
+          </template>
+
+          <template #mobile-filter>
+            <Button
+              type="button"
+              variant="outline"
+              class="relative shrink-0"
+              data-testid="transactions-mobile-filter"
+              @click="filterOpen = true"
+            >
+              <Filter aria-hidden="true" />
+              Filter
+              <span
+                v-if="activeFiltersCount"
+                class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+              >
+                {{ activeFiltersCount }}
+              </span>
+            </Button>
+          </template>
+
+          <template #mobile-toolbar>
+            <SearchInput
+              v-model="search"
+              class="w-full"
+              label="Cari nomor bukti atau uraian"
+            />
+          </template>
+
+          <template #mobile-chips>
+            <div
+              v-if="activeFiltersCount"
+              class="flex flex-wrap gap-2"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                @click="resetFilters"
+              >
+                Atur Ulang Filter ({{ activeFiltersCount }})
+              </Button>
+            </div>
+          </template>
+
+          <template #empty>
+            <DataTableEmpty
+              :message="
+                activeFiltersCount || search
+                  ? 'Tidak ada transaksi kas yang cocok dengan filter saat ini.'
+                  : 'Belum ada transaksi kas harian. Gunakan tombol Tambah untuk mencatat pemasukan atau pengeluaran.'
+              "
+            >
+              <Button
+                v-if="activeFiltersCount || search"
+                type="button"
+                variant="outline"
+                @click="resetFilters"
+              >
+                Atur Ulang Filter
+              </Button>
+            </DataTableEmpty>
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <FinanceFilterDialog
       v-model:open="filterOpen"
@@ -433,32 +354,6 @@ const columns = computed(() =>
         :funds="funds"
       />
     </FinanceFilterDialog>
-
-    <TransactionFormDialog
-      v-model:open="formOpen"
-      :editing="editingTx"
-      :cash-accounts="cashAccounts"
-      :funds="funds"
-      :can-submit="canSubmit"
-      :can-approve="canApprove"
-      :submitting="
-        createMutation.isPending.value || updateMutation.isPending.value
-      "
-      :error-message="formError"
-      :over-budget-required="overBudgetRequired"
-      @create="handleCreate"
-      @update="handleUpdate"
-    />
-
-    <OverBudgetConfirmDialog
-      :open="overBudgetCreateState !== null"
-      :fund-name="overBudgetFundName"
-      :category-name="overBudgetCategoryName"
-      :details="overBudgetCreateState?.details ?? null"
-      :submitting="createMutation.isPending.value"
-      @update:open="(val) => val || (overBudgetCreateState = null)"
-      @confirm="() => void handleConfirmOverBudgetCreate()"
-    />
 
     <TransactionDetailDialog
       v-model:open="detailOpen"

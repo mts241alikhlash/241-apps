@@ -5,6 +5,13 @@ import { Filter, Plus } from '@lucide/vue'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import { extractFinanceError } from '../../shared/format'
 import type {
@@ -128,119 +135,132 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Alert
-      v-if="isError"
-      variant="destructive"
-      role="alert"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <AlertTitle>Gagal memuat daftar jurnal</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Terjadi gangguan saat mengambil data jurnal akuntansi.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void refetch()"
-        >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
-
-    <DataTable
-      v-else
-      mobile="cards"
-      :columns="columns"
-      :data="journals"
-      :is-loading="isPending"
-      :total-items="totalItems"
-      :page="page"
-      :page-size="pageSize"
-      :sort="sort"
-      item-label="jurnal"
-      @update:page="page = $event"
-      @update:page-size="pageSize = $event"
-      @update:sort="sort = $event"
-      @row-click="openDetail"
-    >
-      <template #filters>
-        <JournalFilterFields
-          v-model:source-type="sourceTypeFilter"
-          v-model:status="statusFilter"
-          v-model:fund-id="fundFilter"
-          v-model:account-id="accountFilter"
-          v-model:date-range="dateRange"
-          :funds="funds"
-          :accounts="accounts"
-          inline
-        />
-      </template>
-
-      <template #header-left>
+      <CardHeader standard>
+        <CardTitle size="lg">Jurnal &amp; Penyesuaian</CardTitle>
         <Button
           v-if="canManageJournals"
           type="button"
+          class="shrink-0"
           data-testid="add-journal-button"
           @click="openManual"
         >
           <Plus aria-hidden="true" />
           Tambah
         </Button>
-      </template>
+      </CardHeader>
 
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          data-testid="journals-mobile-filter"
-          @click="filterOpen = true"
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <Alert
+          v-if="isError"
+          variant="destructive"
+          role="alert"
+          class="shrink-0"
         >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
+          <AlertTitle>Gagal memuat daftar jurnal</AlertTitle>
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span>Terjadi gangguan saat mengambil data jurnal akuntansi.</span>
+            <Button
+              type="button"
+              variant="outline"
+              @click="() => void refetch()"
+            >
+              Muat Ulang
+            </Button>
+          </AlertDescription>
+        </Alert>
 
-      <template #mobile-chips>
-        <div
-          v-if="activeFiltersCount"
-          class="flex flex-wrap gap-2"
+        <DataTable
+          v-else
+          mobile="cards"
+          :columns="columns"
+          :data="journals"
+          :is-loading="isPending"
+          :total-items="totalItems"
+          :page="page"
+          :page-size="pageSize"
+          :sort="sort"
+          item-label="jurnal"
+          @update:page="page = $event"
+          @update:page-size="pageSize = $event"
+          @update:sort="sort = $event"
+          @row-click="openDetail"
         >
-          <Button
-            type="button"
-            variant="outline"
-            @click="resetFilters"
-          >
-            Atur Ulang Filter ({{ activeFiltersCount }})
-          </Button>
-        </div>
-      </template>
+          <template #filters>
+            <JournalFilterFields
+              v-model:source-type="sourceTypeFilter"
+              v-model:status="statusFilter"
+              v-model:fund-id="fundFilter"
+              v-model:account-id="accountFilter"
+              v-model:date-range="dateRange"
+              :funds="funds"
+              :accounts="accounts"
+              inline
+            />
+          </template>
 
-      <template #empty>
-        <DataTableEmpty
-          :message="
-            activeFiltersCount
-              ? 'Tidak ada jurnal yang cocok dengan filter.'
-              : 'Belum ada jurnal akuntansi tercatat.'
-          "
-        >
-          <Button
-            v-if="activeFiltersCount"
-            type="button"
-            variant="outline"
-            @click="resetFilters"
-          >
-            Atur Ulang Filter
-          </Button>
-        </DataTableEmpty>
-      </template>
-    </DataTable>
+          <template #mobile-filter>
+            <Button
+              type="button"
+              variant="outline"
+              class="relative shrink-0"
+              data-testid="journals-mobile-filter"
+              @click="filterOpen = true"
+            >
+              <Filter aria-hidden="true" />
+              Filter
+              <span
+                v-if="activeFiltersCount"
+                class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+              >
+                {{ activeFiltersCount }}
+              </span>
+            </Button>
+          </template>
+
+          <template #mobile-chips>
+            <div
+              v-if="activeFiltersCount"
+              class="flex flex-wrap gap-2"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                @click="resetFilters"
+              >
+                Atur Ulang Filter ({{ activeFiltersCount }})
+              </Button>
+            </div>
+          </template>
+
+          <template #empty>
+            <DataTableEmpty
+              :message="
+                activeFiltersCount
+                  ? 'Tidak ada jurnal yang cocok dengan filter.'
+                  : 'Belum ada jurnal akuntansi tercatat.'
+              "
+            >
+              <Button
+                v-if="activeFiltersCount"
+                type="button"
+                variant="outline"
+                @click="resetFilters"
+              >
+                Atur Ulang Filter
+              </Button>
+            </DataTableEmpty>
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <FinanceFilterDialog
       v-model:open="filterOpen"

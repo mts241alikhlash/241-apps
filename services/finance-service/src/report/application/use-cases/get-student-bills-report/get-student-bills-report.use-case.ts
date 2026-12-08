@@ -58,6 +58,7 @@ export class GetStudentBillsReportUseCase {
           waveName: null,
           studentId: null,
           admissionApplicationId: null,
+          studentStatus: null,
         },
         bills,
         payments,

@@ -2,6 +2,10 @@ import { ApiProperty } from '@nestjs/swagger'
 import { StudentBillResponseDto } from '../../../../bill/presentation/http/dto/bill-response.dto.js'
 import { StudentPaymentResponseDto } from '../../../../payment/presentation/http/dto/payment-response.dto.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
+import {
+  STUDENT_STATUS_FILTERS,
+  type StudentStatusFilter,
+} from '../../../../platform/student-lookup/student-lookup.port.js'
 import { PAYER_KINDS, type PayerKind } from '../../../../shared/domain/enums.js'
 import { centsToNumber } from '../../../../shared/domain/money.policy.js'
 import type {
@@ -25,6 +29,8 @@ export class ArrearsPayerItemDto {
   @ApiProperty() payerCode!: string
   @ApiProperty({ type: String, nullable: true }) gradeName!: string | null
   @ApiProperty({ type: String, nullable: true }) waveName!: string | null
+  @ApiProperty({ enum: STUDENT_STATUS_FILTERS, nullable: true })
+  studentStatus!: StudentStatusFilter | null
   @ApiProperty({ type: Number }) openBillCount!: number
   @ApiProperty({ example: 1200000 }) runningInstallmentRemaining!: number
   @ApiProperty({ example: 150000 }) overdueAmount!: number
@@ -40,6 +46,7 @@ export class ArrearsPayerItemDto {
     dto.payerCode = item.payerCode
     dto.gradeName = item.gradeName
     dto.waveName = item.waveName
+    dto.studentStatus = item.studentStatus
     dto.openBillCount = item.openBillCount
     dto.runningInstallmentRemaining = centsToNumber(
       item.runningInstallmentRemainingCents,

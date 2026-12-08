@@ -53,6 +53,7 @@ describe('ListSavingsAccountsUseCase', () => {
       findPaginatedTransactions: vi.fn(),
       recordTransactionAndRecalculate: vi.fn(),
       markVoidedAndRecalculate: vi.fn(),
+      findActiveDepositForSavingsTransaction: vi.fn().mockResolvedValue(null),
     }
 
     const studentLookup: IStudentLookupPort = {
@@ -124,6 +125,7 @@ describe('ListSavingsAccountsUseCase', () => {
       findPaginatedTransactions: vi.fn(),
       recordTransactionAndRecalculate: vi.fn(),
       markVoidedAndRecalculate: vi.fn(),
+      findActiveDepositForSavingsTransaction: vi.fn().mockResolvedValue(null),
     }
 
     const studentLookup: IStudentLookupPort = {
@@ -174,6 +176,7 @@ describe('ListSavingsAccountsUseCase', () => {
       findPaginatedTransactions: vi.fn(),
       recordTransactionAndRecalculate: vi.fn(),
       markVoidedAndRecalculate: vi.fn(),
+      findActiveDepositForSavingsTransaction: vi.fn().mockResolvedValue(null),
     }
 
     const studentLookup: IStudentLookupPort = {

@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Owns school financial accounting on a single immutable ISAK 35 double-entry ledger across Stages 1 to 3: chart of accounts (`Account`), cash accounts (`CashAccount`), funds and categories (`Fund`, `TransactionCategory`), fiscal periods (`FiscalPeriod`), document sequences (`DocumentSequence`), daily cash transactions with proof files (`CashTransaction`, `FinanceProofFile`), cash and fund transfers (`CashTransfer`, `FundTransfer`), manual/opening/reversal journals (`JournalEntry`, `JournalLine`), fee configs and concessions (`FeeType`, `FeePackage`, `FeePackageItem`, `StudentFeeConcession`), student and applicant bills (`StudentBill`, `StudentBillItem`, `StudentBillAdjustment`), counter payments (`StudentPayment`, `StudentPaymentAllocation`), student savings (`StudentSavingsAccount`, `StudentSavingsTransaction`), and RAPBM budget plans (`BudgetPlan`, `BudgetLine`).
+Owns school financial accounting on a single immutable ISAK 35 double-entry ledger across Stages 1 to 3: chart of accounts (`Account`), cash accounts (`CashAccount`), funds and categories (`Fund`, `TransactionCategory`), fiscal periods (`FiscalPeriod`), document sequences (`DocumentSequence`), daily cash transactions with proof files (`CashTransaction`, `FinanceProofFile`), cash and fund transfers (`CashTransfer`, `FundTransfer`), manual/opening/reversal journals (`JournalEntry`, `JournalLine`), fee configs and concessions (`FeeType`, `FeePackage`, `FeePackageItem`, `StudentFeeConcession`), student and applicant bills (`StudentBill`, `StudentBillItem`, `StudentBillAdjustment`), counter payments (`StudentPayment`, `StudentPaymentAllocation`), portal transfer confirmations (`TransferConfirmation`, `TransferConfirmationItem`), multi-source cashier deposits (`CashierDeposit`, `CashierDepositItem`), student savings (`StudentSavingsAccount`, `StudentSavingsTransaction`), and RAPBM budget plans (`BudgetPlan`, `BudgetLine`).
 
-Port 4200 locally; database `finance` (25 models). The terms are in the [glossary](../../GLOSSARY.md).
+Port 4200 locally; database `finance` (29 models). The terms are in the [glossary](../../GLOSSARY.md).
 
 ## Depends on
 
@@ -35,6 +35,7 @@ Port 4200 locally; database `finance` (25 models). The terms are in the [glossar
 - Negative `PAYROLL_IMPORT` adjustments default to `5101` (`OUTFLOW`) or recover to `4109` (`INFLOW`), and fail fast with `400 INVALID_PAYROLL_ALLOCATION` when a target fund lacks an active matching category.
 - Savings deposit voids recompute chronological running balances inside the row-locked transaction and reject out-of-order voids that drive any intermediate balance negative (`409 INSUFFICIENT_SAVINGS_BALANCE`).
 - `route-collisions.spec.ts`, `route-conflicts.spec.ts`, `no-ignored-caller.spec.ts`, and `api-response-types.spec.ts` enforce controller/route invariants across all modules.
+- `CashierDepositItem` enforces single-source integrity (`BILL_PAYMENT`, `SAVINGS_DEPOSIT`, or `CASH_INFLOW`) via a SQL `CHECK` constraint and 3 partial unique indexes (`WHERE is_active = true`); voiding any source attached to a `SUBMITTED` or `RECEIVED` deposit is blocked with `409 Conflict`.
 
 ## Open work
 

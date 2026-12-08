@@ -63,6 +63,7 @@ const onSubmit = handleSubmit((form) => {
     <DialogContent
       size="md"
       data-testid="reopen-period-dialog"
+      @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle>

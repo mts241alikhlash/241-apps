@@ -5,6 +5,13 @@ import { Filter } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { fundsService } from '../../settings/services/fundsService'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
 import {
@@ -147,121 +154,137 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Alert
-      v-if="!canRead"
-      data-testid="approvals-no-read-alert"
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <AlertTitle>Akses antrean persetujuan tidak tersedia</AlertTitle>
-      <AlertDescription>
-        Anda belum memiliki izin membaca daftar transaksi kas
-        (finance-transactions.read).
-      </AlertDescription>
-    </Alert>
+      <CardHeader standard>
+        <CardTitle size="lg">Persetujuan Keluar</CardTitle>
+      </CardHeader>
 
-    <Alert
-      v-else-if="isError"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat antrean persetujuan</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span>Daftar pengajuan pengeluaran kas gagal diambil.</span>
-        <Button
-          type="button"
-          variant="outline"
-          @click="() => void refetch()"
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <Alert
+          v-if="!canRead"
+          class="shrink-0"
+          data-testid="approvals-no-read-alert"
         >
-          Muat Ulang
-        </Button>
-      </AlertDescription>
-    </Alert>
+          <AlertTitle>Akses antrean persetujuan tidak tersedia</AlertTitle>
+          <AlertDescription>
+            Anda belum memiliki izin membaca daftar transaksi kas
+            (finance-transactions.read).
+          </AlertDescription>
+        </Alert>
 
-    <DataTable
-      v-else
-      mobile="cards"
-      :columns="columns"
-      :data="items"
-      :is-loading="isPending"
-      :total-items="totalItems"
-      :page="page"
-      :page-size="pageSize"
-      :sort="sort"
-      item-label="pengajuan"
-      @update:page="page = $event"
-      @update:page-size="pageSize = $event"
-      @update:sort="sort = $event"
-      @row-click="openDetail"
-    >
-      <template #filters>
-        <ApprovalFilterFields
-          v-model:fund-id="fundFilter"
-          v-model:date-range="dateRange"
-          :funds="funds"
-          inline
-        />
-      </template>
-
-      <template #header-right>
-        <SearchInput
-          v-model="search"
-          class="sm:w-44"
-          label="Cari nomor bukti atau uraian"
-        />
-      </template>
-
-      <template #mobile-filter>
-        <Button
-          type="button"
-          variant="outline"
-          class="relative shrink-0"
-          data-testid="approvals-mobile-filter"
-          @click="filterOpen = true"
+        <Alert
+          v-else-if="isError"
+          variant="destructive"
+          role="alert"
+          class="shrink-0"
         >
-          <Filter aria-hidden="true" />
-          Filter
-          <span
-            v-if="activeFiltersCount"
-            class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-          >
-            {{ activeFiltersCount }}
-          </span>
-        </Button>
-      </template>
+          <AlertTitle>Gagal memuat antrean persetujuan</AlertTitle>
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span>Daftar pengajuan pengeluaran kas gagal diambil.</span>
+            <Button
+              type="button"
+              variant="outline"
+              @click="() => void refetch()"
+            >
+              Muat Ulang
+            </Button>
+          </AlertDescription>
+        </Alert>
 
-      <template #mobile-toolbar>
-        <SearchInput
-          v-model="search"
-          class="w-full"
-          label="Cari nomor bukti atau uraian"
-        />
-      </template>
-
-      <template #mobile-chips>
-        <div
-          v-if="activeFiltersCount"
-          class="flex flex-wrap gap-2"
+        <DataTable
+          v-else
+          mobile="cards"
+          :columns="columns"
+          :data="items"
+          :is-loading="isPending"
+          :total-items="totalItems"
+          :page="page"
+          :page-size="pageSize"
+          :sort="sort"
+          item-label="pengajuan"
+          @update:page="page = $event"
+          @update:page-size="pageSize = $event"
+          @update:sort="sort = $event"
+          @row-click="openDetail"
         >
-          <Button
-            type="button"
-            variant="outline"
-            @click="resetFilters"
-          >
-            Atur Ulang Filter ({{ activeFiltersCount }})
-          </Button>
-        </div>
-      </template>
+          <template #filters>
+            <ApprovalFilterFields
+              v-model:fund-id="fundFilter"
+              v-model:date-range="dateRange"
+              :funds="funds"
+              inline
+            />
+          </template>
 
-      <template #empty>
-        <DataTableEmpty
-          :message="
-            activeFiltersCount || search
-              ? 'Tidak ada pengajuan yang cocok dengan filter.'
-              : 'Tidak ada pengajuan pengeluaran yang menunggu persetujuan.'
-          "
-        />
-      </template>
-    </DataTable>
+          <template #header-right>
+            <SearchInput
+              v-model="search"
+              class="sm:w-44"
+              label="Cari nomor bukti atau uraian"
+            />
+          </template>
+
+          <template #mobile-filter>
+            <Button
+              type="button"
+              variant="outline"
+              class="relative shrink-0"
+              data-testid="approvals-mobile-filter"
+              @click="filterOpen = true"
+            >
+              <Filter aria-hidden="true" />
+              Filter
+              <span
+                v-if="activeFiltersCount"
+                class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+              >
+                {{ activeFiltersCount }}
+              </span>
+            </Button>
+          </template>
+
+          <template #mobile-toolbar>
+            <SearchInput
+              v-model="search"
+              class="w-full"
+              label="Cari nomor bukti atau uraian"
+            />
+          </template>
+
+          <template #mobile-chips>
+            <div
+              v-if="activeFiltersCount"
+              class="flex flex-wrap gap-2"
+            >
+              <Button
+                type="button"
+                variant="outline"
+                @click="resetFilters"
+              >
+                Atur Ulang Filter ({{ activeFiltersCount }})
+              </Button>
+            </div>
+          </template>
+
+          <template #empty>
+            <DataTableEmpty
+              :message="
+                activeFiltersCount || search
+                  ? 'Tidak ada pengajuan yang cocok dengan filter.'
+                  : 'Tidak ada pengajuan pengeluaran yang menunggu persetujuan.'
+              "
+            />
+          </template>
+        </DataTable>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <ApprovalDetailDialog
       v-model:open="detailOpen"

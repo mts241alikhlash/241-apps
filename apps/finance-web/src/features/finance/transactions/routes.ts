@@ -19,6 +19,36 @@ export const transactionsRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: 'transactions/new',
+    name: 'finance-transaction-create',
+    component: () => import('./views/TransactionFormView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'finance-transactions.create',
+      title: 'Tambah Transaksi Kas',
+      breadcrumbs: [
+        { title: 'Kas & Bank', href: '#' },
+        { title: 'Kas Harian', href: '/transactions' },
+        { title: 'Tambah Transaksi' },
+      ],
+    },
+  },
+  {
+    path: 'transactions/:id/edit',
+    name: 'finance-transaction-edit',
+    component: () => import('./views/TransactionFormView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'finance-transactions.create',
+      title: 'Ubah Transaksi Kas',
+      breadcrumbs: [
+        { title: 'Kas & Bank', href: '#' },
+        { title: 'Kas Harian', href: '/transactions' },
+        { title: 'Ubah Transaksi' },
+      ],
+    },
+  },
+  {
     path: 'approvals',
     name: 'finance-approvals',
     component: () => import('./views/ApprovalsView.vue'),

@@ -4,6 +4,8 @@ import {
   todayIsoDate,
 } from '@/features/finance/shared/format'
 import type {
+  ListMeTransferConfirmationsQuery,
+  MeBankAccountItem,
   MeBillsQuery,
   MeFinanceSummary,
   MePaymentsQuery,
@@ -14,8 +16,12 @@ import type {
   StudentBillItem,
   StudentPaymentItem,
   StudentSavingsTransactionItem,
+  TransferConfirmationItem,
 } from '@/features/finance/shared/types'
-import { myFinanceApi } from '../api/myFinanceApi'
+import {
+  type CreateMeTransferConfirmationPayload,
+  myFinanceApi,
+} from '../api/myFinanceApi'
 
 export type InstallmentScheduleStatus = 'OVERDUE' | 'RUNNING' | 'SETTLED'
 
@@ -69,4 +75,20 @@ export const myFinanceService = {
     data: StudentSavingsTransactionItem[]
     meta: PaginatedResult<StudentSavingsTransactionItem>['meta'] & MeSavingsMeta
   }> => myFinanceApi.getSavings(query),
+
+  listBankAccounts: (): Promise<MeBankAccountItem[]> =>
+    myFinanceApi.listBankAccounts(),
+
+  listTransferConfirmations: (
+    query?: ListMeTransferConfirmationsQuery,
+  ): Promise<PaginatedResult<TransferConfirmationItem>> =>
+    myFinanceApi.listTransferConfirmations(query),
+
+  createTransferConfirmation: (
+    payload: CreateMeTransferConfirmationPayload,
+  ): Promise<TransferConfirmationItem> =>
+    myFinanceApi.createTransferConfirmation(payload),
+
+  downloadTransferConfirmationProof: (id: string): Promise<Blob> =>
+    myFinanceApi.downloadTransferConfirmationProof(id),
 }

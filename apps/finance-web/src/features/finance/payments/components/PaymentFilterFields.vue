@@ -14,6 +14,7 @@ import type {
   ApplicantRefItem,
   CashAccountItem,
   DateRangeValue,
+  GradeRefItem,
   StudentPaymentItem,
   StudentRefItem,
 } from '../../shared/types'
@@ -22,10 +23,12 @@ const props = defineProps<{
   cashAccounts: CashAccountItem[]
   students: StudentRefItem[]
   applicants: ApplicantRefItem[]
+  grades?: GradeRefItem[]
   inline?: boolean
 }>()
 
 const payerUserId = defineModel<string>('payerUserId', { required: true })
+const gradeId = defineModel<string>('gradeId', { default: 'ALL' })
 const cashAccountId = defineModel<string>('cashAccountId', { required: true })
 const status = defineModel<'ALL' | StudentPaymentItem['status']>('status', {
   required: true,
@@ -61,6 +64,7 @@ function handlePayerFilterChange(next: string | null | undefined) {
 }
 
 const payerSelectId = useId()
+const gradeSelectId = useId()
 const cashAccountSelectId = useId()
 const statusSelectId = useId()
 const dateId = useId()
@@ -81,6 +85,36 @@ const dateId = useId()
       data-testid="filter-payer-select"
       @update:model-value="handlePayerFilterChange"
     />
+  </FloatingLabelField>
+
+  <FloatingLabelField
+    v-if="grades && grades.length > 0"
+    label="Tingkat / Kelas"
+    :for="gradeSelectId"
+    :class="inline ? 'w-fit min-w-32' : undefined"
+    floating
+  >
+    <Select
+      v-model="gradeId"
+      data-testid="filter-grade-select"
+    >
+      <SelectTrigger
+        :id="gradeSelectId"
+        class="w-full"
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="ALL">Semua</SelectItem>
+        <SelectItem
+          v-for="grade in grades"
+          :key="grade.id"
+          :value="grade.id"
+        >
+          {{ grade.name }}
+        </SelectItem>
+      </SelectContent>
+    </Select>
   </FloatingLabelField>
 
   <FloatingLabelField

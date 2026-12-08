@@ -1,9 +1,12 @@
 import type {
   AccountItem,
   AdmissionPaymentStatus,
+  ArrearsStudentStatus,
   BillAdjustmentItem,
   BudgetPlanStatus,
   CashAccountItem,
+  CashierDepositSourceType,
+  CashierDepositStatus,
   CashTransactionItem,
   CashTransferItem,
   FeeTypeItem,
@@ -15,6 +18,7 @@ import type {
   StudentPaymentItem,
   StudentSavingsTransactionItem,
   TransactionCategoryItem,
+  TransferConfirmationStatus,
 } from './types'
 
 export const MONTH_NAMES = [
@@ -231,6 +235,81 @@ export const PAYMENT_STATUS_VARIANTS: Record<
 > = {
   POSTED: 'success',
   VOIDED: 'outline',
+}
+
+export const TRANSFER_CONFIRMATION_STATUS_LABELS: Record<
+  TransferConfirmationStatus,
+  string
+> = {
+  PENDING: 'Menunggu',
+  APPROVED: 'Diterima',
+  REJECTED: 'Ditolak',
+}
+
+export const TRANSFER_CONFIRMATION_STATUS_VARIANTS: Record<
+  TransferConfirmationStatus,
+  'warning' | 'success' | 'destructive'
+> = {
+  PENDING: 'warning',
+  APPROVED: 'success',
+  REJECTED: 'destructive',
+}
+
+export const CASHIER_DEPOSIT_STATUS_LABELS: Record<
+  CashierDepositStatus,
+  string
+> = {
+  DRAFT: 'Draf',
+  SUBMITTED: 'Diajukan',
+  RECEIVED: 'Diterima',
+  REJECTED: 'Ditolak',
+}
+
+export const CASHIER_DEPOSIT_STATUS_VARIANTS: Record<
+  CashierDepositStatus,
+  'secondary' | 'warning' | 'success' | 'destructive'
+> = {
+  DRAFT: 'secondary',
+  SUBMITTED: 'warning',
+  RECEIVED: 'success',
+  REJECTED: 'destructive',
+}
+
+export const CASHIER_DEPOSIT_SOURCE_LABELS: Record<
+  CashierDepositSourceType,
+  string
+> = {
+  BILL_PAYMENT: 'Pembayaran Tagihan',
+  SAVINGS_DEPOSIT: 'Tabungan Tunai',
+  CASH_INFLOW: 'Kas Masuk Lain',
+}
+
+export const CASHIER_DEPOSIT_SOURCE_SHORT_LABELS: Record<
+  CashierDepositSourceType,
+  string
+> = {
+  BILL_PAYMENT: 'Tagihan',
+  SAVINGS_DEPOSIT: 'Tabungan',
+  CASH_INFLOW: 'Kas Masuk',
+}
+
+export const CASHIER_DEPOSIT_SOURCE_VARIANTS: Record<
+  CashierDepositSourceType,
+  'info' | 'success' | 'secondary'
+> = {
+  BILL_PAYMENT: 'info',
+  SAVINGS_DEPOSIT: 'success',
+  CASH_INFLOW: 'secondary',
+}
+
+export const ARREARS_STUDENT_STATUS_LABELS: Record<
+  ArrearsStudentStatus,
+  string
+> = {
+  ACTIVE: 'Santri Aktif',
+  GRADUATED: 'Alumni',
+  TRANSFERRED: 'Pindah',
+  DROPPED: 'Keluar',
 }
 
 export const SAVINGS_TX_TYPE_LABELS: Record<

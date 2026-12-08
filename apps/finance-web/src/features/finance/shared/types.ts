@@ -22,12 +22,20 @@ export interface TableColumn<TData extends object> {
   accessorKey?: Extract<keyof TData, string>
   accessorFn?: (row: TData) => string | number | boolean | null | undefined
   header: string
+  size?: number
   enableSorting?: boolean
   meta?: TableColumnMeta<TData>
   cell?: (context: { row: { original: TData } }) => VNodeChild
 }
 
+export type DashboardQuery = NonNullable<
+  operations['DashboardController_getDashboard']['parameters']['query']
+>
 export type DashboardResponse = components['schemas']['DashboardResponseDto']
+export type DashboardDailyReceipts =
+  components['schemas']['DashboardDailyReceiptsDto']
+export type DashboardClassActivityRecap =
+  components['schemas']['DashboardClassActivityRecapDto']
 export type DashboardCashAccount =
   components['schemas']['DashboardCashAccountDto']
 export type DashboardFund = components['schemas']['DashboardFundDto']
@@ -270,7 +278,53 @@ export type MeSavingsQuery = NonNullable<
   operations['MeFinanceController_getSavings']['parameters']['query']
 >
 
+export type MeBankAccountItem =
+  components['schemas']['MeBankAccountResponseDto']
+export type TransferConfirmationItem =
+  components['schemas']['TransferConfirmationResponseDto']
+export type TransferConfirmationLineItem =
+  components['schemas']['TransferConfirmationItemResponseDto']
+export type TransferConfirmationStatus = TransferConfirmationItem['status']
+export type ListMeTransferConfirmationsQuery = NonNullable<
+  operations['MeTransferConfirmationController_listTransferConfirmations']['parameters']['query']
+>
+export type ListTransferConfirmationsQuery = NonNullable<
+  operations['TransferConfirmationController_list']['parameters']['query']
+>
+export type ApproveTransferConfirmationPayload =
+  components['schemas']['ApproveTransferConfirmationRequestDto']
+export type RejectTransferConfirmationPayload =
+  components['schemas']['RejectTransferConfirmationRequestDto']
+
+export type UnremittedCashReceiptItem =
+  components['schemas']['UnremittedCashReceiptResponseDto']
+export type CashierDepositSourceType = UnremittedCashReceiptItem['sourceType']
+export type CashierDepositSourceItemPayload =
+  components['schemas']['CashierDepositSourceItemInputDto']
+export type CashierDepositItem =
+  components['schemas']['CashierDepositResponseDto']
+export type CashierDepositLineItem =
+  components['schemas']['CashierDepositItemResponseDto']
+export type CashierDepositDetailItem =
+  components['schemas']['CashierDepositDetailResponseDto']
+export type CashierDepositStatus = CashierDepositItem['status']
+export type ListUnremittedPaymentsQuery = NonNullable<
+  operations['CashierDepositController_unremitted']['parameters']['query']
+>
+export type ListCashierDepositsQuery = NonNullable<
+  operations['CashierDepositController_list']['parameters']['query']
+>
+export type CreateCashierDepositPayload =
+  components['schemas']['CreateCashierDepositRequestDto']
+export type UpdateCashierDepositPayload =
+  components['schemas']['UpdateCashierDepositRequestDto']
+export type RejectCashierDepositPayload =
+  components['schemas']['RejectCashierDepositRequestDto']
+
 export type ArrearsPayerItem = components['schemas']['ArrearsPayerItemDto']
+export type ArrearsStudentStatus = NonNullable<
+  ArrearsPayerItem['studentStatus']
+>
 export type ArrearsReportTotals =
   components['schemas']['ArrearsReportTotalsDto']
 export type ArrearsReport = components['schemas']['ArrearsReportResponseDto']

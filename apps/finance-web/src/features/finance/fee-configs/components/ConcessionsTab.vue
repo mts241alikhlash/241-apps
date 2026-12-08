@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useId } from 'vue'
-import { Filter, Plus } from '@lucide/vue'
+import { Filter } from '@lucide/vue'
 import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -27,7 +27,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  add: []
   edit: [row: StudentFeeConcessionItem]
   toggleStatus: [row: StudentFeeConcessionItem]
   retry: []
@@ -135,7 +134,7 @@ const columns = computed(() =>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Semua Biaya</SelectItem>
+              <SelectItem value="ALL">Semua</SelectItem>
               <SelectItem
                 v-for="ft in feeTypes"
                 :key="ft.id"
@@ -167,18 +166,6 @@ const columns = computed(() =>
             </SelectContent>
           </Select>
         </FloatingLabelField>
-      </template>
-
-      <template #header-left>
-        <Button
-          v-if="canManage"
-          type="button"
-          data-testid="add-concession-button"
-          @click="emit('add')"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
       </template>
 
       <template #header-right>
@@ -266,7 +253,7 @@ const columns = computed(() =>
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ALL">Semua Biaya</SelectItem>
+            <SelectItem value="ALL">Semua</SelectItem>
             <SelectItem
               v-for="ft in feeTypes"
               :key="ft.id"

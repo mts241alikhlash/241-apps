@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   Logger,
   NotFoundException,
@@ -52,6 +53,21 @@ export class VoidSavingsTransactionUseCase {
       }
 
       assertSavingsTxVoidable(txRecord, account)
+
+      const activeDeposit =
+        await this.savings.findActiveDepositForSavingsTransaction(
+          txRecord.id,
+          tx,
+        )
+      if (
+        activeDeposit &&
+        (activeDeposit.status === 'SUBMITTED' ||
+          activeDeposit.status === 'RECEIVED')
+      ) {
+        throw new ConflictException(
+          `Transaksi tabungan sudah masuk setoran ${activeDeposit.depositNumber} (${activeDeposit.status}) dan tidak dapat dibatalkan`,
+        )
+      }
 
       const isDepositLike =
         txRecord.type === 'DEPOSIT' || txRecord.type === 'OPENING_BALANCE'
