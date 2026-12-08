@@ -20,7 +20,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const rootDir = path.dirname(here)
 const model = await loadInputs({ rootDir })
 
-assert.equal(model.manifests.length, 10)
+assert.equal(model.manifests.length, 11)
 
 function locationsOf(config, serverName) {
   const block = config
@@ -151,6 +151,7 @@ for (const app of [
   'admin',
   'admission',
   'assessment',
+  'correspondence',
   'exam',
   'finance',
   'hr',

@@ -5,7 +5,7 @@ root="${BACKUP_ROOT:-/var/backups/241-apps}"
 keep="${BACKUP_KEEP_DAYS:-14}"
 day="${BACKUP_DATE:-$(date +%F)}"
 as_postgres="${BACKUP_AS_POSTGRES:-runuser -u postgres --}"
-databases=(identity academic inventory presence portal admission hr student assessment exam finance)
+databases=(identity academic inventory presence portal admission hr student assessment exam finance correspondence)
 
 umask 077
 install -d -m 700 "$root"

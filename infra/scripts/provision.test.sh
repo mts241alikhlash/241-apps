@@ -5,7 +5,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(cd "$here/../.." && pwd)"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-services=(identity academic inventory presence portal admission hr student assessment exam finance)
+services=(identity academic inventory presence portal admission hr student assessment exam finance correspondence)
 
 fail() { echo "FAIL: $*" >&2; exit 1; }
 
