@@ -7538,7 +7538,8 @@
               "presence",
               "hr",
               "payroll",
-              "finance"
+              "finance",
+              "correspondence"
             ],
             "type": "string"
           },

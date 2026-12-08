@@ -1,0 +1,214 @@
+// @vitest-environment jsdom
+import { defineComponent } from 'vue'
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { flushPromises, mount } from '@vue/test-utils'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { settingsService } from '@/features/correspondence/settings/services/settingsService'
+import { outgoingService } from '../services/outgoingService'
+import OutgoingPrintView from './OutgoingPrintView.vue'
+
+const routeState = vi.hoisted((): { params: Record<string, string> } => ({
+  params: { id: 'letter-issued-1' },
+}))
+const mockRouterPush = vi.hoisted(() => vi.fn())
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({
+    params: routeState.params,
+    meta: { breadcrumbs: [] },
+  }),
+  useRouter: () => ({
+    push: mockRouterPush,
+  }),
+}))
+
+vi.mock('../services/outgoingService', () => ({
+  outgoingService: {
+    getById: vi.fn(),
+    downloadArchiveFile: vi.fn(),
+    downloadSnapshotAssetOrNull: vi.fn(),
+  },
+}))
+
+vi.mock('@/features/correspondence/settings/services/settingsService', () => ({
+  settingsService: {
+    getSetting: vi.fn(),
+    listSigners: vi.fn(),
+  },
+}))
+
+const passthrough = defineComponent({ template: '<div><slot /></div>' })
+
+const issuedLetter = {
+  id: 'letter-issued-1',
+  categoryId: 'cat-1',
+  templateId: null,
+  mode: 'COMPOSED' as const,
+  status: 'ISSUED' as const,
+  layoutType: 'FORMAL_LETTER' as const,
+  letterYear: 2026,
+  sequenceNumber: 1,
+  letterNumber: '001/PPI-MTs/SPem/XII/2026',
+  letterDate: '2026-12-07T00:00:00.000Z',
+  hijriDateText: '27 Jumadil Akhir 1448 H',
+  city: 'Bandung',
+  subject: 'Pemberitahuan Libur',
+  recipientSummary: 'Wali Santri',
+  attachmentLabel: '-',
+  showRecipientBlock: true,
+  recipientHtml: '<p>Kepada Yth.<br>Wali Santri</p>',
+  showBasmalah: true,
+  showHijriDate: true,
+  showClosingMotto: true,
+  bodyHtml: '<p>Dengan hormat, kami beritahukan libur semester.</p>',
+  decreeSections: null,
+  hasAppendix: false,
+  appendixTitle: null,
+  appendixHtml: null,
+  signerId: 'signer-1',
+  useDigitalSignature: true,
+  useDigitalStamp: true,
+  subjectEntityType: null,
+  subjectEntityId: null,
+  letterheadSnapshot: {
+    institutionCode: 'PPI-MTs',
+    defaultCity: 'Bandung',
+    arabicInstitutionName: 'المدرسة',
+    institutionTitle: 'MADRASAH TSANAWIYAH PERSIS 241 AL-IKHLASH',
+    addressLines: 'Bandung, Jawa Barat',
+    phone: null,
+    email: null,
+    accreditationBar: null,
+    logoStorageKey: 'snap-logo.png',
+    stampStorageKey: 'snap-stamp.png',
+    basmalahStorageKey: null,
+    closingMottoArabic: 'المسلمين',
+  },
+  signerSnapshot: {
+    name: 'H. Ahmad Fauzi',
+    title: 'Kepala Madrasah',
+    nip: '19780101',
+    signatureStorageKey: 'snap-sig.png',
+  },
+  archiveFileStorageKey: null,
+  archiveFileOriginalName: null,
+  archiveFileMimeType: null,
+  archiveFileSizeBytes: null,
+  issuedAt: '2026-12-07T00:00:00.000Z',
+  issuedById: 'user-1',
+  voidedAt: null,
+  voidedById: null,
+  voidReason: null,
+  notes: null,
+  createdById: 'user-1',
+  updatedById: 'user-1',
+  createdAt: '2026-12-07T00:00:00.000Z',
+  updatedAt: '2026-12-07T00:00:00.000Z',
+}
+
+function mountPrintView() {
+  return mount(OutgoingPrintView, {
+    global: {
+      stubs: {
+        Tooltip: passthrough,
+        TooltipTrigger: passthrough,
+        TooltipContent: passthrough,
+        TooltipProvider: passthrough,
+      },
+      plugins: [
+        [
+          VueQueryPlugin,
+          {
+            queryClient: new QueryClient({
+              defaultOptions: { queries: { retry: false } },
+            }),
+          },
+        ],
+      ],
+    },
+  })
+}
+
+describe('OutgoingPrintView', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(outgoingService.getById).mockResolvedValue(issuedLetter)
+    vi.mocked(outgoingService.downloadSnapshotAssetOrNull).mockResolvedValue(
+      null,
+    )
+    vi.mocked(settingsService.getSetting).mockResolvedValue({} as never)
+    vi.mocked(settingsService.listSigners).mockResolvedValue([])
+  })
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('renders .no-print print toolbar with background graphics hint and calls window.print()', async () => {
+    const printSpy = vi
+      .spyOn(window, 'print')
+      .mockImplementation(() => undefined)
+    const wrapper = mountPrintView()
+    await flushPromises()
+
+    expect(wrapper.find('.no-print').exists()).toBe(true)
+    expect(wrapper.text()).toMatch(/Grafis latar belakang|Background graphics/i)
+    expect(wrapper.text()).toContain('001/PPI-MTs/SPem/XII/2026')
+    expect(wrapper.text()).toContain(
+      'Dengan hormat, kami beritahukan libur semester.',
+    )
+
+    expect(outgoingService.downloadSnapshotAssetOrNull).toHaveBeenCalledWith(
+      'letter-issued-1',
+      'logo',
+      true,
+    )
+    expect(outgoingService.downloadSnapshotAssetOrNull).toHaveBeenCalledWith(
+      'letter-issued-1',
+      'stamp',
+      true,
+    )
+    expect(outgoingService.downloadSnapshotAssetOrNull).toHaveBeenCalledWith(
+      'letter-issued-1',
+      'signature',
+      true,
+    )
+
+    await wrapper.get('[data-testid="print-trigger-button"]').trigger('click')
+    expect(printSpy).toHaveBeenCalledTimes(1)
+    wrapper.unmount()
+  })
+
+  it('shows reserved-only alert with edit action instead of blank print document for RESERVED_ONLY letters', async () => {
+    routeState.params = { id: 'letter-reserved-1' }
+    vi.mocked(outgoingService.getById).mockResolvedValueOnce({
+      ...issuedLetter,
+      id: 'letter-reserved-1',
+      mode: 'RESERVED_ONLY',
+      status: 'RESERVED',
+      subject: '',
+      bodyHtml: '<p></p>',
+      letterheadSnapshot: null,
+      signerSnapshot: null,
+      issuedAt: null,
+      issuedById: null,
+    })
+
+    const wrapper = mountPrintView()
+    await flushPromises()
+
+    expect(wrapper.find('[data-testid="print-trigger-button"]').exists()).toBe(
+      false,
+    )
+    expect(wrapper.find('[data-testid="letter-print-document"]').exists()).toBe(
+      false,
+    )
+    expect(wrapper.text()).toMatch(/reservasi/i)
+
+    await wrapper
+      .get('[data-testid="open-reserved-editor-button"]')
+      .trigger('click')
+    expect(mockRouterPush).toHaveBeenCalledWith('/outgoing/letter-reserved-1')
+    wrapper.unmount()
+  })
+})

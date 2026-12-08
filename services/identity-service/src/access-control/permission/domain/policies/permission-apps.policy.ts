@@ -9,6 +9,7 @@ export const PERMISSION_APP_KEYS = [
   'hr',
   'payroll',
   'finance',
+  'correspondence',
 ] as const
 
 export type PermissionApp = (typeof PERMISSION_APP_KEYS)[number]
@@ -22,6 +23,7 @@ export const PERMISSION_APPS: { key: PermissionApp; label: string }[] = [
   { key: 'finance', label: 'Keuangan' },
   { key: 'admission', label: 'PPDB' },
   { key: 'inventory', label: 'Inventaris' },
+  { key: 'correspondence', label: 'Persuratan' },
   { key: 'portal', label: 'Portal' },
   { key: 'platform', label: 'Sistem' },
 ]
@@ -131,6 +133,12 @@ const MODULE_APP: Record<string, PermissionApp> = {
   'inventory-assets': 'inventory',
   'inventory-loans': 'inventory',
   'inventory-reference-data': 'inventory',
+
+  'correspondence-categories': 'correspondence',
+  'correspondence-dispositions': 'correspondence',
+  'correspondence-incoming': 'correspondence',
+  'correspondence-letters': 'correspondence',
+  'correspondence-settings': 'correspondence',
 
   'portal-agendas': 'portal',
   'portal-albums': 'portal',

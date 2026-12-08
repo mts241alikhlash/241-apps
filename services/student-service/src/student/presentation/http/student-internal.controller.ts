@@ -32,7 +32,9 @@ import { GetStudentBiodataUseCase } from '../../application/use-cases/get-studen
 import { GetStudentPublicSummaryUseCase } from '../../application/use-cases/get-student-public-summary/get-student-public-summary.use-case.js'
 import { IStudentIdentityReadPort } from '../../domain/repositories/student-identity-read.port.js'
 import { IStudentRepository } from '../../domain/repositories/student.repository.js'
+import { StudentDirectoryQueryDto } from './dto/request/student-directory-query.dto.js'
 import { StudentInternalSearchQueryDto } from './dto/request/student-internal-search.dto.js'
+import { StudentDirectoryListResponseDto } from './dto/response/student-directory-response.dto.js'
 import { StudentInternalSearchResponseDto } from './dto/response/student-internal-search-response.dto.js'
 import { StudentPublicSummaryResponseDto } from './dto/response/student-public-summary-response.dto.js'
 
@@ -179,6 +181,24 @@ export class StudentInternalController {
   async publicSummary(): Promise<StudentPublicSummaryResponseDto> {
     return StudentPublicSummaryResponseDto.fromDomain(
       await this.getStudentPublicSummary.execute(),
+    )
+  }
+
+  @Get('directory')
+  @ApiOperation({
+    summary:
+      'Students with NIS, NISN, and latest active classroom for internal services',
+  })
+  @ApiResponse({ status: 200, type: StudentDirectoryListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async directory(
+    @Query() query: StudentDirectoryQueryDto,
+  ): Promise<StudentDirectoryListResponseDto> {
+    return StudentDirectoryListResponseDto.fromDomain(
+      await this.studentIdentityRead.listDirectory(query.status),
     )
   }
 

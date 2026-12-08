@@ -8,3 +8,4 @@ CREATE DATABASE portal;
 CREATE DATABASE admission;
 CREATE DATABASE inventory;
 CREATE DATABASE finance;
+CREATE DATABASE correspondence;

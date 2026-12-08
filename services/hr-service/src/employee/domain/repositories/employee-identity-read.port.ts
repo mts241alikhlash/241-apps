@@ -12,6 +12,13 @@ export interface EmployeeRefRow {
   nip: string | null
 }
 
+export interface EmployeeDirectoryRow {
+  id: string
+  userId: string
+  nip: string | null
+  positions: string[]
+}
+
 export interface PublicSummaryPositionRow {
   employeeId: string
   userId: string
@@ -54,6 +61,8 @@ export abstract class IEmployeeIdentityReadPort {
   abstract employeeExists(id: string): Promise<boolean>
 
   abstract listRosterUserIds(): Promise<string[]>
+
+  abstract listDirectory(): Promise<EmployeeDirectoryRow[]>
 
   abstract getPublicSummarySource(): Promise<EmployeePublicSummarySource>
 }

@@ -1,12 +1,24 @@
 import { Injectable } from '@nestjs/common'
-import { StudentStatus } from '../../../../generated/prisma/client.js'
+import { StudentStatusEnum } from '@mts241alikhlash/nest-core/domain'
+import {
+  EnrollmentStatus,
+  StudentStatus,
+} from '../../../../generated/prisma/client.js'
 import { PrismaService } from '../../../../core/database/prisma.service.js'
 import {
   IStudentIdentityReadPort,
   StudentBiodataRow,
+  type StudentDirectoryRow,
   type StudentPublicSummary,
   StudentRefRow,
 } from '../../../domain/repositories/student-identity-read.port.js'
+
+const STUDENT_STATUS_MAP: Record<StudentStatusEnum, StudentStatus> = {
+  [StudentStatusEnum.ACTIVE]: StudentStatus.ACTIVE,
+  [StudentStatusEnum.TRANSFERRED]: StudentStatus.TRANSFERRED,
+  [StudentStatusEnum.DROPPED]: StudentStatus.DROPPED,
+  [StudentStatusEnum.GRADUATED]: StudentStatus.GRADUATED,
+}
 
 @Injectable()
 export class PrismaStudentIdentityReadPort extends IStudentIdentityReadPort {
@@ -74,5 +86,37 @@ export class PrismaStudentIdentityReadPort extends IStudentIdentityReadPort {
     ])
 
     return { activeStudentCount, graduatedStudentCount }
+  }
+
+  async listDirectory(
+    status?: StudentStatusEnum,
+  ): Promise<StudentDirectoryRow[]> {
+    const rows = await this.prisma.student.findMany({
+      where: {
+        deletedAt: null,
+        ...(status && { status: STUDENT_STATUS_MAP[status] }),
+      },
+      orderBy: [{ nis: 'asc' }, { id: 'asc' }],
+      select: {
+        id: true,
+        userId: true,
+        nis: true,
+        nisn: true,
+        enrollments: {
+          where: { status: EnrollmentStatus.ACTIVE, deletedAt: null },
+          orderBy: [{ enrolledAt: 'desc' }, { id: 'asc' }],
+          take: 1,
+          select: { classroomId: true },
+        },
+      },
+    })
+
+    return rows.map((row) => ({
+      id: row.id,
+      userId: row.userId,
+      nis: row.nis,
+      nisn: row.nisn,
+      activeClassroomId: row.enrollments[0]?.classroomId ?? null,
+    }))
   }
 }

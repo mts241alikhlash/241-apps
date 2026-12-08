@@ -216,6 +216,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/employees/directory": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Active employees with NIP and active positions for internal services */
+        get: operations["EmployeeInternalController_directory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/employees/export": {
         parameters: {
             query?: never;
@@ -903,6 +920,15 @@ export interface components {
             identifier: string;
             /** @example false */
             isActive: boolean;
+        };
+        EmployeeDirectoryItemDto: {
+            id: string;
+            nip: string | null;
+            positions: string[];
+            userId: string;
+        };
+        EmployeeDirectoryListResponseDto: {
+            data: components["schemas"]["EmployeeDirectoryItemDto"][];
         };
         EmployeeExistsDataDto: {
             exists: boolean;
@@ -2119,6 +2145,38 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["EmployeeNumbersDataDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    EmployeeInternalController_directory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["EmployeeDirectoryItemDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

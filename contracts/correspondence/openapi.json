@@ -1,0 +1,5626 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Liveness and readiness check passed\n\nThe Health Check is successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "ok",
+                            "degraded"
+                          ],
+                          "example": "ok"
+                        },
+                        "info": {
+                          "type": "object",
+                          "example": {
+                            "database": {
+                              "status": "up",
+                              "responseTime": 12
+                            }
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                              "status"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "degraded",
+                                  "down"
+                                ]
+                              },
+                              "responseTime": {
+                                "type": "number",
+                                "description": "Time the health indicator took to respond, in ms"
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "nullable": true
+                        },
+                        "error": {
+                          "type": "object",
+                          "example": {},
+                          "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                              "status"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "degraded",
+                                  "down"
+                                ]
+                              },
+                              "responseTime": {
+                                "type": "number",
+                                "description": "Time the health indicator took to respond, in ms"
+                              }
+                            },
+                            "additionalProperties": true
+                          },
+                          "nullable": true
+                        },
+                        "details": {
+                          "type": "object",
+                          "example": {
+                            "database": {
+                              "status": "up",
+                              "responseTime": 12
+                            }
+                          },
+                          "additionalProperties": {
+                            "type": "object",
+                            "required": [
+                              "status"
+                            ],
+                            "properties": {
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "up",
+                                  "degraded",
+                                  "down"
+                                ]
+                              },
+                              "responseTime": {
+                                "type": "number",
+                                "description": "Time the health indicator took to respond, in ms"
+                              }
+                            },
+                            "additionalProperties": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Health check failed\n\nThe Health Check is not successful",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "shutting_down"
+                      ],
+                      "example": "error"
+                    },
+                    "info": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "error": {
+                      "type": "object",
+                      "example": {
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      },
+                      "nullable": true
+                    },
+                    "details": {
+                      "type": "object",
+                      "example": {
+                        "database": {
+                          "status": "up",
+                          "responseTime": 12
+                        },
+                        "redis": {
+                          "status": "down",
+                          "message": "Could not connect",
+                          "responseTime": 3005
+                        }
+                      },
+                      "additionalProperties": {
+                        "type": "object",
+                        "required": [
+                          "status"
+                        ],
+                        "properties": {
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "up",
+                              "degraded",
+                              "down"
+                            ]
+                          },
+                          "responseTime": {
+                            "type": "number",
+                            "description": "Time the health indicator took to respond, in ms"
+                          }
+                        },
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "summary": "Liveness + readiness probe (DB, memory)",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/correspondence/settings": {
+      "get": {
+        "operationId": "SettingController_getSetting",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CorrespondenceSettingResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get correspondence letterhead settings",
+        "tags": [
+          "Correspondence Settings"
+        ]
+      },
+      "put": {
+        "operationId": "SettingController_updateSetting",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSettingRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CorrespondenceSettingResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update correspondence letterhead settings",
+        "tags": [
+          "Correspondence Settings"
+        ]
+      }
+    },
+    "/correspondence/settings/assets/{slot}": {
+      "post": {
+        "operationId": "SettingController_uploadAsset",
+        "parameters": [
+          {
+            "name": "slot",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "logo",
+                "stamp",
+                "basmalah"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CorrespondenceSettingResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload letterhead logo, stamp, or basmalah image",
+        "tags": [
+          "Correspondence Settings"
+        ]
+      },
+      "get": {
+        "operationId": "SettingController_downloadAsset",
+        "parameters": [
+          {
+            "name": "slot",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "logo",
+                "stamp",
+                "basmalah"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Asset image bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream active letterhead asset image",
+        "tags": [
+          "Correspondence Settings"
+        ]
+      }
+    },
+    "/correspondence/signers": {
+      "get": {
+        "operationId": "SignerController_list",
+        "parameters": [
+          {
+            "name": "includeInactive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/CorrespondenceSignerResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List correspondence signers",
+        "tags": [
+          "Correspondence Signers"
+        ]
+      },
+      "post": {
+        "operationId": "SignerController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateSignerRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CorrespondenceSignerResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a correspondence signer",
+        "tags": [
+          "Correspondence Signers"
+        ]
+      }
+    },
+    "/correspondence/signers/{id}": {
+      "patch": {
+        "operationId": "SignerController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSignerRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CorrespondenceSignerResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a correspondence signer",
+        "tags": [
+          "Correspondence Signers"
+        ]
+      },
+      "delete": {
+        "operationId": "SignerController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signer deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a correspondence signer",
+        "tags": [
+          "Correspondence Signers"
+        ]
+      }
+    },
+    "/correspondence/signers/{id}/signature": {
+      "post": {
+        "operationId": "SignerController_uploadSignature",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CorrespondenceSignerResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload signer signature image",
+        "tags": [
+          "Correspondence Signers"
+        ]
+      },
+      "get": {
+        "operationId": "SignerController_downloadSignature",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Signature image bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream signer signature image",
+        "tags": [
+          "Correspondence Signers"
+        ]
+      }
+    },
+    "/correspondence/categories": {
+      "get": {
+        "operationId": "CategoryController_list",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "includeInactive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LetterCategoryWithSequenceResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List correspondence letter categories",
+        "tags": [
+          "Correspondence Categories"
+        ]
+      },
+      "post": {
+        "operationId": "CategoryController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCategoryRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LetterCategoryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a correspondence letter category",
+        "tags": [
+          "Correspondence Categories"
+        ]
+      }
+    },
+    "/correspondence/categories/{id}": {
+      "patch": {
+        "operationId": "CategoryController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LetterCategoryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a correspondence letter category",
+        "tags": [
+          "Correspondence Categories"
+        ]
+      },
+      "delete": {
+        "operationId": "CategoryController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Category deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a correspondence letter category",
+        "tags": [
+          "Correspondence Categories"
+        ]
+      }
+    },
+    "/correspondence/categories/{id}/sequence": {
+      "put": {
+        "operationId": "CategoryController_setSequence",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCategorySequenceRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CategorySequenceResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Set annual starting sequence offset for category",
+        "tags": [
+          "Correspondence Categories"
+        ]
+      }
+    },
+    "/correspondence/templates": {
+      "get": {
+        "operationId": "TemplateController_list",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "layoutType",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "FORMAL_LETTER",
+                "DECREE"
+              ]
+            }
+          },
+          {
+            "name": "includeInactive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": false,
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LetterTemplateResponseDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List correspondence letter templates",
+        "tags": [
+          "Correspondence Templates"
+        ]
+      },
+      "post": {
+        "operationId": "TemplateController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTemplateRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LetterTemplateResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a correspondence letter template",
+        "tags": [
+          "Correspondence Templates"
+        ]
+      }
+    },
+    "/correspondence/templates/{id}": {
+      "get": {
+        "operationId": "TemplateController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LetterTemplateResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get correspondence letter template detail",
+        "tags": [
+          "Correspondence Templates"
+        ]
+      },
+      "patch": {
+        "operationId": "TemplateController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTemplateRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LetterTemplateResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a correspondence letter template",
+        "tags": [
+          "Correspondence Templates"
+        ]
+      },
+      "delete": {
+        "operationId": "TemplateController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Template deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a correspondence letter template",
+        "tags": [
+          "Correspondence Templates"
+        ]
+      }
+    },
+    "/correspondence/templates/{id}/duplicate": {
+      "post": {
+        "operationId": "TemplateController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LetterTemplateResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Duplicate a correspondence letter template",
+        "tags": [
+          "Correspondence Templates"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters": {
+      "get": {
+        "operationId": "OutgoingLetterController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "RESERVED",
+                "ISSUED",
+                "VOID"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "letterDate",
+              "type": "string",
+              "enum": [
+                "letterDate",
+                "letterNumber",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/OutgoingLetterPaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List outgoing letters (paginated)",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      },
+      "post": {
+        "operationId": "OutgoingLetterController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateOutgoingLetterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a draft or immediately issued outgoing letter",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/{id}": {
+      "get": {
+        "operationId": "OutgoingLetterController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get outgoing letter detail",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      },
+      "patch": {
+        "operationId": "OutgoingLetterController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateOutgoingLetterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a draft or reserved outgoing letter",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      },
+      "delete": {
+        "operationId": "OutgoingLetterController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Outgoing letter deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a draft outgoing letter",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/reserve": {
+      "post": {
+        "operationId": "OutgoingLetterController_reserve",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReserveOutgoingLetterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Reserve an outgoing letter number atomically",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/{id}/issue": {
+      "post": {
+        "operationId": "OutgoingLetterController_issue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Issue a draft or reserved outgoing letter",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/{id}/void": {
+      "post": {
+        "operationId": "OutgoingLetterController_void",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoidOutgoingLetterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void a reserved or issued outgoing letter",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/{id}/duplicate": {
+      "post": {
+        "operationId": "OutgoingLetterController_duplicate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Duplicate an outgoing letter into a fresh draft",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/{id}/archive-file": {
+      "post": {
+        "operationId": "OutgoingLetterFilesController_uploadArchiveFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload scanned PDF or image archive file for letter",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      },
+      "get": {
+        "operationId": "OutgoingLetterFilesController_downloadArchiveFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Archive file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download outgoing letter archive file",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/outgoing-letters/{id}/snapshot-asset/{slot}": {
+      "get": {
+        "operationId": "OutgoingLetterFilesController_downloadSnapshotAsset",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "slot",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "enum": [
+                "logo",
+                "stamp",
+                "basmalah",
+                "signature"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Snapshot asset image bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Stream outgoing letter letterhead or signer snapshot asset",
+        "tags": [
+          "Correspondence Outgoing Letters"
+        ]
+      }
+    },
+    "/correspondence/incoming-letters": {
+      "get": {
+        "operationId": "IncomingLetterController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          },
+          {
+            "name": "urgency",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NORMAL",
+                "IMPORTANT",
+                "URGENT"
+              ]
+            }
+          },
+          {
+            "name": "dispositionStatus",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "NONE",
+                "PENDING",
+                "IN_PROGRESS",
+                "DONE"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortBy",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "receivedDate",
+              "type": "string",
+              "enum": [
+                "receivedDate",
+                "letterDate",
+                "agendaNumber",
+                "createdAt"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "default": "desc",
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/IncomingLetterResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/IncomingLetterPaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List incoming letters (paginated)",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      },
+      "post": {
+        "operationId": "IncomingLetterController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateIncomingLetterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/IncomingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record an incoming letter with atomic agenda number",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      }
+    },
+    "/correspondence/incoming-letters/{id}": {
+      "get": {
+        "operationId": "IncomingLetterController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/IncomingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get incoming letter detail with dispositions",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      },
+      "patch": {
+        "operationId": "IncomingLetterController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateIncomingLetterRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/IncomingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update incoming letter metadata",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      },
+      "delete": {
+        "operationId": "IncomingLetterController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Incoming letter deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete an incoming letter",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      }
+    },
+    "/correspondence/incoming-letters/{id}/file": {
+      "post": {
+        "operationId": "IncomingLetterController_uploadFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "file"
+                ],
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/IncomingLetterResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Upload scanned PDF or image for incoming letter",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      },
+      "get": {
+        "operationId": "IncomingLetterController_downloadFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incoming letter file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download or preview incoming letter scan file",
+        "tags": [
+          "Correspondence Incoming Letters"
+        ]
+      }
+    },
+    "/correspondence/incoming-letters/{id}/dispositions": {
+      "post": {
+        "operationId": "DispositionController_create",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDispositionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DispositionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Assign a disposition on an incoming letter",
+        "tags": [
+          "Correspondence Dispositions"
+        ]
+      }
+    },
+    "/correspondence/dispositions/{id}": {
+      "patch": {
+        "operationId": "DispositionController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateDispositionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DispositionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update disposition instruction, due date, or status as manager",
+        "tags": [
+          "Correspondence Dispositions"
+        ]
+      },
+      "delete": {
+        "operationId": "DispositionController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disposition deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft-delete a disposition",
+        "tags": [
+          "Correspondence Dispositions"
+        ]
+      }
+    },
+    "/correspondence/me/dispositions": {
+      "get": {
+        "operationId": "MyDispositionController_list",
+        "parameters": [
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "default": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 10,
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "PENDING",
+                "IN_PROGRESS",
+                "DONE"
+              ]
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 150,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MyDispositionResponseDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/DispositionPaginationMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List dispositions assigned to current user",
+        "tags": [
+          "Correspondence My Dispositions"
+        ]
+      }
+    },
+    "/correspondence/me/dispositions/{id}": {
+      "get": {
+        "operationId": "MyDispositionController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MyDispositionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get detail of own assigned disposition",
+        "tags": [
+          "Correspondence My Dispositions"
+        ]
+      },
+      "patch": {
+        "operationId": "MyDispositionController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMyDispositionRequestDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/MyDispositionResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update status and completion note on own disposition",
+        "tags": [
+          "Correspondence My Dispositions"
+        ]
+      }
+    },
+    "/correspondence/me/dispositions/{id}/incoming-file": {
+      "get": {
+        "operationId": "MyDispositionController_downloadIncomingFile",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Incoming letter file bytes",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download attached incoming letter scan for own disposition",
+        "tags": [
+          "Correspondence My Dispositions"
+        ]
+      }
+    },
+    "/correspondence/lookups/context": {
+      "get": {
+        "operationId": "LookupController_getContext",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/LookupContextResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get active academic year and school profile context",
+        "tags": [
+          "Correspondence Lookups"
+        ]
+      }
+    },
+    "/correspondence/lookups/students": {
+      "get": {
+        "operationId": "LookupController_searchStudents",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/StudentLookupItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/LookupMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search active students with degraded fallback",
+        "tags": [
+          "Correspondence Lookups"
+        ]
+      }
+    },
+    "/correspondence/lookups/employees": {
+      "get": {
+        "operationId": "LookupController_searchEmployees",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EmployeeLookupItemDto"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/LookupMetaDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Search active employees with degraded fallback",
+        "tags": [
+          "Correspondence Lookups"
+        ]
+      }
+    },
+    "/correspondence/dashboard": {
+      "get": {
+        "operationId": "DashboardController_getSummary",
+        "parameters": [
+          {
+            "name": "year",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 2000,
+              "maximum": 2100,
+              "example": 2026,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/DashboardSummaryResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get correspondence dashboard summary counters for a year",
+        "tags": [
+          "Correspondence Dashboard"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Correspondence Service API",
+    "description": "Correspondence Service",
+    "version": "0.1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "CorrespondenceSettingResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "key": {
+            "type": "string",
+            "example": "default"
+          },
+          "institutionCode": {
+            "type": "string",
+            "example": "PPI-MTs"
+          },
+          "defaultCity": {
+            "type": "string",
+            "example": "Bandung"
+          },
+          "arabicInstitutionName": {
+            "type": "string"
+          },
+          "institutionTitle": {
+            "type": "string"
+          },
+          "addressLines": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "accreditationBar": {
+            "type": "string",
+            "nullable": true
+          },
+          "logoStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "stampStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "basmalahStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "closingMottoArabic": {
+            "type": "string"
+          },
+          "defaultNumberPattern": {
+            "type": "string",
+            "example": "{seq}/{inst}/{code}/{romanMonth}/{year}"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "key",
+          "institutionCode",
+          "defaultCity",
+          "arabicInstitutionName",
+          "institutionTitle",
+          "addressLines",
+          "phone",
+          "email",
+          "accreditationBar",
+          "logoStorageKey",
+          "stampStorageKey",
+          "basmalahStorageKey",
+          "closingMottoArabic",
+          "defaultNumberPattern",
+          "updatedById",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateSettingRequestDto": {
+        "type": "object",
+        "properties": {
+          "institutionCode": {
+            "type": "string",
+            "maxLength": 40,
+            "example": "PPI-MTs"
+          },
+          "defaultCity": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Bandung"
+          },
+          "arabicInstitutionName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "institutionTitle": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "addressLines": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "email": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150,
+            "format": "email"
+          },
+          "accreditationBar": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "closingMottoArabic": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "defaultNumberPattern": {
+            "type": "string",
+            "maxLength": 120,
+            "example": "{seq}/{inst}/{code}/{romanMonth}/{year}"
+          }
+        }
+      },
+      "CorrespondenceSignerResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "employeeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "H. Ahmad Fauzi, S.Pd.I."
+          },
+          "title": {
+            "type": "string",
+            "example": "Kepala Madrasah"
+          },
+          "nip": {
+            "type": "string",
+            "nullable": true
+          },
+          "signatureStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "employeeId",
+          "userId",
+          "name",
+          "title",
+          "nip",
+          "signatureStorageKey",
+          "isDefault",
+          "isActive",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateSignerRequestDto": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "H. Ahmad Fauzi, S.Pd.I."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Kepala Madrasah"
+          },
+          "nip": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "isDefault": {
+            "type": "boolean",
+            "default": false
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "name",
+          "title"
+        ]
+      },
+      "UpdateSignerRequestDto": {
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "nip": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 50
+          },
+          "isDefault": {
+            "type": "boolean"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LetterCategoryWithSequenceResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Tugas"
+          },
+          "code": {
+            "type": "string",
+            "example": "STug"
+          },
+          "defaultLayout": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "numberPattern": {
+            "type": "string",
+            "nullable": true
+          },
+          "sequencePadding": {
+            "type": "number",
+            "example": 3
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sequenceYear": {
+            "type": "number",
+            "example": 2026
+          },
+          "lastNumber": {
+            "type": "number",
+            "example": 22
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "defaultLayout",
+          "numberPattern",
+          "sequencePadding",
+          "description",
+          "isActive",
+          "sortOrder",
+          "createdAt",
+          "updatedAt",
+          "sequenceYear",
+          "lastNumber"
+        ]
+      },
+      "CreateCategoryRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "example": "Tugas"
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 30,
+            "example": "STug"
+          },
+          "defaultLayout": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string",
+            "default": "FORMAL_LETTER"
+          },
+          "numberPattern": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "sequencePadding": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8,
+            "default": 3
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999,
+            "default": 0
+          }
+        },
+        "required": [
+          "name",
+          "code"
+        ]
+      },
+      "LetterCategoryResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Tugas"
+          },
+          "code": {
+            "type": "string",
+            "example": "STug"
+          },
+          "defaultLayout": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "numberPattern": {
+            "type": "string",
+            "nullable": true
+          },
+          "sequencePadding": {
+            "type": "number",
+            "example": 3
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "example": 1
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "code",
+          "defaultLayout",
+          "numberPattern",
+          "sequencePadding",
+          "description",
+          "isActive",
+          "sortOrder",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateCategoryRequestDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "code": {
+            "type": "string",
+            "maxLength": 30
+          },
+          "defaultLayout": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "numberPattern": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120
+          },
+          "sequencePadding": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 300
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "sortOrder": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 9999
+          }
+        }
+      },
+      "SetCategorySequenceRequestDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "minimum": 2000,
+            "maximum": 2100,
+            "example": 2026
+          },
+          "lastNumber": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 999999,
+            "example": 22
+          }
+        },
+        "required": [
+          "lastNumber"
+        ]
+      },
+      "CategorySequenceResponseDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "lastNumber": {
+            "type": "number",
+            "example": 22
+          }
+        },
+        "required": [
+          "categoryId",
+          "year",
+          "lastNumber"
+        ]
+      },
+      "DecreeDecisionDto": {
+        "type": "object",
+        "properties": {
+          "ordinal": {
+            "type": "string",
+            "maxLength": 60,
+            "example": "KESATU"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "example": "Membentuk Panitia Kegiatan."
+          }
+        },
+        "required": [
+          "ordinal",
+          "content"
+        ]
+      },
+      "DecreeSectionsDto": {
+        "type": "object",
+        "properties": {
+          "headerTitle": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "SURAT KEPUTUSAN KEPALA MADRASAH"
+          },
+          "aboutTitle": {
+            "type": "string",
+            "maxLength": 500,
+            "example": "PEMBENTUKAN PANITIA KEGIATAN"
+          },
+          "considering": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "recalling": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "noticing": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2000
+            }
+          },
+          "decisions": {
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecreeDecisionDto"
+            }
+          },
+          "copies": {
+            "default": [],
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        },
+        "required": [
+          "headerTitle",
+          "aboutTitle",
+          "decisions"
+        ]
+      },
+      "LetterTemplateResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "example": "Pemberitahuan Umum"
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "entitySource": {
+            "enum": [
+              "NONE",
+              "STUDENT",
+              "EMPLOYEE",
+              "EMPLOYEES_MULTI"
+            ],
+            "type": "string"
+          },
+          "defaultSubject": {
+            "type": "string",
+            "example": "Pemberitahuan Kegiatan Madrasah"
+          },
+          "defaultAttachmentLabel": {
+            "type": "string",
+            "example": "-"
+          },
+          "showRecipientBlock": {
+            "type": "boolean"
+          },
+          "defaultRecipientHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "showBasmalah": {
+            "type": "boolean"
+          },
+          "showHijriDate": {
+            "type": "boolean"
+          },
+          "showClosingMotto": {
+            "type": "boolean"
+          },
+          "bodyHtml": {
+            "type": "string"
+          },
+          "decreeSections": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecreeSectionsDto"
+              }
+            ]
+          },
+          "hasAppendix": {
+            "type": "boolean"
+          },
+          "appendixTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "appendixHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          },
+          "createdById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "name",
+          "layoutType",
+          "entitySource",
+          "defaultSubject",
+          "defaultAttachmentLabel",
+          "showRecipientBlock",
+          "defaultRecipientHtml",
+          "showBasmalah",
+          "showHijriDate",
+          "showClosingMotto",
+          "bodyHtml",
+          "decreeSections",
+          "hasAppendix",
+          "appendixTitle",
+          "appendixHtml",
+          "isActive",
+          "createdById",
+          "updatedById",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "CreateTemplateRequestDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "Pemberitahuan Umum"
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "entitySource": {
+            "enum": [
+              "NONE",
+              "STUDENT",
+              "EMPLOYEE",
+              "EMPLOYEES_MULTI"
+            ],
+            "type": "string",
+            "default": "NONE"
+          },
+          "defaultSubject": {
+            "type": "string",
+            "maxLength": 255,
+            "example": "Pemberitahuan Kegiatan Madrasah"
+          },
+          "defaultAttachmentLabel": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "-"
+          },
+          "showRecipientBlock": {
+            "type": "boolean",
+            "default": true
+          },
+          "defaultRecipientHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "showBasmalah": {
+            "type": "boolean",
+            "default": false
+          },
+          "showHijriDate": {
+            "type": "boolean",
+            "default": true
+          },
+          "showClosingMotto": {
+            "type": "boolean",
+            "default": true
+          },
+          "bodyHtml": {
+            "type": "string",
+            "default": ""
+          },
+          "decreeSections": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecreeSectionsDto"
+              }
+            ]
+          },
+          "hasAppendix": {
+            "type": "boolean",
+            "default": false
+          },
+          "appendixTitle": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "appendixHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "categoryId",
+          "name",
+          "layoutType",
+          "defaultSubject"
+        ]
+      },
+      "UpdateTemplateRequestDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "entitySource": {
+            "enum": [
+              "NONE",
+              "STUDENT",
+              "EMPLOYEE",
+              "EMPLOYEES_MULTI"
+            ],
+            "type": "string"
+          },
+          "defaultSubject": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "defaultAttachmentLabel": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "showRecipientBlock": {
+            "type": "boolean"
+          },
+          "defaultRecipientHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "showBasmalah": {
+            "type": "boolean"
+          },
+          "showHijriDate": {
+            "type": "boolean"
+          },
+          "showClosingMotto": {
+            "type": "boolean"
+          },
+          "bodyHtml": {
+            "type": "string"
+          },
+          "decreeSections": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecreeSectionsDto"
+              }
+            ]
+          },
+          "hasAppendix": {
+            "type": "boolean"
+          },
+          "appendixTitle": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "appendixHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LetterheadSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "institutionCode": {
+            "type": "string"
+          },
+          "defaultCity": {
+            "type": "string"
+          },
+          "arabicInstitutionName": {
+            "type": "string"
+          },
+          "institutionTitle": {
+            "type": "string"
+          },
+          "addressLines": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "accreditationBar": {
+            "type": "string",
+            "nullable": true
+          },
+          "logoStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "stampStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "basmalahStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "closingMottoArabic": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "institutionCode",
+          "defaultCity",
+          "arabicInstitutionName",
+          "institutionTitle",
+          "addressLines",
+          "phone",
+          "email",
+          "accreditationBar",
+          "logoStorageKey",
+          "stampStorageKey",
+          "basmalahStorageKey",
+          "closingMottoArabic"
+        ]
+      },
+      "SignerSnapshotDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "nip": {
+            "type": "string",
+            "nullable": true
+          },
+          "signatureStorageKey": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "nip",
+          "signatureStorageKey"
+        ]
+      },
+      "OutgoingLetterResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "mode": {
+            "enum": [
+              "COMPOSED",
+              "EXTERNAL_UPLOAD",
+              "RESERVED_ONLY"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "DRAFT",
+              "RESERVED",
+              "ISSUED",
+              "VOID"
+            ],
+            "type": "string"
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "letterYear": {
+            "type": "number"
+          },
+          "sequenceNumber": {
+            "type": "number",
+            "nullable": true
+          },
+          "letterNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "letterDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "hijriDateText": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "recipientSummary": {
+            "type": "string",
+            "nullable": true
+          },
+          "attachmentLabel": {
+            "type": "string"
+          },
+          "showRecipientBlock": {
+            "type": "boolean"
+          },
+          "recipientHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "showBasmalah": {
+            "type": "boolean"
+          },
+          "showHijriDate": {
+            "type": "boolean"
+          },
+          "showClosingMotto": {
+            "type": "boolean"
+          },
+          "bodyHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "decreeSections": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecreeSectionsDto"
+              }
+            ]
+          },
+          "hasAppendix": {
+            "type": "boolean"
+          },
+          "appendixTitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "appendixHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "signerId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "useDigitalSignature": {
+            "type": "boolean"
+          },
+          "useDigitalStamp": {
+            "type": "boolean"
+          },
+          "subjectEntityType": {
+            "type": "string",
+            "nullable": true
+          },
+          "subjectEntityId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "letterheadSnapshot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/LetterheadSnapshotDto"
+              }
+            ]
+          },
+          "signerSnapshot": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignerSnapshotDto"
+              }
+            ]
+          },
+          "archiveFileStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "archiveFileOriginalName": {
+            "type": "string",
+            "nullable": true
+          },
+          "archiveFileMimeType": {
+            "type": "string",
+            "nullable": true
+          },
+          "archiveFileSizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "issuedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "issuedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "voidedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "voidedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "voidReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "createdById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "categoryId",
+          "templateId",
+          "mode",
+          "status",
+          "layoutType",
+          "letterYear",
+          "sequenceNumber",
+          "letterNumber",
+          "letterDate",
+          "hijriDateText",
+          "city",
+          "subject",
+          "recipientSummary",
+          "attachmentLabel",
+          "showRecipientBlock",
+          "recipientHtml",
+          "showBasmalah",
+          "showHijriDate",
+          "showClosingMotto",
+          "bodyHtml",
+          "decreeSections",
+          "hasAppendix",
+          "appendixTitle",
+          "appendixHtml",
+          "signerId",
+          "useDigitalSignature",
+          "useDigitalStamp",
+          "subjectEntityType",
+          "subjectEntityId",
+          "letterheadSnapshot",
+          "signerSnapshot",
+          "archiveFileStorageKey",
+          "archiveFileOriginalName",
+          "archiveFileMimeType",
+          "archiveFileSizeBytes",
+          "issuedAt",
+          "issuedById",
+          "voidedAt",
+          "voidedById",
+          "voidReason",
+          "notes",
+          "createdById",
+          "updatedById",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "OutgoingLetterPaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "OutgoingLetterListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OutgoingLetterResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/OutgoingLetterPaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CreateOutgoingLetterRequestDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "mode": {
+            "enum": [
+              "COMPOSED",
+              "EXTERNAL_UPLOAD"
+            ],
+            "type": "string",
+            "default": "COMPOSED"
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "letterDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "hijriDateText": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Bandung"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "Pemberitahuan Kegiatan"
+          },
+          "recipientSummary": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "attachmentLabel": {
+            "type": "string",
+            "maxLength": 100,
+            "default": "-"
+          },
+          "showRecipientBlock": {
+            "type": "boolean",
+            "default": true
+          },
+          "recipientHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "showBasmalah": {
+            "type": "boolean",
+            "default": false
+          },
+          "showHijriDate": {
+            "type": "boolean",
+            "default": true
+          },
+          "showClosingMotto": {
+            "type": "boolean",
+            "default": true
+          },
+          "bodyHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "decreeSections": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecreeSectionsDto"
+              }
+            ]
+          },
+          "hasAppendix": {
+            "type": "boolean",
+            "default": false
+          },
+          "appendixTitle": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "appendixHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "signerId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "useDigitalSignature": {
+            "type": "boolean",
+            "default": false
+          },
+          "useDigitalStamp": {
+            "type": "boolean",
+            "default": false
+          },
+          "subjectEntityType": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "subjectEntityId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "issueImmediately": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "categoryId"
+        ]
+      },
+      "ReserveOutgoingLetterRequestDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mode": {
+            "enum": [
+              "COMPOSED",
+              "EXTERNAL_UPLOAD",
+              "RESERVED_ONLY"
+            ],
+            "type": "string",
+            "default": "RESERVED_ONLY"
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "letterDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "hijriDateText": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80,
+            "example": "Bandung"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "recipientSummary": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "categoryId"
+        ]
+      },
+      "UpdateOutgoingLetterRequestDto": {
+        "type": "object",
+        "properties": {
+          "categoryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "mode": {
+            "enum": [
+              "COMPOSED",
+              "EXTERNAL_UPLOAD",
+              "RESERVED_ONLY"
+            ],
+            "type": "string"
+          },
+          "layoutType": {
+            "enum": [
+              "FORMAL_LETTER",
+              "DECREE"
+            ],
+            "type": "string"
+          },
+          "letterDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "hijriDateText": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 80
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "recipientSummary": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "attachmentLabel": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "showRecipientBlock": {
+            "type": "boolean"
+          },
+          "recipientHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "showBasmalah": {
+            "type": "boolean"
+          },
+          "showHijriDate": {
+            "type": "boolean"
+          },
+          "showClosingMotto": {
+            "type": "boolean"
+          },
+          "bodyHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "decreeSections": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DecreeSectionsDto"
+              }
+            ]
+          },
+          "hasAppendix": {
+            "type": "boolean"
+          },
+          "appendixTitle": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 255
+          },
+          "appendixHtml": {
+            "type": "string",
+            "nullable": true
+          },
+          "signerId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "useDigitalSignature": {
+            "type": "boolean"
+          },
+          "useDigitalStamp": {
+            "type": "boolean"
+          },
+          "subjectEntityType": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 20
+          },
+          "subjectEntityId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "VoidOutgoingLetterRequestDto": {
+        "type": "object",
+        "properties": {
+          "voidReason": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "Perlu perbaikan redaksi"
+          }
+        },
+        "required": [
+          "voidReason"
+        ]
+      },
+      "IncomingLetterDispositionDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "incomingLetterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeNameSnapshot": {
+            "type": "string"
+          },
+          "assigneePositionSnapshot": {
+            "type": "string",
+            "nullable": true
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "completionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "incomingLetterId",
+          "assigneeUserId",
+          "assigneeNameSnapshot",
+          "assigneePositionSnapshot",
+          "instruction",
+          "dueDate",
+          "status",
+          "completionNote",
+          "assignedById",
+          "updatedById",
+          "completedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "IncomingLetterResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agendaYear": {
+            "type": "number"
+          },
+          "agendaNumber": {
+            "type": "number"
+          },
+          "originLetterNumber": {
+            "type": "string"
+          },
+          "letterDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "urgency": {
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileOriginalName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileMimeType": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileSizeBytes": {
+            "type": "number",
+            "nullable": true
+          },
+          "dispositions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomingLetterDispositionDto"
+            }
+          },
+          "createdById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "agendaYear",
+          "agendaNumber",
+          "originLetterNumber",
+          "letterDate",
+          "receivedDate",
+          "senderName",
+          "subject",
+          "urgency",
+          "summary",
+          "fileStorageKey",
+          "fileOriginalName",
+          "fileMimeType",
+          "fileSizeBytes",
+          "dispositions",
+          "createdById",
+          "updatedById",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "IncomingLetterPaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "IncomingLetterListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IncomingLetterResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IncomingLetterPaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "CreateIncomingLetterRequestDto": {
+        "type": "object",
+        "properties": {
+          "originLetterNumber": {
+            "type": "string",
+            "maxLength": 150,
+            "example": "421.3/012/DISDIK/2026"
+          },
+          "letterDate": {
+            "type": "string",
+            "example": "2026-12-05"
+          },
+          "receivedDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "senderName": {
+            "type": "string",
+            "maxLength": 200,
+            "example": "Dinas Pendidikan Kab. Garut"
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300,
+            "example": "Undangan Rapat Koordinasi Madrasah"
+          },
+          "urgency": {
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ],
+            "type": "string",
+            "default": "NORMAL"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "originLetterNumber",
+          "letterDate",
+          "senderName",
+          "subject"
+        ]
+      },
+      "UpdateIncomingLetterRequestDto": {
+        "type": "object",
+        "properties": {
+          "originLetterNumber": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "letterDate": {
+            "type": "string",
+            "example": "2026-12-05"
+          },
+          "receivedDate": {
+            "type": "string",
+            "example": "2026-12-07"
+          },
+          "senderName": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "urgency": {
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CreateDispositionRequestDto": {
+        "type": "object",
+        "properties": {
+          "assigneeUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeName": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "assigneePosition": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 150
+          },
+          "instruction": {
+            "type": "string",
+            "example": "Mohon hadiri rapat koordinasi dan laporkan hasil"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-10"
+          }
+        },
+        "required": [
+          "assigneeUserId",
+          "instruction"
+        ]
+      },
+      "DispositionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "incomingLetterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeNameSnapshot": {
+            "type": "string"
+          },
+          "assigneePositionSnapshot": {
+            "type": "string",
+            "nullable": true
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "completionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "incomingLetterId",
+          "assigneeUserId",
+          "assigneeNameSnapshot",
+          "assigneePositionSnapshot",
+          "instruction",
+          "dueDate",
+          "status",
+          "completionNote",
+          "assignedById",
+          "updatedById",
+          "completedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "UpdateDispositionRequestDto": {
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "example": "Tindak lanjuti bersama wakamad"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "example": "2026-12-15"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "completionNote": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "MyDispositionIncomingLetterDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "agendaYear": {
+            "type": "number"
+          },
+          "agendaNumber": {
+            "type": "number"
+          },
+          "originLetterNumber": {
+            "type": "string"
+          },
+          "letterDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "senderName": {
+            "type": "string"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "urgency": {
+            "enum": [
+              "NORMAL",
+              "IMPORTANT",
+              "URGENT"
+            ],
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileStorageKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileOriginalName": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileMimeType": {
+            "type": "string",
+            "nullable": true
+          },
+          "fileSizeBytes": {
+            "type": "number",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "agendaYear",
+          "agendaNumber",
+          "originLetterNumber",
+          "letterDate",
+          "receivedDate",
+          "senderName",
+          "subject",
+          "urgency",
+          "summary",
+          "fileStorageKey",
+          "fileOriginalName",
+          "fileMimeType",
+          "fileSizeBytes"
+        ]
+      },
+      "MyDispositionResponseDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "incomingLetterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeUserId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assigneeNameSnapshot": {
+            "type": "string"
+          },
+          "assigneePositionSnapshot": {
+            "type": "string",
+            "nullable": true
+          },
+          "instruction": {
+            "type": "string"
+          },
+          "dueDate": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "status": {
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "completionNote": {
+            "type": "string",
+            "nullable": true
+          },
+          "assignedById": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "updatedById": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
+          "completedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "incomingLetter": {
+            "$ref": "#/components/schemas/MyDispositionIncomingLetterDto"
+          }
+        },
+        "required": [
+          "id",
+          "incomingLetterId",
+          "assigneeUserId",
+          "assigneeNameSnapshot",
+          "assigneePositionSnapshot",
+          "instruction",
+          "dueDate",
+          "status",
+          "completionNote",
+          "assignedById",
+          "updatedById",
+          "completedAt",
+          "createdAt",
+          "updatedAt",
+          "incomingLetter"
+        ]
+      },
+      "DispositionPaginationMetaDto": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          },
+          "totalPages": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "totalPages"
+        ]
+      },
+      "MyDispositionListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyDispositionResponseDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/DispositionPaginationMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "UpdateMyDispositionRequestDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "PENDING",
+              "IN_PROGRESS",
+              "DONE"
+            ],
+            "type": "string"
+          },
+          "completionNote": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "SchoolProfileLookupDto": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "nsm": {
+            "type": "string",
+            "nullable": true
+          },
+          "npsn": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "phone",
+          "nsm",
+          "npsn",
+          "address"
+        ]
+      },
+      "LookupContextResponseDto": {
+        "type": "object",
+        "properties": {
+          "activeAcademicYearName": {
+            "type": "string",
+            "nullable": true
+          },
+          "schoolProfile": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SchoolProfileLookupDto"
+              }
+            ]
+          },
+          "degraded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "activeAcademicYearName",
+          "schoolProfile",
+          "degraded"
+        ]
+      },
+      "StudentLookupItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nis": {
+            "type": "string"
+          },
+          "nisn": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "birthDate": {
+            "type": "string",
+            "nullable": true
+          },
+          "classroomName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "nis",
+          "nisn",
+          "gender",
+          "birthPlace",
+          "birthDate",
+          "classroomName"
+        ]
+      },
+      "LookupMetaDto": {
+        "type": "object",
+        "properties": {
+          "degraded": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "degraded"
+        ]
+      },
+      "StudentLookupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StudentLookupItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/LookupMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "EmployeeLookupItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "nip": {
+            "type": "string",
+            "nullable": true
+          },
+          "positions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "nip",
+          "positions"
+        ]
+      },
+      "EmployeeLookupListResponseDto": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EmployeeLookupItemDto"
+            }
+          },
+          "meta": {
+            "$ref": "#/components/schemas/LookupMetaDto"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ]
+      },
+      "DashboardSummaryResponseDto": {
+        "type": "object",
+        "properties": {
+          "year": {
+            "type": "number",
+            "example": 2026
+          },
+          "outgoingIssuedCount": {
+            "type": "number"
+          },
+          "outgoingDraftCount": {
+            "type": "number"
+          },
+          "outgoingReservedCount": {
+            "type": "number"
+          },
+          "incomingCount": {
+            "type": "number"
+          },
+          "pendingDispositionCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "year",
+          "outgoingIssuedCount",
+          "outgoingDraftCount",
+          "outgoingReservedCount",
+          "incomingCount",
+          "pendingDispositionCount"
+        ]
+      }
+    }
+  }
+}

@@ -398,4 +398,58 @@ describe('syncPermissions grants brand-new codes to existing default roles', () 
       'TREASURER',
     ])
   })
+
+  it('grants new correspondence codes to the expected default roles', async () => {
+    const correspondenceCodes = [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+      'correspondence-letters.delete',
+      'correspondence-letters.void',
+      'correspondence-letters.sign-digital',
+      'correspondence-incoming.read',
+      'correspondence-incoming.create',
+      'correspondence-incoming.update',
+      'correspondence-incoming.delete',
+      'correspondence-dispositions.read',
+      'correspondence-dispositions.manage',
+      'correspondence-dispositions.read-own',
+      'correspondence-dispositions.update-own',
+      'correspondence-categories.read',
+      'correspondence-categories.manage',
+      'correspondence-settings.read',
+      'correspondence-settings.manage',
+    ]
+    const beforeCorrespondence = catalog.filter(
+      (code) => !correspondenceCodes.includes(code),
+    )
+    const { prisma, grantedTo } = fakePrisma(beforeCorrespondence, allRoles)
+    await syncPermissions(prisma as never)
+
+    expect(grantedTo('correspondence-settings.manage')).toEqual([
+      'HEAD_OF_ADMINISTRATION',
+      'OPERATOR',
+      'PRINCIPAL',
+      'SUPER_ADMIN',
+    ])
+    expect(grantedTo('correspondence-letters.sign-digital')).toEqual([
+      'CURRICULUM_STAFF',
+      'HEAD_OF_ADMINISTRATION',
+      'OPERATOR',
+      'PRINCIPAL',
+      'STUDENT_AFFAIRS_STAFF',
+      'SUPER_ADMIN',
+      'VICE_PRINCIPAL_CURRICULUM',
+      'VICE_PRINCIPAL_STUDENT_AFFAIRS',
+    ])
+    expect(grantedTo('correspondence-dispositions.read-own')).toEqual([
+      'EMPLOYEE',
+      'HEAD_OF_ADMINISTRATION',
+      'OPERATOR',
+      'STUDENT_AFFAIRS_STAFF',
+      'SUPER_ADMIN',
+      'TEACHER',
+      'VICE_PRINCIPAL_STUDENT_AFFAIRS',
+    ])
+  })
 })

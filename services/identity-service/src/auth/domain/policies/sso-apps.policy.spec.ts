@@ -27,6 +27,16 @@ describe('parseSsoApps', () => {
     expect(SSO_APP_LABELS.finance).toBe('Keuangan')
   })
 
+  it('accepts correspondence callback URL and exposes label Persuratan', () => {
+    const apps = parseSsoApps(
+      `${callbacks},correspondence=https://correspondence.test/oauth/callback`,
+    )
+    expect(apps.get('correspondence')).toBe(
+      'https://correspondence.test/oauth/callback',
+    )
+    expect(SSO_APP_LABELS.correspondence).toBe('Persuratan')
+  })
+
   it('refuses an unknown app', () => {
     expect(() =>
       parseSsoApps(`${callbacks},payroll=https://p.test/oauth/callback`),
@@ -77,6 +87,7 @@ describe('canOpenApp', () => {
         'portal-albums.read',
         'exam-packages.read',
         'finance-dashboards.read',
+        'correspondence-letters.read',
       ],
     }
 
@@ -227,6 +238,22 @@ describe('canOpenApp', () => {
       canOpenApp('admin', {
         roles: ['STUDENT'],
         permissions: ['finance-bills.read-own', 'finance-savings.read-own'],
+      }),
+    ).toBe(false)
+  })
+
+  it('opens correspondence for EMPLOYEE holding self-service disposition grants', () => {
+    const employeeGrants = {
+      roles: ['EMPLOYEE'],
+      permissions: resolveGrants('EMPLOYEE'),
+    }
+
+    expect(SSO_APP_KEYS).toContain('correspondence')
+    expect(canOpenApp('correspondence', employeeGrants)).toBe(true)
+    expect(
+      canOpenApp('correspondence', {
+        roles: ['STUDENT'],
+        permissions: resolveGrants('STUDENT'),
       }),
     ).toBe(false)
   })

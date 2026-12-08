@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { PrismaService } from '../../../../core/database/prisma.service.js'
 import {
+  type EmployeeDirectoryRow,
   IEmployeeIdentityReadPort,
   type EmployeePublicSummarySource,
   EmployeeRefRow,
@@ -52,6 +53,38 @@ export class PrismaEmployeeIdentityReadPort extends IEmployeeIdentityReadPort {
       select: { userId: true },
     })
     return employees.map((employee) => employee.userId)
+  }
+
+  async listDirectory(): Promise<EmployeeDirectoryRow[]> {
+    const employees = await this.prisma.employee.findMany({
+      where: { deletedAt: null },
+      orderBy: [{ id: 'asc' }],
+      select: {
+        id: true,
+        userId: true,
+        nip: true,
+        positions: {
+          where: {
+            deletedAt: null,
+            position: {
+              deletedAt: null,
+              isActive: true,
+            },
+          },
+          orderBy: [{ isPrimary: 'desc' }, { hireDate: 'desc' }, { id: 'asc' }],
+          select: {
+            position: { select: { name: true } },
+          },
+        },
+      },
+    })
+
+    return employees.map((employee) => ({
+      id: employee.id,
+      userId: employee.userId,
+      nip: employee.nip,
+      positions: [...new Set(employee.positions.map((ep) => ep.position.name))],
+    }))
   }
 
   async getPublicSummarySource(): Promise<EmployeePublicSummarySource> {

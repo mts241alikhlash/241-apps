@@ -21,6 +21,7 @@ import { SkipThrottle } from '@nestjs/throttler'
 import { ProvisioningTokenGuard } from '../../guards/provisioning-token.guard.js'
 import { IEmployeeIdentityReadPort } from '../../domain/repositories/employee-identity-read.port.js'
 import { GetEmployeePublicSummaryUseCase } from '../../application/use-cases/get-employee-public-summary/get-employee-public-summary.use-case.js'
+import { EmployeeDirectoryListResponseDto } from './dto/response/employee-directory-response.dto.js'
 import { EmployeePublicSummaryResponseDto } from './dto/response/employee-public-summary-response.dto.js'
 import { EmployeeRosterResponseDto } from './dto/response/employee-roster-response.dto.js'
 
@@ -132,6 +133,22 @@ export class EmployeeInternalController {
   })
   async roster(): Promise<EmployeeRosterResponseDto> {
     return { data: await this.employeeIdentityRead.listRosterUserIds() }
+  }
+
+  @Get('directory')
+  @ApiOperation({
+    summary:
+      'Active employees with NIP and active positions for internal services',
+  })
+  @ApiResponse({ status: 200, type: EmployeeDirectoryListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async directory(): Promise<EmployeeDirectoryListResponseDto> {
+    return EmployeeDirectoryListResponseDto.fromDomain(
+      await this.employeeIdentityRead.listDirectory(),
+    )
   }
 
   @Post('by-ids')

@@ -107,4 +107,45 @@ describe('permission applications', () => {
       expect(isModuleClassified(module)).toBe(true)
     }
   })
+
+  it('classifies every correspondence module under correspondence with label Persuratan', () => {
+    expect(PERMISSION_APPS).toContainEqual({
+      key: 'correspondence',
+      label: 'Persuratan',
+    })
+    for (const module of [
+      'correspondence-letters',
+      'correspondence-incoming',
+      'correspondence-dispositions',
+      'correspondence-categories',
+      'correspondence-settings',
+    ]) {
+      expect(appForModule(module)).toBe('correspondence')
+      expect(isModuleClassified(module)).toBe(true)
+    }
+    for (const code of [
+      'correspondence-letters.read',
+      'correspondence-letters.create',
+      'correspondence-letters.update',
+      'correspondence-letters.delete',
+      'correspondence-letters.void',
+      'correspondence-letters.sign-digital',
+      'correspondence-incoming.read',
+      'correspondence-incoming.create',
+      'correspondence-incoming.update',
+      'correspondence-incoming.delete',
+      'correspondence-dispositions.read',
+      'correspondence-dispositions.manage',
+      'correspondence-dispositions.read-own',
+      'correspondence-dispositions.update-own',
+      'correspondence-categories.read',
+      'correspondence-categories.manage',
+      'correspondence-settings.read',
+      'correspondence-settings.manage',
+    ]) {
+      const permission = SYSTEM_PERMISSIONS.find((p) => p.code === code)
+      expect(permission).toBeDefined()
+      expect(appForModule(permission!.module)).toBe('correspondence')
+    }
+  })
 })

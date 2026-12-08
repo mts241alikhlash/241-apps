@@ -136,3 +136,16 @@ Indonesian domain terms, the name used in code, and what they mean. One heading 
 - **Tagihan** — `StudentBill` — student or applicant billing (`StudentBillItem`, `StudentBillAdjustment`), settled via counter payments (`StudentPayment`, `StudentPaymentAllocation`) and configured via `FeeType`, `FeePackage`, and `StudentFeeConcession`.
 - **Tabungan Santri** — `StudentSavingsAccount` and `StudentSavingsTransaction` — student custodial savings account (`TABUNGAN` fund, liability `2101`) with deposit, withdrawal, and void history.
 - **Tarik PPDB & Gaji** — `ADMISSION_IMPORT` and `PAYROLL_IMPORT` — idempotent pull integrations importing verified admission payments from admission and approved payroll run deltas from HR.
+
+## Correspondence
+
+- **Persuratan** — correspondence — the school's official letter administration domain (`CorrespondenceSetting` holds letterhead and numbering defaults).
+- **Surat Keluar** — `OutgoingLetter` — an outgoing official letter in `COMPOSED`, `EXTERNAL_UPLOAD`, or `RESERVED_ONLY` mode; transitions through `DRAFT`, `RESERVED`, `ISSUED`, and `VOID`.
+- **Surat Masuk** — `IncomingLetter` — a recorded incoming letter from an external sender, archived for routing and follow-up.
+- **Disposisi** — `LetterDisposition` — a directive assigning an incoming letter to staff for follow-up action.
+- **Kategori Surat** — `LetterCategory` — a letter classification with its own code, default layout, and per-year sequence counter (`LetterSequenceCounter`).
+- **Template Surat** — `LetterTemplate` — a reusable letter or decree blueprint with HTML body, layout toggles, and optional `TemplateEntitySource` (`STUDENT`, `EMPLOYEE`, `EMPLOYEES_MULTI`).
+- **Penandatangan** — `CorrespondenceSigner` — an authorized signatory with title, optional NIP, and signature asset.
+- **Surat Keputusan** — `DECREE` — a formal decree layout (`LetterLayoutType.DECREE`) with structured decree sections and optional appendix.
+- **Reservasi Nomor** — `RESERVED` — reserving a sequential letter number ahead of composing or uploading the final document (`RESERVED_ONLY` or `DRAFT` reservation).
+- **Pembatalan Surat** — `VOID` — voiding an issued or reserved outgoing letter with a recorded reason (`voidReason`) while keeping its sequence number immutable.
