@@ -379,9 +379,7 @@ async function handleRevise() {
                           : 'text-foreground'
                       "
                     >
-                      {{
-                        realization.totals.overBudgetCategoriesCount
-                      }}
+                      {{ realization.totals.overBudgetCategoriesCount }}
                       kategori
                     </p>
                     <p class="mt-1 text-control text-muted-foreground">
@@ -681,9 +679,7 @@ async function handleRevise() {
                       :key="`print-unb-${line.fundId}-${line.categoryId}`"
                     >
                       <TableCell class="px-2 py-1.5">
-                        {{
-                          CATEGORY_DIRECTION_LABELS[line.direction]
-                        }}
+                        {{ CATEGORY_DIRECTION_LABELS[line.direction] }}
                         (Non-Pagu)
                       </TableCell>
                       <TableCell class="px-2 py-1.5">
