@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-services=(identity academic admission hr inventory presence portal student assessment exam finance)
+services=(identity academic admission hr inventory presence portal student assessment exam finance correspondence)
 
 override="${DEPLOY_OVERRIDE:-compose/compose.override.yaml}"
 

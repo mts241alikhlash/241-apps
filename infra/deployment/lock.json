@@ -95,6 +95,15 @@
       "webImage": "ghcr.io/mts241alikhlash/finance-web@sha256:9c91aa2dfe86bf81a52ea71d4a41114008b59277721a20f913983a9237ed6df9",
       "routesVersion": "0.2.0",
       "routesSha256": "1bb05afb0f16aecfe0765926dd90d5e9ece4af23d0b859fdb90aad278d82eeed"
+    },
+    "correspondence": {
+      "host": "correspondence.localhost",
+      "sslHost": "correspondence.mts241alikhlash.sch.id",
+      "root": "/usr/share/nginx/html/correspondence",
+      "webVersion": "0.1.1",
+      "webImage": "ghcr.io/mts241alikhlash/correspondence-web@sha256:09e3cdc2e5d734e1149424fdd04300f59ce0424b979d4aee4ad6d932beb50492",
+      "routesVersion": "0.1.1",
+      "routesSha256": "d82b6605822bf391593f8e50c4b48ab5f9522b8aea86408827e8f000a565a231"
     }
   },
   "services": {
@@ -162,6 +171,12 @@
       "version": "0.2.0",
       "image": "ghcr.io/mts241alikhlash/finance-service@sha256:ab518cb3718a4699a90ee798fe0b357f475b83d1f980c693720935881885877e",
       "upstream": "finance-service:4200",
+      "healthPath": "/health"
+    },
+    "correspondence": {
+      "version": "0.1.1",
+      "image": "ghcr.io/mts241alikhlash/correspondence-service@sha256:e67ccdff2a0abfba4c96880718b87a8679a29b695441ab64447c9a508b130c68",
+      "upstream": "correspondence-service:4300",
       "healthPath": "/health"
     }
   }

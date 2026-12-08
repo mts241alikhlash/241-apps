@@ -18,7 +18,7 @@ subnet="${PROV_SUBNET:-172.30.0.0/16}"
 gateway="${PROV_GATEWAY:-172.30.0.1}"
 bridge="${PROV_BRIDGE:-br-241-apps}"
 db_role="${PROV_DB_ROLE:-mts241}"
-hba_databases="${PROV_HBA_DATABASES:-postgres,identity,academic,inventory,presence,portal,admission,hr,student,assessment,exam,finance}"
+hba_databases="${PROV_HBA_DATABASES:-postgres,identity,academic,inventory,presence,portal,admission,hr,student,assessment,exam,finance,correspondence}"
 hba_line="host    $hba_databases    $db_role    $subnet    scram-sha-256"
 read -r -a psql <<< "$psql_cmd"
 

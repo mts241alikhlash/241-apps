@@ -69,6 +69,8 @@ services:
         condition: service_healthy
       finance-web:
         condition: service_healthy
+      correspondence-web:
+        condition: service_healthy
       academic-service:
         condition: service_healthy
       inventory-service:
@@ -88,6 +90,8 @@ services:
       exam-service:
         condition: service_healthy
       finance-service:
+        condition: service_healthy
+      correspondence-service:
         condition: service_healthy
     networks:
       - platform-net
@@ -131,6 +135,10 @@ services:
   finance-web:
     <<: *web-defaults
     image: ghcr.io/mts241alikhlash/finance-web@sha256:9c91aa2dfe86bf81a52ea71d4a41114008b59277721a20f913983a9237ed6df9
+
+  correspondence-web:
+    <<: *web-defaults
+    image: ghcr.io/mts241alikhlash/correspondence-web@sha256:09e3cdc2e5d734e1149424fdd04300f59ce0424b979d4aee4ad6d932beb50492
   identity-service:
     <<: *service-defaults
     image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
@@ -294,6 +302,20 @@ services:
       retries: 5
       start_period: 30s
 
+  correspondence-service:
+    <<: *service-defaults
+    image: ghcr.io/mts241alikhlash/correspondence-service@sha256:e67ccdff2a0abfba4c96880718b87a8679a29b695441ab64447c9a508b130c68
+    env_file:
+      - path: env/correspondence-service.env
+    expose:
+      - '4300'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:4300/health']
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
   identity-service-migrate:
     <<: *migrate-defaults
     image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
@@ -370,6 +392,13 @@ services:
     profiles: ['migrate']
     env_file:
       - path: env/finance-service.env
+
+  correspondence-service-migrate:
+    <<: *migrate-defaults
+    image: ghcr.io/mts241alikhlash/correspondence-service@sha256:e67ccdff2a0abfba4c96880718b87a8679a29b695441ab64447c9a508b130c68
+    profiles: ['migrate']
+    env_file:
+      - path: env/correspondence-service.env
 
   postgres:
     profiles: ['storage']

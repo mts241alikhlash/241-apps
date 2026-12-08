@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-services=(identity academic admission hr inventory presence portal student assessment exam finance)
+services=(identity academic admission hr inventory presence portal student assessment exam finance correspondence)
 prefix="${BOOTSTRAP_DB_PREFIX:-}"
 bucket="${BOOTSTRAP_BUCKET:-241-apps}"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
