@@ -1,4 +1,5 @@
 import {
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
@@ -12,8 +13,6 @@ import type {
   MeSavingsQuery,
   StudentSavingsTransactionItem,
 } from '@/features/finance/shared/types'
-
-const passThrough = (body: unknown) => body as never
 
 export interface CreateMeTransferConfirmationPayload {
   targetCashAccountId: string
@@ -56,24 +55,19 @@ export const myFinanceApi = {
       }),
     ),
 
-  createTransferConfirmation: (
-    payload: CreateMeTransferConfirmationPayload,
-  ) => {
-    const form = new FormData()
-    form.append('targetCashAccountId', payload.targetCashAccountId)
-    form.append('transferDate', payload.transferDate)
-    form.append('items', JSON.stringify(payload.items))
-    if (payload.note?.trim()) {
-      form.append('note', payload.note.trim())
-    }
-    form.append('file', payload.file)
-    return unwrap(
+  createTransferConfirmation: (payload: CreateMeTransferConfirmationPayload) =>
+    unwrap(
       financeClient.POST('/me/finance/transfer-confirmations', {
-        body: form as never,
-        bodySerializer: passThrough,
+        body: {
+          targetCashAccountId: payload.targetCashAccountId,
+          transferDate: payload.transferDate,
+          items: JSON.stringify(payload.items),
+          note: payload.note?.trim() || undefined,
+          file: payload.file,
+        },
+        bodySerializer: toFormData,
       }),
-    )
-  },
+    ),
 
   downloadTransferConfirmationProof: (id: string) =>
     unwrapBlob(

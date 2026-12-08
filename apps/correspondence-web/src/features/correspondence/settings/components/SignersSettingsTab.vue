@@ -19,7 +19,7 @@ const props = defineProps<{
   isLoading: boolean
   isError: boolean
   canManage: boolean
-  deleteSigner: (signer: CorrespondenceSigner) => Promise<unknown>
+  deleteSigner: (signer: CorrespondenceSigner) => Promise<void>
 }>()
 
 const emit = defineEmits<{

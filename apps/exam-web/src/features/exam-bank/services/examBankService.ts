@@ -77,11 +77,8 @@ export const examBankService = {
   }): Promise<
     { success: true; data: ImportPreview } | { success: false; error: string }
   > {
-    const form = new FormData()
-    form.append('file', input.file)
-    form.append('packageId', input.packageId)
     try {
-      const response = await examBankApi.previewImport(form)
+      const response = await examBankApi.previewImport(input)
       return { success: true, data: response }
     } catch (err: unknown) {
       return {
@@ -98,14 +95,12 @@ export const examBankService = {
   }): Promise<
     { success: true; data: ImportResult } | { success: false; error: string }
   > {
-    const form = new FormData()
-    form.append('file', input.file)
-    form.append('packageId', input.packageId)
-    if (input.confirmDuplicates) {
-      form.append('confirmDuplicates', 'true')
-    }
     try {
-      const response = await examBankApi.importQuestions(form)
+      const response = await examBankApi.importQuestions({
+        file: input.file,
+        packageId: input.packageId,
+        confirmDuplicates: input.confirmDuplicates ? true : undefined,
+      })
       return { success: true, data: response }
     } catch (err: unknown) {
       return {

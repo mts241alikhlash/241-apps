@@ -44,10 +44,9 @@ describe('examBankApi', () => {
     await expect(examBankApi.uploadImage(file)).resolves.toEqual({ id: 'f1' })
     const [path, options] = POST.mock.calls[0]
     expect(path).toBe('/exam-files')
-    expect(options.body).toBeInstanceOf(FormData)
-    expect((options.body as FormData).get('file')).toBe(file)
-    const body = options.body
-    expect(options.bodySerializer(body)).toBe(body)
+    expect(options.body).toEqual({ file })
+    const form = options.bodySerializer(options.body) as FormData
+    expect(form.get('file')).toBe(file)
   })
 
   it('downloads an image as a blob', async () => {
@@ -94,27 +93,29 @@ describe('examBankApi', () => {
 
   it('imports questions as multipart form data', async () => {
     POST.mockResolvedValue(ok({ created: 1, questionIds: ['q'], errors: [] }))
-    const form = new FormData()
-    await expect(examBankApi.importQuestions(form)).resolves.toEqual({
+    const body = { file: new File(['x'], 'soal.xlsx'), packageId: 'p1' }
+    await expect(examBankApi.importQuestions(body)).resolves.toEqual({
       created: 1,
       questionIds: ['q'],
       errors: [],
     })
     const [path, options] = POST.mock.calls[0]
     expect(path).toBe('/exam-imports')
-    expect(options.body).toBe(form)
-    expect(options.bodySerializer(form)).toBe(form)
+    const form = options.bodySerializer(options.body) as FormData
+    expect(form.get('packageId')).toBe('p1')
+    expect(form.get('file')).toBeInstanceOf(File)
   })
 
   it('previews an import as multipart form data', async () => {
     const preview = { canSave: true, errors: [], duplicateRows: [] }
     POST.mockResolvedValue(ok(preview))
-    const form = new FormData()
-    await expect(examBankApi.previewImport(form)).resolves.toEqual(preview)
+    const body = { file: new File(['x'], 'soal.xlsx'), packageId: 'p1' }
+    await expect(examBankApi.previewImport(body)).resolves.toEqual(preview)
     const [path, options] = POST.mock.calls[0]
     expect(path).toBe('/exam-imports/preview')
-    expect(options.body).toBe(form)
-    expect(options.bodySerializer(form)).toBe(form)
+    const form = options.bodySerializer(options.body) as FormData
+    expect(form.get('packageId')).toBe('p1')
+    expect(form.get('file')).toBeInstanceOf(File)
   })
 
   it('lists grades from the academic contract', async () => {

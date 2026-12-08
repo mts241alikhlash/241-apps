@@ -1,4 +1,5 @@
 import {
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
@@ -9,8 +10,6 @@ import type {
   ListPaymentsQuery,
   VoidPaymentPayload,
 } from '../../shared/types'
-
-const passThrough = (body: unknown) => body as never
 
 export const paymentsApi = {
   list: (query?: ListPaymentsQuery) =>
@@ -42,13 +41,11 @@ export const paymentsApi = {
     ),
 
   uploadProof: (id: string, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       financeClient.PUT('/finance-payments/{id}/proof', {
         params: { path: { id } },
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },

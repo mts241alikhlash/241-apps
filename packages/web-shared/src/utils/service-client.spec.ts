@@ -8,6 +8,7 @@ import { getAccessToken, setAccessToken } from './auth-session'
 import {
   ServiceRequestError,
   createServiceClient,
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
@@ -254,5 +255,25 @@ describe('unwrapBlob', () => {
     fetchMock.mockResolvedValueOnce(new Response('abc', { status: 200 }))
     const b = await unwrapBlob(client().GET('/x', { parseAs: 'blob' }))
     expect(await b.text()).toBe('abc')
+  })
+})
+
+describe('toFormData', () => {
+  it('appends files as files, scalars as text, and skips absent fields', () => {
+    const file = new File(['x'], 'a.pdf', { type: 'application/pdf' })
+    const form = toFormData({
+      file,
+      day: '2026-12-08',
+      confirmDuplicates: false,
+      roomId: undefined,
+      note: null,
+    })
+
+    expect(form.get('file')).toBeInstanceOf(File)
+    expect((form.get('file') as File).name).toBe('a.pdf')
+    expect(form.get('day')).toBe('2026-12-08')
+    expect(form.get('confirmDuplicates')).toBe('false')
+    expect(form.has('roomId')).toBe(false)
+    expect(form.has('note')).toBe(false)
   })
 })

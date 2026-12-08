@@ -2,6 +2,7 @@ import type { components } from '@mts241alikhlash/correspondence-api'
 import type { PaginationMeta } from '@mts241alikhlash/web-shared/types/api'
 import {
   correspondenceClient,
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
@@ -48,8 +49,6 @@ export interface LookupListResult<T> {
   items: T[]
   degraded: boolean
 }
-
-const passThrough = (body: unknown) => body as never
 
 export const outgoingApi = {
   list: (query?: ListOutgoingLettersQuery) =>
@@ -119,15 +118,13 @@ export const outgoingApi = {
     ),
 
   uploadArchiveFile: (id: string, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       correspondenceClient.POST(
         '/correspondence/outgoing-letters/{id}/archive-file',
         {
           params: { path: { id } },
-          body: form as never,
-          bodySerializer: passThrough,
+          body: { file },
+          bodySerializer: toFormData,
         },
       ),
     )

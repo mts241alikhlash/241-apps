@@ -4,6 +4,7 @@ import { createApiClient as createIdentityClient } from '@mts241alikhlash/identi
 import type { paths as IdentityPaths } from '@mts241alikhlash/identity-api'
 import {
   createServiceClient,
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
@@ -15,4 +16,4 @@ export const correspondenceClient = createServiceClient<CorrespondencePaths>(
 export const identityClient =
   createServiceClient<IdentityPaths>(createIdentityClient)
 
-export { unwrap, unwrapBlob, unwrapPage }
+export { toFormData, unwrap, unwrapBlob, unwrapPage }

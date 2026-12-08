@@ -158,15 +158,15 @@ describe('examRoomApi', () => {
     const [url, options] = POST.mock.calls[0] as [
       string,
       {
-        body: FormData
+        body: { file: File }
         params: unknown
-        bodySerializer: (b: unknown) => unknown
+        bodySerializer: (b: { file: File }) => FormData
       },
     ]
     expect(url).toBe('/exam-rooms/{roomId}/reports/{slotId}/submit')
     expect(options.params).toEqual(path.params)
-    expect(options.body.get('file')).toBe(file)
-    expect(options.bodySerializer(options.body)).toBe(options.body)
+    expect(options.body).toEqual({ file })
+    expect(options.bodySerializer(options.body).get('file')).toBe(file)
   })
 
   it('gets the letterhead from the identity contract', async () => {

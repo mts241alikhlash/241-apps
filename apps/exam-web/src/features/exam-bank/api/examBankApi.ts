@@ -1,12 +1,11 @@
 import {
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
 } from '@mts241alikhlash/web-shared/utils/service-client'
 import { academicClient, examClient } from '@/shared/api/clients'
 import type { TemplateFormat, TemplateOptions } from '../types'
-
-const passThrough = (body: unknown) => body as never
 
 export const examBankApi = {
   getScope: () => unwrap(examClient.GET('/exam-questions/scope')),
@@ -15,12 +14,10 @@ export const examBankApi = {
     unwrapPage(academicClient.GET('/grades', { params: { query } })),
 
   uploadImage: (file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       examClient.POST('/exam-files', {
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },
@@ -43,19 +40,20 @@ export const examBankApi = {
       }),
     ),
 
-  previewImport: (form: FormData) =>
+  previewImport: (body: { file: File; packageId: string }) =>
     unwrap(
       examClient.POST('/exam-imports/preview', {
-        body: form as never,
-        bodySerializer: passThrough,
+        body,
+        bodySerializer: toFormData,
       }),
     ),
 
-  importQuestions: (form: FormData) =>
+  importQuestions: (body: {
+    file: File
+    packageId: string
+    confirmDuplicates?: boolean
+  }) =>
     unwrap(
-      examClient.POST('/exam-imports', {
-        body: form as never,
-        bodySerializer: passThrough,
-      }),
+      examClient.POST('/exam-imports', { body, bodySerializer: toFormData }),
     ),
 }

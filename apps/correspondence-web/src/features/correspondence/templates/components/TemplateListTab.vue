@@ -46,7 +46,7 @@ const props = defineProps<{
   isLoading: boolean
   isError: boolean
   canManage: boolean
-  deleteTemplate: (template: LetterTemplate) => Promise<unknown>
+  deleteTemplate: (template: LetterTemplate) => Promise<void>
 }>()
 
 const emit = defineEmits<{

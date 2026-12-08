@@ -31,7 +31,7 @@ const props = defineProps<{
   isLoading: boolean
   isError: boolean
   canManage: boolean
-  deleteCategory: (category: LetterCategory) => Promise<unknown>
+  deleteCategory: (category: LetterCategory) => Promise<void>
 }>()
 
 const emit = defineEmits<{

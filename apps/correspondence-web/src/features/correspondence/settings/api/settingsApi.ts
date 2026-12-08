@@ -1,5 +1,10 @@
 import type { components } from '@mts241alikhlash/correspondence-api'
-import { correspondenceClient, unwrap, unwrapBlob } from '@/shared/api/clients'
+import {
+  correspondenceClient,
+  toFormData,
+  unwrap,
+  unwrapBlob,
+} from '@/shared/api/clients'
 
 export type SettingAssetSlot = 'logo' | 'stamp' | 'basmalah'
 export type CorrespondenceSetting =
@@ -12,8 +17,6 @@ export type CreateSignerPayload =
   components['schemas']['CreateSignerRequestDto']
 export type UpdateSignerPayload =
   components['schemas']['UpdateSignerRequestDto']
-
-const passThrough = (body: unknown) => body as never
 
 export const settingsApi = {
   getSetting: () =>
@@ -31,13 +34,11 @@ export const settingsApi = {
     ),
 
   uploadAsset: (slot: SettingAssetSlot, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       correspondenceClient.POST('/correspondence/settings/assets/{slot}', {
         params: { path: { slot } },
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },
@@ -76,13 +77,11 @@ export const settingsApi = {
     ),
 
   uploadSignature: (id: string, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       correspondenceClient.POST('/correspondence/signers/{id}/signature', {
         params: { path: { id } },
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },
