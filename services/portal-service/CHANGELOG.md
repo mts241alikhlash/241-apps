@@ -1,5 +1,12 @@
 # portal-service
 
+## 0.2.1
+
+### Patch Changes
+
+- d66ebae: Refuse `as unknown as` and `as never` in web `.ts` and `.vue` files. Multi-level tables widen their columns through the new `widenColumns` helper in `@mts241alikhlash/ui`, admission writes attachment fields and landing defaults with their real types, and the portal homepage contract types its section items as post, agenda or album summaries instead of empty objects.
+- @mts241alikhlash/nest-core@0.2.1
+
 ## 0.2.0
 
 ### Minor Changes

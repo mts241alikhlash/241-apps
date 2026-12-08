@@ -1,5 +1,11 @@
 # @mts241alikhlash/hr-api
 
+## 0.3.3
+
+### Patch Changes
+
+- f40cbb9: Type multipart uploads end to end: generated clients map `format: binary` to `Blob`, uploads send typed bodies through the new `toFormData` serializer instead of `as never`, exam scores are typed as the `{ data, total, page, limit }` body the service sends, and row-delete callbacks resolve to `void`.
+
 ## 0.3.2
 
 ### Patch Changes

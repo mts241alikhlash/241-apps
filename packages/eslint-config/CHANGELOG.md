@@ -1,5 +1,11 @@
 # @mts241alikhlash/eslint-config
 
+## 0.2.0
+
+### Minor Changes
+
+- d66ebae: Refuse `as unknown as` and `as never` in web `.ts` and `.vue` files. Multi-level tables widen their columns through the new `widenColumns` helper in `@mts241alikhlash/ui`, admission writes attachment fields and landing defaults with their real types, and the portal homepage contract types its section items as post, agenda or album summaries instead of empty objects.
+
 ## 0.1.3
 
 ### Patch Changes

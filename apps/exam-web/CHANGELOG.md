@@ -1,5 +1,17 @@
 # exam-web
 
+## 0.11.3
+
+### Patch Changes
+
+- d66ebae: Refuse `as unknown as` and `as never` in web `.ts` and `.vue` files. Multi-level tables widen their columns through the new `widenColumns` helper in `@mts241alikhlash/ui`, admission writes attachment fields and landing defaults with their real types, and the portal homepage contract types its section items as post, agenda or album summaries instead of empty objects.
+- f40cbb9: Type multipart uploads end to end: generated clients map `format: binary` to `Blob`, uploads send typed bodies through the new `toFormData` serializer instead of `as never`, exam scores are typed as the `{ data, total, page, limit }` body the service sends, and row-delete callbacks resolve to `void`.
+- Updated dependencies [d66ebae]
+- Updated dependencies [f40cbb9]
+  - @mts241alikhlash/ui@0.7.0
+  - @mts241alikhlash/web-shared@0.4.0
+  - @mts241alikhlash/platform@0.3.3
+
 ## 0.11.2
 
 ### Patch Changes
