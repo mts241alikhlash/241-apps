@@ -12,6 +12,7 @@ import {
   BackButton,
   DataTable,
   DataTableEmpty,
+  widenColumns,
 } from '@mts241alikhlash/ui'
 import {
   AlertDialog,
@@ -443,20 +444,21 @@ function openScheduleRow(row: ScheduleListRow): void {
   }
 }
 
-const columns = computed(
-  () =>
-    (level.value === 'period'
-      ? periodColumns
-      : level.value === 'day'
-        ? dayColumns
-        : scheduleColumns.value.filter(
+const columns = computed<ColumnDef<ScheduleListRow>[]>(() =>
+  level.value === 'period'
+    ? widenColumns(periodColumns)
+    : level.value === 'day'
+      ? widenColumns(dayColumns)
+      : widenColumns(
+          scheduleColumns.value.filter(
             (column) =>
               column.id !== 'date' &&
               (column.id !== 'actions' ||
                 (rows.value as ExamSchedule[]).some((item) =>
                   scheduleHasActions(item, scheduleOptions.value),
                 )),
-          )) as unknown as ColumnDef<ScheduleListRow>[],
+          ),
+        ),
 )
 </script>
 

@@ -14,6 +14,7 @@ import {
   DataTableEmpty,
   SearchInput,
   ServiceUnavailable,
+  widenColumns,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -556,10 +557,8 @@ function openPrintRow(row: Row) {
   goTo(row.id)
 }
 
-const columns = computed(() =>
-  activeEvent.value
-    ? (roomColumns as unknown as ColumnDef<Row>[])
-    : (eventColumns as unknown as ColumnDef<Row>[]),
+const columns = computed<ColumnDef<Row>[]>(() =>
+  activeEvent.value ? widenColumns(roomColumns) : widenColumns(eventColumns),
 )
 
 watch(

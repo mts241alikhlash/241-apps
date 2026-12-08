@@ -10,6 +10,7 @@ import {
   DataTableEmpty,
   SearchInput,
   ServiceUnavailable,
+  widenColumns,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -591,11 +592,11 @@ function openAttendanceRow(row: Row) {
   goTo(row.id)
 }
 
-const columns = computed(() => {
-  if (!activeEvent.value) return eventColumns as unknown as ColumnDef<Row>[]
-  if (activeSubject.value) return roomColumns as unknown as ColumnDef<Row>[]
-  if (activeDay.value) return subjectColumns as unknown as ColumnDef<Row>[]
-  return dayColumns as unknown as ColumnDef<Row>[]
+const columns = computed<ColumnDef<Row>[]>(() => {
+  if (!activeEvent.value) return widenColumns(eventColumns)
+  if (activeSubject.value) return widenColumns(roomColumns)
+  if (activeDay.value) return widenColumns(subjectColumns)
+  return widenColumns(dayColumns)
 })
 
 const sheetDate = computed(() =>

@@ -59,7 +59,7 @@ const scholarships = defineModel<ScholarshipForm[]>('scholarships', {
 
 const { listOf } = useFormOptions()
 
-const { values, validate, validateField, setValues, setFieldValue } = useForm<{
+const { values, validate, validateField, setValues } = useForm<{
   achievements: AchievementForm[]
   scholarships: ScholarshipForm[]
 }>({
@@ -307,14 +307,7 @@ async function saveEditor() {
     const stored = await props.uploadAttachment(pendingFile.value)
     uploading.value = null
     if (!stored) return
-    setFieldValue(
-      `${kind}[${index}].fileId` as 'achievements',
-      stored.id as never,
-    )
-    setFieldValue(
-      `${kind}[${index}].fileName` as 'achievements',
-      pendingFile.value.name as never,
-    )
+    setAttachment(kind, index, stored.id, pendingFile.value.name)
   }
   activeKind.value = null
   pendingFile.value = null
@@ -326,8 +319,29 @@ function clearAttachment(kind: 'achievements' | 'scholarships', index: number) {
     pendingFile.value = null
     return
   }
-  setFieldValue(`${kind}[${index}].fileId` as 'achievements', '' as never)
-  setFieldValue(`${kind}[${index}].fileName` as 'achievements', '' as never)
+  setAttachment(kind, index, '', '')
+}
+
+function setAttachment(
+  kind: 'achievements' | 'scholarships',
+  index: number,
+  fileId: string,
+  fileName: string,
+) {
+  if (kind === 'achievements') {
+    achievements.value[index] = {
+      ...achievements.value[index],
+      fileId,
+      fileName,
+    }
+  } else {
+    scholarships.value[index] = {
+      ...scholarships.value[index],
+      fileId,
+      fileName,
+    }
+  }
+  sync()
 }
 
 defineExpose({ validate: validateStep })

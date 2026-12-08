@@ -1,7 +1,12 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
+import {
+  ActionCell,
+  DataTable,
+  DataTableEmpty,
+  widenColumns,
+} from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { toast } from 'vue-sonner'
@@ -263,13 +268,12 @@ const roomColumns = computed<ColumnDef<RoomReportSummary>[]>(() => [
   },
 ])
 
-const columns = computed(
-  () =>
-    (activeSubject.value
-      ? roomColumns.value
-      : activeDay.value
-        ? subjectColumns
-        : dayColumns) as unknown as ColumnDef<Row>[],
+const columns = computed<ColumnDef<Row>[]>(() =>
+  activeSubject.value
+    ? widenColumns(roomColumns.value)
+    : activeDay.value
+      ? widenColumns(subjectColumns)
+      : widenColumns(dayColumns),
 )
 
 async function load() {

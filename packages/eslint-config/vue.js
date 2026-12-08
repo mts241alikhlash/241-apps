@@ -2,6 +2,7 @@ import pluginVue from 'eslint-plugin-vue'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 import {
+  CAST_RESTRICTIONS,
   COMMON_RULES,
   TEST_FILES,
   TEST_RULES,
@@ -88,6 +89,11 @@ export function vue({ tsconfigRootDir, ignores = [], overrides = [] }) {
         files: ['**/*.vue'],
         ignores: TEST_FILES,
         rules: UI_RULES,
+      },
+      {
+        files: ['**/*.ts'],
+        ignores: TEST_FILES,
+        rules: { 'no-restricted-syntax': ['error', ...CAST_RESTRICTIONS] },
       },
       {
         files: TEST_FILES,

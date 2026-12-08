@@ -1434,7 +1434,7 @@ export interface components {
             /** @example 1 */
             displayOrder: number;
             /** @description Empty when the section has nothing published yet — the page renders an empty state rather than breaking */
-            items: Record<string, never>[];
+            items: (components["schemas"]["PostSummaryDto"] | components["schemas"]["AgendaSummaryDto"] | components["schemas"]["AlbumSummaryDto"])[];
             /** @example berita */
             key: string;
             /**

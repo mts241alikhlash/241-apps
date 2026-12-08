@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { watch } from 'vue'
 import { Button } from '@mts241alikhlash/ui/button'
+import { landingDefaults } from '../../data/landingDefaults'
 import type { LandingSectionConfig } from '../../data/landingFormConfig'
 import { useLandingSectionForm } from '../../composables/useLandingSectionForm'
 import type { LandingDraftOverview } from '../../types/landing'
@@ -62,7 +63,7 @@ defineExpose({ reset: form.reset, dirty: form.dirty })
         type="button"
         variant="outline"
         :disabled="disabled || form.saving.value"
-        @click="form.fillBuiltIn()"
+        @click="form.fillBuiltIn(landingDefaults[config.key])"
       >
         Isi dengan bawaan
       </Button>
