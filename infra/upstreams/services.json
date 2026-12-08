@@ -41,10 +41,5 @@
     "host": "finance-service",
     "port": 4200,
     "healthPath": "/health"
-  },
-  "correspondence": {
-    "host": "correspondence-service",
-    "port": 4300,
-    "healthPath": "/health"
   }
 }
