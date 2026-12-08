@@ -1,5 +1,16 @@
 # @mts241alikhlash/ui
 
+## 0.7.0
+
+### Minor Changes
+
+- d66ebae: Refuse `as unknown as` and `as never` in web `.ts` and `.vue` files. Multi-level tables widen their columns through the new `widenColumns` helper in `@mts241alikhlash/ui`, admission writes attachment fields and landing defaults with their real types, and the portal homepage contract types its section items as post, agenda or album summaries instead of empty objects.
+
+### Patch Changes
+
+- Updated dependencies [f40cbb9]
+  - @mts241alikhlash/web-shared@0.4.0
+
 ## 0.6.2
 
 ### Patch Changes

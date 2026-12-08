@@ -1,5 +1,11 @@
 # @mts241alikhlash/web-shared
 
+## 0.4.0
+
+### Minor Changes
+
+- f40cbb9: Type multipart uploads end to end: generated clients map `format: binary` to `Blob`, uploads send typed bodies through the new `toFormData` serializer instead of `as never`, exam scores are typed as the `{ data, total, page, limit }` body the service sends, and row-delete callbacks resolve to `void`.
+
 ## 0.3.1
 
 ### Patch Changes
