@@ -5534,89 +5534,6 @@
           }
         }
       },
-      "HomepageSectionDto": {
-        "type": "object",
-        "properties": {
-          "key": {
-            "type": "string",
-            "example": "berita"
-          },
-          "displayOrder": {
-            "type": "number",
-            "example": 1
-          },
-          "kind": {
-            "enum": [
-              "post",
-              "agenda",
-              "album"
-            ],
-            "type": "string",
-            "description": "Which shape `items` carries — the client renders per kind"
-          },
-          "items": {
-            "description": "Empty when the section has nothing published yet — the page renders an empty state rather than breaking",
-            "type": "array",
-            "items": {
-              "type": "object"
-            }
-          }
-        },
-        "required": [
-          "key",
-          "displayOrder",
-          "kind",
-          "items"
-        ]
-      },
-      "HomepageResponseDto": {
-        "type": "object",
-        "properties": {
-          "sections": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/HomepageSectionDto"
-            }
-          }
-        },
-        "required": [
-          "sections"
-        ]
-      },
-      "PublicSearchPageItemDto": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "title": {
-            "type": "string"
-          },
-          "slug": {
-            "type": "string"
-          },
-          "summary": {
-            "type": "string"
-          },
-          "publishedAt": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "updatedAt": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "title",
-          "slug",
-          "summary",
-          "publishedAt",
-          "updatedAt"
-        ]
-      },
       "AgendaSummaryDto": {
         "type": "object",
         "properties": {
@@ -5709,6 +5626,99 @@
           "eventDate",
           "photoCount",
           "publishedAt"
+        ]
+      },
+      "HomepageSectionDto": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "example": "berita"
+          },
+          "displayOrder": {
+            "type": "number",
+            "example": 1
+          },
+          "kind": {
+            "enum": [
+              "post",
+              "agenda",
+              "album"
+            ],
+            "type": "string",
+            "description": "Which shape `items` carries — the client renders per kind"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/PostSummaryDto"
+                },
+                {
+                  "$ref": "#/components/schemas/AgendaSummaryDto"
+                },
+                {
+                  "$ref": "#/components/schemas/AlbumSummaryDto"
+                }
+              ]
+            },
+            "description": "Empty when the section has nothing published yet — the page renders an empty state rather than breaking"
+          }
+        },
+        "required": [
+          "key",
+          "displayOrder",
+          "kind",
+          "items"
+        ]
+      },
+      "HomepageResponseDto": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HomepageSectionDto"
+            }
+          }
+        },
+        "required": [
+          "sections"
+        ]
+      },
+      "PublicSearchPageItemDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "slug",
+          "summary",
+          "publishedAt",
+          "updatedAt"
         ]
       },
       "PublicSearchResponseDto": {

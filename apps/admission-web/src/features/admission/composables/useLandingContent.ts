@@ -2,7 +2,6 @@ import { ref } from 'vue'
 import { admissionApi } from '../api/admissionApi'
 import { landingDefaults } from '../data/landingDefaults'
 import {
-  LANDING_SECTION_KEYS,
   type LandingContent,
   type LandingImageRef,
   type LandingPublished,
@@ -19,11 +18,15 @@ export function imageUrl(image: LandingImageRef) {
 export function mergeLandingContent(
   sections: LandingPublished | null,
 ): LandingContent {
-  const merged = {} as Record<string, unknown>
-  for (const key of LANDING_SECTION_KEYS) {
-    merged[key] = sections?.[key] ?? landingDefaults[key]
+  return {
+    hero: sections?.hero ?? landingDefaults.hero,
+    life: sections?.life ?? landingDefaults.life,
+    info: sections?.info ?? landingDefaults.info,
+    steps: sections?.steps ?? landingDefaults.steps,
+    faq: sections?.faq ?? landingDefaults.faq,
+    stories: sections?.stories ?? landingDefaults.stories,
+    closing: sections?.closing ?? landingDefaults.closing,
   }
-  return merged as unknown as LandingContent
 }
 
 export function useLandingContent(mode: 'published' | 'draft') {

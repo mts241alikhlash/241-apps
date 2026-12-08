@@ -85,7 +85,7 @@ describe('useLandingSectionForm', () => {
       title: 'Diubah',
     })
     expect(form.dirty.value).toBe(false)
-    form.fillBuiltIn()
+    form.fillBuiltIn(landingDefaults.faq)
     expect(form.values.value.title).toBe(landingDefaults.faq.title)
     expect(form.dirty.value).toBe(true)
   })

@@ -1,5 +1,4 @@
 import { computed, ref, type Ref } from 'vue'
-import { landingDefaults } from '../data/landingDefaults'
 import type { LandingSectionConfig } from '../data/landingFormConfig'
 import {
   addItem,
@@ -43,11 +42,8 @@ export function useLandingSectionForm<T extends object>(
     errors.value = {}
   }
 
-  function fillBuiltIn() {
-    values.value = toFormContent(
-      config.fields,
-      landingDefaults[config.key] as unknown as T,
-    )
+  function fillBuiltIn(builtIn: T) {
+    values.value = toFormContent(config.fields, builtIn)
     errors.value = {}
   }
 

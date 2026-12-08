@@ -80,6 +80,20 @@ export const COMMON_RULES = {
   ],
 }
 
+export const CAST_RESTRICTIONS = [
+  {
+    selector:
+      "TSAsExpression[expression.type='TSAsExpression'][expression.typeAnnotation.type='TSUnknownKeyword']",
+    message:
+      'Do not force a type through `as unknown as`: fix the type at its source (the contract, the DTO, the client generic). A cast the type system cannot avoid belongs in a typed helper in @mts241alikhlash/ui or web-shared (docs/standards/frontend.md).',
+  },
+  {
+    selector: "TSAsExpression[typeAnnotation.type='TSNeverKeyword']",
+    message:
+      'Do not cast to never: pass the value with its real type (for multipart bodies: the typed body with bodySerializer: toFormData) (docs/standards/frontend.md).',
+  },
+]
+
 const PARSER_NAME = '/^(parse|is|has|assert|read|normalize|to)[A-Z]/'
 
 export const UI_RULES = {
@@ -96,6 +110,7 @@ export const UI_RULES = {
       message:
         'Do not slice a table page in the page component: hand every row to DataTable (it pages and sorts), or let the server page and sort (docs/standards/ui.md, Tables).',
     },
+    ...CAST_RESTRICTIONS,
   ],
 }
 

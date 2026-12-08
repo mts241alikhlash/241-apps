@@ -17,6 +17,7 @@ import {
   DataTable,
   DataTableEmpty,
   SearchInput,
+  widenColumns,
 } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -391,14 +392,18 @@ const activityColumns = computed<ColumnDef<ExamActivityRecord>[]>(() => [
 const countOf = (id: string): number =>
   activities.value.filter((item) => periodKey(item) === id).length
 
-const ORPHAN = {
+const ORPHAN: ExamEvent = {
   id: NO_PERIOD,
   name: 'Tanpa periode',
-  type: null,
-  status: null,
+  category: 'EXAM',
+  type: 'DAILY',
+  status: 'DRAFT',
+  semesterId: '',
   startsAt: '',
   endsAt: '',
-} as unknown as ExamEvent
+  lateToleranceMinutes: 0,
+  minSubmitMinutes: 0,
+}
 
 const periodRows = computed<ExamEvent[]>(() => {
   const rows = [...events.value.values()].sort((left, right) =>
@@ -522,13 +527,10 @@ const rows = computed<(ExamEvent | ExamActivityRecord)[]>(() =>
   level.value === 'period' ? periodRows.value : filtered.value,
 )
 
-const columns = computed(
-  () =>
-    (level.value === 'period'
-      ? periodColumns
-      : activityColumns.value) as unknown as ColumnDef<
-      ExamEvent | ExamActivityRecord
-    >[],
+const columns = computed<ColumnDef<ExamEvent | ExamActivityRecord>[]>(() =>
+  level.value === 'period'
+    ? widenColumns(periodColumns)
+    : widenColumns(activityColumns.value),
 )
 
 async function loadEvents(): Promise<void> {

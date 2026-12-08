@@ -15,6 +15,7 @@ import {
   SearchInput,
   ServiceUnavailable,
   DataTableEmpty,
+  widenColumns,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -404,40 +405,46 @@ async function replaceFile(file: File) {
   await loadReports()
 }
 
-const columns = computed(() => {
+const columns = computed<ColumnDef<ReportRow>[]>(() => {
   if (activeSubject.value) {
-    return buildRoomReportColumns({
-      onOpen: (row) => void openPreview(row),
-      onPrint: (row) => void printRoomReport(row),
-      onSubmit: canSubmitReport.value
-        ? (row) => submission.request([row])
-        : undefined,
-      onDownload: (row) =>
-        void examRoomService.downloadReportFile(
-          row.roomId,
-          row.slotId,
-          row.attachmentName,
-        ),
-      onReplace: openReplace,
-      canReplace: canReplaceFile.value,
-    }) as unknown as ColumnDef<ReportRow>[]
+    return widenColumns(
+      buildRoomReportColumns({
+        onOpen: (row) => void openPreview(row),
+        onPrint: (row) => void printRoomReport(row),
+        onSubmit: canSubmitReport.value
+          ? (row) => submission.request([row])
+          : undefined,
+        onDownload: (row) =>
+          void examRoomService.downloadReportFile(
+            row.roomId,
+            row.slotId,
+            row.attachmentName,
+          ),
+        onReplace: openReplace,
+        canReplace: canReplaceFile.value,
+      }),
+    )
   }
   if (activeDay.value) {
-    return buildSubjectColumns({
-      onOpen: (row) => goTo(row.dayKey, row.id),
-      onPrint: (row) => openPrint('subject', row.id),
-      onSubmit: canSubmitReport.value
-        ? (row) => submission.request(row.rooms)
-        : undefined,
-    }) as unknown as ColumnDef<ReportRow>[]
+    return widenColumns(
+      buildSubjectColumns({
+        onOpen: (row) => goTo(row.dayKey, row.id),
+        onPrint: (row) => openPrint('subject', row.id),
+        onSubmit: canSubmitReport.value
+          ? (row) => submission.request(row.rooms)
+          : undefined,
+      }),
+    )
   }
-  return buildDayColumns({
-    onOpen: (row) => goTo(row.id),
-    onPrint: (row) => openPrint('day', row.id),
-    onSubmit: canSubmitReport.value
-      ? (row) => submission.requestDay(row.subjects)
-      : undefined,
-  }) as unknown as ColumnDef<ReportRow>[]
+  return widenColumns(
+    buildDayColumns({
+      onOpen: (row) => goTo(row.id),
+      onPrint: (row) => openPrint('day', row.id),
+      onSubmit: canSubmitReport.value
+        ? (row) => submission.requestDay(row.subjects)
+        : undefined,
+    }),
+  )
 })
 
 function openReportRow(row: ReportRow) {

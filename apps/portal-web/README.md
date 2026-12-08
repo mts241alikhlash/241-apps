@@ -15,6 +15,7 @@ Dev port 5176.
 ## Rules specific to this package
 
 - Interactive public school profile sections live in `src/features/landing/` and render strictly live/published data from `GET /portal/public/school-profile` and `GET /portal/public/search` without fabricated placeholder copy.
+- `src/features/landing/api/landingApi.ts` is exempt from the `as unknown as` ban in `eslint.config.mjs`: the contract types homepage items as `PostSummaryDto | AgendaSummaryDto | AlbumSummaryDto`, but the landing feed still reads the hand-written `PostSummary`, `PublicAgendaEntry` and `PublicAlbumSummary`, which drift from it (`coverImageUrl`). The exemption goes when those types come from `components['schemas']`.
 - Admin school profile editing (`/admin/profile`) and full-page draft preview (`/admin/profile/preview`) live in `src/features/school-profile/`, gated by `portal-settings.read` / `portal-settings.update`. Direct profile photo uploads use `POST /portal/school-profile/images` and do not require `files.create` or `portal-posts.read`.
 
 ## Gotchas
@@ -26,4 +27,4 @@ Dev port 5176.
 
 ## Open work
 
-- None recorded.
+- Derive the post, agenda, album and homepage types from `components['schemas']` and drop the `landingApi.ts` lint exemption.

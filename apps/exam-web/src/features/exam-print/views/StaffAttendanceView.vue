@@ -10,6 +10,7 @@ import {
   DataTableEmpty,
   SearchInput,
   ServiceUnavailable,
+  widenColumns,
 } from '@mts241alikhlash/ui'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -509,10 +510,8 @@ function openStaffRow(row: Row) {
   openPreview(row)
 }
 
-const columns = computed(() =>
-  activeEvent.value
-    ? (dayColumns as unknown as ColumnDef<Row>[])
-    : (eventColumns as unknown as ColumnDef<Row>[]),
+const columns = computed<ColumnDef<Row>[]>(() =>
+  activeEvent.value ? widenColumns(dayColumns) : widenColumns(eventColumns),
 )
 
 watch(

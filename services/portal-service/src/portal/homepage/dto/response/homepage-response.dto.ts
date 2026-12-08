@@ -1,4 +1,4 @@
-import { ApiProperty } from '@nestjs/swagger'
+import { ApiExtraModels, ApiProperty, getSchemaPath } from '@nestjs/swagger'
 import { AgendaSummaryDto } from '../../../agenda/dto/response/agenda.dto.js'
 import { AlbumSummaryDto } from '../../../gallery/dto/response/gallery.dto.js'
 import { PostSummaryDto } from '../../../post/dto/response/post-detail.dto.js'
@@ -8,6 +8,7 @@ export type HomepageSectionKind = 'post' | 'agenda' | 'album'
 export type HomepageItemDto =
   PostSummaryDto | AgendaSummaryDto | AlbumSummaryDto
 
+@ApiExtraModels(PostSummaryDto, AgendaSummaryDto, AlbumSummaryDto)
 export class HomepageSectionDto {
   @ApiProperty({ example: 'berita' }) key: string
   @ApiProperty({ example: 1 }) displayOrder: number
@@ -19,7 +20,14 @@ export class HomepageSectionDto {
   kind: HomepageSectionKind
 
   @ApiProperty({
-    type: [Object],
+    type: 'array',
+    items: {
+      oneOf: [
+        { $ref: getSchemaPath(PostSummaryDto) },
+        { $ref: getSchemaPath(AgendaSummaryDto) },
+        { $ref: getSchemaPath(AlbumSummaryDto) },
+      ],
+    },
     description:
       'Empty when the section has nothing published yet — the page renders an empty state rather than breaking',
   })
