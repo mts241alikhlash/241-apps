@@ -2,6 +2,9 @@
 'correspondence-service': patch
 'correspondence-web': patch
 '@mts241alikhlash/correspondence-api': patch
+'@mts241alikhlash/hr-api': patch
+'@mts241alikhlash/identity-api': patch
+'@mts241alikhlash/student-api': patch
 'identity-service': patch
 'hr-service': patch
 'student-service': patch
