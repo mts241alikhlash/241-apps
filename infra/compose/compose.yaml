@@ -94,46 +94,46 @@ services:
 
   academic-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/academic-web@sha256:885efb989c2387ffd24d3dd6ab7f7f7ec340aa498462a72dd0f7f9cba7401ffa
+    image: ghcr.io/mts241alikhlash/academic-web@sha256:15e5dbf66d9ccd12a7b7c1bc30689f928aa1f60b442fcaf5c9dd5a43f268bfc9
 
   admission-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/admission-web@sha256:4ae1af045019c235403315bd223d4cfc07e1a54490e2799a10bcd5831b1f8178
+    image: ghcr.io/mts241alikhlash/admission-web@sha256:20f0a700d9c2f6c8e124aa5db0bd700c365e7b76ae2c000467b4a29ad562df91
 
   admin-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/admin-web@sha256:fb1ab2ba3a592867c899ddf00b1c79a2d365a6a511a3670553b44259c08acde5
+    image: ghcr.io/mts241alikhlash/admin-web@sha256:f4fbb92b923bf9f0aa1f0197d16daa45ebafe70f6e0abd6584baa2c4c7153760
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:7e503ae00bc503f9049f212946f134dc0e6a567cafe0dff50c1f282f15b5d849
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:3ef2d278d7f2130457070f24d9fb8b51930330e3f9b1fbb8650d57c41ad71b08
 
   hr-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/hr-web@sha256:4c2ff9590197ca219b8e807b4114e9c348eb876fabd8cb9104e31145766ddb73
+    image: ghcr.io/mts241alikhlash/hr-web@sha256:93054677ca17899ad68a50d1faa31e5aee5299dca2bba6b961c2a7785e62d05c
 
   account-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/account-web@sha256:c4d8b4efb7aaa6b0e058bdbbbb647638b513242cab32cfa16cfccba9114fc1c7
+    image: ghcr.io/mts241alikhlash/account-web@sha256:60eacbc5249f9f929efce5ebf4631ea39011bc44137752bdbf662c6997d64a5c
 
   inventory-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/inventory-web@sha256:bf3ac0ffe01896c007d69e52027428a0ff5ba465cd6d31ad2dbae8465dc39f46
+    image: ghcr.io/mts241alikhlash/inventory-web@sha256:1a9ffe50521fc7a48d9815cfb528aae9c8a00b079c59214faf0b9cf7cae5c40f
 
   portal-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/portal-web@sha256:7a266ea44eb5aefe056051568b6c4045e49cbc38f726a2f7c6dbaa76619d5315
+    image: ghcr.io/mts241alikhlash/portal-web@sha256:979daaa3eadd79b1057b7638baa171205e51e17cf4107c64f02138b18a9df1a3
 
   exam-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/exam-web@sha256:d05667478339eb53fd9cd9692633b251ac7f53cf276f0c60bab8d6c0af061153
+    image: ghcr.io/mts241alikhlash/exam-web@sha256:a691429194535fd228bc33f8821bb9fe760f6457ebd5c34b9817658958e6a319
 
   finance-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/finance-web@sha256:00c9bdfc46c4ed682aea6fcdcf33376cd69d2f64d0b4155680d23ad24da1099f
+    image: ghcr.io/mts241alikhlash/finance-web@sha256:9c91aa2dfe86bf81a52ea71d4a41114008b59277721a20f913983a9237ed6df9
   identity-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/identity-service@sha256:69629407f163877a934533a008df4b5eec9c31c69ec9725b84e1b1f0dd0e8b7d
+    image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
     env_file:
       - path: env/identity-service.env
     expose:
@@ -217,7 +217,7 @@ services:
 
   hr-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/hr-service@sha256:40e384ed5e750fe0ee1cf5cc106fe61ee328203bd4ebb1d12528212b10fae6c3
+    image: ghcr.io/mts241alikhlash/hr-service@sha256:58e23f2968c234eac57d9c5b8222fdfd746f16777a85ae33ed73601259c9695b
     env_file:
       - path: env/hr-service.env
     expose:
@@ -231,7 +231,7 @@ services:
 
   student-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/student-service@sha256:a7a81922f64441d68f07fd0eda958f351e8ccc4a82d4c13f9b95efe523d6a33c
+    image: ghcr.io/mts241alikhlash/student-service@sha256:552a952b4ef738af0df13bd8a16ee362b95e3ce535904a0cb9286631d7930e28
     env_file:
       - path: env/student-service.env
     expose:
@@ -282,7 +282,7 @@ services:
 
   finance-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/finance-service@sha256:7636034b29222f95e641ca901de2b4114018db5475dfc983bcdf058bb8137bbf
+    image: ghcr.io/mts241alikhlash/finance-service@sha256:ab518cb3718a4699a90ee798fe0b357f475b83d1f980c693720935881885877e
     env_file:
       - path: env/finance-service.env
     expose:
@@ -296,7 +296,7 @@ services:
 
   identity-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/identity-service@sha256:69629407f163877a934533a008df4b5eec9c31c69ec9725b84e1b1f0dd0e8b7d
+    image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
     profiles: ['migrate']
     env_file:
       - path: env/identity-service.env
@@ -338,14 +338,14 @@ services:
 
   hr-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/hr-service@sha256:40e384ed5e750fe0ee1cf5cc106fe61ee328203bd4ebb1d12528212b10fae6c3
+    image: ghcr.io/mts241alikhlash/hr-service@sha256:58e23f2968c234eac57d9c5b8222fdfd746f16777a85ae33ed73601259c9695b
     profiles: ['migrate']
     env_file:
       - path: env/hr-service.env
 
   student-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/student-service@sha256:a7a81922f64441d68f07fd0eda958f351e8ccc4a82d4c13f9b95efe523d6a33c
+    image: ghcr.io/mts241alikhlash/student-service@sha256:552a952b4ef738af0df13bd8a16ee362b95e3ce535904a0cb9286631d7930e28
     profiles: ['migrate']
     env_file:
       - path: env/student-service.env
@@ -366,7 +366,7 @@ services:
 
   finance-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/finance-service@sha256:7636034b29222f95e641ca901de2b4114018db5475dfc983bcdf058bb8137bbf
+    image: ghcr.io/mts241alikhlash/finance-service@sha256:ab518cb3718a4699a90ee798fe0b357f475b83d1f980c693720935881885877e
     profiles: ['migrate']
     env_file:
       - path: env/finance-service.env
