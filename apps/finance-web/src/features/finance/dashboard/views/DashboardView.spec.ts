@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
 import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
+import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { referencesApi } from '../../shared/api/referencesApi'
 import { dashboardApi } from '../api/dashboardApi'
 import DashboardView from './DashboardView.vue'
 
@@ -19,15 +21,93 @@ vi.mock('../api/dashboardApi', () => ({
   },
 }))
 
+vi.mock('../../shared/api/referencesApi', () => ({
+  referencesApi: {
+    listAcademicYears: vi.fn(),
+  },
+}))
+
+vi.mock('@mts241alikhlash/ui/chart', () => {
+  const box = defineComponent({ template: '<div><slot /></div>' })
+  return {
+    ChartAxis: box,
+    ChartContainer: box,
+    ChartCrosshair: box,
+    ChartGroupedBar: box,
+    ChartTooltip: box,
+    ChartTooltipContent: box,
+    ChartXYContainer: box,
+    componentToString: () => () => '',
+  }
+})
+
+const passthrough = defineComponent({ template: '<div><slot /></div>' })
+const selectStub = defineComponent({
+  props: { modelValue: String },
+  emits: ['update:modelValue'],
+  template:
+    '<select :value="modelValue ?? \'\'" @change="$emit(\'update:modelValue\', $event.target.value)"><slot /></select>',
+})
+const selectItemStub = defineComponent({
+  props: { value: String },
+  template: '<option :value="value"><slot /></option>',
+})
+const datePickerStub = defineComponent({
+  props: { modelValue: String, id: String },
+  emits: ['update:modelValue'],
+  template:
+    '<input type="date" :id="id" :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+})
+
 const sampleDashboard = {
   totalCashBalance: 4100000,
   totalFundCashBalance: 4100000,
   pendingApprovalCount: 3,
-  totalReceivables: 0,
-  overdueReceivables: 0,
-  totalSavingsLiability: 0,
+  totalReceivables: 1750000,
+  overdueReceivables: 350000,
+  activeStudentReceivables: 1250000,
+  alumniReceivables: 500000,
+  alumniReceivableCount: 2,
+  resolvedAcademicYearId: 'ay-1',
+  totalSavingsLiability: 825000,
   activeBudgetAbsorptionPercent: null,
   overBudgetCategoriesCount: 0,
+  dailyReceipts: {
+    date: '2026-12-07',
+    spp: 300000,
+    ppdb: 900000,
+    savings: 150000,
+    other: 250000,
+    total: 1600000,
+  },
+  activityRecapsByClass: [
+    {
+      classLabel: 'VII-A',
+      gradeLevel: 7,
+      feeTypeId: 'ft-spp',
+      feeTypeCode: 'SPP_BULANAN',
+      feeTypeName: 'SPP Bulanan',
+      fundCode: 'SPP',
+      billedAmount: 4500000,
+      paidAmount: 3000000,
+      remainingAmount: 1500000,
+      progressPercent: 66.67,
+      payerCount: 30,
+    },
+    {
+      classLabel: 'VIII-B',
+      gradeLevel: 8,
+      feeTypeId: 'ft-ldks',
+      feeTypeCode: 'LDKS',
+      feeTypeName: 'LDKS',
+      fundCode: 'KEGIATAN',
+      billedAmount: 2500000,
+      paidAmount: 2500000,
+      remainingAmount: 0,
+      progressPercent: 100,
+      payerCount: 10,
+    },
+  ],
   cashAccounts: [
     {
       id: 'ca-1',
@@ -105,8 +185,20 @@ function renderDashboard() {
         RouterLink: {
           props: ['to'],
           template:
-            "<a :href=\"typeof to === 'string' ? to : '#'\"><slot /></a>",
+            '<a :href="typeof to === \'string\' ? to : (to?.path ?? \'#\')" :data-to="JSON.stringify(to)"><slot /></a>',
         },
+        Select: selectStub,
+        SelectTrigger: passthrough,
+        SelectValue: passthrough,
+        SelectContent: passthrough,
+        SelectItem: selectItemStub,
+        DatePicker: datePickerStub,
+        ChartContainer: passthrough,
+        ChartXYContainer: passthrough,
+        ChartGroupedBar: passthrough,
+        ChartAxis: passthrough,
+        ChartCrosshair: passthrough,
+        ChartTooltip: passthrough,
       },
     },
   })
@@ -115,11 +207,15 @@ function renderDashboard() {
 describe('Finance DashboardView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    held.codes = ['finance-dashboards.read']
+    held.codes = ['finance-dashboards.read', 'finance-reports.read']
     vi.mocked(dashboardApi.getDashboard).mockResolvedValue(sampleDashboard)
+    vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
+      { id: 'ay-1', name: '2026/2027', isActive: true },
+      { id: 'ay-2', name: '2027/2028', isActive: false },
+    ])
   })
 
-  it('renders total Kas & Bank, per-CashAccount balances, per-Fund balances, and monthly inflow/outflow summary', async () => {
+  it('renders total Kas & Bank, daily receipts breakdown, monthly chart and table, and class x activity recap with filters', async () => {
     const wrapper = renderDashboard()
     await flushPromises()
 
@@ -135,26 +231,69 @@ describe('Finance DashboardView', () => {
     expect(text).toContain('1.000.000')
     expect(text).toContain('Desember 2026')
     expect(text).toContain('3.500.000')
-    expect(text).toContain('500.000')
+
+    const dailyCard = wrapper.get(
+      '[data-testid="dashboard-daily-receipts-card"]',
+    )
+    expect(dailyCard.text()).toContain('300.000')
+    expect(dailyCard.text()).toContain('900.000')
+    expect(dailyCard.text()).toContain('150.000')
+    expect(dailyCard.text()).toContain('250.000')
+    expect(dailyCard.text()).toContain('1.600.000')
+
+    await dailyCard.get('input[type="date"]').setValue('2026-12-06')
+    await flushPromises()
+    expect(dashboardApi.getDashboard).toHaveBeenLastCalledWith(
+      expect.objectContaining({ date: '2026-12-06' }),
+    )
+
+    expect(
+      wrapper.find('[data-testid="monthly-cashflow-chart"]').exists(),
+    ).toBe(true)
+
+    const recapCard = wrapper.get(
+      '[data-testid="dashboard-activity-recap-card"]',
+    )
+    expect(recapCard.text()).toContain('VII-A')
+    expect(recapCard.text()).toContain('SPP Bulanan')
+    expect(recapCard.text()).toContain('VIII-B')
+    expect(recapCard.text()).toContain('LDKS')
+
+    await recapCard
+      .get('[data-testid="activity-recap-class-filter"]')
+      .setValue('VII-A')
+    await flushPromises()
+    expect(recapCard.get('tbody').text()).toContain('VII-A')
+    expect(recapCard.get('tbody').text()).not.toContain('VIII-B')
+
+    await recapCard
+      .get('[data-testid="activity-recap-year-filter"]')
+      .setValue('ALL')
+    await flushPromises()
+    expect(dashboardApi.getDashboard).toHaveBeenLastCalledWith(
+      expect.objectContaining({ academicYearId: 'ALL' }),
+    )
+
     wrapper.unmount()
   })
 
-  it('renders totalReceivables, overdueReceivables, and totalSavingsLiability cards', async () => {
-    vi.mocked(dashboardApi.getDashboard).mockResolvedValueOnce({
-      ...sampleDashboard,
-      totalReceivables: 1750000,
-      overdueReceivables: 350000,
-      totalSavingsLiability: 825000,
-    })
-
+  it('renders separate Active Student/PSB receivables and Alumni receivables linking to /reports/arrears?studentStatus=GRADUATED', async () => {
     const wrapper = renderDashboard()
     await flushPromises()
 
-    const receivablesCard = wrapper.get(
-      '[data-testid="dashboard-total-receivables-card"]',
+    const activeCard = wrapper.get(
+      '[data-testid="dashboard-active-receivables-card"]',
     )
-    expect(receivablesCard.text()).toContain('Total Piutang (Tagihan Terbuka)')
-    expect(receivablesCard.text()).toContain('1.750.000')
+    expect(activeCard.text()).toContain('Tunggakan Santri Aktif')
+    expect(activeCard.text()).toContain('1.250.000')
+
+    const alumniCard = wrapper.get(
+      '[data-testid="dashboard-alumni-receivables-card"]',
+    )
+    expect(alumniCard.text()).toContain('Piutang Tunggakan Alumni')
+    expect(alumniCard.text()).toContain('500.000')
+    expect(alumniCard.text()).toContain('2 alumni')
+    expect(alumniCard.html()).toContain('GRADUATED')
 
     const overdueCard = wrapper.get(
       '[data-testid="dashboard-overdue-receivables-card"]',

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { ISchoolProfilePort } from '../../../../platform/school-profile/school-profile.port.js'
+import type { StudentStatusFilter } from '../../../../platform/student-lookup/student-lookup.port.js'
 import { formatWibDate } from '../../../../shared/domain/date.policy.js'
 import type { PayerKind } from '../../../../shared/domain/enums.js'
 import {
@@ -30,6 +31,7 @@ export interface ExportReportInput {
   fundId?: string
   accountId?: string
   payerKind?: PayerKind
+  studentStatus?: StudentStatusFilter
   academicYearId?: string
   semesterId?: string
   overdueOnly?: boolean
@@ -179,6 +181,7 @@ export class ExportReportUseCase {
           data: await this.getArrears.execute({
             asOfDate: input.asOfDate ?? input.toDate,
             payerKind: input.payerKind,
+            studentStatus: input.studentStatus,
             fundId: input.fundId,
             academicYearId: input.academicYearId,
             semesterId: input.semesterId,

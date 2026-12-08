@@ -4,6 +4,8 @@ import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'vue-sonner'
+import { billsApi } from '../../bills/api/billsApi'
+import { feeConfigsApi } from '../../fee-configs/api/feeConfigsApi'
 import { fundsApi } from '../../settings/api/fundsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
 import { reportsApi } from '../api/reportsApi'
@@ -11,6 +13,15 @@ import ArrearsReportView from './ArrearsReportView.vue'
 
 const held = vi.hoisted(() => ({
   codes: ['finance-reports.read', 'finance-reports.export'],
+}))
+const routerPush = vi.hoisted(() => vi.fn())
+const routeQuery = vi.hoisted<{ current: Record<string, string> }>(() => ({
+  current: {},
+}))
+
+vi.mock('vue-router', () => ({
+  useRoute: () => ({ query: routeQuery.current }),
+  useRouter: () => ({ push: routerPush }),
 }))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
@@ -39,6 +50,19 @@ vi.mock('../../settings/api/fundsApi', () => ({
 vi.mock('../../shared/api/referencesApi', () => ({
   referencesApi: {
     listAcademicYears: vi.fn(),
+    searchStudents: vi.fn(),
+  },
+}))
+
+vi.mock('../../bills/api/billsApi', () => ({
+  billsApi: {
+    list: vi.fn(),
+  },
+}))
+
+vi.mock('../../fee-configs/api/feeConfigsApi', () => ({
+  feeConfigsApi: {
+    listFeeTypes: vi.fn(),
   },
 }))
 
@@ -94,6 +118,7 @@ const sampleArrearsItems = Array.from({ length: 12 }, (_, idx) => ({
   gradeName: idx === 11 ? null : 'VII-A',
   registrationNumber: idx === 11 ? 'PSB-001' : null,
   waveName: idx === 11 ? 'Gelombang 1' : null,
+  studentStatus: idx === 11 ? null : ('ACTIVE' as const),
   openBillCount: 2,
   runningInstallmentRemaining: 500000,
   overdueAmount: idx === 0 ? 150000 : 0,
@@ -117,6 +142,7 @@ describe('ArrearsReportView', () => {
 
   beforeEach(() => {
     vi.clearAllMocks()
+    routeQuery.current = {}
     document.body.className = ''
     held.codes = ['finance-reports.read', 'finance-reports.export']
 
@@ -147,12 +173,29 @@ describe('ArrearsReportView', () => {
       listSemesters: ReturnType<typeof vi.fn>
     }
     refsApi.listAcademicYears.mockResolvedValue([
-      { id: 'ay-1', name: '2026/2027' },
+      { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
     refsApi.listSemesters.mockResolvedValue([])
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
-      { id: 'ay-1', name: '2026/2027' },
+      { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
+    vi.mocked(referencesApi.searchStudents).mockResolvedValue([
+      {
+        id: 'stu-1',
+        userId: 'user-1',
+        nis: '241001',
+        nisn: '001',
+        status: 'ACTIVE',
+        gradeId: 'grade-7',
+        gradeName: 'VII-A',
+        fullName: 'Ahmad Fauzan',
+      },
+    ])
+    vi.mocked(feeConfigsApi.listFeeTypes).mockResolvedValue([])
+    vi.mocked(billsApi.list).mockResolvedValue({
+      data: [],
+      meta: { total: 0, page: 1, limit: 500, totalPages: 1 },
+    })
 
     const api = reportsApi as unknown as {
       getArrears: ReturnType<typeof vi.fn>
@@ -295,6 +338,19 @@ describe('ArrearsReportView', () => {
     const detailDialog = wrapper.get('[data-testid="student-bills-dialog"]')
     expect(detailDialog.text()).toContain('INV-202611-0001')
     expect(detailDialog.text()).toContain('650.000')
+    expect(
+      detailDialog.find('[data-testid="student-monthly-matrix"]').exists(),
+    ).toBe(true)
+    expect(
+      detailDialog
+        .get('[data-testid="student-bills-wa-button"]')
+        .attributes('href'),
+    ).toContain('https://wa.me/')
+    expect(
+      wrapper
+        .get('[data-testid="arrears-wa-button-user-1"]')
+        .attributes('href'),
+    ).toContain('https://wa.me/')
 
     await wrapper.get('[data-testid="print-report-button"]').trigger('click')
     expect(printSpy).toHaveBeenCalledTimes(1)
@@ -391,6 +447,145 @@ describe('ArrearsReportView', () => {
     ).toContain('6.150.000')
     expect(wrapper.find('[data-testid="arrears-print-table"]').exists()).toBe(
       true,
+    )
+    wrapper.unmount()
+  })
+
+  it('routes 1-click Bayar action to PaymentFormView and renders Rekap Progres tables on tab switch', async () => {
+    held.codes = [
+      'finance-reports.read',
+      'finance-bills.read',
+      'finance-payments.create',
+      'finance-fee-configs.read',
+    ]
+    vi.mocked(feeConfigsApi.listFeeTypes).mockResolvedValue([
+      {
+        id: 'ft-spp',
+        code: 'SPP',
+        name: 'SPP Bulanan',
+        fundId: 'fund-spp',
+        categoryId: 'cat-1',
+        receivableCoaId: 'coa-1',
+        revenueCoaId: 'coa-2',
+        billingCycle: 'MONTHLY',
+        defaultAmount: 150000,
+        isActive: true,
+        createdAt: '2026-07-01T00:00:00.000Z',
+        updatedAt: '2026-07-01T00:00:00.000Z',
+      },
+    ])
+    vi.mocked(billsApi.list).mockResolvedValue({
+      data: [
+        {
+          id: 'bill-1',
+          billNumber: 'INV-202611-0001',
+          payerUserId: 'user-1',
+          payerKind: 'STUDENT',
+          payerNameSnapshot: 'Ahmad Fauzan',
+          payerCodeSnapshot: '241001',
+          studentId: 'stu-1',
+          admissionApplicationId: null,
+          feePackageId: null,
+          academicYearId: 'ay-1',
+          semesterId: null,
+          periodMonth: 11,
+          periodYear: 2026,
+          issueDate: '2026-11-01T00:00:00.000Z',
+          dueDate: '2026-11-10T00:00:00.000Z',
+          maxInstallmentSemesters: null,
+          isOpeningBalance: false,
+          totalAmount: 150000,
+          paidAmount: 75000,
+          waivedAmount: 0,
+          writtenOffAmount: 0,
+          remainingAmount: 75000,
+          status: 'PARTIAL',
+          voidReason: null,
+          note: null,
+          createdBy: 'tu-1',
+          issueJournalEntryId: null,
+          createdAt: '2026-11-01T00:00:00.000Z',
+          updatedAt: '2026-11-01T00:00:00.000Z',
+          adjustments: [],
+          items: [
+            {
+              id: 'item-1',
+              billId: 'bill-1',
+              payerUserId: 'user-1',
+              feeTypeId: 'ft-spp',
+              fundId: 'fund-spp',
+              categoryId: 'cat-1',
+              receivableCoaId: 'coa-1',
+              revenueCoaId: 'coa-2',
+              description: 'SPP November 2026',
+              periodMonth: 11,
+              periodYear: 2026,
+              amount: 150000,
+              waivedAmount: 0,
+              writtenOffAmount: 0,
+              paidAmount: 75000,
+              remainingAmount: 75000,
+              isVoided: false,
+              createdAt: '2026-11-01T00:00:00.000Z',
+              updatedAt: '2026-11-01T00:00:00.000Z',
+            },
+          ],
+        },
+      ],
+      meta: { total: 1, page: 1, limit: 500, totalPages: 1 },
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    await wrapper
+      .get('[data-testid="arrears-pay-button-user-1"]')
+      .trigger('click')
+    expect(routerPush).toHaveBeenCalledWith({
+      name: 'finance-payments-new',
+      query: { payerUserId: 'user-1', payerKind: 'STUDENT' },
+    })
+
+    const progressTab = wrapper
+      .findAll('[role="tab"]')
+      .find((tab) => tab.text().includes('Rekap Progres'))
+    expect(progressTab).toBeDefined()
+    await progressTab!.trigger('mousedown')
+    await flushPromises()
+
+    expect(
+      wrapper.get('[data-testid="grade-progress-table"]').text(),
+    ).toContain('VII-A')
+    expect(
+      wrapper.get('[data-testid="grade-progress-table"]').text(),
+    ).toContain('50%')
+    expect(
+      wrapper.get('[data-testid="feetype-progress-table"]').text(),
+    ).toContain('SPP - SPP Bulanan')
+    wrapper.unmount()
+  })
+
+  it('initializes studentStatus filter from route query ?studentStatus=GRADUATED and passes it to getArrears', async () => {
+    routeQuery.current = { studentStatus: 'GRADUATED' }
+    const api = reportsApi as unknown as {
+      getArrears: ReturnType<typeof vi.fn>
+    }
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(api.getArrears).toHaveBeenCalledWith(
+      expect.objectContaining({ studentStatus: 'GRADUATED' }),
+    )
+    const statusSelect = wrapper.get(
+      '[data-testid="arrears-student-status-filter"]',
+    )
+    expect((statusSelect.element as HTMLSelectElement).value).toBe('GRADUATED')
+
+    await statusSelect.setValue('ACTIVE')
+    await flushPromises()
+    expect(api.getArrears).toHaveBeenLastCalledWith(
+      expect.objectContaining({ studentStatus: 'ACTIVE' }),
     )
     wrapper.unmount()
   })

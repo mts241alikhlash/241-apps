@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common'
 import type { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import type {
   ILedgerPort,
@@ -55,6 +59,10 @@ function makeTx(
 function createHarness(options?: {
   account?: StudentSavingsAccountRecord | null
   txRecord?: StudentSavingsTransactionRecord | null
+  activeDeposit?: {
+    depositNumber: string
+    status: 'DRAFT' | 'SUBMITTED' | 'RECEIVED' | 'REJECTED'
+  } | null
 }) {
   const callOrder: string[] = []
   const reversedInputs: ReverseJournalInput[] = []
@@ -115,6 +123,9 @@ function createHarness(options?: {
         voidReason: input.voidReason,
       })
     }),
+    findActiveDepositForSavingsTransaction: vi
+      .fn()
+      .mockResolvedValue(options?.activeDeposit ?? null),
   }
 
   const auditLog: IAuditLogPort = {
@@ -224,5 +235,41 @@ describe('VoidSavingsTransactionUseCase', () => {
         actorId: ACTOR_ID,
       }),
     ).rejects.toMatchObject({ code: 'SAVINGS_TX_ALREADY_VOIDED' })
+  })
+
+  it('rejects voiding savings transaction attached to SUBMITTED or RECEIVED cashier deposit with 409', async () => {
+    const submitted = createHarness({
+      activeDeposit: { depositNumber: 'STR-202612-0001', status: 'SUBMITTED' },
+    })
+    await expect(
+      submitted.useCase.execute({
+        id: 'tx-1',
+        voidReason: 'Salah setor',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(ConflictException)
+    expect(submitted.ledger.reverseJournal).not.toHaveBeenCalled()
+
+    const received = createHarness({
+      activeDeposit: { depositNumber: 'STR-202612-0002', status: 'RECEIVED' },
+    })
+    await expect(
+      received.useCase.execute({
+        id: 'tx-1',
+        voidReason: 'Salah setor',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(ConflictException)
+    expect(received.ledger.reverseJournal).not.toHaveBeenCalled()
+
+    const draft = createHarness({
+      activeDeposit: { depositNumber: 'STR-202612-0003', status: 'DRAFT' },
+    })
+    const voided = await draft.useCase.execute({
+      id: 'tx-1',
+      voidReason: 'Masih draft',
+      actorId: ACTOR_ID,
+    })
+    expect(voided.status).toBe('VOIDED')
   })
 })

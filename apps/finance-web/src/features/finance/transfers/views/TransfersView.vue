@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
+import {
   Tabs,
   TabsContent,
   TabsList,
@@ -180,79 +187,96 @@ const fundColumns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Tabs v-model="activeTab">
-      <TabsList>
-        <TabsTrigger value="cash">Pindah Kas</TabsTrigger>
-        <TabsTrigger value="fund">Pindah Pos</TabsTrigger>
-      </TabsList>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      <CardHeader standard>
+        <CardTitle size="lg">Pindah Kas &amp; Pos</CardTitle>
+      </CardHeader>
 
-      <TabsContent
-        value="cash"
-        class="pt-4"
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
       >
-        <TransferTabPanel
-          v-model:page="cashPage"
-          v-model:page-size="cashPageSize"
-          v-model:sort="cashSort"
-          v-model:status-filter="cashStatus"
-          v-model:cash-account-filter="cashCashFilter"
-          v-model:fund-filter="cashFundFilter"
-          v-model:date-range="cashDateRange"
-          title="Pindah Kas"
-          item-label="pindah kas"
-          empty-message="Belum ada catatan pindah kas antar rekening."
-          error-title="Gagal memuat daftar pindah kas"
-          mobile-filter-test-id="cash-transfers-mobile-filter"
-          add-test-id="add-cash-transfer-button"
-          :columns="cashColumns"
-          :rows="cashTransfers"
-          :total-items="cashTotalItems"
-          :is-loading="cashPending"
-          :is-error="cashError"
-          :can-read="canReadCashTransfers"
-          no-read-message="Anda belum memiliki izin membaca daftar pindah kas (finance-transactions.read)."
-          :can-add="canCreateCashTransfer"
-          :cash-accounts="cashAccounts"
-          :funds="funds"
-          @add="openCashDialog"
-          @retry="() => void refetchCash()"
-        />
-      </TabsContent>
+        <Tabs
+          v-model="activeTab"
+          class="shrink-0"
+        >
+          <TabsList>
+            <TabsTrigger value="cash">Pindah Kas</TabsTrigger>
+            <TabsTrigger value="fund">Pindah Pos</TabsTrigger>
+          </TabsList>
 
-      <TabsContent
-        value="fund"
-        class="pt-4"
-      >
-        <TransferTabPanel
-          v-model:page="fundPage"
-          v-model:page-size="fundPageSize"
-          v-model:sort="fundSort"
-          v-model:status-filter="fundStatus"
-          v-model:cash-account-filter="fundCashFilter"
-          v-model:fund-filter="fundFundFilter"
-          v-model:date-range="fundDateRange"
-          title="Pindah Pos"
-          item-label="pindah pos"
-          empty-message="Belum ada catatan pindah pos dana operasional."
-          error-title="Gagal memuat daftar pindah pos"
-          mobile-filter-test-id="fund-transfers-mobile-filter"
-          add-test-id="add-fund-transfer-button"
-          :columns="fundColumns"
-          :rows="fundTransfers"
-          :total-items="fundTotalItems"
-          :is-loading="fundPending"
-          :is-error="fundError"
-          :can-read="canReadFundTransfers"
-          no-read-message="Anda belum memiliki izin membaca daftar pindah pos (finance-fund-transfers.read)."
-          :can-add="canManageFundTransfer"
-          :cash-accounts="cashAccounts"
-          :funds="operationalFunds"
-          @add="openFundDialog"
-          @retry="() => void refetchFund()"
-        />
-      </TabsContent>
-    </Tabs>
+          <TabsContent
+            value="cash"
+            class="pt-4"
+          >
+            <TransferTabPanel
+              v-model:page="cashPage"
+              v-model:page-size="cashPageSize"
+              v-model:sort="cashSort"
+              v-model:status-filter="cashStatus"
+              v-model:cash-account-filter="cashCashFilter"
+              v-model:fund-filter="cashFundFilter"
+              v-model:date-range="cashDateRange"
+              title="Pindah Kas"
+              item-label="pindah kas"
+              empty-message="Belum ada catatan pindah kas antar rekening."
+              error-title="Gagal memuat daftar pindah kas"
+              mobile-filter-test-id="cash-transfers-mobile-filter"
+              add-test-id="add-cash-transfer-button"
+              :columns="cashColumns"
+              :rows="cashTransfers"
+              :total-items="cashTotalItems"
+              :is-loading="cashPending"
+              :is-error="cashError"
+              :can-read="canReadCashTransfers"
+              no-read-message="Anda belum memiliki izin membaca daftar pindah kas (finance-transactions.read)."
+              :can-add="canCreateCashTransfer"
+              :cash-accounts="cashAccounts"
+              :funds="funds"
+              @add="openCashDialog"
+              @retry="() => void refetchCash()"
+            />
+          </TabsContent>
+
+          <TabsContent
+            value="fund"
+            class="pt-4"
+          >
+            <TransferTabPanel
+              v-model:page="fundPage"
+              v-model:page-size="fundPageSize"
+              v-model:sort="fundSort"
+              v-model:status-filter="fundStatus"
+              v-model:cash-account-filter="fundCashFilter"
+              v-model:fund-filter="fundFundFilter"
+              v-model:date-range="fundDateRange"
+              title="Pindah Pos"
+              item-label="pindah pos"
+              empty-message="Belum ada catatan pindah pos dana operasional."
+              error-title="Gagal memuat daftar pindah pos"
+              mobile-filter-test-id="fund-transfers-mobile-filter"
+              add-test-id="add-fund-transfer-button"
+              :columns="fundColumns"
+              :rows="fundTransfers"
+              :total-items="fundTotalItems"
+              :is-loading="fundPending"
+              :is-error="fundError"
+              :can-read="canReadFundTransfers"
+              no-read-message="Anda belum memiliki izin membaca daftar pindah pos (finance-fund-transfers.read)."
+              :can-add="canManageFundTransfer"
+              :cash-accounts="cashAccounts"
+              :funds="operationalFunds"
+              @add="openFundDialog"
+              @retry="() => void refetchFund()"
+            />
+          </TabsContent>
+        </Tabs>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <CashTransferFormDialog
       v-model:open="cashDialogOpen"

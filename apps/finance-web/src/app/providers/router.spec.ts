@@ -35,6 +35,12 @@ describe('finance route tree', () => {
     expect(
       instance.resolve('/transactions').meta.requiredAnyPermission,
     ).toEqual(['finance-transactions.create', 'finance-transactions.approve'])
+    expect(instance.resolve('/transactions/new').meta.requiredPermission).toBe(
+      'finance-transactions.create',
+    )
+    expect(
+      instance.resolve('/transactions/tx-1/edit').meta.requiredPermission,
+    ).toBe('finance-transactions.create')
     expect(instance.resolve('/transfers').meta.requiredAnyPermission).toEqual([
       'finance-transactions.create',
       'finance-transactions.approve',
@@ -92,6 +98,10 @@ describe('finance route tree', () => {
     expect(instance.resolve('/payments').meta.requiredAnyPermission).toEqual([
       'finance-payments.create',
       'finance-payments.void',
+    ])
+    expect(instance.resolve('/deposits').meta.requiredAnyPermission).toEqual([
+      'finance-payments.create',
+      'finance-transactions.approve',
     ])
     expect(instance.resolve('/savings').meta.requiredAnyPermission).toEqual([
       'finance-savings.transact',

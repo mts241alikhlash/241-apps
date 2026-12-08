@@ -234,7 +234,7 @@ describe('BudgetDetailView', () => {
     vi.mocked(fundsApi.listFunds).mockResolvedValue([])
     vi.mocked(fundsApi.listCategories).mockResolvedValue([])
     vi.mocked(referencesApi.listAcademicYears).mockResolvedValue([
-      { id: 'ay-1', name: '2026/2027' },
+      { id: 'ay-1', name: '2026/2027', isActive: true },
     ])
     vi.mocked(reportsApi.getLetterhead).mockResolvedValue(null as never)
   })

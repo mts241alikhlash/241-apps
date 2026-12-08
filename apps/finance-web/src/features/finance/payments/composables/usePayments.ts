@@ -24,6 +24,8 @@ export interface PayerDirectoryEntry {
   name: string
   code: string
   kind: StudentBillItem['payerKind']
+  gradeId?: string | null
+  gradeName?: string | null
 }
 
 export function usePayments() {
@@ -45,12 +47,22 @@ export function usePayments() {
     desc: true,
   })
   const payerFilter = ref('ALL')
+  const gradeFilter = ref('ALL')
   const cashAccountFilter = ref('ALL')
   const statusFilter = ref<'ALL' | StudentPaymentItem['status']>('ALL')
   const dateRange = ref<DateRangeValue>({ start: '', end: '' })
+  const search = ref('')
 
   watch(
-    [payerFilter, cashAccountFilter, statusFilter, dateRange, pageSize],
+    [
+      payerFilter,
+      gradeFilter,
+      cashAccountFilter,
+      statusFilter,
+      dateRange,
+      search,
+      pageSize,
+    ],
     () => {
       page.value = 1
     },
@@ -94,6 +106,12 @@ export function usePayments() {
     queryFn: () => accountsService.listCashAccounts(),
   })
 
+  const gradesQuery = useQuery({
+    queryKey: ['finance', 'references', 'grades'],
+    queryFn: () => referencesService.listGrades(),
+    enabled: canReadReferences,
+  })
+
   const studentsQuery = useQuery({
     queryKey: ['finance', 'references', 'students', 'all'],
     queryFn: () => referencesService.searchStudents({ limit: 1000 }),
@@ -114,6 +132,8 @@ export function usePayments() {
         name: student.fullName?.trim() || student.nis,
         code: student.nis,
         kind: PAYER_KINDS.STUDENT,
+        gradeId: student.gradeId,
+        gradeName: student.gradeName,
       })
     }
     for (const applicant of applicantsQuery.data.value ?? []) {
@@ -222,18 +242,42 @@ export function usePayments() {
 
   function resetFilters() {
     payerFilter.value = 'ALL'
+    gradeFilter.value = 'ALL'
     cashAccountFilter.value = 'ALL'
     statusFilter.value = 'ALL'
     dateRange.value = { start: '', end: '' }
+    search.value = ''
   }
 
   const activeFiltersCount = computed(() => {
     let count = 0
     if (payerFilter.value !== 'ALL' && payerFilter.value !== '') count += 1
+    if (gradeFilter.value !== 'ALL') count += 1
     if (cashAccountFilter.value !== 'ALL') count += 1
     if (statusFilter.value !== 'ALL') count += 1
     if (dateRange.value.start || dateRange.value.end) count += 1
     return count
+  })
+
+  const visiblePayments = computed(() => {
+    const list = paymentsQuery.data.value?.data ?? []
+    const keyword = search.value.trim().toLocaleLowerCase('id')
+    if (gradeFilter.value === 'ALL' && !keyword) return list
+    return list.filter((payment) => {
+      const payer = payerDirectory.value.get(payment.payerUserId)
+      if (gradeFilter.value !== 'ALL' && payer?.gradeId !== gradeFilter.value) {
+        return false
+      }
+      if (!keyword) return true
+      return (
+        payment.receiptNumber.toLocaleLowerCase('id').includes(keyword) ||
+        (payer?.name.toLocaleLowerCase('id').includes(keyword) ?? false) ||
+        (payer?.code.toLocaleLowerCase('id').includes(keyword) ?? false) ||
+        (payer?.gradeName?.toLocaleLowerCase('id').includes(keyword) ??
+          false) ||
+        (payment.note?.toLocaleLowerCase('id').includes(keyword) ?? false)
+      )
+    })
   })
 
   return {
@@ -245,17 +289,24 @@ export function usePayments() {
     pageSize,
     sort,
     payerFilter,
+    gradeFilter,
     cashAccountFilter,
     statusFilter,
     dateRange,
+    search,
     activeFiltersCount,
     resetFilters,
-    payments: computed(() => paymentsQuery.data.value?.data ?? []),
-    totalItems: computed(() => paymentsQuery.data.value?.meta.total ?? 0),
+    payments: visiblePayments,
+    totalItems: computed(() =>
+      gradeFilter.value === 'ALL' && !search.value.trim()
+        ? (paymentsQuery.data.value?.meta.total ?? 0)
+        : visiblePayments.value.length,
+    ),
     isPending: paymentsQuery.isPending,
     isError: paymentsQuery.isError,
     refetch: paymentsQuery.refetch,
     cashAccounts: computed(() => cashAccountsQuery.data.value ?? []),
+    grades: computed(() => gradesQuery.data.value ?? []),
     students: computed(() => studentsQuery.data.value ?? []),
     applicants: computed(() => applicantsQuery.data.value ?? []),
     payerDirectory,

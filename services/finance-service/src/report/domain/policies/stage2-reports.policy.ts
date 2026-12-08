@@ -4,7 +4,10 @@ import {
   computeBillRemainingCents,
 } from '../../../bill/domain/policies/bill.policy.js'
 import type { StudentPaymentRecord } from '../../../payment/domain/entities/payment.entity.js'
-import type { StudentLookupRef } from '../../../platform/student-lookup/student-lookup.port.js'
+import type {
+  StudentLookupRef,
+  StudentStatusFilter,
+} from '../../../platform/student-lookup/student-lookup.port.js'
 import type {
   StudentSavingsAccountRecord,
   StudentSavingsTransactionRecord,
@@ -35,6 +38,7 @@ function fallbackPayerEntry(bill: StudentBillRecord): PayerDirectoryEntry {
     waveName: null,
     studentId: bill.studentId,
     admissionApplicationId: bill.admissionApplicationId,
+    studentStatus: null,
   }
 }
 
@@ -61,6 +65,7 @@ export function buildArrearsReport(input: {
   directory: ReadonlyMap<string, PayerDirectoryEntry>
   fundId?: string
   overdueOnly?: boolean
+  studentStatus?: StudentStatusFilter
 }): ArrearsReport {
   const byPayer = new Map<string, ArrearsPayerItem>()
   const asOfTime = input.asOfDate.getTime()
@@ -74,6 +79,12 @@ export function buildArrearsReport(input: {
 
     const entry =
       input.directory.get(bill.payerUserId) ?? fallbackPayerEntry(bill)
+    if (
+      input.studentStatus !== undefined &&
+      entry.studentStatus !== input.studentStatus
+    ) {
+      continue
+    }
     const existing = byPayer.get(bill.payerUserId) ?? {
       payerUserId: bill.payerUserId,
       payerKind: entry.payerKind,
@@ -83,6 +94,7 @@ export function buildArrearsReport(input: {
       payerCode: entry.payerCode,
       gradeName: entry.gradeName,
       waveName: entry.waveName,
+      studentStatus: entry.studentStatus,
       openBillCount: 0,
       runningInstallmentRemainingCents: 0n,
       overdueAmountCents: 0n,

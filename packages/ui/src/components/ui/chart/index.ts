@@ -28,6 +28,9 @@ export const [useChart, provideChartContext] =
   createContext<ChartContextProps>('Chart')
 
 export {
+  VisAxis as ChartAxis,
   VisCrosshair as ChartCrosshair,
+  VisGroupedBar as ChartGroupedBar,
   VisTooltip as ChartTooltip,
+  VisXYContainer as ChartXYContainer,
 } from '@unovis/vue'

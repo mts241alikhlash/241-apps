@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
+import { X } from '@lucide/vue'
 import { useForm } from 'vee-validate'
 import { AppCombobox } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
@@ -13,17 +14,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
-import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
 import {
+  FloatingField,
+  FloatingLabelField,
+  FormControl,
+} from '@mts241alikhlash/ui/form'
+import { Input } from '@mts241alikhlash/ui/input'
+import {
+  type AcceptableValue,
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Switch } from '@mts241alikhlash/ui/switch'
 import { CASH_ACCOUNT_TYPE_LABELS } from '../../shared/config'
 import type {
   AccountItem,
@@ -82,10 +86,64 @@ const availableCashCoaOptions = computed(() =>
     })),
 )
 
+const BANK_OPTIONS = [
+  'Bank BSI',
+  'Bank BJB',
+  'Bank BJB Syariah',
+  'Bank BRI',
+  'Bank BNI',
+  'Bank Mandiri',
+  'Bank BCA',
+  'Bank BCA Syariah',
+  'Bank Muamalat',
+  'Bank BTN',
+  'Bank BTN Syariah',
+  'Bank Mega Syariah',
+  'Bank Danamon',
+  'Bank CIMB Niaga',
+  'Bank Permata',
+] as const
+
+const OTHER_BANK = '__OTHER__'
+
+const selectedBank = ref<string>('')
+
+function handleBankSelect(value: AcceptableValue) {
+  const next = typeof value === 'string' ? value : ''
+  selectedBank.value = next
+  if (!next) {
+    setFieldValue('bankName', '', false)
+    return
+  }
+  if (next === OTHER_BANK) {
+    if (
+      (BANK_OPTIONS as readonly string[]).includes(values.bankName) ||
+      !values.bankName
+    ) {
+      setFieldValue('bankName', '', false)
+    }
+    void nextTick(() => {
+      requestAnimationFrame(() => {
+        document.getElementById('cash-bank-custom-input')?.focus()
+      })
+    })
+    return
+  }
+  setFieldValue('bankName', next, false)
+}
+
 watch(
   () => [props.open, props.editing] as const,
   ([isOpen, editing]) => {
     if (!isOpen) return
+    const initialBank = editing?.bankName?.trim() ?? ''
+    if (!initialBank) {
+      selectedBank.value = ''
+    } else if ((BANK_OPTIONS as readonly string[]).includes(initialBank)) {
+      selectedBank.value = initialBank
+    } else {
+      selectedBank.value = OTHER_BANK
+    }
     resetForm({
       values: {
         code: editing?.code ?? '',
@@ -145,6 +203,7 @@ const onSubmit = handleSubmit((form) => {
     <DialogContent
       size="xl"
       data-testid="cash-account-form-dialog"
+      @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle>
@@ -232,7 +291,7 @@ const onSubmit = handleSubmit((form) => {
             v-if="!editing"
             v-slot="{ value, handleChange }"
             name="coaAccountId"
-            label="Akun COA 11xx (Opsional)"
+            label="Akun COA"
             always-float
           >
             <FormControl>
@@ -240,25 +299,69 @@ const onSubmit = handleSubmit((form) => {
                 :model-value="value"
                 :options="availableCashCoaOptions"
                 :disabled="submitting"
-                placeholder="Buat otomatis akun 11xx baru"
+                placeholder="Buat otomatis akun baru"
                 @update:model-value="handleChange"
               />
             </FormControl>
           </FloatingField>
 
           <FloatingField
+            v-if="selectedBank === OTHER_BANK"
             v-slot="{ componentField }"
             name="bankName"
-            label="Nama Bank"
+            label="Bank"
           >
-            <FormControl>
-              <Input
-                v-bind="componentField"
-                name="bankName"
+            <div class="relative">
+              <FormControl>
+                <Input
+                  id="cash-bank-custom-input"
+                  v-bind="componentField"
+                  name="bankName"
+                  class="pr-8"
+                  :disabled="submitting"
+                />
+              </FormControl>
+              <button
+                type="button"
+                class="text-muted-foreground hover:text-foreground absolute top-1/2 right-2 -translate-y-1/2"
+                aria-label="Kembali ke daftar bank"
                 :disabled="submitting"
-              />
-            </FormControl>
+                @click="handleBankSelect('')"
+              >
+                <X class="size-3.5" />
+              </button>
+            </div>
           </FloatingField>
+
+          <FloatingLabelField
+            v-else
+            label="Bank"
+            for="cash-bank-select"
+            :floating="Boolean(selectedBank)"
+          >
+            <Select
+              :model-value="selectedBank"
+              :disabled="submitting"
+              @update:model-value="handleBankSelect"
+            >
+              <SelectTrigger
+                id="cash-bank-select"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem
+                  v-for="bank in BANK_OPTIONS"
+                  :key="bank"
+                  :value="bank"
+                >
+                  {{ bank }}
+                </SelectItem>
+                <SelectItem :value="OTHER_BANK">Lainnya</SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
 
           <FloatingField
             v-slot="{ componentField }"
@@ -288,23 +391,30 @@ const onSubmit = handleSubmit((form) => {
             </FormControl>
           </FloatingField>
 
-          <div
-            class="flex items-center justify-between rounded-md border px-3 py-2 sm:col-span-2"
+          <FloatingLabelField
+            label="Akun Utama"
+            for="cash-default-select"
+            floating
           >
-            <div>
-              <Label for="cash-default-switch">Akun Kas Utama</Label>
-              <p class="text-control text-muted-foreground">
-                Dipilih otomatis sebagai rekening bawaan pada formulir transaksi
-                kas.
-              </p>
-            </div>
-            <Switch
-              id="cash-default-switch"
-              :model-value="values.isDefault"
+            <Select
+              :model-value="values.isDefault ? 'YES' : 'NO'"
               :disabled="submitting"
-              @update:model-value="(val) => setFieldValue('isDefault', val)"
-            />
-          </div>
+              @update:model-value="
+                (val) => setFieldValue('isDefault', val === 'YES')
+              "
+            >
+              <SelectTrigger
+                id="cash-default-select"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="YES">Ya</SelectItem>
+                <SelectItem value="NO">Tidak</SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
         </DialogBody>
 
         <DialogFooter

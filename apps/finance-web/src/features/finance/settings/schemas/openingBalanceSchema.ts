@@ -98,7 +98,10 @@ export function createOpeningBalanceSchema(
         })
 
         const totals = computeOpeningBalanceTotals(value.lines)
-        if (!totals.isBalanced) {
+        if (
+          (totals.totalDebit > 0 || totals.totalCredit > 0) &&
+          !totals.isBalanced
+        ) {
           ctx.addIssue({
             code: 'custom',
             path: ['lines'],

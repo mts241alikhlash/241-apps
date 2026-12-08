@@ -13,9 +13,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FloatingLabelField,
+  FormControl,
+} from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
 import {
   Select,
   SelectContent,
@@ -23,7 +26,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Switch } from '@mts241alikhlash/ui/switch'
 import {
   ACCOUNT_TYPE_LABELS,
   NORMAL_BALANCE_LABELS,
@@ -159,6 +161,7 @@ const onSubmit = handleSubmit((form) => {
     <DialogContent
       size="xl"
       data-testid="account-form-dialog"
+      @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle>
@@ -183,16 +186,6 @@ const onSubmit = handleSubmit((form) => {
             class="sm:col-span-2"
           >
             <AlertDescription>{{ errorMessage }}</AlertDescription>
-          </Alert>
-
-          <Alert
-            v-if="isSystem"
-            class="sm:col-span-2"
-          >
-            <AlertDescription>
-              Akun sistem hanya dapat diubah namanya; kode, tipe, dan struktur
-              dikunci.
-            </AlertDescription>
           </Alert>
 
           <FloatingField
@@ -296,7 +289,7 @@ const onSubmit = handleSubmit((form) => {
                 </SelectTrigger>
               </FormControl>
               <SelectContent>
-                <SelectItem value="NONE">Umum (Opsional)</SelectItem>
+                <SelectItem value="NONE">Umum</SelectItem>
                 <SelectItem value="UNRESTRICTED">
                   {{ RESTRICTION_LABELS.UNRESTRICTED }}
                 </SelectItem>
@@ -310,7 +303,7 @@ const onSubmit = handleSubmit((form) => {
           <FloatingField
             v-slot="{ value, handleChange }"
             name="parentId"
-            label="Akun Induk (Header)"
+            label="Akun Induk"
             always-float
           >
             <FormControl>
@@ -324,23 +317,30 @@ const onSubmit = handleSubmit((form) => {
             </FormControl>
           </FloatingField>
 
-          <div
-            class="flex items-center justify-between rounded-md border px-3 py-2 sm:col-span-2"
+          <FloatingLabelField
+            label="Jenis"
+            for="account-posting-select"
+            floating
           >
-            <div>
-              <Label for="account-posting-switch">Akun Posting</Label>
-              <p class="text-control text-muted-foreground">
-                Nonaktifkan opsi ini jika akun hanya dipakai sebagai header
-                pengelompokan.
-              </p>
-            </div>
-            <Switch
-              id="account-posting-switch"
-              :model-value="values.isPosting"
+            <Select
+              :model-value="values.isPosting ? 'POSTING' : 'HEADER'"
               :disabled="isSystem || submitting"
-              @update:model-value="(val) => setFieldValue('isPosting', val)"
-            />
-          </div>
+              @update:model-value="
+                (val) => setFieldValue('isPosting', val === 'POSTING')
+              "
+            >
+              <SelectTrigger
+                id="account-posting-select"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="POSTING">Posting</SelectItem>
+                <SelectItem value="HEADER">Header</SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
         </DialogBody>
 
         <DialogFooter

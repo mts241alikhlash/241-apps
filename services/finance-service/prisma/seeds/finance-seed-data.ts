@@ -167,13 +167,13 @@ export interface FinanceSeedStore {
         isActive: boolean
       }
       update: {
-        name: string
-        fundId: string
-        categoryId: string
-        receivableCoaId: string
-        revenueCoaId: string
-        billingCycle: FeeTypeSeedItem['billingCycle']
-        defaultAmount: string
+        name?: string
+        fundId?: string
+        categoryId?: string
+        receivableCoaId?: string
+        revenueCoaId?: string
+        billingCycle?: FeeTypeSeedItem['billingCycle']
+        defaultAmount?: string
       }
     }) => Promise<{ id: string; code: string }>
   }
@@ -208,8 +208,8 @@ export interface FinanceSeedStore {
         sortOrder: number
       }
       update: {
-        amount: string
-        sortOrder: number
+        amount?: string
+        sortOrder?: number
       }
     }) => Promise<{ id: string }>
   }
@@ -563,6 +563,14 @@ export const DEFAULT_FUNDS: readonly FundSeedItem[] = [
     isSystem: false,
     sortOrder: 7,
   },
+  {
+    code: 'KEGIATAN',
+    name: 'Kegiatan & Kesiswaan',
+    restriction: 'RESTRICTED',
+    kind: 'OPERATIONAL',
+    isSystem: false,
+    sortOrder: 8,
+  },
 ]
 
 export const DEFAULT_TRANSACTION_CATEGORIES: readonly CategorySeedItem[] = [
@@ -634,6 +642,22 @@ export const DEFAULT_TRANSACTION_CATEGORIES: readonly CategorySeedItem[] = [
     fundCode: 'PPDB',
     code: 'BUKU_PPDB',
     name: 'Buku',
+    direction: 'INFLOW',
+    scope: 'GENERAL',
+    coaCode: '4102',
+  },
+  {
+    fundCode: 'PPDB',
+    code: 'TAARUF_PPDB',
+    name: "Ta'aruf PPDB",
+    direction: 'INFLOW',
+    scope: 'GENERAL',
+    coaCode: '4102',
+  },
+  {
+    fundCode: 'PPDB',
+    code: 'ESKUL_PPDB',
+    name: 'Eskul PPDB',
     direction: 'INFLOW',
     scope: 'GENERAL',
     coaCode: '4102',
@@ -790,6 +814,22 @@ export const DEFAULT_TRANSACTION_CATEGORIES: readonly CategorySeedItem[] = [
     scope: 'EXTERNAL',
     coaCode: '5106',
   },
+  {
+    fundCode: 'KEGIATAN',
+    code: 'IURAN_KEGIATAN',
+    name: 'Iuran Kegiatan Santri',
+    direction: 'INFLOW',
+    scope: 'GENERAL',
+    coaCode: '4109',
+  },
+  {
+    fundCode: 'KEGIATAN',
+    code: 'BELANJA_KEGIATAN',
+    name: 'Pelaksanaan Kegiatan Santri',
+    direction: 'OUTFLOW',
+    scope: 'EXTERNAL',
+    coaCode: '5103',
+  },
 ]
 
 export const DEFAULT_FEE_TYPES: readonly FeeTypeSeedItem[] = [
@@ -804,8 +844,18 @@ export const DEFAULT_FEE_TYPES: readonly FeeTypeSeedItem[] = [
     defaultAmount: '150000.00',
   },
   {
+    code: 'PPDB_PENDAFTARAN',
+    name: 'Pendaftaran PPDB',
+    fundCode: 'PPDB',
+    categoryCode: 'PENDAFTARAN_PPDB',
+    receivableCoaCode: '1202',
+    revenueCoaCode: '4102',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '100000.00',
+  },
+  {
     code: 'PPDB_GEDUNG',
-    name: 'Biaya Gedung PPDB',
+    name: 'Bangunan / Gedung PPDB',
     fundCode: 'PPDB',
     categoryCode: 'GEDUNG_PPDB',
     receivableCoaCode: '1202',
@@ -814,8 +864,28 @@ export const DEFAULT_FEE_TYPES: readonly FeeTypeSeedItem[] = [
     defaultAmount: '900000.00',
   },
   {
+    code: 'PPDB_TAARUF',
+    name: "Ta'aruf PPDB",
+    fundCode: 'PPDB',
+    categoryCode: 'TAARUF_PPDB',
+    receivableCoaCode: '1202',
+    revenueCoaCode: '4102',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '150000.00',
+  },
+  {
+    code: 'PPDB_BUKU',
+    name: 'Buku Santri PPDB',
+    fundCode: 'PPDB',
+    categoryCode: 'BUKU_PPDB',
+    receivableCoaCode: '1202',
+    revenueCoaCode: '4102',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '200000.00',
+  },
+  {
     code: 'PPDB_SERAGAM',
-    name: 'Biaya Seragam PPDB',
+    name: 'Seragam PPDB',
     fundCode: 'PPDB',
     categoryCode: 'SERAGAM_PPDB',
     receivableCoaCode: '1202',
@@ -824,14 +894,54 @@ export const DEFAULT_FEE_TYPES: readonly FeeTypeSeedItem[] = [
     defaultAmount: '400000.00',
   },
   {
-    code: 'PPDB_BUKU',
-    name: 'Biaya Buku PPDB',
+    code: 'PPDB_ESKUL',
+    name: 'Eskul PPDB',
     fundCode: 'PPDB',
-    categoryCode: 'BUKU_PPDB',
+    categoryCode: 'ESKUL_PPDB',
     receivableCoaCode: '1202',
     revenueCoaCode: '4102',
     billingCycle: 'ONE_TIME',
-    defaultAmount: '200000.00',
+    defaultAmount: '100000.00',
+  },
+  {
+    code: 'LDKS',
+    name: 'LDKS',
+    fundCode: 'KEGIATAN',
+    categoryCode: 'IURAN_KEGIATAN',
+    receivableCoaCode: '1209',
+    revenueCoaCode: '4109',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '250000.00',
+  },
+  {
+    code: 'PAT',
+    name: 'PAT (Penilaian Akhir Tahun)',
+    fundCode: 'UJIAN',
+    categoryCode: 'UANG_UJIAN',
+    receivableCoaCode: '1203',
+    revenueCoaCode: '4103',
+    billingCycle: 'SEMESTER',
+    defaultAmount: '100000.00',
+  },
+  {
+    code: 'ASAS',
+    name: 'ASAS (Asesmen Sumatif Akhir Semester)',
+    fundCode: 'UJIAN',
+    categoryCode: 'UANG_UJIAN',
+    receivableCoaCode: '1203',
+    revenueCoaCode: '4103',
+    billingCycle: 'SEMESTER',
+    defaultAmount: '100000.00',
+  },
+  {
+    code: 'UJIAN_AKHIR',
+    name: 'Ujian Akhir',
+    fundCode: 'UJIAN',
+    categoryCode: 'UANG_UJIAN',
+    receivableCoaCode: '1203',
+    revenueCoaCode: '4103',
+    billingCycle: 'ONE_TIME',
+    defaultAmount: '300000.00',
   },
   {
     code: 'UJIAN',
@@ -856,6 +966,21 @@ export const DEFAULT_FEE_PACKAGES: readonly FeePackageSeedItem[] = [
       { feeTypeCode: 'PPDB_GEDUNG', amount: '900000.00', sortOrder: 1 },
       { feeTypeCode: 'PPDB_SERAGAM', amount: '400000.00', sortOrder: 2 },
       { feeTypeCode: 'PPDB_BUKU', amount: '200000.00', sortOrder: 3 },
+    ],
+  },
+  {
+    code: 'PAKET_PPDB_LENGKAP',
+    name: 'Paket Lengkap PPDB',
+    description:
+      "Paket lengkap PPDB meliputi pendaftaran, bangunan, ta'aruf, buku santri, seragam, dan eskul.",
+    maxInstallmentSemesters: 4,
+    items: [
+      { feeTypeCode: 'PPDB_PENDAFTARAN', amount: '100000.00', sortOrder: 1 },
+      { feeTypeCode: 'PPDB_GEDUNG', amount: '900000.00', sortOrder: 2 },
+      { feeTypeCode: 'PPDB_TAARUF', amount: '150000.00', sortOrder: 3 },
+      { feeTypeCode: 'PPDB_BUKU', amount: '200000.00', sortOrder: 4 },
+      { feeTypeCode: 'PPDB_SERAGAM', amount: '400000.00', sortOrder: 5 },
+      { feeTypeCode: 'PPDB_ESKUL', amount: '100000.00', sortOrder: 6 },
     ],
   },
 ]
@@ -1034,15 +1159,7 @@ export async function seedFinance(store: FinanceSeedStore): Promise<void> {
         defaultAmount: feeType.defaultAmount,
         isActive: true,
       },
-      update: {
-        name: feeType.name,
-        fundId,
-        categoryId,
-        receivableCoaId,
-        revenueCoaId,
-        billingCycle: feeType.billingCycle,
-        defaultAmount: feeType.defaultAmount,
-      },
+      update: {},
     })
     feeTypeIds.set(saved.code, saved.id)
   }
@@ -1080,10 +1197,7 @@ export async function seedFinance(store: FinanceSeedStore): Promise<void> {
           amount: item.amount,
           sortOrder: item.sortOrder,
         },
-        update: {
-          amount: item.amount,
-          sortOrder: item.sortOrder,
-        },
+        update: {},
       })
     }
   }

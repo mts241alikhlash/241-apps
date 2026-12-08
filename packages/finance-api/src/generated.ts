@@ -341,7 +341,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get finance dashboard summary with cash accounts, funds, approvals, and monthly flows */
+        /** Get finance dashboard summary with cash accounts, funds, approvals, daily receipts, alumni receivables, monthly flows, and activity recaps by class */
         get: operations["DashboardController_getDashboard"];
         put?: never;
         post?: never;
@@ -814,6 +814,178 @@ export interface paths {
         put?: never;
         /** Void a payment, reverse BILL_PAYMENT journal, and restore bills */
         post: operations["PaymentWorkflowController_void"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/deposits": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List cashier cash handover deposit batches */
+        get: operations["CashierDepositController_list"];
+        put?: never;
+        /** Create DRAFT cashier deposit batch */
+        post: operations["CashierDepositController_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/deposits/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get cashier deposit detail with school letterhead for printing */
+        get: operations["CashierDepositController_getById"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Update DRAFT or REJECTED cashier deposit batch */
+        patch: operations["CashierDepositController_update"];
+        trace?: never;
+    };
+    "/finance-payments/deposits/{id}/receive": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Confirm physical cash receipt by treasurer */
+        post: operations["CashierDepositController_receive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/deposits/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject SUBMITTED cashier deposit and release attached receipts */
+        post: operations["CashierDepositController_reject"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/deposits/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Submit DRAFT cashier deposit to treasurer */
+        post: operations["CashierDepositController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/deposits/unremitted": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List unremitted cash receipts across bill payments, savings deposits, and cash inflows */
+        get: operations["CashierDepositController_unremitted"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/transfer-confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List student transfer confirmations for review */
+        get: operations["TransferConfirmationController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/transfer-confirmations/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approve transfer confirmation and post StudentPayment via CreatePaymentUseCase */
+        post: operations["TransferConfirmationController_approve"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/transfer-confirmations/{id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download transfer confirmation proof file */
+        get: operations["TransferConfirmationController_downloadProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/finance-payments/transfer-confirmations/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject transfer confirmation with reason */
+        post: operations["TransferConfirmationController_reject"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1401,6 +1573,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/finance/bank-accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List active school bank accounts for transfer */
+        get: operations["MeTransferConfirmationController_listBankAccounts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/finance/bills": {
         parameters: {
             query?: never;
@@ -1486,6 +1675,41 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/finance/transfer-confirmations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List own transfer confirmation submissions */
+        get: operations["MeTransferConfirmationController_listTransferConfirmations"];
+        put?: never;
+        /** Submit transfer confirmation with proof file (PDF/JPG/PNG) */
+        post: operations["MeTransferConfirmationController_createTransferConfirmation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/finance/transfer-confirmations/{id}/proof": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download own transfer confirmation proof file (404 if owned by another user) */
+        get: operations["MeTransferConfirmationController_downloadOwnProof"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1493,6 +1717,7 @@ export interface components {
         AcademicYearRefResponseDto: {
             /** Format: uuid */
             id: string;
+            isActive: boolean;
             /** @example 2026/2027 */
             name: string;
         };
@@ -1596,6 +1821,14 @@ export interface components {
             /** @default false */
             confirmOverBudget: boolean;
         };
+        ApproveTransferConfirmationRequestDto: {
+            allocations?: components["schemas"]["TransferConfirmationItemInputDto"][];
+            /** Format: uuid */
+            cashAccountId?: string;
+            note?: string | null;
+            /** @example 2026-12-07 */
+            paymentDate?: string;
+        };
         ArrearsPayerItemDto: {
             gradeName: string | null;
             nis: string | null;
@@ -1611,6 +1844,8 @@ export interface components {
             registrationNumber: string | null;
             /** @example 1200000 */
             runningInstallmentRemaining: number;
+            /** @enum {string|null} */
+            studentStatus: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED" | null;
             /** @example 1350000 */
             totalRemaining: number;
             waveName: string | null;
@@ -1979,6 +2214,81 @@ export interface components {
             /** @example 2026-12-31 */
             toDate: string;
         };
+        CashierDepositDetailResponseDto: {
+            deposit: components["schemas"]["CashierDepositResponseDto"];
+            school: components["schemas"]["CashierDepositSchoolLetterheadDto"];
+        };
+        CashierDepositItemResponseDto: {
+            /** @example 150000 */
+            amount: number;
+            counterpartyCode: string;
+            counterpartyName: string;
+            description: string;
+            /** @example KWT-202612-0001 */
+            documentNumber: string;
+            /** Format: uuid */
+            id: string;
+            isActive: boolean;
+            /** Format: uuid */
+            sourceId: string;
+            /** @example POSTED */
+            sourceStatus: string;
+            /** @enum {string} */
+            sourceType: "BILL_PAYMENT" | "SAVINGS_DEPOSIT" | "CASH_INFLOW";
+            /** Format: date-time */
+            transactionDate: string;
+        };
+        CashierDepositListMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        CashierDepositListResponseDto: {
+            data: components["schemas"]["CashierDepositResponseDto"][];
+            meta: components["schemas"]["CashierDepositListMetaDto"];
+        };
+        CashierDepositResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            depositDate: string;
+            /** @example STR-202612-0001 */
+            depositNumber: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["CashierDepositItemResponseDto"][];
+            note: string | null;
+            /** Format: date-time */
+            receivedAt: string | null;
+            /** Format: uuid */
+            receivedBy: string | null;
+            rejectionReason: string | null;
+            /** @enum {string} */
+            status: "DRAFT" | "SUBMITTED" | "RECEIVED" | "REJECTED";
+            /** Format: date-time */
+            submittedAt: string | null;
+            /** Format: uuid */
+            submittedBy: string;
+            /** @example 350000 */
+            totalAmount: number;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        CashierDepositSchoolLetterheadDto: {
+            address: string | null;
+            email: string | null;
+            name: string;
+            npsn: string | null;
+            nsm: string | null;
+            phone: string | null;
+        };
+        CashierDepositSourceItemInputDto: {
+            /** Format: uuid */
+            sourceId: string;
+            /** @enum {string} */
+            sourceType: "BILL_PAYMENT" | "SAVINGS_DEPOSIT" | "CASH_INFLOW";
+        };
         CashTransactionListMetaDto: {
             limit: number;
             page: number;
@@ -2126,6 +2436,12 @@ export interface components {
             name: string;
             /** @enum {string} */
             type: "CASH" | "BANK";
+        };
+        CreateCashierDepositRequestDto: {
+            /** @example 2026-12-07 */
+            depositDate: string;
+            items: components["schemas"]["CashierDepositSourceItemInputDto"][];
+            note?: string | null;
         };
         CreateCashTransactionRequestDto: {
             /** @example 150000 */
@@ -2289,6 +2605,44 @@ export interface components {
             /** @enum {string} */
             type: "CASH" | "BANK";
         };
+        DashboardClassActivityRecapDto: {
+            /** @example 4500000 */
+            billedAmount: number;
+            /** @example VII-A */
+            classLabel: string;
+            /** @example SPP_BULANAN */
+            feeTypeCode: string;
+            /** Format: uuid */
+            feeTypeId: string;
+            /** @example SPP Bulanan */
+            feeTypeName: string;
+            /** @example SPP */
+            fundCode: string;
+            /** @example 7 */
+            gradeLevel: number | null;
+            /** @example 3000000 */
+            paidAmount: number;
+            /** @example 30 */
+            payerCount: number;
+            /** @example 66.67 */
+            progressPercent: number;
+            /** @example 1500000 */
+            remainingAmount: number;
+        };
+        DashboardDailyReceiptsDto: {
+            /** @example 2026-12-07 */
+            date: string;
+            /** @example 250000 */
+            other: number;
+            /** @example 900000 */
+            ppdb: number;
+            /** @example 150000 */
+            savings: number;
+            /** @example 300000 */
+            spp: number;
+            /** @example 1600000 */
+            total: number;
+        };
         DashboardFundDto: {
             /** @example 950000 */
             cashBalance: number;
@@ -2321,7 +2675,15 @@ export interface components {
         DashboardResponseDto: {
             /** @example 42.5 */
             activeBudgetAbsorptionPercent: number | null;
+            /** @example 1100000 */
+            activeStudentReceivables: number;
+            activityRecapsByClass: components["schemas"]["DashboardClassActivityRecapDto"][];
+            /** @example 3 */
+            alumniReceivableCount: number;
+            /** @example 400000 */
+            alumniReceivables: number;
             cashAccounts: components["schemas"]["DashboardCashAccountDto"][];
+            dailyReceipts: components["schemas"]["DashboardDailyReceiptsDto"];
             funds: components["schemas"]["DashboardFundDto"][];
             monthlySeries: components["schemas"]["DashboardMonthlyPointDto"][];
             /** @example 0 */
@@ -2330,6 +2692,8 @@ export interface components {
             overdueReceivables: number;
             /** @example 2 */
             pendingApprovalCount: number;
+            /** Format: uuid */
+            resolvedAcademicYearId: string | null;
             /** @example 4100000 */
             totalCashBalance: number;
             /** @example 4100000 */
@@ -2767,6 +3131,16 @@ export interface components {
             total: number;
             totalPages: number;
         };
+        MeBankAccountResponseDto: {
+            accountHolder: string | null;
+            accountNumber: string | null;
+            bankName: string | null;
+            code: string;
+            /** Format: uuid */
+            id: string;
+            isDefault: boolean;
+            name: string;
+        };
         MeFinanceSummaryResponseDto: {
             /** @example 150000 */
             overdueAmount: number;
@@ -3036,8 +3410,16 @@ export interface components {
             nsm: string | null;
             phone: string | null;
         };
+        RejectCashierDepositRequestDto: {
+            /** @example Jumlah uang fisik tidak sesuai */
+            rejectionReason: string;
+        };
         RejectCashTransactionRequestDto: {
             /** @example Nota tidak lengkap */
+            rejectionReason: string;
+        };
+        RejectTransferConfirmationRequestDto: {
+            /** @example Mutasi tidak ditemukan di rekening bank */
             rejectionReason: string;
         };
         ReopenFiscalPeriodRequestDto: {
@@ -3427,6 +3809,86 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        TransferConfirmationItemInputDto: {
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            billId: string;
+            /** Format: uuid */
+            billItemId: string;
+        };
+        TransferConfirmationItemResponseDto: {
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            billId: string;
+            billItemDescription: string;
+            /** Format: uuid */
+            billItemId: string;
+            /** @example INV-202612-0001 */
+            billNumber: string;
+            /** Format: uuid */
+            id: string;
+        };
+        TransferConfirmationListMetaDto: {
+            limit: number;
+            page: number;
+            total: number;
+            totalPages: number;
+        };
+        TransferConfirmationListResponseDto: {
+            data: components["schemas"]["TransferConfirmationResponseDto"][];
+            meta: components["schemas"]["TransferConfirmationListMetaDto"];
+        };
+        TransferConfirmationProofFileResponseDto: {
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            mimeType: string;
+            originalName: string;
+            sizeBytes: number;
+        };
+        TransferConfirmationResponseDto: {
+            /** @example 250000 */
+            amount: number;
+            /** @example TRF-202612-0001 */
+            confirmationNumber: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            items: components["schemas"]["TransferConfirmationItemResponseDto"][];
+            note: string | null;
+            payerCode: string;
+            /** @enum {string|null} */
+            payerKind: "APPLICANT" | "STUDENT" | null;
+            payerName: string;
+            /** Format: uuid */
+            payerUserId: string;
+            proofFile: components["schemas"]["TransferConfirmationProofFileResponseDto"];
+            /** Format: uuid */
+            proofFileId: string;
+            rejectionReason: string | null;
+            /** Format: date-time */
+            reviewedAt: string | null;
+            /** Format: uuid */
+            reviewedBy: string | null;
+            /** @enum {string} */
+            status: "PENDING" | "APPROVED" | "REJECTED";
+            /** Format: uuid */
+            studentPaymentId: string | null;
+            studentPaymentReceiptNumber: string | null;
+            targetAccountNumber: string | null;
+            targetBankName: string | null;
+            /** Format: uuid */
+            targetCashAccountId: string;
+            targetCashAccountName: string;
+            /** Format: date-time */
+            transferDate: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
         TransferListMetaDto: {
             limit: number;
             page: number;
@@ -3487,6 +3949,29 @@ export interface components {
             /** @example 500000 */
             unrestricted: number;
         };
+        UnremittedCashReceiptResponseDto: {
+            /** Format: uuid */
+            actorId: string;
+            /** @example 150000 */
+            amount: number;
+            /** Format: uuid */
+            cashAccountId: string;
+            cashAccountName: string;
+            counterpartyCode: string;
+            counterpartyName: string;
+            /** Format: date-time */
+            createdAt: string;
+            description: string;
+            /** @example KWT-202612-0001 */
+            documentNumber: string;
+            note: string | null;
+            /** Format: uuid */
+            sourceId: string;
+            /** @enum {string} */
+            sourceType: "BILL_PAYMENT" | "SAVINGS_DEPOSIT" | "CASH_INFLOW";
+            /** Format: date-time */
+            transactionDate: string;
+        };
         UpdateAccountRequestDto: {
             code?: string;
             isActive?: boolean;
@@ -3519,6 +4004,12 @@ export interface components {
             name?: string;
             /** @enum {string} */
             type?: "CASH" | "BANK";
+        };
+        UpdateCashierDepositRequestDto: {
+            /** @example 2026-12-07 */
+            depositDate: string;
+            items: components["schemas"]["CashierDepositSourceItemInputDto"][];
+            note?: string | null;
         };
         UpdateCashTransactionRequestDto: {
             /** @example 150000 */
@@ -4409,6 +4900,9 @@ export interface operations {
     DashboardController_getDashboard: {
         parameters: {
             query?: {
+                /** @description Academic year UUID or ALL for all academic years */
+                academicYearId?: string;
+                date?: string;
                 months?: number;
                 year?: number;
             };
@@ -5534,6 +6028,363 @@ export interface operations {
             };
         };
     };
+    CashierDepositController_list: {
+        parameters: {
+            query?: {
+                fromDate?: string;
+                limit?: number;
+                page?: number;
+                search?: string;
+                status?: "DRAFT" | "SUBMITTED" | "RECEIVED" | "REJECTED";
+                submittedBy?: string;
+                toDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["CashierDepositListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateCashierDepositRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_getById: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositDetailResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateCashierDepositRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_receive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectCashierDepositRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_submit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CashierDepositResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CashierDepositController_unremitted: {
+        parameters: {
+            query?: {
+                cashAccountId?: string;
+                fromDate?: string;
+                receivedBy?: string;
+                search?: string;
+                sourceType?: "BILL_PAYMENT" | "SAVINGS_DEPOSIT" | "CASH_INFLOW";
+                toDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["UnremittedCashReceiptResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    TransferConfirmationController_list: {
+        parameters: {
+            query?: {
+                fromDate?: string;
+                limit?: number;
+                page?: number;
+                payerUserId?: string;
+                search?: string;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+                targetCashAccountId?: string;
+                toDate?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TransferConfirmationResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["TransferConfirmationListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    TransferConfirmationController_approve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveTransferConfirmationRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TransferConfirmationResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    TransferConfirmationController_downloadProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proof file bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
+                };
+            };
+        };
+    };
+    TransferConfirmationController_reject: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectTransferConfirmationRequestDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TransferConfirmationResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     FiscalPeriodController_list: {
         parameters: {
             query?: {
@@ -5802,6 +6653,7 @@ export interface operations {
                 payerKind?: "APPLICANT" | "STUDENT";
                 search?: string;
                 semesterId?: string;
+                studentStatus?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
                 toDate?: string;
             };
             header?: never;
@@ -5861,6 +6713,7 @@ export interface operations {
                 payerKind?: "APPLICANT" | "STUDENT";
                 search?: string;
                 semesterId?: string;
+                studentStatus?: "ACTIVE" | "TRANSFERRED" | "DROPPED" | "GRADUATED";
             };
             header?: never;
             path?: never;
@@ -6773,6 +7626,31 @@ export interface operations {
             };
         };
     };
+    MeTransferConfirmationController_listBankAccounts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["MeBankAccountResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     MeFinanceController_listBills: {
         parameters: {
             query?: {
@@ -6924,6 +7802,97 @@ export interface operations {
                         /** @example 200 */
                         statusCode?: number;
                     };
+                };
+            };
+        };
+    };
+    MeTransferConfirmationController_listTransferConfirmations: {
+        parameters: {
+            query?: {
+                limit?: number;
+                page?: number;
+                status?: "PENDING" | "APPROVED" | "REJECTED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TransferConfirmationResponseDto"][];
+                        /** @example Success */
+                        message?: string;
+                        meta?: components["schemas"]["TransferConfirmationListMetaDto"];
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MeTransferConfirmationController_createTransferConfirmation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    /** @description JSON array of { billId, billItemId, amount } */
+                    items: string;
+                    note?: string | null;
+                    /** Format: uuid */
+                    targetCashAccountId: string;
+                    /** @example 2026-12-07 */
+                    transferDate: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TransferConfirmationResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    MeTransferConfirmationController_downloadOwnProof: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Proof file bytes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": string;
                 };
             };
         };

@@ -3,14 +3,18 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { toast } from 'vue-sonner'
-import { billsApi } from '../../bills/api/billsApi'
 import { accountsApi } from '../../settings/api/accountsApi'
 import { referencesApi } from '../../shared/api/referencesApi'
 import { paymentsApi } from '../api/paymentsApi'
+import { transferConfirmationsApi } from '../api/transferConfirmationsApi'
 import PaymentsView from './PaymentsView.vue'
 
 const held = vi.hoisted(() => ({ codes: [] as string[] }))
+const routerPush = vi.hoisted(() => vi.fn())
+
+vi.mock('vue-router', () => ({
+  useRouter: () => ({ push: routerPush }),
+}))
 
 vi.mock('@mts241alikhlash/platform/auth', () => ({
   useAuthSession: () => ({
@@ -30,9 +34,12 @@ vi.mock('../api/paymentsApi', () => ({
   },
 }))
 
-vi.mock('../../bills/api/billsApi', () => ({
-  billsApi: {
+vi.mock('../api/transferConfirmationsApi', () => ({
+  transferConfirmationsApi: {
     list: vi.fn(),
+    downloadProof: vi.fn(),
+    approve: vi.fn(),
+    reject: vi.fn(),
   },
 }))
 
@@ -44,6 +51,7 @@ vi.mock('../../settings/api/accountsApi', () => ({
 
 vi.mock('../../shared/api/referencesApi', () => ({
   referencesApi: {
+    listGrades: vi.fn(),
     searchStudents: vi.fn(),
     searchApplicants: vi.fn(),
   },
@@ -54,6 +62,31 @@ vi.mock('vue-sonner', () => ({
 }))
 
 const passthrough = defineComponent({ template: '<div><slot /></div>' })
+const tabsRootStub = defineComponent({
+  provide() {
+    return {
+      selectTab: (val: string) => this.$emit('update:modelValue', val),
+      activeTab: () => this.modelValue,
+    }
+  },
+  props: { modelValue: String },
+  emits: ['update:modelValue'],
+  template: '<div><slot /></div>',
+})
+const tabsListStub = defineComponent({
+  template: '<div role="tablist"><slot /></div>',
+})
+const tabsTriggerStub = defineComponent({
+  inject: ['selectTab', 'activeTab'],
+  props: { value: String },
+  template:
+    '<button type="button" role="tab" :data-state="activeTab() === value ? \'active\' : \'inactive\'" @click="selectTab(value)"><slot /></button>',
+})
+const tabsContentStub = defineComponent({
+  inject: ['activeTab'],
+  props: { value: String },
+  template: '<div v-if="activeTab() === value"><slot /></div>',
+})
 const dialogStub = defineComponent({
   props: { open: Boolean },
   emits: ['update:open'],
@@ -128,6 +161,10 @@ const actionCellStub = defineComponent({
 })
 
 const stubs = {
+  Tabs: tabsRootStub,
+  TabsList: tabsListStub,
+  TabsTrigger: tabsTriggerStub,
+  TabsContent: tabsContentStub,
   Dialog: dialogStub,
   DialogContent: passthrough,
   DialogHeader: passthrough,
@@ -150,6 +187,50 @@ const stubs = {
   TooltipContent: passthrough,
   TooltipProvider: passthrough,
 }
+
+const sampleTransferConfirmations = [
+  {
+    id: 'trf-1',
+    confirmationNumber: 'TRF-202612-0001',
+    payerUserId: 'user-stu-1',
+    payerKind: 'STUDENT' as const,
+    payerName: 'Ahmad Zaki',
+    payerCode: '241001',
+    targetCashAccountId: 'ca-bank-1',
+    targetCashAccountName: 'BSI Operasional',
+    targetBankName: 'Bank Syariah Indonesia',
+    targetAccountNumber: '7123456789',
+    transferDate: '2026-12-06T00:00:00.000Z',
+    amount: 200000,
+    proofFileId: 'pf-trf-1',
+    proofFile: {
+      id: 'pf-trf-1',
+      originalName: 'bukti-transfer.png',
+      mimeType: 'image/png',
+      sizeBytes: 2048,
+      createdAt: '2026-12-06T00:00:00.000Z',
+    },
+    note: 'Transfer SPP',
+    status: 'PENDING' as const,
+    rejectionReason: null,
+    reviewedBy: null,
+    reviewedAt: null,
+    studentPaymentId: null,
+    studentPaymentReceiptNumber: null,
+    createdAt: '2026-12-06T00:00:00.000Z',
+    updatedAt: '2026-12-06T00:00:00.000Z',
+    items: [
+      {
+        id: 'tci-1',
+        billId: 'bill-1',
+        billNumber: 'INV-202612-0001',
+        billItemId: 'item-1',
+        billItemDescription: 'SPP Desember 2026',
+        amount: 200000,
+      },
+    ],
+  },
+]
 
 const samplePayments = [
   {
@@ -179,119 +260,6 @@ const samplePayments = [
         createdAt: '2026-12-04T00:00:00.000Z',
       },
     ],
-  },
-]
-
-const samplePayableBills = [
-  {
-    id: 'bill-1',
-    billNumber: 'INV-202612-0001',
-    payerUserId: 'user-stu-1',
-    payerKind: 'STUDENT' as const,
-    payerNameSnapshot: 'Ahmad Zaki',
-    payerCodeSnapshot: '241001',
-    admissionApplicationId: null,
-    studentId: 'stu-1',
-    academicYearId: 'ay-1',
-    semesterId: 'sem-1',
-    periodYear: 2026,
-    periodMonth: 12,
-    issueDate: '2026-12-01T00:00:00.000Z',
-    dueDate: '2026-12-10T00:00:00.000Z',
-    isOpeningBalance: false,
-    feePackageId: null,
-    totalAmount: 150000,
-    waivedAmount: 0,
-    writtenOffAmount: 0,
-    paidAmount: 0,
-    remainingAmount: 150000,
-    status: 'OPEN' as const,
-    maxInstallmentSemesters: null,
-    note: null,
-    voidReason: null,
-    issueJournalEntryId: 'je-b1',
-    createdBy: 'u-1',
-    createdAt: '2026-12-01T00:00:00.000Z',
-    updatedAt: '2026-12-01T00:00:00.000Z',
-    items: [
-      {
-        id: 'item-1',
-        billId: 'bill-1',
-        payerUserId: 'user-stu-1',
-        feeTypeId: 'ft-spp',
-        fundId: 'fund-spp',
-        categoryId: 'cat-in',
-        receivableCoaId: 'coa-1121',
-        revenueCoaId: 'coa-4101',
-        description: 'SPP Desember 2026',
-        periodYear: 2026,
-        periodMonth: 12,
-        amount: 150000,
-        waivedAmount: 0,
-        writtenOffAmount: 0,
-        paidAmount: 0,
-        remainingAmount: 150000,
-        isVoided: false,
-        createdAt: '2026-12-01T00:00:00.000Z',
-        updatedAt: '2026-12-01T00:00:00.000Z',
-      },
-    ],
-    adjustments: [],
-  },
-  {
-    id: 'bill-2',
-    billNumber: 'INV-202612-0002',
-    payerUserId: 'user-stu-1',
-    payerKind: 'STUDENT' as const,
-    payerNameSnapshot: 'Ahmad Zaki',
-    payerCodeSnapshot: '241001',
-    admissionApplicationId: null,
-    studentId: 'stu-1',
-    academicYearId: 'ay-1',
-    semesterId: 'sem-1',
-    periodYear: null,
-    periodMonth: null,
-    issueDate: '2026-12-01T00:00:00.000Z',
-    dueDate: null,
-    isOpeningBalance: false,
-    feePackageId: 'pkg-1',
-    totalAmount: 500000,
-    waivedAmount: 0,
-    writtenOffAmount: 0,
-    paidAmount: 200000,
-    remainingAmount: 300000,
-    status: 'PARTIAL' as const,
-    maxInstallmentSemesters: 4,
-    note: null,
-    voidReason: null,
-    issueJournalEntryId: 'je-b2',
-    createdBy: 'u-1',
-    createdAt: '2026-12-01T00:00:00.000Z',
-    updatedAt: '2026-12-01T00:00:00.000Z',
-    items: [
-      {
-        id: 'item-2',
-        billId: 'bill-2',
-        payerUserId: 'user-stu-1',
-        feeTypeId: 'ft-gedung',
-        fundId: 'fund-ppdb',
-        categoryId: 'cat-in',
-        receivableCoaId: 'coa-1121',
-        revenueCoaId: 'coa-4102',
-        description: 'Uang Gedung PPDB',
-        periodYear: null,
-        periodMonth: null,
-        amount: 500000,
-        waivedAmount: 0,
-        writtenOffAmount: 0,
-        paidAmount: 200000,
-        remainingAmount: 300000,
-        isVoided: false,
-        createdAt: '2026-12-01T00:00:00.000Z',
-        updatedAt: '2026-12-01T00:00:00.000Z',
-      },
-    ],
-    adjustments: [],
   },
 ]
 
@@ -401,6 +369,24 @@ describe('PaymentsView', () => {
       data: samplePayments,
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
     })
+    vi.mocked(transferConfirmationsApi.list).mockResolvedValue({
+      data: sampleTransferConfirmations,
+      meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
+    })
+    vi.mocked(transferConfirmationsApi.downloadProof).mockResolvedValue(
+      new Blob(['png'], { type: 'image/png' }),
+    )
+    vi.mocked(transferConfirmationsApi.approve).mockResolvedValue({
+      ...sampleTransferConfirmations[0],
+      status: 'APPROVED',
+      studentPaymentId: 'pay-99',
+      studentPaymentReceiptNumber: 'KWT-202612-0099',
+    })
+    vi.mocked(transferConfirmationsApi.reject).mockResolvedValue({
+      ...sampleTransferConfirmations[0],
+      status: 'REJECTED',
+      rejectionReason: 'Mutasi tidak cocok',
+    })
     vi.mocked(paymentsApi.getReceipt).mockResolvedValue(sampleReceipt)
     vi.mocked(accountsApi.listCashAccounts).mockResolvedValue([
       {
@@ -418,6 +404,24 @@ describe('PaymentsView', () => {
         createdAt: '2026-12-01T00:00:00.000Z',
         updatedAt: '2026-12-01T00:00:00.000Z',
       },
+      {
+        id: 'ca-bank-1',
+        code: 'BANK_BSI',
+        name: 'BSI Operasional',
+        type: 'BANK',
+        coaAccountId: 'coa-1102',
+        accountHolder: 'MTs Persis 241',
+        accountNumber: '7123456789',
+        bankName: 'Bank Syariah Indonesia',
+        balance: 5000000,
+        isDefault: false,
+        isActive: true,
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+      },
+    ])
+    vi.mocked(referencesApi.listGrades).mockResolvedValue([
+      { id: 'grade-7', name: 'Kelas VII', level: 7 },
     ])
     vi.mocked(referencesApi.searchStudents).mockResolvedValue([
       {
@@ -443,10 +447,6 @@ describe('PaymentsView', () => {
         targetGradeId: 'grade-7',
       },
     ])
-    vi.mocked(billsApi.list).mockResolvedValue({
-      data: samplePayableBills,
-      meta: { total: 2, page: 1, limit: 100, totalPages: 1 },
-    })
   })
 
   afterEach(() => {
@@ -454,20 +454,8 @@ describe('PaymentsView', () => {
     window.print = originalPrint
   })
 
-  it('allocates across multiple bills with live totalAllocated, rejects cap overflow and zero total, uploads optional proof, and invalidates caches', async () => {
-    vi.mocked(paymentsApi.create).mockResolvedValue({
-      ...samplePayments[0],
-      id: 'pay-new',
-      receiptNumber: 'KWT-202612-0002',
-      totalAmount: 250000,
-    })
-    vi.mocked(paymentsApi.uploadProof).mockResolvedValue({
-      ...samplePayments[0],
-      id: 'pay-new',
-      proofFileId: 'pf-1',
-    })
-
-    const { wrapper, invalidateSpy } = mountView()
+  it('lists payments and navigates to PaymentFormView when clicking Tambah', async () => {
+    const { wrapper } = mountView()
     await flushPromises()
 
     expect(wrapper.text()).toContain('KWT-202612-0001')
@@ -475,146 +463,14 @@ describe('PaymentsView', () => {
     expect(
       wrapper.find('[data-testid="payments-mobile-filter"]').exists(),
     ).toBe(true)
-
-    await wrapper.get('[data-testid="add-payment-button"]').trigger('click')
-    await flushPromises()
-
-    const dialog = wrapper.get('[data-testid="payment-form-dialog"]')
-
-    await dialog.get('[data-testid="payment-payer-applicant"]').trigger('click')
-    await new Promise((resolve) => setTimeout(resolve, 20))
-    await flushPromises()
-    expect(dialog.text()).not.toContain('Pembayar wajib dipilih')
-    expect(dialog.get('[data-testid="payment-payer-select"]').text()).toContain(
-      'Bilal Hakim',
-    )
-
-    await dialog.get('[data-testid="payment-payer-student"]').trigger('click')
-    await flushPromises()
-    await dialog
-      .get('[data-testid="payment-payer-select"]')
-      .setValue('user-stu-1')
-    await flushPromises()
-
-    expect(billsApi.list).toHaveBeenCalledWith(
-      expect.objectContaining({ payerUserId: 'user-stu-1' }),
-    )
-    expect(dialog.text()).toContain('SPP Desember 2026')
-    expect(dialog.text()).toContain('Uang Gedung PPDB')
-
-    await dialog.get('form').trigger('submit')
-    await new Promise((resolve) => setTimeout(resolve, 30))
-    await flushPromises()
-    expect(paymentsApi.create).not.toHaveBeenCalled()
-
-    await dialog.get('[data-testid="alloc-input-item-1"]').setValue('200000')
-    await flushPromises()
-    expect(dialog.get('[data-testid="alloc-error-item-1"]').text()).toContain(
-      'melebihi sisa',
-    )
-
-    await dialog.get('form').trigger('submit')
-    await new Promise((resolve) => setTimeout(resolve, 30))
-    await flushPromises()
-    expect(paymentsApi.create).not.toHaveBeenCalled()
-
-    await dialog.get('[data-testid="alloc-input-item-1"]').setValue('100000')
-    await dialog.get('[data-testid="alloc-input-item-2"]').setValue('150000')
-    await flushPromises()
-
     expect(
-      dialog.get('[data-testid="payment-total-allocated"]').text(),
-    ).toContain('250.000')
-
-    const validFile = new File(['%PDF-1.4'], 'bukti.pdf', {
-      type: 'application/pdf',
-    })
-    const fileInput = dialog.get('input[type="file"]')
-    Object.defineProperty(fileInput.element, 'files', {
-      value: [validFile],
-      configurable: true,
-    })
-    await fileInput.trigger('change')
-    await flushPromises()
-
-    await dialog.get('form').trigger('submit')
-    await new Promise((resolve) => setTimeout(resolve, 30))
-    await flushPromises()
-
-    expect(paymentsApi.create).toHaveBeenCalledWith(
-      expect.objectContaining({
-        payerUserId: 'user-stu-1',
-        cashAccountId: 'ca-1',
-        paymentMethod: 'CASH',
-        allocations: [
-          { billId: 'bill-1', billItemId: 'item-1', amount: 100000 },
-          { billId: 'bill-2', billItemId: 'item-2', amount: 150000 },
-        ],
-      }),
-    )
-    expect(paymentsApi.uploadProof).toHaveBeenCalledWith('pay-new', validFile)
-    for (const key of [
-      ['finance', 'payments'],
-      ['finance', 'bills'],
-      ['finance', 'dashboard'],
-      ['finance', 'accounts'],
-      ['finance', 'journals'],
-    ]) {
-      expect(invalidateSpy).toHaveBeenCalledWith({ queryKey: key })
-    }
-    wrapper.unmount()
-  })
-
-  it('invalidates caches and shows error toast when payment succeeds but optional proof upload fails', async () => {
-    vi.mocked(paymentsApi.create).mockResolvedValue({
-      ...samplePayments[0],
-      id: 'pay-partial',
-      receiptNumber: 'KWT-202612-0003',
-    })
-    vi.mocked(paymentsApi.uploadProof).mockRejectedValue({
-      response: { status: 400, data: { message: 'Upload gagal' } },
-    })
-
-    const { wrapper, invalidateSpy } = mountView()
-    await flushPromises()
+      wrapper.find('[data-testid="export-payments-button"]').exists(),
+    ).toBe(true)
 
     await wrapper.get('[data-testid="add-payment-button"]').trigger('click')
     await flushPromises()
 
-    const dialog = wrapper.get('[data-testid="payment-form-dialog"]')
-    await dialog
-      .get('[data-testid="payment-payer-select"]')
-      .setValue('user-stu-1')
-    await flushPromises()
-    await dialog.get('[data-testid="alloc-input-item-1"]').setValue('100000')
-
-    const validFile = new File(['img'], 'bukti.png', { type: 'image/png' })
-    const fileInput = dialog.get('input[type="file"]')
-    Object.defineProperty(fileInput.element, 'files', {
-      value: [validFile],
-      configurable: true,
-    })
-    await fileInput.trigger('change')
-    await flushPromises()
-
-    await dialog.get('form').trigger('submit')
-    await new Promise((resolve) => setTimeout(resolve, 30))
-    await flushPromises()
-
-    expect(paymentsApi.create).toHaveBeenCalledTimes(1)
-    expect(paymentsApi.uploadProof).toHaveBeenCalledWith(
-      'pay-partial',
-      validFile,
-    )
-    expect(toast.error).toHaveBeenCalledWith(
-      'Pembayaran KWT-202612-0003 tercatat, namun bukti gagal diunggah: Permintaan tidak valid. Periksa kembali data yang Anda kirim.',
-    )
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ['finance', 'payments'],
-    })
-    expect(invalidateSpy).toHaveBeenCalledWith({
-      queryKey: ['finance', 'bills'],
-    })
+    expect(routerPush).toHaveBeenCalledWith({ name: 'finance-payments-new' })
     wrapper.unmount()
   })
 
@@ -674,7 +530,7 @@ describe('PaymentsView', () => {
     wrapper.unmount()
   })
 
-  it('uses direct Button when only 1 action exists, resets page on filter change, and rejects oversized proof files cleanly', async () => {
+  it('uses direct Button when only 1 action exists and resets page on filter change', async () => {
     held.codes = ['finance-payments.read']
     vi.mocked(paymentsApi.list).mockResolvedValue({
       data: [
@@ -705,36 +561,6 @@ describe('PaymentsView', () => {
       expect.objectContaining({ page: 1, status: 'VOIDED' }),
     )
     readOnly.wrapper.unmount()
-
-    held.codes = [
-      'finance-payments.read',
-      'finance-payments.create',
-      'finance-bills.read',
-      'finance-reports.read',
-    ]
-    const writer = mountView()
-    await flushPromises()
-    await writer.wrapper
-      .get('[data-testid="add-payment-button"]')
-      .trigger('click')
-    await flushPromises()
-
-    const dialog = writer.wrapper.get('[data-testid="payment-form-dialog"]')
-    const oversizedFile = new File(['x'], 'big.pdf', {
-      type: 'application/pdf',
-    })
-    Object.defineProperty(oversizedFile, 'size', { value: 6 * 1024 * 1024 })
-    const fileInput = dialog.get('input[type="file"]')
-    Object.defineProperty(fileInput.element, 'files', {
-      value: [oversizedFile],
-      configurable: true,
-    })
-    await fileInput.trigger('change')
-    await flushPromises()
-
-    expect(dialog.text()).toContain('maksimal 5 MB')
-    expect((fileInput.element as HTMLInputElement).value).toBe('')
-    writer.wrapper.unmount()
   })
 
   it('downloads existing payment proof and uploads replacement proof via PaymentProofUploadDialog', async () => {
@@ -804,6 +630,80 @@ describe('PaymentsView', () => {
     expect(paymentsApi.uploadProof).toHaveBeenCalledWith('pay-1', nextFile)
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ['finance', 'payments'],
+    })
+    wrapper.unmount()
+  })
+
+  it('lists pending transfer confirmations, downloads proof, approves with allocations, and rejects with reason', async () => {
+    const { wrapper, invalidateSpy } = mountView()
+    await flushPromises()
+
+    const tabs = wrapper.findAll('[role="tab"]')
+    expect(tabs.map((t) => t.text())).toEqual([
+      'Riwayat Pembayaran',
+      'Konfirmasi Transfer',
+    ])
+
+    await tabs[1].trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('TRF-202612-0001')
+    expect(wrapper.text()).toContain('Ahmad Zaki')
+    expect(wrapper.text()).toContain('SPP Desember 2026')
+
+    await wrapper
+      .get('[data-testid="transfer-download-proof-trf-1"]')
+      .trigger('click')
+    await flushPromises()
+    expect(transferConfirmationsApi.downloadProof).toHaveBeenCalledWith('trf-1')
+
+    await wrapper
+      .get('[data-testid="transfer-approve-button-trf-1"]')
+      .trigger('click')
+    await flushPromises()
+
+    const approveDialog = wrapper.get('[data-testid="approve-transfer-dialog"]')
+    await approveDialog
+      .get('[data-testid="confirm-approve-transfer-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    expect(transferConfirmationsApi.approve).toHaveBeenCalledWith(
+      'trf-1',
+      expect.objectContaining({
+        cashAccountId: 'ca-bank-1',
+        allocations: [
+          expect.objectContaining({
+            billId: 'bill-1',
+            billItemId: 'item-1',
+            amount: 200000,
+          }),
+        ],
+      }),
+    )
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'payments'],
+    })
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ['finance', 'bills'],
+    })
+
+    await wrapper
+      .get('[data-testid="transfer-reject-button-trf-1"]')
+      .trigger('click')
+    await flushPromises()
+
+    const rejectDialog = wrapper.get('[data-testid="reject-transfer-dialog"]')
+    await rejectDialog
+      .get('textarea[name="rejectionReason"]')
+      .setValue('Mutasi tidak cocok')
+    await rejectDialog
+      .get('[data-testid="confirm-reject-transfer-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    expect(transferConfirmationsApi.reject).toHaveBeenCalledWith('trf-1', {
+      rejectionReason: 'Mutasi tidak cocok',
     })
     wrapper.unmount()
   })

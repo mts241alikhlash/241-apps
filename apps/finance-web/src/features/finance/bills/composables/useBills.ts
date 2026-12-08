@@ -23,6 +23,9 @@ export function useBills() {
 
   const canRead = computed(() => hasPermission('finance-bills.read'))
   const canCreate = computed(() => hasPermission('finance-bills.create'))
+  const canCreatePayment = computed(() =>
+    hasPermission('finance-payments.create'),
+  )
   const canReadReferences = computed(() =>
     hasPermission('finance-reports.read'),
   )
@@ -40,6 +43,7 @@ export function useBills() {
   })
   const fundFilter = ref('ALL')
   const academicYearFilter = ref('ALL')
+  const gradeFilter = ref('ALL')
   const statusFilter = ref<'ALL' | StudentBillItem['status']>('ALL')
   const overdueOnlyFilter = ref<'ALL' | 'OVERDUE'>('ALL')
   const openingBalanceFilter = ref<'ALL' | 'OPENING' | 'REGULAR'>('ALL')
@@ -49,6 +53,7 @@ export function useBills() {
     [
       fundFilter,
       academicYearFilter,
+      gradeFilter,
       statusFilter,
       overdueOnlyFilter,
       openingBalanceFilter,
@@ -185,6 +190,7 @@ export function useBills() {
   function resetFilters() {
     fundFilter.value = 'ALL'
     academicYearFilter.value = 'ALL'
+    gradeFilter.value = 'ALL'
     statusFilter.value = 'ALL'
     overdueOnlyFilter.value = 'ALL'
     openingBalanceFilter.value = 'ALL'
@@ -195,28 +201,68 @@ export function useBills() {
     let count = 0
     if (fundFilter.value !== 'ALL') count += 1
     if (academicYearFilter.value !== 'ALL') count += 1
+    if (gradeFilter.value !== 'ALL') count += 1
     if (statusFilter.value !== 'ALL') count += 1
     if (overdueOnlyFilter.value !== 'ALL') count += 1
     if (openingBalanceFilter.value !== 'ALL') count += 1
     return count
   })
 
+  const studentGradeByUserId = computed(() => {
+    const map = new Map<
+      string,
+      { gradeId: string | null; gradeName: string | null }
+    >()
+    for (const student of studentsQuery.data.value ?? []) {
+      map.set(student.userId, {
+        gradeId: student.gradeId,
+        gradeName: student.gradeName,
+      })
+    }
+    return map
+  })
+
+  const gradeNameByUserId = computed(() => {
+    const map = new Map<string, string>()
+    for (const [userId, info] of studentGradeByUserId.value.entries()) {
+      if (info.gradeName) map.set(userId, info.gradeName)
+    }
+    return map
+  })
+
+  const visibleBills = computed(() => {
+    const list = billsQuery.data.value?.data ?? []
+    if (gradeFilter.value === 'ALL') return list
+    return list.filter(
+      (bill) =>
+        studentGradeByUserId.value.get(bill.payerUserId)?.gradeId ===
+        gradeFilter.value,
+    )
+  })
+
   return {
     canRead,
     canCreate,
+    canCreatePayment,
     page,
     pageSize,
     sort,
     fundFilter,
     academicYearFilter,
+    gradeFilter,
     statusFilter,
     overdueOnlyFilter,
     openingBalanceFilter,
     search,
     activeFiltersCount,
     resetFilters,
-    bills: computed(() => billsQuery.data.value?.data ?? []),
-    totalItems: computed(() => billsQuery.data.value?.meta.total ?? 0),
+    bills: visibleBills,
+    gradeNameByUserId,
+    totalItems: computed(() =>
+      gradeFilter.value === 'ALL'
+        ? (billsQuery.data.value?.meta.total ?? 0)
+        : visibleBills.value.length,
+    ),
     isPending: billsQuery.isPending,
     isError: billsQuery.isError,
     refetch: billsQuery.refetch,

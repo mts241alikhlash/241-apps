@@ -1,22 +1,37 @@
 import { computed, ref, watch, type Ref } from 'vue'
-import { keepPreviousData, useQuery } from '@tanstack/vue-query'
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/vue-query'
+import { toast } from 'vue-sonner'
 import { useAuthSession } from '@mts241alikhlash/platform/auth'
+import {
+  downloadBlobFile,
+  extractFinanceError,
+} from '@/features/finance/shared/format'
 import type {
   DateRangeValue,
+  ListMeTransferConfirmationsQuery,
   MeBillsQuery,
   MePaymentsQuery,
   MeSavingsQuery,
   StudentBillItem,
   StudentPaymentItem,
   StudentSavingsTransactionItem,
+  TransferConfirmationItem,
+  TransferConfirmationStatus,
 } from '@/features/finance/shared/types'
+import type { CreateMeTransferConfirmationPayload } from '../api/myFinanceApi'
 import { myFinanceService } from '../services/myFinanceService'
 
-export type MyFinanceTab = 'bills' | 'payments' | 'savings'
+export type MyFinanceTab = 'bills' | 'payments' | 'transfers' | 'savings'
 export type MySortState = { id: string; desc: boolean } | null
 
 export function useMyFinance() {
   const { hasPermission } = useAuthSession()
+  const queryClient = useQueryClient()
 
   const canReadBills = computed(() => hasPermission('finance-bills.read-own'))
   const canReadSavings = computed(() =>
@@ -180,6 +195,76 @@ export function useMyFinance() {
     placeholderData: keepPreviousData,
   })
 
+  const transferPage = ref(1)
+  const transferPageSize = ref(10)
+  const transferStatusFilter = ref<'ALL' | TransferConfirmationStatus>('ALL')
+  const transferDialogOpen = ref(false)
+
+  watch([transferStatusFilter, transferPageSize], () => {
+    transferPage.value = 1
+  })
+
+  const transferableBillsQuery = useQuery({
+    queryKey: ['finance', 'my-finance', 'transferable-bills'],
+    queryFn: () => myFinanceService.listBills({ page: 1, limit: 100 }),
+    enabled: computed(() => canReadBills.value && transferDialogOpen.value),
+  })
+
+  const transferQueryParams = computed<ListMeTransferConfirmationsQuery>(
+    () => ({
+      page: transferPage.value,
+      limit: transferPageSize.value,
+      ...(transferStatusFilter.value !== 'ALL' && {
+        status: transferStatusFilter.value,
+      }),
+    }),
+  )
+
+  const bankAccountsQuery = useQuery({
+    queryKey: ['finance', 'my-finance', 'bank-accounts'],
+    queryFn: () => myFinanceService.listBankAccounts(),
+    enabled: canReadBills,
+  })
+
+  const transferConfirmationsQuery = useQuery({
+    queryKey: [
+      'finance',
+      'my-finance',
+      'transfer-confirmations',
+      transferQueryParams,
+    ],
+    queryFn: () =>
+      myFinanceService.listTransferConfirmations(transferQueryParams.value),
+    enabled: canReadBills,
+    placeholderData: keepPreviousData,
+  })
+
+  const createTransferConfirmationMutation = useMutation({
+    mutationFn: (payload: CreateMeTransferConfirmationPayload) =>
+      myFinanceService.createTransferConfirmation(payload),
+    onSuccess: (created) => {
+      toast.success(
+        `Konfirmasi transfer ${created.confirmationNumber} berhasil dikirim.`,
+      )
+      void queryClient.invalidateQueries({
+        queryKey: ['finance', 'my-finance', 'transfer-confirmations'],
+      })
+    },
+  })
+
+  async function downloadTransferProof(item: TransferConfirmationItem) {
+    try {
+      const blob = await myFinanceService.downloadTransferConfirmationProof(
+        item.id,
+      )
+      downloadBlobFile(blob, item.proofFile.originalName)
+    } catch (error: unknown) {
+      toast.error(
+        extractFinanceError(error, 'Gagal mengunduh berkas bukti transfer.'),
+      )
+    }
+  }
+
   function resetBillFilters() {
     billStatusFilter.value = 'ALL'
     billScheduleFilter.value = 'ALL'
@@ -278,5 +363,31 @@ export function useMyFinance() {
     savingsLoading: savingsQuery.isFetching,
     savingsError: savingsQuery.isError,
     refetchSavings: savingsQuery.refetch,
+    bankAccounts: computed(() => bankAccountsQuery.data.value ?? []),
+    bankAccountsLoading: bankAccountsQuery.isFetching,
+    transferDialogOpen,
+    transferableBills: computed(
+      () =>
+        transferableBillsQuery.data.value?.data ??
+        billsQuery.data.value?.data ??
+        [],
+    ),
+    transferPage,
+    transferPageSize,
+    transferStatusFilter,
+    transferConfirmations: computed(
+      () => transferConfirmationsQuery.data.value?.data ?? [],
+    ),
+    transferConfirmationsTotal: computed(
+      () => transferConfirmationsQuery.data.value?.meta.total ?? 0,
+    ),
+    transferConfirmationsTotalPages: computed(
+      () => transferConfirmationsQuery.data.value?.meta.totalPages ?? 1,
+    ),
+    transferConfirmationsLoading: transferConfirmationsQuery.isFetching,
+    transferConfirmationsError: transferConfirmationsQuery.isError,
+    refetchTransferConfirmations: transferConfirmationsQuery.refetch,
+    createTransferConfirmationMutation,
+    downloadTransferProof,
   }
 }

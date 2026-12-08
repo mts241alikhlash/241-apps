@@ -44,6 +44,8 @@ import { FeeConfigModule } from './fee-config/fee-config.module.js'
 import { BillModule } from './bill/bill.module.js'
 import { MeFinanceModule } from './me-finance/me-finance.module.js'
 import { PaymentModule } from './payment/payment.module.js'
+import { TransferConfirmationModule } from './transfer-confirmation/transfer-confirmation.module.js'
+import { CashierDepositModule } from './cashier-deposit/cashier-deposit.module.js'
 import { SavingsModule } from './savings/savings.module.js'
 import { IntegrationModule } from './integration/integration.module.js'
 import { BudgetModule } from './budget/budget.module.js'
@@ -74,6 +76,8 @@ import { BudgetModule } from './budget/budget.module.js'
     FeeConfigModule,
     BillModule,
     PaymentModule,
+    TransferConfirmationModule,
+    CashierDepositModule,
     SavingsModule,
     MeFinanceModule,
     IntegrationModule,

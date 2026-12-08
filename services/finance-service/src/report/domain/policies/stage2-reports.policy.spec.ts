@@ -181,6 +181,7 @@ describe('stage2-reports.policy', () => {
             waveName: null,
             studentId: 'stu-1',
             admissionApplicationId: null,
+            studentStatus: 'ACTIVE',
           },
         ],
         [
@@ -196,6 +197,7 @@ describe('stage2-reports.policy', () => {
             waveName: 'Gelombang 1',
             studentId: null,
             admissionApplicationId: 'app-1',
+            studentStatus: null,
           },
         ],
       ]),
@@ -298,6 +300,7 @@ describe('stage2-reports.policy', () => {
         waveName: null,
         studentId: 'stu-1',
         admissionApplicationId: null,
+        studentStatus: 'ACTIVE',
       },
       bills: [activeBill, voidedBill],
       payments,

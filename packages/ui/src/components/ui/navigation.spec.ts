@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { Calendar } from './calendar'
 import { FieldDescription, FieldError } from './field'
 import { PaginationEllipsis } from './pagination'
+import { RangeCalendar } from './range-calendar'
 
 const text = 'text-control'
 
@@ -14,6 +15,21 @@ describe('navigation and data components', () => {
     const cell = w.get('[data-slot=calendar-cell-trigger]').classes()
     expect(cell).toContain('size-[var(--control-h-sm,1.5rem)]')
     expect(w.get('[data-slot=calendar-heading]').classes()).toContain(text)
+    w.unmount()
+  })
+
+  it('range calendar header and day cells share flex-1 columns and full-width triggers', async () => {
+    const w = mount(RangeCalendar, { attachTo: document.body })
+    await flushPromises()
+    expect(w.get('[data-slot=range-calendar-head-cell]').classes()).toContain(
+      'flex-1',
+    )
+    expect(w.get('[data-slot=range-calendar-cell]').classes()).toContain(
+      'flex-1',
+    )
+    const trigger = w.get('[data-slot=range-calendar-trigger]').classes()
+    expect(trigger).toContain('h-[var(--control-h-sm,1.5rem)]')
+    expect(trigger).toContain('w-full')
     w.unmount()
   })
 

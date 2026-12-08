@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, h, ref, useId } from 'vue'
-import { Plus, Power } from '@lucide/vue'
+import { Power } from '@lucide/vue'
 import {
   ActionCell,
   DataTable,
@@ -29,21 +29,47 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  add: []
   edit: [account: AccountItem]
   toggleStatus: [account: AccountItem]
   retry: []
 }>()
 
 const typeFilter = ref<'ALL' | AccountItem['type']>('ALL')
+const normalBalanceFilter = ref<'ALL' | AccountItem['normalBalance']>('ALL')
+const kindFilter = ref<'ALL' | 'POSTING' | 'HEADER'>('ALL')
+const statusFilter = ref<'ALL' | 'ACTIVE' | 'INACTIVE'>('ALL')
 const search = ref('')
-const filterFieldId = useId()
-const mobileFilterFieldId = useId()
+const typeFieldId = useId()
+const balanceFieldId = useId()
+const kindFieldId = useId()
+const statusFieldId = useId()
+const mobileTypeFieldId = useId()
+const mobileBalanceFieldId = useId()
+const mobileKindFieldId = useId()
+const mobileStatusFieldId = useId()
 
 const filteredAccounts = computed(() => {
   const keyword = search.value.trim().toLocaleLowerCase('id')
   return props.accounts.filter((acc) => {
     if (typeFilter.value !== 'ALL' && acc.type !== typeFilter.value) {
+      return false
+    }
+    if (
+      normalBalanceFilter.value !== 'ALL' &&
+      acc.normalBalance !== normalBalanceFilter.value
+    ) {
+      return false
+    }
+    if (kindFilter.value === 'POSTING' && !acc.isPosting) {
+      return false
+    }
+    if (kindFilter.value === 'HEADER' && acc.isPosting) {
+      return false
+    }
+    if (statusFilter.value === 'ACTIVE' && !acc.isActive) {
+      return false
+    }
+    if (statusFilter.value === 'INACTIVE' && acc.isActive) {
       return false
     }
     if (!keyword) return true
@@ -72,13 +98,6 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
       strong: true,
       mobile: 'title',
     },
-    cell: ({ row }) =>
-      h('div', { class: 'flex items-center gap-1.5' }, [
-        h('span', row.original.name),
-        row.original.isSystem
-          ? h(Badge, { variant: 'outline' }, () => 'Sistem')
-          : null,
-      ]),
   },
   {
     accessorKey: 'type',
@@ -207,20 +226,20 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
     >
       <template #filters>
         <FloatingLabelField
-          label="Tipe Akun"
-          :for="filterFieldId"
-          class="w-fit min-w-36"
+          label="Tipe"
+          :for="typeFieldId"
+          class="w-fit min-w-32"
           floating
         >
           <Select v-model="typeFilter">
             <SelectTrigger
-              :id="filterFieldId"
+              :id="typeFieldId"
               class="w-full"
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Semua Tipe</SelectItem>
+              <SelectItem value="ALL">Semua</SelectItem>
               <SelectItem
                 v-for="(label, key) in ACCOUNT_TYPE_LABELS"
                 :key="key"
@@ -231,17 +250,74 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
             </SelectContent>
           </Select>
         </FloatingLabelField>
-      </template>
 
-      <template #header-left>
-        <Button
-          type="button"
-          data-testid="add-coa-button"
-          @click="emit('add')"
+        <FloatingLabelField
+          label="Saldo Normal"
+          :for="balanceFieldId"
+          class="w-fit min-w-32"
+          floating
         >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
+          <Select v-model="normalBalanceFilter">
+            <SelectTrigger
+              :id="balanceFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem
+                v-for="(label, key) in NORMAL_BALANCE_LABELS"
+                :key="key"
+                :value="key"
+              >
+                {{ label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+
+        <FloatingLabelField
+          label="Jenis"
+          :for="kindFieldId"
+          class="w-fit min-w-28"
+          floating
+        >
+          <Select v-model="kindFilter">
+            <SelectTrigger
+              :id="kindFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem value="POSTING">Posting</SelectItem>
+              <SelectItem value="HEADER">Header</SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+
+        <FloatingLabelField
+          label="Status"
+          :for="statusFieldId"
+          class="w-fit min-w-28"
+          floating
+        >
+          <Select v-model="statusFilter">
+            <SelectTrigger
+              :id="statusFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem value="ACTIVE">Aktif</SelectItem>
+              <SelectItem value="INACTIVE">Nonaktif</SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
       </template>
 
       <template #header-right>
@@ -254,21 +330,21 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
 
       <template #mobile-filter>
         <FloatingLabelField
-          label="Tipe Akun"
-          :for="mobileFilterFieldId"
-          class="w-fit min-w-32"
+          label="Tipe"
+          :for="mobileTypeFieldId"
+          class="w-fit min-w-28"
           data-testid="coa-mobile-type-filter"
           floating
         >
           <Select v-model="typeFilter">
             <SelectTrigger
-              :id="mobileFilterFieldId"
+              :id="mobileTypeFieldId"
               class="w-full"
             >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="ALL">Semua Tipe</SelectItem>
+              <SelectItem value="ALL">Semua</SelectItem>
               <SelectItem
                 v-for="(label, key) in ACCOUNT_TYPE_LABELS"
                 :key="key"
@@ -276,6 +352,74 @@ const columns = computed<TableColumn<AccountItem>[]>(() => [
               >
                 {{ label }}
               </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+
+        <FloatingLabelField
+          label="Saldo Normal"
+          :for="mobileBalanceFieldId"
+          class="w-fit min-w-28"
+          floating
+        >
+          <Select v-model="normalBalanceFilter">
+            <SelectTrigger
+              :id="mobileBalanceFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem
+                v-for="(label, key) in NORMAL_BALANCE_LABELS"
+                :key="key"
+                :value="key"
+              >
+                {{ label }}
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+
+        <FloatingLabelField
+          label="Jenis"
+          :for="mobileKindFieldId"
+          class="w-fit min-w-24"
+          floating
+        >
+          <Select v-model="kindFilter">
+            <SelectTrigger
+              :id="mobileKindFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem value="POSTING">Posting</SelectItem>
+              <SelectItem value="HEADER">Header</SelectItem>
+            </SelectContent>
+          </Select>
+        </FloatingLabelField>
+
+        <FloatingLabelField
+          label="Status"
+          :for="mobileStatusFieldId"
+          class="w-fit min-w-24"
+          floating
+        >
+          <Select v-model="statusFilter">
+            <SelectTrigger
+              :id="mobileStatusFieldId"
+              class="w-full"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem value="ACTIVE">Aktif</SelectItem>
+              <SelectItem value="INACTIVE">Nonaktif</SelectItem>
             </SelectContent>
           </Select>
         </FloatingLabelField>

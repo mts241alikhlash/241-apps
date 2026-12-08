@@ -1,4 +1,8 @@
-import { BadRequestException, NotFoundException } from '@nestjs/common'
+import {
+  BadRequestException,
+  ConflictException,
+  NotFoundException,
+} from '@nestjs/common'
 import type { IAuditLogPort } from '@mts241alikhlash/nest-core/audit-log'
 import type { StudentBillRecord } from '../../../../bill/domain/entities/bill.entity.js'
 import type { IBillRepository } from '../../../../bill/domain/repositories/bill.repository.js'
@@ -181,6 +185,7 @@ function createHarness(payment: StudentPaymentRecord | null = POSTED_PAYMENT) {
       })
     }),
     attachProofFile: vi.fn(),
+    findActiveDepositForPayment: vi.fn().mockResolvedValue(null),
   }
 
   const auditLog: IAuditLogPort = {
@@ -266,5 +271,38 @@ describe('VoidPaymentUseCase', () => {
         actorId: ACTOR_ID,
       }),
     ).rejects.toMatchObject({ code: 'PAYMENT_ALREADY_VOIDED' })
+  })
+
+  it('rejects voiding a cash payment attached to a SUBMITTED or RECEIVED deposit with 409', async () => {
+    const submitted = createHarness()
+    vi.mocked(
+      submitted.payments.findActiveDepositForPayment,
+    ).mockResolvedValueOnce({
+      depositNumber: 'STR-202612-0001',
+      status: 'SUBMITTED',
+    })
+    await expect(
+      submitted.useCase.execute({
+        id: 'pay-1',
+        voidReason: 'Salah',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(ConflictException)
+    expect(submitted.ledger.reverseJournal).not.toHaveBeenCalled()
+
+    const received = createHarness()
+    vi.mocked(
+      received.payments.findActiveDepositForPayment,
+    ).mockResolvedValueOnce({
+      depositNumber: 'STR-202612-0002',
+      status: 'RECEIVED',
+    })
+    await expect(
+      received.useCase.execute({
+        id: 'pay-1',
+        voidReason: 'Salah',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(ConflictException)
   })
 })

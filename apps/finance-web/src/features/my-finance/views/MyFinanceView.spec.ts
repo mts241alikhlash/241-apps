@@ -23,6 +23,10 @@ vi.mock('../api/myFinanceApi', () => ({
     listPayments: vi.fn(),
     getPaymentReceipt: vi.fn(),
     getSavings: vi.fn(),
+    listBankAccounts: vi.fn(),
+    listTransferConfirmations: vi.fn(),
+    createTransferConfirmation: vi.fn(),
+    downloadTransferConfirmationProof: vi.fn(),
   },
 }))
 
@@ -72,6 +76,37 @@ const dateRangeStub = defineComponent({
   emits: ['update:modelValue'],
   template: '<div data-testid="date-range-stub" />',
 })
+const datePickerStub = defineComponent({
+  props: { modelValue: String, disabled: Boolean, id: String },
+  emits: ['update:modelValue'],
+  template:
+    '<input type="date" :id="id" :value="modelValue" :disabled="disabled" @input="$emit(\'update:modelValue\', $event.target.value)" />',
+})
+const numberInputStub = defineComponent({
+  props: {
+    modelValue: [Number, String],
+    disabled: Boolean,
+    prefix: String,
+    thousands: Boolean,
+    numeric: Boolean,
+  },
+  emits: ['update:modelValue'],
+  template:
+    '<input type="number" :disabled="disabled" :value="modelValue ?? 0" @input="$emit(\'update:modelValue\', Number($event.target.value))" />',
+})
+const dropzoneStub = defineComponent({
+  props: {
+    fileName: String,
+    clearable: Boolean,
+    disabled: Boolean,
+    invalid: Boolean,
+    accept: String,
+    hint: String,
+  },
+  emits: ['change', 'clear'],
+  template:
+    '<div><input type="file" :disabled="disabled" @change="$emit(\'change\', $event)" /><span v-if="fileName">{{ fileName }}</span></div>',
+})
 
 const stubs = {
   Tabs: tabsRootStub,
@@ -91,6 +126,9 @@ const stubs = {
   SelectContent: passthrough,
   SelectItem: selectItemStub,
   DateRangePicker: dateRangeStub,
+  DatePicker: datePickerStub,
+  FormattedNumberInput: numberInputStub,
+  FileDropzone: dropzoneStub,
 }
 
 const sampleBills = [
@@ -367,6 +405,103 @@ const sampleReceipt = {
   ],
 }
 
+const sampleBankAccounts = [
+  {
+    id: 'bank-bsi-1',
+    code: 'BANK_BSI',
+    name: 'BSI Operasional',
+    bankName: 'Bank Syariah Indonesia',
+    accountNumber: '7123456789',
+    accountHolder: 'MTs Persis 241 Al-Ikhlash',
+    isDefault: true,
+  },
+]
+
+const sampleTransferConfirmations = [
+  {
+    id: 'trf-1',
+    confirmationNumber: 'TRF-202612-0001',
+    payerUserId: 'stu-user-1',
+    payerKind: 'STUDENT' as const,
+    payerName: 'Ahmad Fauzan',
+    payerCode: '241001',
+    targetCashAccountId: 'bank-bsi-1',
+    targetCashAccountName: 'BSI Operasional',
+    targetBankName: 'Bank Syariah Indonesia',
+    targetAccountNumber: '7123456789',
+    transferDate: '2026-12-06T00:00:00.000Z',
+    amount: 150000,
+    proofFileId: 'pf-1',
+    proofFile: {
+      id: 'pf-1',
+      originalName: 'bukti-spp.png',
+      mimeType: 'image/png',
+      sizeBytes: 2048,
+      createdAt: '2026-12-06T00:00:00.000Z',
+    },
+    note: 'Transfer SPP November',
+    status: 'PENDING' as const,
+    rejectionReason: null,
+    reviewedBy: null,
+    reviewedAt: null,
+    studentPaymentId: null,
+    studentPaymentReceiptNumber: null,
+    createdAt: '2026-12-06T00:00:00.000Z',
+    updatedAt: '2026-12-06T00:00:00.000Z',
+    items: [
+      {
+        id: 'tci-1',
+        billId: 'bill-spp-overdue',
+        billNumber: 'INV-202001-0002',
+        billItemId: 'item-spp',
+        billItemDescription: 'SPP November 2020',
+        amount: 150000,
+      },
+    ],
+  },
+  {
+    id: 'trf-2',
+    confirmationNumber: 'TRF-202612-0002',
+    payerUserId: 'stu-user-1',
+    payerKind: 'STUDENT' as const,
+    payerName: 'Ahmad Fauzan',
+    payerCode: '241001',
+    targetCashAccountId: 'bank-bsi-1',
+    targetCashAccountName: 'BSI Operasional',
+    targetBankName: 'Bank Syariah Indonesia',
+    targetAccountNumber: '7123456789',
+    transferDate: '2026-12-05T00:00:00.000Z',
+    amount: 300000,
+    proofFileId: 'pf-2',
+    proofFile: {
+      id: 'pf-2',
+      originalName: 'bukti-2.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 4096,
+      createdAt: '2026-12-05T00:00:00.000Z',
+    },
+    note: null,
+    status: 'REJECTED' as const,
+    rejectionReason: 'Nominal di struk tidak terbaca',
+    reviewedBy: 'treasurer-1',
+    reviewedAt: '2026-12-05T08:00:00.000Z',
+    studentPaymentId: null,
+    studentPaymentReceiptNumber: null,
+    createdAt: '2026-12-05T00:00:00.000Z',
+    updatedAt: '2026-12-05T08:00:00.000Z',
+    items: [
+      {
+        id: 'tci-2',
+        billId: 'bill-ppdb-1',
+        billNumber: 'INV-202612-0001',
+        billItemId: 'item-pangkal',
+        billItemDescription: 'Uang Pangkal Bangunan',
+        amount: 300000,
+      },
+    ],
+  },
+]
+
 const sampleSavingsTx = [
   {
     id: 'stx-1',
@@ -427,6 +562,19 @@ describe('MyFinanceView', () => {
       meta: { total: 1, page: 1, limit: 10, totalPages: 1 },
     })
     vi.mocked(myFinanceApi.getPaymentReceipt).mockResolvedValue(sampleReceipt)
+    vi.mocked(myFinanceApi.listBankAccounts).mockResolvedValue(
+      sampleBankAccounts,
+    )
+    vi.mocked(myFinanceApi.listTransferConfirmations).mockResolvedValue({
+      data: sampleTransferConfirmations,
+      meta: { total: 2, page: 1, limit: 10, totalPages: 1 },
+    })
+    vi.mocked(myFinanceApi.createTransferConfirmation).mockResolvedValue(
+      sampleTransferConfirmations[0],
+    )
+    vi.mocked(myFinanceApi.downloadTransferConfirmationProof).mockResolvedValue(
+      new Blob(['png'], { type: 'image/png' }),
+    )
     vi.mocked(myFinanceApi.getSavings).mockResolvedValue({
       data: sampleSavingsTx,
       meta: {
@@ -454,6 +602,7 @@ describe('MyFinanceView', () => {
     expect(tabs.map((t) => t.text())).toEqual([
       'Tagihan & Cicilan',
       'Riwayat & Kuitansi',
+      'Konfirmasi Transfer',
       'Tabungan Saya',
     ])
 
@@ -538,7 +687,7 @@ describe('MyFinanceView', () => {
     expect(printSpy).toHaveBeenCalledTimes(1)
     expect(document.body.classList.contains('printing-report')).toBe(true)
 
-    await tabs[2].trigger('click')
+    await tabs[3].trigger('click')
     await flushPromises()
     expect(wrapper.text()).toContain('TAB-202612-0001')
     expect(wrapper.text()).toContain('250.000')
@@ -572,7 +721,7 @@ describe('MyFinanceView', () => {
 
     const emptySavingsWrapper = mountView()
     await flushPromises()
-    await emptySavingsWrapper.findAll('[role="tab"]')[2].trigger('click')
+    await emptySavingsWrapper.findAll('[role="tab"]')[3].trigger('click')
     await flushPromises()
     expect(emptySavingsWrapper.text()).toContain('Rp')
     expect(emptySavingsWrapper.text()).toContain('Belum ada mutasi tabungan')
@@ -591,6 +740,7 @@ describe('MyFinanceView', () => {
     expect(wrapper.findAll('[role="tab"]').map((t) => t.text())).toEqual([
       'Tagihan & Cicilan',
       'Riwayat & Kuitansi',
+      'Konfirmasi Transfer',
     ])
     wrapper.unmount()
 
@@ -699,6 +849,63 @@ describe('MyFinanceView', () => {
     const detailDialog = wrapper.get('[data-testid="my-bill-detail-dialog"]')
     expect(detailDialog.text()).toContain(
       'Tidak ada komponen biaya aktif pada tagihan ini.',
+    )
+    wrapper.unmount()
+  })
+
+  it('shows school bank accounts, lists transfer confirmations with statuses, and submits transfer confirmation with proof', async () => {
+    const wrapper = mountView()
+    await flushPromises()
+
+    const tabs = wrapper.findAll('[role="tab"]')
+    await tabs[2].trigger('click')
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Bank Syariah Indonesia')
+    expect(wrapper.text()).toContain('7123456789')
+    expect(wrapper.text()).toContain('TRF-202612-0001')
+    expect(wrapper.text()).toContain('Menunggu')
+    expect(wrapper.text()).toContain('TRF-202612-0002')
+    expect(wrapper.text()).toContain('Ditolak')
+    expect(wrapper.text()).toContain('Nominal di struk tidak terbaca')
+
+    await wrapper
+      .get('[data-testid="open-transfer-confirmation-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    const dialog = wrapper.get('[data-testid="transfer-confirmation-dialog"]')
+    await dialog
+      .get('[data-testid="transfer-item-checkbox-item-spp"]')
+      .setValue(true)
+    const fileInput = dialog.get('input[type="file"]')
+    const proofFile = new File(['png-bytes'], 'bukti.png', {
+      type: 'image/png',
+    })
+    Object.defineProperty(fileInput.element, 'files', {
+      value: [proofFile],
+      configurable: true,
+    })
+    await fileInput.trigger('change')
+    await flushPromises()
+
+    await dialog
+      .get('[data-testid="submit-transfer-confirmation-button"]')
+      .trigger('click')
+    await flushPromises()
+
+    expect(myFinanceApi.createTransferConfirmation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        targetCashAccountId: 'bank-bsi-1',
+        file: proofFile,
+        items: [
+          expect.objectContaining({
+            billId: 'bill-spp-overdue',
+            billItemId: 'item-spp',
+            amount: 150000,
+          }),
+        ],
+      }),
     )
     wrapper.unmount()
   })

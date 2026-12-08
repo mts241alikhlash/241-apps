@@ -26,6 +26,7 @@ export async function insertPayment(
       cashAccountId: input.cashAccountId,
       paymentMethod: input.paymentMethod,
       totalAmount: centsToDecimalString(input.totalAmountCents),
+      proofFileId: input.proofFileId ?? null,
       note: input.note,
       status: 'POSTED',
       receivedBy: input.receivedBy,
@@ -88,15 +89,19 @@ export async function attachPaymentProof(
 
   let replacedStorageKey: string | null = null
   if (previous?.proofFile) {
-    const [txRefCount, paymentRefCount] = await Promise.all([
-      client.cashTransaction.count({
-        where: { proofFileId: previous.proofFile.id },
-      }),
-      client.studentPayment.count({
-        where: { proofFileId: previous.proofFile.id },
-      }),
-    ])
-    if (txRefCount + paymentRefCount === 0) {
+    const [txRefCount, paymentRefCount, transferConfirmationRefCount] =
+      await Promise.all([
+        client.cashTransaction.count({
+          where: { proofFileId: previous.proofFile.id },
+        }),
+        client.studentPayment.count({
+          where: { proofFileId: previous.proofFile.id },
+        }),
+        client.transferConfirmation.count({
+          where: { proofFileId: previous.proofFile.id },
+        }),
+      ])
+    if (txRefCount + paymentRefCount + transferConfirmationRefCount === 0) {
       await client.financeProofFile.delete({
         where: { id: previous.proofFile.id },
       })

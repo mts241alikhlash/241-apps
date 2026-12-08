@@ -95,6 +95,7 @@ describe('menuConfig RBAC visibility', () => {
       '/transfers',
       '/bills',
       '/payments',
+      '/deposits',
       '/savings',
       '/reports/cashbook',
       '/reports/fund-cashbook',
@@ -123,13 +124,14 @@ describe('menuConfig RBAC visibility', () => {
       '/approvals',
       '/bills',
       '/payments',
+      '/deposits',
       '/savings',
       '/reports/cashbook',
       '/reports/fund-cashbook',
-      '/journals',
       '/reports/accounting',
       '/reports/arrears',
       '/reports/savings',
+      '/journals',
       '/budgets',
       '/integrations',
       '/settings/funds',
@@ -138,6 +140,34 @@ describe('menuConfig RBAC visibility', () => {
       '/fee-configs',
     ])
     expect(urls).not.toContain('/my-finance')
+  })
+
+  it('groups staff menus into collapsible parent items and hides empty groups by permission', () => {
+    const treasurerSections = useMenuVisibility(menuSections, {
+      roles: ref(['TREASURER']),
+      permissions: ref(TREASURER_PERMISSIONS),
+    }).filteredSections.value
+
+    expect(treasurerSections.map((section) => section.key)).toEqual([
+      'overview',
+      'finance',
+    ])
+    expect(
+      treasurerSections
+        .find((section) => section.key === 'finance')
+        ?.items.map((item) => item.key),
+    ).toEqual(['cash', 'billing', 'reports', 'accounting', 'settings'])
+
+    const principalSections = useMenuVisibility(menuSections, {
+      roles: ref(['PRINCIPAL']),
+      permissions: ref(PRINCIPAL_PERMISSIONS),
+    }).filteredSections.value
+
+    expect(
+      principalSections
+        .find((section) => section.key === 'finance')
+        ?.items.map((item) => item.key),
+    ).toEqual(['reports', 'accounting'])
   })
 
   it('shows PRINCIPAL only Dasbor and all Reports without operational Stage 1/2 write menus', () => {
@@ -158,6 +188,7 @@ describe('menuConfig RBAC visibility', () => {
     expect(urls).not.toContain('/transfers')
     expect(urls).not.toContain('/bills')
     expect(urls).not.toContain('/payments')
+    expect(urls).not.toContain('/deposits')
     expect(urls).not.toContain('/savings')
     expect(urls).not.toContain('/fee-configs')
     expect(urls).not.toContain('/journals')

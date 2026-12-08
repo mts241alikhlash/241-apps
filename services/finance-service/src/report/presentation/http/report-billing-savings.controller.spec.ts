@@ -46,6 +46,7 @@ describe('ReportBillingSavingsController', () => {
         waveName: null,
         studentId: USER_1,
         admissionApplicationId: null,
+        studentStatus: 'ACTIVE',
       },
       summary: {
         totalBilledCents: 0n,

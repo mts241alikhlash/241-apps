@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { IBillReadPort } from '../../../../bill/domain/repositories/bill-read.port.js'
+import type { StudentStatusFilter } from '../../../../platform/student-lookup/student-lookup.port.js'
 import type { PayerKind } from '../../../../shared/domain/enums.js'
 import type { ArrearsReport } from '../../../domain/entities/stage2-report.entity.js'
 import { resolveAsOfDate } from '../../../domain/policies/report-date.policy.js'
@@ -14,6 +15,7 @@ export interface GetArrearsReportInput {
   academicYearId?: string
   semesterId?: string
   overdueOnly?: boolean
+  studentStatus?: StudentStatusFilter
   search?: string
 }
 
@@ -46,6 +48,7 @@ export class GetArrearsReportUseCase {
       directory,
       fundId: input.fundId,
       overdueOnly: input.overdueOnly,
+      studentStatus: input.studentStatus,
     })
   }
 }

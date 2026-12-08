@@ -1,7 +1,7 @@
 import { h } from 'vue'
 import { Lock, LockOpen } from '@lucide/vue'
+import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
-import { Button } from '@mts241alikhlash/ui/button'
 import type { FiscalPeriodItem, TableColumn } from '../../shared/types'
 
 export interface PeriodMonthRow {
@@ -89,31 +89,33 @@ export function createPeriodColumns(
       enableSorting: false,
       meta: { align: 'center' },
       cell: ({ row }) => {
-        if (row.original.status === 'CLOSED') {
-          return h(
-            Button,
-            {
-              type: 'button',
-              variant: 'outline',
-              disabled: !options.canReopen,
-              'data-testid': `reopen-month-${row.original.month}`,
-              onClick: () => options.onReopen(row.original),
-            },
-            () => [h(LockOpen, { 'aria-hidden': 'true' }), 'Buka Kembali'],
-          )
-        }
+        const isClosed = row.original.status === 'CLOSED'
+        const items = isClosed
+          ? options.canReopen
+            ? [
+                {
+                  label: 'Buka Kembali',
+                  icon: LockOpen,
+                  onClick: () => options.onReopen(row.original),
+                },
+              ]
+            : []
+          : options.canClose
+            ? [
+                {
+                  label: 'Tutup Periode',
+                  icon: Lock,
+                  onClick: () => options.onClose(row.original),
+                },
+              ]
+            : []
 
-        return h(
-          Button,
-          {
-            type: 'button',
-            variant: 'outline',
-            disabled: !options.canClose,
-            'data-testid': `close-month-${row.original.month}`,
-            onClick: () => options.onClose(row.original),
-          },
-          () => [h(Lock, { 'aria-hidden': 'true' }), 'Tutup Periode'],
-        )
+        return h(ActionCell, {
+          'data-period-month': row.original.month,
+          hideEdit: true,
+          hideDelete: true,
+          items,
+        })
       },
     },
   ]

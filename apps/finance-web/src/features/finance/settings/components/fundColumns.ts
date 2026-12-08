@@ -1,13 +1,15 @@
 import { h } from 'vue'
-import { Power } from '@lucide/vue'
+import { ChevronDown, ChevronUp, Plus, Power } from '@lucide/vue'
 import { ActionCell } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
+import { Button } from '@mts241alikhlash/ui/button'
 import { FUND_KIND_LABELS, RESTRICTION_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type { FundItem, TableColumn } from '../../shared/types'
 
 export interface FundColumnHandlers {
-  onManage: (fund: FundItem) => void
+  isExpanded: (fund: FundItem) => boolean
+  onToggleExpand: (fund: FundItem) => void
+  onAddCategory: (fund: FundItem) => void
   onEdit: (fund: FundItem) => void
   onToggleStatus: (fund: FundItem) => void
   onDelete: (fund: FundItem) => Promise<void>
@@ -17,6 +19,35 @@ export function createFundColumns(
   handlers: FundColumnHandlers,
 ): TableColumn<FundItem>[] {
   return [
+    {
+      id: 'expand',
+      header: '',
+      size: 40,
+      enableSorting: false,
+      meta: { align: 'center', mobile: 'hide', fixed: true },
+      cell: ({ row }) => {
+        const expanded = handlers.isExpanded(row.original)
+        return h(
+          Button,
+          {
+            type: 'button',
+            variant: 'ghost',
+            size: 'icon-xs',
+            class: '-mx-2',
+            'data-testid': `expand-fund-${row.original.code}`,
+            'aria-label': expanded
+              ? `Tutup kategori ${row.original.name}`
+              : `Buka kategori ${row.original.name}`,
+            'aria-expanded': expanded,
+            onClick: (event: Event) => {
+              event.stopPropagation()
+              handlers.onToggleExpand(row.original)
+            },
+          },
+          () => h(expanded ? ChevronUp : ChevronDown),
+        )
+      },
+    },
     {
       accessorKey: 'code',
       header: 'Kode',
@@ -36,7 +67,13 @@ export function createFundColumns(
       },
       cell: ({ row }) =>
         h('div', { class: 'flex items-center gap-1.5' }, [
-          h('span', row.original.name),
+          h(
+            'span',
+            handlers.isExpanded(row.original)
+              ? { class: 'text-primary' }
+              : undefined,
+            row.original.name,
+          ),
           row.original.isSystem
             ? h(Badge, { variant: 'outline' }, () => 'Sistem')
             : null,
@@ -71,21 +108,6 @@ export function createFundColumns(
       cell: ({ row }) => FUND_KIND_LABELS[row.original.kind],
     },
     {
-      accessorKey: 'cashBalance',
-      header: 'Saldo Kas',
-      meta: {
-        align: 'right',
-        mobileLabel: 'Saldo Kas',
-        mobileValue: (row: FundItem) => formatRupiah(row.cashBalance),
-      },
-      cell: ({ row }) =>
-        h(
-          'span',
-          { class: 'font-medium tabular-nums' },
-          formatRupiah(row.original.cashBalance),
-        ),
-    },
-    {
       accessorKey: 'isActive',
       header: 'Status',
       meta: {
@@ -108,23 +130,28 @@ export function createFundColumns(
       cell: ({ row }) =>
         h(ActionCell, {
           'data-fund-code': row.original.code,
-          manageLabel: 'Kategori',
           editLabel: 'Ubah',
           deleteLabel: 'Hapus',
           deleteTitle: `Hapus Pos ${row.original.name}?`,
           deleteDescription:
             'Pos yang sudah memiliki kategori atau transaksi tidak dapat dihapus.',
           hideDelete: row.original.isSystem,
-          items: row.original.isSystem
-            ? []
-            : [
-                {
-                  label: row.original.isActive ? 'Nonaktifkan' : 'Aktifkan',
-                  icon: Power,
-                  onClick: () => handlers.onToggleStatus(row.original),
-                },
-              ],
-          onManage: () => handlers.onManage(row.original),
+          items: [
+            {
+              label: 'Tambah Kategori',
+              icon: Plus,
+              onClick: () => handlers.onAddCategory(row.original),
+            },
+            ...(row.original.isSystem
+              ? []
+              : [
+                  {
+                    label: row.original.isActive ? 'Nonaktifkan' : 'Aktifkan',
+                    icon: Power,
+                    onClick: () => handlers.onToggleStatus(row.original),
+                  },
+                ]),
+          ],
           onEdit: () => handlers.onEdit(row.original),
           onDelete: async ({
             closeAlert,

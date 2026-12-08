@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
-import { Plus, Power } from '@lucide/vue'
+import { Power } from '@lucide/vue'
 import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { CASH_ACCOUNT_TYPE_LABELS } from '../../shared/config'
-import { formatRupiah } from '../../shared/format'
 import type {
   AccountItem,
   CashAccountItem,
@@ -21,7 +20,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  add: []
   edit: [cashAccount: CashAccountItem]
   toggleStatus: [cashAccount: CashAccountItem]
   retry: []
@@ -34,11 +32,6 @@ const coaLookup = computed(
 function coaLabel(coaAccountId: string): string {
   const acc = coaLookup.value.get(coaAccountId)
   return acc ? `${acc.code} - ${acc.name}` : coaAccountId
-}
-
-function bankLabel(item: CashAccountItem): string {
-  const parts = [item.bankName, item.accountNumber].filter(Boolean)
-  return parts.length > 0 ? parts.join(' · ') : '-'
 }
 
 const columns = computed<TableColumn<CashAccountItem>[]>(() => [
@@ -58,13 +51,6 @@ const columns = computed<TableColumn<CashAccountItem>[]>(() => [
       strong: true,
       mobile: 'title',
     },
-    cell: ({ row }) =>
-      h('div', { class: 'flex items-center gap-1.5' }, [
-        h('span', row.original.name),
-        row.original.isDefault
-          ? h(Badge, { variant: 'default' }, () => 'Utama')
-          : null,
-      ]),
   },
   {
     accessorKey: 'type',
@@ -77,15 +63,25 @@ const columns = computed<TableColumn<CashAccountItem>[]>(() => [
     cell: ({ row }) => CASH_ACCOUNT_TYPE_LABELS[row.original.type],
   },
   {
-    id: 'bankInfo',
-    header: 'Rekening',
+    accessorKey: 'bankName',
+    header: 'Bank',
     meta: {
       align: 'left',
-      mobileLabel: 'Rekening',
-      mobileValue: (row: CashAccountItem) => bankLabel(row),
-      sortValue: (row: CashAccountItem) => bankLabel(row),
+      mobileLabel: 'Bank',
+      mobileValue: (row: CashAccountItem) => row.bankName || '-',
     },
-    cell: ({ row }) => bankLabel(row.original),
+    cell: ({ row }) => row.original.bankName || '-',
+  },
+  {
+    accessorKey: 'accountNumber',
+    header: 'No. Rekening',
+    meta: {
+      align: 'left',
+      mobileLabel: 'No. Rekening',
+      mobileValue: (row: CashAccountItem) => row.accountNumber || '-',
+    },
+    cell: ({ row }) =>
+      h('span', { class: 'tabular-nums' }, row.original.accountNumber || '-'),
   },
   {
     id: 'coa',
@@ -99,19 +95,14 @@ const columns = computed<TableColumn<CashAccountItem>[]>(() => [
     cell: ({ row }) => coaLabel(row.original.coaAccountId),
   },
   {
-    accessorKey: 'balance',
-    header: 'Saldo',
+    accessorKey: 'isDefault',
+    header: 'Utama',
     meta: {
-      align: 'right',
-      mobileLabel: 'Saldo',
-      mobileValue: (row: CashAccountItem) => formatRupiah(row.balance),
+      align: 'center',
+      mobileLabel: 'Utama',
+      mobileValue: (row: CashAccountItem) => (row.isDefault ? 'Ya' : '-'),
     },
-    cell: ({ row }) =>
-      h(
-        'span',
-        { class: 'font-medium tabular-nums' },
-        formatRupiah(row.original.balance),
-      ),
+    cell: ({ row }) => (row.original.isDefault ? 'Ya' : '-'),
   },
   {
     accessorKey: 'isActive',
@@ -181,17 +172,6 @@ const columns = computed<TableColumn<CashAccountItem>[]>(() => [
       hide-per-page
       item-label="akun kas"
     >
-      <template #header-left>
-        <Button
-          type="button"
-          data-testid="add-cash-account-button"
-          @click="emit('add')"
-        >
-          <Plus aria-hidden="true" />
-          Tambah
-        </Button>
-      </template>
-
       <template #empty>
         <DataTableEmpty
           message="Belum ada akun kas atau bank yang terdaftar."

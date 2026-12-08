@@ -5,6 +5,7 @@ import type { Prisma } from '../../../../generated/prisma/client.js'
 import type { LedgerTx } from '../../../../ledger/domain/ledger.port.js'
 import type { CashTransactionRecord } from '../../../domain/entities/cash-transaction.entity.js'
 import {
+  type ActiveCashTransactionDepositRef,
   type ApproveCashTransactionRepoInput,
   type AttachProofFileRepoInput,
   type AttachProofFileResult,
@@ -84,6 +85,10 @@ export class PrismaCashTransactionRepository extends ICashTransactionRepository 
     const client = this.txClient(tx)
     const lockKey = `cash_transaction:${id}`
     await client.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`
+    const rows = await client.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "cash_transactions" WHERE "id" = ${id}::uuid FOR UPDATE
+    `
+    if (rows.length === 0) return null
     return this.findById(id, tx)
   }
 
@@ -135,6 +140,24 @@ export class PrismaCashTransactionRepository extends ICashTransactionRepository 
     tx: LedgerTx,
   ): Promise<AttachProofFileResult> {
     return attachCashTransactionProof(this.txClient(tx), input)
+  }
+
+  async findActiveDepositForCashTransaction(
+    cashTransactionId: string,
+    tx: LedgerTx,
+  ): Promise<ActiveCashTransactionDepositRef | null> {
+    const item = await this.txClient(tx).cashierDepositItem.findFirst({
+      where: { cashTransactionId, isActive: true },
+      select: {
+        deposit: {
+          select: {
+            depositNumber: true,
+            status: true,
+          },
+        },
+      },
+    })
+    return item ? item.deposit : null
   }
 
   private client(tx?: LedgerTx): Prisma.TransactionClient | PrismaService {

@@ -70,6 +70,8 @@ export const DOC_PREFIXES = [
   'INV',
   'KWT',
   'TAB',
+  'TRF',
+  'STR',
 ] as const
 export type DocPrefix = (typeof DOC_PREFIXES)[number]
 
@@ -113,3 +115,27 @@ export type SavingsTxStatus = (typeof SAVINGS_TX_STATUSES)[number]
 
 export const BUDGET_PLAN_STATUSES = ['DRAFT', 'APPROVED', 'SUPERSEDED'] as const
 export type BudgetPlanStatus = (typeof BUDGET_PLAN_STATUSES)[number]
+
+export const TRANSFER_CONFIRMATION_STATUSES = [
+  'PENDING',
+  'APPROVED',
+  'REJECTED',
+] as const
+export type TransferConfirmationStatus =
+  (typeof TRANSFER_CONFIRMATION_STATUSES)[number]
+
+export const CASHIER_DEPOSIT_STATUSES = [
+  'DRAFT',
+  'SUBMITTED',
+  'RECEIVED',
+  'REJECTED',
+] as const
+export type CashierDepositStatus = (typeof CASHIER_DEPOSIT_STATUSES)[number]
+
+export const CASHIER_DEPOSIT_SOURCE_TYPES = [
+  'BILL_PAYMENT',
+  'SAVINGS_DEPOSIT',
+  'CASH_INFLOW',
+] as const
+export type CashierDepositSourceType =
+  (typeof CASHIER_DEPOSIT_SOURCE_TYPES)[number]

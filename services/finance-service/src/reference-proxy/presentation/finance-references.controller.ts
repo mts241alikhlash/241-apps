@@ -45,8 +45,13 @@ export class FinanceReferencesController {
   })
   @ApiResponse({ status: 200, type: [AcademicYearRefResponseDto] })
   async listAcademicYears(): Promise<AcademicYearRefResponseDto[]> {
-    const years = await this.academicLookup.listAcademicYears()
-    return years.map((year) => AcademicYearRefResponseDto.fromDomain(year))
+    const [years, active] = await Promise.all([
+      this.academicLookup.listAcademicYears(),
+      this.academicLookup.activeAcademicYear().catch(() => null),
+    ])
+    return years.map((year) =>
+      AcademicYearRefResponseDto.fromDomain(year, active?.id === year.id),
+    )
   }
 
   @Get('semesters')

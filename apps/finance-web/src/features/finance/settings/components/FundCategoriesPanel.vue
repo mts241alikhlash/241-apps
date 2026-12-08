@@ -1,29 +1,21 @@
 <script setup lang="ts">
 import { computed, h } from 'vue'
-import { Plus, Power, Tags } from '@lucide/vue'
+import { Power } from '@lucide/vue'
 import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from '@mts241alikhlash/ui/card'
 import {
   CATEGORY_DIRECTION_LABELS,
   CATEGORY_SCOPE_LABELS,
 } from '../../shared/config'
 import type {
   AccountItem,
-  FundItem,
   TableColumn,
   TransactionCategoryItem,
 } from '../../shared/types'
 
 const props = defineProps<{
-  fund: FundItem
   categories: TransactionCategoryItem[]
   accounts: AccountItem[]
   isLoading: boolean
@@ -31,7 +23,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  add: []
   edit: [category: TransactionCategoryItem]
   toggleStatus: [category: TransactionCategoryItem]
   retry: []
@@ -99,6 +90,7 @@ const columns = computed<TableColumn<TransactionCategoryItem>[]>(() => [
     header: 'Akun COA',
     meta: {
       align: 'left',
+      truncate: true,
       mobileLabel: 'Akun COA',
       mobileValue: (row: TransactionCategoryItem) => coaLabel(row.coaAccountId),
       sortValue: (row: TransactionCategoryItem) => coaLabel(row.coaAccountId),
@@ -144,61 +136,42 @@ const columns = computed<TableColumn<TransactionCategoryItem>[]>(() => [
 </script>
 
 <template>
-  <Card gap="none">
-    <CardHeader standard>
-      <div class="flex min-w-0 items-center gap-2">
-        <Tags
-          class="size-4 shrink-0 text-muted-foreground"
-          aria-hidden="true"
-        />
-        <CardTitle size="md">
-          Kategori Pos: {{ fund.code }} - {{ fund.name }}
-        </CardTitle>
-      </div>
-      <Button
-        type="button"
-        data-testid="add-category-button"
-        @click="emit('add')"
-      >
-        <Plus aria-hidden="true" />
-        Tambah Kategori
-      </Button>
-    </CardHeader>
-    <CardContent variant="standard">
-      <Alert
-        v-if="isError"
-        variant="destructive"
-        role="alert"
-      >
-        <AlertTitle>Gagal memuat kategori</AlertTitle>
-        <AlertDescription class="flex items-center justify-between gap-2">
-          <span>Daftar kategori untuk pos ini gagal dimuat.</span>
-          <Button
-            type="button"
-            variant="outline"
-            @click="emit('retry')"
-          >
-            Muat Ulang
-          </Button>
-        </AlertDescription>
-      </Alert>
+  <div
+    class="py-1 pl-8"
+    data-testid="fund-categories-expanded"
+  >
+    <Alert
+      v-if="isError"
+      variant="destructive"
+      role="alert"
+    >
+      <AlertTitle>Gagal memuat kategori</AlertTitle>
+      <AlertDescription class="flex items-center justify-between gap-2">
+        <span>Daftar kategori untuk pos ini gagal dimuat.</span>
+        <Button
+          type="button"
+          variant="outline"
+          @click="emit('retry')"
+        >
+          Muat Ulang
+        </Button>
+      </AlertDescription>
+    </Alert>
 
-      <DataTable
-        v-else
-        mobile="cards"
-        :columns="columns"
-        :data="categories"
-        :is-loading="isLoading"
-        hide-pagination
-        hide-per-page
-        item-label="kategori"
-      >
-        <template #empty>
-          <DataTableEmpty
-            message="Belum ada kategori transaksi pada pos ini. Tambahkan kategori untuk memetakan pemasukan atau pengeluaran ke akun COA."
-          />
-        </template>
-      </DataTable>
-    </CardContent>
-  </Card>
+    <DataTable
+      v-else
+      :columns="columns"
+      :data="categories"
+      :is-loading="isLoading"
+      hide-pagination
+      hide-per-page
+      item-label="kategori"
+    >
+      <template #empty>
+        <DataTableEmpty
+          message="Belum ada kategori transaksi pada pos ini. Tambahkan kategori untuk memetakan pemasukan atau pengeluaran ke akun COA."
+        />
+      </template>
+    </DataTable>
+  </div>
 </template>

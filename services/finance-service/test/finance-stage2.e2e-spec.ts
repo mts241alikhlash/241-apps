@@ -522,6 +522,10 @@ describe('Finance Stage 2 End-to-End Verification (e2e)', () => {
     auditCreate.mockClear()
     await prisma.$executeRawUnsafe(`
       TRUNCATE TABLE
+        "cashier_deposit_items",
+        "cashier_deposits",
+        "transfer_confirmation_items",
+        "transfer_confirmations",
         "student_savings_transactions",
         "student_savings_accounts",
         "student_payment_allocations",

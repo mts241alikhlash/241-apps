@@ -48,7 +48,13 @@ function approvedTx(
   }
 }
 
-function createHarness(initial: CashTransactionRecord) {
+function createHarness(
+  initial: CashTransactionRecord,
+  activeDeposit: {
+    depositNumber: string
+    status: 'DRAFT' | 'SUBMITTED' | 'RECEIVED' | 'REJECTED'
+  } | null = null,
+) {
   const tx = { $executeRaw: vi.fn() } as unknown as LedgerTx
   const ledger = {
     withTransaction: vi.fn((fn) => fn(tx)),
@@ -57,6 +63,9 @@ function createHarness(initial: CashTransactionRecord) {
 
   const cashTransactions = {
     findByIdForUpdate: vi.fn().mockResolvedValue(initial),
+    findActiveDepositForCashTransaction: vi
+      .fn()
+      .mockResolvedValue(activeDeposit),
     void: vi.fn((input) =>
       Promise.resolve({
         ...initial,
@@ -173,5 +182,44 @@ describe('VoidCashTransactionUseCase', () => {
     } finally {
       errorSpy.mockRestore()
     }
+  })
+
+  it('rejects voiding cash transaction attached to SUBMITTED or RECEIVED cashier deposit with 409', async () => {
+    const submitted = createHarness(approvedTx(), {
+      depositNumber: 'STR-202612-0001',
+      status: 'SUBMITTED',
+    })
+    await expect(
+      submitted.useCase.execute({
+        id: 'tx-1',
+        voidReason: 'Batal',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(ConflictException)
+    expect(submitted.ledger.reverseJournal).not.toHaveBeenCalled()
+
+    const received = createHarness(approvedTx(), {
+      depositNumber: 'STR-202612-0002',
+      status: 'RECEIVED',
+    })
+    await expect(
+      received.useCase.execute({
+        id: 'tx-1',
+        voidReason: 'Batal',
+        actorId: ACTOR_ID,
+      }),
+    ).rejects.toThrow(ConflictException)
+    expect(received.ledger.reverseJournal).not.toHaveBeenCalled()
+
+    const draft = createHarness(approvedTx(), {
+      depositNumber: 'STR-202612-0003',
+      status: 'DRAFT',
+    })
+    const voided = await draft.useCase.execute({
+      id: 'tx-1',
+      voidReason: 'Masih draft',
+      actorId: ACTOR_ID,
+    })
+    expect(voided.status).toBe('VOIDED')
   })
 })

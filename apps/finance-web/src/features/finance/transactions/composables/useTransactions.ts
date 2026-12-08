@@ -4,18 +4,12 @@ import { useAuthSession } from '@mts241alikhlash/platform/auth'
 import { toast } from 'vue-sonner'
 import { accountsService } from '../../settings/services/accountsService'
 import { fundsService } from '../../settings/services/fundsService'
-import {
-  downloadBlobFile,
-  extractFinanceError,
-  extractFinanceErrorCode,
-} from '../../shared/format'
+import { downloadBlobFile, extractFinanceError } from '../../shared/format'
 import { invalidateFinanceLedgerQueries } from '../../shared/invalidate'
 import type {
   CashTransactionItem,
-  CreateCashTransactionPayload,
   DateRangeValue,
   ListCashTransactionsQuery,
-  UpdateCashTransactionPayload,
 } from '../../shared/types'
 import { transactionsService } from '../services/transactionsService'
 
@@ -28,9 +22,6 @@ export function useTransactions() {
   const canRead = computed(() => hasPermission('finance-transactions.read'))
   const canCreate = computed(() => hasPermission('finance-transactions.create'))
   const canSubmit = computed(() => hasPermission('finance-transactions.submit'))
-  const canApprove = computed(() =>
-    hasPermission('finance-transactions.approve'),
-  )
   const canVoid = computed(() => hasPermission('finance-transactions.void'))
 
   const page = ref(1)
@@ -100,87 +91,6 @@ export function useTransactions() {
       ['finance', 'transactions'],
     ])
   }
-
-  async function uploadOptionalProof(
-    tx: CashTransactionItem,
-    proofFile: File | null | undefined,
-    partialErrorMessage: string,
-  ): Promise<{ transaction: CashTransactionItem; proofFailed: boolean }> {
-    if (!proofFile) return { transaction: tx, proofFailed: false }
-    try {
-      return {
-        transaction: await transactionsService.uploadProof(tx.id, proofFile),
-        proofFailed: false,
-      }
-    } catch (uploadError: unknown) {
-      await invalidateAll()
-      toast.error(extractFinanceError(uploadError, partialErrorMessage))
-      return { transaction: tx, proofFailed: true }
-    }
-  }
-
-  const createMutation = useMutation({
-    mutationFn: async ({
-      payload,
-      proofFile,
-    }: {
-      payload: CreateCashTransactionPayload
-      proofFile?: File | null
-    }) => {
-      const created = await transactionsService.create(payload)
-      return uploadOptionalProof(
-        created,
-        proofFile,
-        'Transaksi disimpan, namun bukti gagal diunggah.',
-      )
-    },
-    onSuccess: async ({ transaction, proofFailed }) => {
-      if (proofFailed) return
-      toast.success(
-        `Transaksi ${transaction.documentNumber} berhasil disimpan.`,
-      )
-      await invalidateAll()
-    },
-    onError: (error: unknown) => {
-      if (
-        extractFinanceErrorCode(error) === 'OVER_BUDGET_CONFIRMATION_REQUIRED'
-      ) {
-        return
-      }
-      toast.error(extractFinanceError(error, 'Gagal menyimpan transaksi kas.'))
-    },
-  })
-
-  const updateMutation = useMutation({
-    mutationFn: async ({
-      id,
-      payload,
-      proofFile,
-    }: {
-      id: string
-      payload: UpdateCashTransactionPayload
-      proofFile?: File | null
-    }) => {
-      const updated = await transactionsService.update(id, payload)
-      return uploadOptionalProof(
-        updated,
-        proofFile,
-        'Transaksi diperbarui, namun bukti gagal diunggah.',
-      )
-    },
-    onSuccess: async ({ transaction, proofFailed }) => {
-      if (proofFailed) return
-      toast.success(
-        `Transaksi ${transaction.documentNumber} berhasil diperbarui.`,
-      )
-      await invalidateAll()
-    },
-    onError: (error: unknown) => {
-      toast.error(
-        extractFinanceError(error, 'Gagal memperbarui transaksi kas.'),
-      )
-    },
-  })
 
   const submitMutation = useMutation({
     mutationFn: (id: string) => transactionsService.submit(id),
@@ -261,7 +171,6 @@ export function useTransactions() {
     canRead,
     canCreate,
     canSubmit,
-    canApprove,
     canVoid,
     page,
     pageSize,
@@ -280,8 +189,6 @@ export function useTransactions() {
     refetch: transactionsQuery.refetch,
     cashAccounts: computed(() => cashAccountsQuery.data.value ?? []),
     funds: computed(() => fundsQuery.data.value ?? []),
-    createMutation,
-    updateMutation,
     submitMutation,
     uploadProofMutation,
     voidMutation,

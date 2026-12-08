@@ -1,13 +1,16 @@
 import { h } from 'vue'
-import { Eye } from '@lucide/vue'
+import { CreditCard, Eye, MessageCircle } from '@lucide/vue'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import { PAYER_KIND_LABELS } from '../../shared/config'
 import { formatRupiah } from '../../shared/format'
 import type { ArrearsPayerItem, TableColumn } from '../../shared/types'
+import { buildArrearsWhatsAppUrl } from '../../shared/whatsapp'
 
 export function createArrearsColumns(options: {
   onView: (row: ArrearsPayerItem) => void
+  canPay?: boolean
+  onPay?: (row: ArrearsPayerItem) => void
 }): TableColumn<ArrearsPayerItem>[] {
   return [
     {
@@ -125,21 +128,70 @@ export function createArrearsColumns(options: {
     },
     {
       id: 'actions',
-      header: 'Rincian',
+      header: 'Aksi',
       enableSorting: false,
       meta: { align: 'center' },
-      cell: ({ row }) =>
-        h(
-          Button,
-          {
-            type: 'button',
-            variant: 'ghost',
-            size: 'sm',
-            'data-testid': `arrears-detail-button-${row.original.payerUserId}`,
-            onClick: () => options.onView(row.original),
-          },
-          () => [h(Eye, { 'aria-hidden': 'true' }), 'Detail'],
-        ),
+      cell: ({ row }) => {
+        const waUrl = buildArrearsWhatsAppUrl({
+          payerName: row.original.payerName,
+          payerCode: row.original.payerCode,
+          groupLabel: row.original.gradeName ?? row.original.waveName,
+          openBillCount: row.original.openBillCount,
+          overdueAmount: row.original.overdueAmount,
+          totalRemaining: row.original.totalRemaining,
+        })
+        return h('div', { class: 'inline-flex items-center gap-1' }, [
+          h(
+            Button,
+            {
+              type: 'button',
+              variant: 'ghost',
+              size: 'sm',
+              'data-testid': `arrears-detail-button-${row.original.payerUserId}`,
+              onClick: (event: Event) => {
+                event.stopPropagation()
+                options.onView(row.original)
+              },
+            },
+            () => [h(Eye, { 'aria-hidden': 'true' }), 'Detail'],
+          ),
+          options.canPay && options.onPay && row.original.totalRemaining > 0
+            ? h(
+                Button,
+                {
+                  type: 'button',
+                  variant: 'outline',
+                  size: 'sm',
+                  'data-testid': `arrears-pay-button-${row.original.payerUserId}`,
+                  onClick: (event: Event) => {
+                    event.stopPropagation()
+                    options.onPay?.(row.original)
+                  },
+                },
+                () => [h(CreditCard, { 'aria-hidden': 'true' }), 'Bayar'],
+              )
+            : null,
+          row.original.totalRemaining > 0
+            ? h(
+                Button,
+                {
+                  as: 'a',
+                  href: waUrl,
+                  target: '_blank',
+                  rel: 'noopener noreferrer',
+                  variant: 'ghost',
+                  size: 'sm',
+                  'aria-label': `Kirim info tunggakan WhatsApp untuk ${row.original.payerName}`,
+                  'data-testid': `arrears-wa-button-${row.original.payerUserId}`,
+                  onClick: (event: Event) => {
+                    event.stopPropagation()
+                  },
+                },
+                () => [h(MessageCircle, { 'aria-hidden': 'true' }), 'WA'],
+              )
+            : null,
+        ])
+      },
     },
   ]
 }

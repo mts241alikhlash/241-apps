@@ -157,6 +157,7 @@ describe('PrismaSavingsRepository', () => {
         .mockResolvedValueOnce([])
         .mockResolvedValueOnce([{ savings_account_id: 'sav-1' }])
         .mockResolvedValueOnce([{ id: 'sav-1' }])
+        .mockResolvedValueOnce([{ id: 'tx-1' }])
         .mockResolvedValueOnce([]),
       studentSavingsAccount: {
         findUnique: vi.fn().mockResolvedValue(makeAccountRow()),

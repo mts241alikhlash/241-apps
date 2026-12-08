@@ -6,6 +6,13 @@ import { BackButton, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription, AlertTitle } from '@mts241alikhlash/ui/alert'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import FinanceFilterDialog from '../../shared/components/FinanceFilterDialog.vue'
@@ -173,236 +180,255 @@ const emptyAccountsMap = new Map()
 
 <template>
   <div
-    class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2"
+    class="flex min-h-0 flex-1 flex-col"
     data-testid="savings-detail-view"
   >
-    <div class="flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2">
-        <BackButton
-          label="Kembali ke tabungan"
-          @click="void router.push('/savings')"
-        />
-        <h1 class="text-base font-semibold text-foreground">
-          {{ studentTitle }}
-        </h1>
-      </div>
-
-      <div
-        v-if="canTransact && accountMeta"
-        class="flex flex-wrap items-center gap-2"
-      >
-        <Button
-          type="button"
-          data-testid="detail-deposit-button"
-          @click="openDeposit"
-        >
-          <ArrowDownCircle aria-hidden="true" />
-          Setor
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          data-testid="detail-withdraw-button"
-          @click="openWithdraw"
-        >
-          <ArrowUpCircle aria-hidden="true" />
-          Tarik
-        </Button>
-      </div>
-    </div>
-
-    <Alert
-      v-if="!canRead"
-      variant="destructive"
-      role="alert"
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
-      <AlertTitle>Akses detail tabungan ditolak</AlertTitle>
-      <AlertDescription class="flex items-center justify-between gap-2">
-        <span
-          >Anda memerlukan izin finance-savings.read untuk melihat mutasi
-          tabungan santri.</span
-        >
-        <Button
-          type="button"
-          variant="outline"
-          @click="void router.push('/savings')"
-        >
-          Kembali ke Tabungan
-        </Button>
-      </AlertDescription>
-    </Alert>
-
-    <div
-      v-else-if="isPending"
-      class="space-y-3"
-    >
-      <Skeleton class="h-20 w-full" />
-      <Skeleton class="h-48 w-full" />
-    </div>
-
-    <Alert
-      v-else-if="isError && !accountMeta"
-      variant="destructive"
-      role="alert"
-    >
-      <AlertTitle>Gagal memuat detail tabungan santri</AlertTitle>
-      <AlertDescription
-        class="flex flex-wrap items-center justify-between gap-2"
-      >
-        <span
-          >Data rekening tabungan santri tidak ditemukan atau gagal
-          diambil.</span
-        >
-        <div class="flex gap-2">
-          <Button
-            type="button"
-            variant="outline"
+      <CardHeader standard>
+        <div class="flex min-w-0 items-center gap-3">
+          <BackButton
+            label="Kembali ke tabungan"
             @click="void router.push('/savings')"
-          >
-            Kembali ke Tabungan
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            @click="() => void refetch()"
-          >
-            Muat Ulang
-          </Button>
-        </div>
-      </AlertDescription>
-    </Alert>
-
-    <template v-else-if="accountMeta">
-      <Alert
-        v-if="isError"
-        variant="destructive"
-        role="alert"
-      >
-        <AlertTitle>Gagal memperbarui daftar mutasi tabungan</AlertTitle>
-        <AlertDescription
-          class="flex flex-wrap items-center justify-between gap-2"
-        >
-          <span>Terjadi gangguan saat menyaring atau memuat mutasi.</span>
-          <Button
-            type="button"
-            variant="outline"
-            @click="() => void refetch()"
-          >
-            Muat Ulang
-          </Button>
-        </AlertDescription>
-      </Alert>
-
-      <dl
-        data-testid="savings-account-summary"
-        class="flex flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
-      >
-        <div class="flex flex-col gap-0.5">
-          <dt class="text-control text-muted-foreground">NIS</dt>
-          <dd class="font-medium tabular-nums">
-            {{ accountMeta.studentNis || '-' }}
-          </dd>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <dt class="text-control text-muted-foreground">Nama Santri</dt>
-          <dd class="font-medium">
-            {{ accountMeta.studentName || accountMeta.userId }}
-          </dd>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <dt class="text-control text-muted-foreground">Status Rekening</dt>
-          <dd>
-            <Badge :variant="accountMeta.isActive ? 'success' : 'secondary'">
-              {{ accountMeta.isActive ? 'Aktif' : 'Nonaktif' }}
-            </Badge>
-          </dd>
-        </div>
-        <div class="flex flex-col gap-0.5">
-          <dt class="text-control text-muted-foreground">Saldo Saat Ini</dt>
-          <dd class="font-semibold tabular-nums">
-            {{ formatRupiah(accountMeta.currentBalance) }}
-          </dd>
-        </div>
-      </dl>
-
-      <DataTable
-        mobile="cards"
-        :columns="columns"
-        :data="transactions"
-        :is-loading="isFetching"
-        :total-items="totalItems"
-        :page="page"
-        :page-size="pageSize"
-        :sort="sort"
-        item-label="mutasi tabungan"
-        @update:page="page = $event"
-        @update:page-size="pageSize = $event"
-        @update:sort="sort = $event"
-        @row-click="openSlip"
-      >
-        <template #filters>
-          <SavingsLedgerFilterFields
-            v-model:type="typeFilter"
-            v-model:status="statusFilter"
-            v-model:date-range="dateRange"
-            inline
           />
-        </template>
+          <CardTitle size="lg">{{ studentTitle }}</CardTitle>
+        </div>
 
-        <template #mobile-filter>
+        <div
+          v-if="canTransact && accountMeta"
+          class="flex shrink-0 flex-wrap items-center gap-2"
+        >
+          <Button
+            type="button"
+            data-testid="detail-deposit-button"
+            @click="openDeposit"
+          >
+            <ArrowDownCircle aria-hidden="true" />
+            Setor
+          </Button>
           <Button
             type="button"
             variant="outline"
-            class="relative shrink-0"
-            data-testid="savings-ledger-mobile-filter"
-            @click="filterOpen = true"
+            data-testid="detail-withdraw-button"
+            @click="openWithdraw"
           >
-            <Filter aria-hidden="true" />
-            Filter
-            <span
-              v-if="activeFiltersCount"
-              class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
-            >
-              {{ activeFiltersCount }}
-            </span>
+            <ArrowUpCircle aria-hidden="true" />
+            Tarik
           </Button>
-        </template>
+        </div>
+      </CardHeader>
 
-        <template #mobile-chips>
-          <div
-            v-if="activeFiltersCount"
-            class="flex flex-wrap gap-2"
-          >
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto px-4 pt-2 pb-4"
+      >
+        <Alert
+          v-if="!canRead"
+          variant="destructive"
+          role="alert"
+          class="shrink-0"
+        >
+          <AlertTitle>Akses detail tabungan ditolak</AlertTitle>
+          <AlertDescription class="flex items-center justify-between gap-2">
+            <span
+              >Anda memerlukan izin finance-savings.read untuk melihat mutasi
+              tabungan santri.</span
+            >
             <Button
               type="button"
               variant="outline"
-              @click="resetFilters"
+              @click="void router.push('/savings')"
             >
-              Atur Ulang Filter ({{ activeFiltersCount }})
+              Kembali ke Tabungan
             </Button>
-          </div>
-        </template>
+          </AlertDescription>
+        </Alert>
 
-        <template #empty>
-          <DataTableEmpty
-            :message="
-              activeFiltersCount
-                ? 'Tidak ada mutasi tabungan yang cocok dengan filter saat ini.'
-                : 'Belum ada riwayat mutasi tabungan untuk santri ini.'
-            "
+        <div
+          v-else-if="isPending"
+          class="shrink-0 space-y-3"
+        >
+          <Skeleton class="h-20 w-full" />
+          <Skeleton class="h-48 w-full" />
+        </div>
+
+        <Alert
+          v-else-if="isError && !accountMeta"
+          variant="destructive"
+          role="alert"
+          class="shrink-0"
+        >
+          <AlertTitle>Gagal memuat detail tabungan santri</AlertTitle>
+          <AlertDescription
+            class="flex flex-wrap items-center justify-between gap-2"
           >
-            <Button
-              v-if="activeFiltersCount"
-              type="button"
-              variant="outline"
-              @click="resetFilters"
+            <span
+              >Data rekening tabungan santri tidak ditemukan atau gagal
+              diambil.</span
             >
-              Atur Ulang Filter
-            </Button>
-          </DataTableEmpty>
-        </template>
-      </DataTable>
+            <div class="flex gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                @click="void router.push('/savings')"
+              >
+                Kembali ke Tabungan
+              </Button>
+              <Button
+                type="button"
+                variant="outline"
+                @click="() => void refetch()"
+              >
+                Muat Ulang
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
 
+        <template v-else-if="accountMeta">
+          <Alert
+            v-if="isError"
+            variant="destructive"
+            role="alert"
+            class="shrink-0"
+          >
+            <AlertTitle>Gagal memperbarui daftar mutasi tabungan</AlertTitle>
+            <AlertDescription
+              class="flex flex-wrap items-center justify-between gap-2"
+            >
+              <span>Terjadi gangguan saat menyaring atau memuat mutasi.</span>
+              <Button
+                type="button"
+                variant="outline"
+                @click="() => void refetch()"
+              >
+                Muat Ulang
+              </Button>
+            </AlertDescription>
+          </Alert>
+
+          <dl
+            data-testid="savings-account-summary"
+            class="flex shrink-0 flex-wrap items-start justify-between gap-x-6 gap-y-2 rounded-md border bg-muted/30 px-4 py-2"
+          >
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-control text-muted-foreground">NIS</dt>
+              <dd class="font-medium tabular-nums">
+                {{ accountMeta.studentNis || '-' }}
+              </dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-control text-muted-foreground">Nama Santri</dt>
+              <dd class="font-medium">
+                {{ accountMeta.studentName || accountMeta.userId }}
+              </dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-control text-muted-foreground">
+                Status Rekening
+              </dt>
+              <dd>
+                <Badge
+                  :variant="accountMeta.isActive ? 'success' : 'secondary'"
+                >
+                  {{ accountMeta.isActive ? 'Aktif' : 'Nonaktif' }}
+                </Badge>
+              </dd>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <dt class="text-control text-muted-foreground">Saldo Saat Ini</dt>
+              <dd class="font-semibold tabular-nums">
+                {{ formatRupiah(accountMeta.currentBalance) }}
+              </dd>
+            </div>
+          </dl>
+
+          <DataTable
+            mobile="cards"
+            :columns="columns"
+            :data="transactions"
+            :is-loading="isFetching"
+            :total-items="totalItems"
+            :page="page"
+            :page-size="pageSize"
+            :sort="sort"
+            item-label="mutasi tabungan"
+            @update:page="page = $event"
+            @update:page-size="pageSize = $event"
+            @update:sort="sort = $event"
+            @row-click="openSlip"
+          >
+            <template #filters>
+              <SavingsLedgerFilterFields
+                v-model:type="typeFilter"
+                v-model:status="statusFilter"
+                v-model:date-range="dateRange"
+                inline
+              />
+            </template>
+
+            <template #mobile-filter>
+              <Button
+                type="button"
+                variant="outline"
+                class="relative shrink-0"
+                data-testid="savings-ledger-mobile-filter"
+                @click="filterOpen = true"
+              >
+                <Filter aria-hidden="true" />
+                Filter
+                <span
+                  v-if="activeFiltersCount"
+                  class="absolute -top-1.5 -right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground"
+                >
+                  {{ activeFiltersCount }}
+                </span>
+              </Button>
+            </template>
+
+            <template #mobile-chips>
+              <div
+                v-if="activeFiltersCount"
+                class="flex flex-wrap gap-2"
+              >
+                <Button
+                  type="button"
+                  variant="outline"
+                  @click="resetFilters"
+                >
+                  Atur Ulang Filter ({{ activeFiltersCount }})
+                </Button>
+              </div>
+            </template>
+
+            <template #empty>
+              <DataTableEmpty
+                :message="
+                  activeFiltersCount
+                    ? 'Tidak ada mutasi tabungan yang cocok dengan filter saat ini.'
+                    : 'Belum ada riwayat mutasi tabungan untuk santri ini.'
+                "
+              >
+                <Button
+                  v-if="activeFiltersCount"
+                  type="button"
+                  variant="outline"
+                  @click="resetFilters"
+                >
+                  Atur Ulang Filter
+                </Button>
+              </DataTableEmpty>
+            </template>
+          </DataTable>
+        </template>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
+
+    <template
+      v-if="canRead && !isPending && !(isError && !accountMeta) && accountMeta"
+    >
       <SavingsSlipPrintDialog
         v-model:open="slipOpen"
         :transaction="slipTarget"

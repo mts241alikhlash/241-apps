@@ -17,9 +17,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import {
+  FloatingField,
+  FloatingLabelField,
+  FormControl,
+} from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
-import { Label } from '@mts241alikhlash/ui/label'
 import {
   Select,
   SelectContent,
@@ -27,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@mts241alikhlash/ui/select'
-import { Switch } from '@mts241alikhlash/ui/switch'
 import { Textarea } from '@mts241alikhlash/ui/textarea'
 import { DISCOUNT_TYPE_LABELS, PAYER_KINDS } from '../../shared/config'
 import { toAccountingDateInput, todayIsoDate } from '../../shared/format'
@@ -170,6 +172,7 @@ const onSubmit = handleSubmit((form) => {
     <DialogContent
       size="xl"
       data-testid="concession-form-dialog"
+      @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle>
@@ -356,7 +359,7 @@ const onSubmit = handleSubmit((form) => {
             <FloatingField
               v-slot="{ value, handleChange }"
               name="effectiveTo"
-              label="Berlaku Sampai (Opsional)"
+              label="Berlaku Sampai"
               always-float
             >
               <FormControl>
@@ -398,17 +401,30 @@ const onSubmit = handleSubmit((form) => {
             </FormControl>
           </FloatingField>
 
-          <div
-            class="flex items-center justify-between rounded-md border px-3 py-2 sm:col-span-2"
+          <FloatingLabelField
+            label="Status"
+            :for="switchId"
+            floating
           >
-            <Label :for="switchId">Status Aktif</Label>
-            <Switch
-              :id="switchId"
-              :model-value="values.isActive"
+            <Select
+              :model-value="values.isActive ? 'ACTIVE' : 'INACTIVE'"
               :disabled="submitting"
-              @update:model-value="(val) => setFieldValue('isActive', val)"
-            />
-          </div>
+              @update:model-value="
+                (val) => setFieldValue('isActive', val === 'ACTIVE')
+              "
+            >
+              <SelectTrigger
+                :id="switchId"
+                class="w-full"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ACTIVE">Aktif</SelectItem>
+                <SelectItem value="INACTIVE">Nonaktif</SelectItem>
+              </SelectContent>
+            </Select>
+          </FloatingLabelField>
         </DialogBody>
 
         <DialogFooter

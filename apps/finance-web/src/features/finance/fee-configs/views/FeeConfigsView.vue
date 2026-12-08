@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { Plus } from '@lucide/vue'
+import { Button } from '@mts241alikhlash/ui/button'
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@mts241alikhlash/ui/card'
 import {
   Tabs,
   TabsContent,
@@ -219,69 +228,120 @@ function toggleConcessionStatus(row: StudentFeeConcessionItem) {
     payload: { isActive: !row.isActive },
   })
 }
+
+const showAddButton = computed(() => {
+  if (!canManage.value) return false
+  if (activeTab.value === 'types') return !feeTypesError.value
+  if (activeTab.value === 'packages') return !feePackagesError.value
+  return !concessionsError.value
+})
+
+const addButtonTestId = computed(() => {
+  if (activeTab.value === 'types') return 'add-fee-type-button'
+  if (activeTab.value === 'packages') return 'add-fee-package-button'
+  return 'add-concession-button'
+})
+
+function handleAddActiveTab() {
+  if (activeTab.value === 'types') {
+    openCreateFeeType()
+    return
+  }
+  if (activeTab.value === 'packages') {
+    openCreateFeePackage()
+    return
+  }
+  openCreateConcession()
+}
 </script>
 
 <template>
-  <div class="space-y-4 px-4 pb-4 pt-1 sm:px-6 sm:pb-6 sm:pt-2">
-    <Tabs v-model="activeTab">
-      <TabsList>
-        <TabsTrigger value="types">Jenis Biaya</TabsTrigger>
-        <TabsTrigger value="packages">Paket Biaya PPDB</TabsTrigger>
-        <TabsTrigger value="concessions">Keringanan Santri</TabsTrigger>
-      </TabsList>
+  <div class="flex min-h-0 flex-1 flex-col">
+    <Card
+      gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
+    >
+      <CardHeader standard>
+        <CardTitle size="lg">Paket &amp; Tarif</CardTitle>
+      </CardHeader>
 
-      <TabsContent
-        value="types"
-        class="pt-4"
+      <CardContent
+        class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto p-4"
       >
-        <FeeTypesTab
-          :fee-types="feeTypes"
-          :funds="funds"
-          :accounts="accounts"
-          :is-loading="feeTypesPending"
-          :is-error="feeTypesError"
-          :can-manage="canManage"
-          @add="openCreateFeeType"
-          @edit="openEditFeeType"
-          @toggle-status="toggleFeeTypeStatus"
-          @retry="() => void refetchFeeTypes()"
-        />
-      </TabsContent>
+        <Tabs
+          v-model="activeTab"
+          class="shrink-0"
+        >
+          <Card
+            gap="none"
+            class="overflow-hidden"
+          >
+            <CardHeader
+              class="flex flex-row items-stretch justify-between gap-3 border-b bg-muted/30 px-4 py-0 [.border-b]:pb-0"
+            >
+              <TabsList class="-mb-px items-stretch border-b-0">
+                <TabsTrigger value="types">Jenis Biaya</TabsTrigger>
+                <TabsTrigger value="packages">Paket Biaya PPDB</TabsTrigger>
+                <TabsTrigger value="concessions">Keringanan Santri</TabsTrigger>
+              </TabsList>
+              <Button
+                v-if="showAddButton"
+                type="button"
+                class="my-1.5 shrink-0 self-center"
+                :data-testid="addButtonTestId"
+                @click="handleAddActiveTab"
+              >
+                <Plus aria-hidden="true" />
+                Tambah
+              </Button>
+            </CardHeader>
 
-      <TabsContent
-        value="packages"
-        class="pt-4"
-      >
-        <FeePackagesTab
-          :fee-packages="feePackages"
-          :is-loading="feePackagesPending"
-          :is-error="feePackagesError"
-          :can-manage="canManage"
-          @add="openCreateFeePackage"
-          @edit="openEditFeePackage"
-          @toggle-status="toggleFeePackageStatus"
-          @retry="() => void refetchFeePackages()"
-        />
-      </TabsContent>
+            <CardContent class="p-4">
+              <TabsContent value="types">
+                <FeeTypesTab
+                  :fee-types="feeTypes"
+                  :funds="funds"
+                  :accounts="accounts"
+                  :is-loading="feeTypesPending"
+                  :is-error="feeTypesError"
+                  :can-manage="canManage"
+                  @edit="openEditFeeType"
+                  @toggle-status="toggleFeeTypeStatus"
+                  @retry="() => void refetchFeeTypes()"
+                />
+              </TabsContent>
 
-      <TabsContent
-        value="concessions"
-        class="pt-4"
-      >
-        <ConcessionsTab
-          :concessions="concessions"
-          :fee-types="feeTypes"
-          :payers-by-user-id="payersByUserId"
-          :is-loading="concessionsPending"
-          :is-error="concessionsError"
-          :can-manage="canManage"
-          @add="openCreateConcession"
-          @edit="openEditConcession"
-          @toggle-status="toggleConcessionStatus"
-          @retry="() => void refetchConcessions()"
-        />
-      </TabsContent>
-    </Tabs>
+              <TabsContent value="packages">
+                <FeePackagesTab
+                  :fee-packages="feePackages"
+                  :is-loading="feePackagesPending"
+                  :is-error="feePackagesError"
+                  :can-manage="canManage"
+                  @edit="openEditFeePackage"
+                  @toggle-status="toggleFeePackageStatus"
+                  @retry="() => void refetchFeePackages()"
+                />
+              </TabsContent>
+
+              <TabsContent value="concessions">
+                <ConcessionsTab
+                  :concessions="concessions"
+                  :fee-types="feeTypes"
+                  :payers-by-user-id="payersByUserId"
+                  :is-loading="concessionsPending"
+                  :is-error="concessionsError"
+                  :can-manage="canManage"
+                  @edit="openEditConcession"
+                  @toggle-status="toggleConcessionStatus"
+                  @retry="() => void refetchConcessions()"
+                />
+              </TabsContent>
+            </CardContent>
+          </Card>
+        </Tabs>
+      </CardContent>
+      <CardFooter plain />
+    </Card>
 
     <FeeTypeFormDialog
       v-model:open="feeTypeDialogOpen"

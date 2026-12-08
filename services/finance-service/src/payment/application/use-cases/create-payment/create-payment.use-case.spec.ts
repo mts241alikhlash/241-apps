@@ -217,6 +217,7 @@ function createHarness() {
     ),
     markVoided: vi.fn(),
     attachProofFile: vi.fn(),
+    findActiveDepositForPayment: vi.fn(),
   }
 
   const auditLog: IAuditLogPort = {

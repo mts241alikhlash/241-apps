@@ -8,9 +8,7 @@ import {
   FormattedNumberInput,
 } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
-import { Button } from '@mts241alikhlash/ui/button'
 import { Checkbox } from '@mts241alikhlash/ui/checkbox'
-import { DialogBody, DialogFooter } from '@mts241alikhlash/ui/dialog'
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { Input } from '@mts241alikhlash/ui/input'
 import { Label } from '@mts241alikhlash/ui/label'
@@ -54,7 +52,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  cancel: []
   create: [
     payload: {
       data: CreateCashTransactionPayload
@@ -242,272 +239,248 @@ const onSubmit = handleSubmit((form) => {
 
 <template>
   <form
-    class="flex min-h-0 flex-1 flex-col"
+    id="transaction-form"
+    class="grid gap-4 sm:grid-cols-2"
     @submit.prevent="onSubmit"
   >
-    <DialogBody class="grid gap-4 sm:grid-cols-2">
-      <Alert
-        v-if="errorMessage"
-        variant="destructive"
-        role="alert"
-        class="sm:col-span-2"
-      >
-        <AlertDescription>{{ errorMessage }}</AlertDescription>
-      </Alert>
+    <Alert
+      v-if="errorMessage"
+      variant="destructive"
+      role="alert"
+      class="sm:col-span-2"
+    >
+      <AlertDescription>{{ errorMessage }}</AlertDescription>
+    </Alert>
 
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        name="direction"
-        label="Arah Transaksi"
-        required
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="direction"
+      label="Arah Transaksi"
+      required
+    >
+      <Select
+        :model-value="value"
+        :disabled="Boolean(editing) || submitting"
+        @update:model-value="handleChange"
       >
-        <Select
+        <FormControl>
+          <SelectTrigger class="w-full">
+            <SelectValue />
+          </SelectTrigger>
+        </FormControl>
+        <SelectContent>
+          <SelectItem value="INFLOW">
+            {{ CATEGORY_DIRECTION_LABELS.INFLOW }}
+          </SelectItem>
+          <SelectItem value="OUTFLOW">
+            {{ CATEGORY_DIRECTION_LABELS.OUTFLOW }}
+          </SelectItem>
+        </SelectContent>
+      </Select>
+    </FloatingField>
+
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="transactionDate"
+      label="Tanggal Transaksi"
+      required
+      always-float
+    >
+      <FormControl>
+        <DatePicker
           :model-value="value"
-          :disabled="Boolean(editing) || submitting"
+          allow-future-dates
+          :disabled="submitting"
           @update:model-value="handleChange"
-        >
-          <FormControl>
-            <SelectTrigger class="w-full">
-              <SelectValue />
-            </SelectTrigger>
-          </FormControl>
-          <SelectContent>
-            <SelectItem value="INFLOW">
-              {{ CATEGORY_DIRECTION_LABELS.INFLOW }}
-            </SelectItem>
-            <SelectItem value="OUTFLOW">
-              {{ CATEGORY_DIRECTION_LABELS.OUTFLOW }}
-            </SelectItem>
-          </SelectContent>
-        </Select>
-      </FloatingField>
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        name="transactionDate"
-        label="Tanggal Transaksi"
-        required
-        always-float
-      >
-        <FormControl>
-          <DatePicker
-            :model-value="value"
-            allow-future-dates
-            :disabled="submitting"
-            @update:model-value="handleChange"
-          />
-        </FormControl>
-      </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="cashAccountId"
+      label="Akun Kas / Bank"
+      required
+      always-float
+    >
+      <FormControl>
+        <AppCombobox
+          :model-value="value"
+          :options="cashAccountOptions"
+          :disabled="submitting"
+          placeholder="Pilih akun kas"
+          data-testid="tx-cash-select"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        name="cashAccountId"
-        label="Akun Kas / Bank"
-        required
-        always-float
-      >
-        <FormControl>
-          <AppCombobox
-            :model-value="value"
-            :options="cashAccountOptions"
-            :disabled="submitting"
-            placeholder="Pilih akun kas"
-            data-testid="tx-cash-select"
-            @update:model-value="handleChange"
-          />
-        </FormControl>
-      </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="fundId"
+      label="Pos Dana"
+      required
+      always-float
+    >
+      <FormControl>
+        <AppCombobox
+          :model-value="value"
+          :options="operationalFundOptions"
+          :disabled="submitting"
+          placeholder="Pilih pos dana"
+          data-testid="tx-fund-select"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        name="fundId"
-        label="Pos Dana"
-        required
-        always-float
-      >
-        <FormControl>
-          <AppCombobox
-            :model-value="value"
-            :options="operationalFundOptions"
-            :disabled="submitting"
-            placeholder="Pilih pos dana"
-            data-testid="tx-fund-select"
-            @update:model-value="handleChange"
-          />
-        </FormControl>
-      </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="categoryId"
+      label="Kategori Transaksi"
+      required
+      always-float
+    >
+      <FormControl>
+        <AppCombobox
+          :model-value="value"
+          :options="categoryOptions"
+          :disabled="!values.fundId || submitting"
+          :placeholder="
+            values.fundId
+              ? 'Pilih kategori transaksi'
+              : 'Pilih pos dana terlebih dahulu'
+          "
+          data-testid="tx-category-select"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        name="categoryId"
-        label="Kategori Transaksi"
-        required
-        always-float
-      >
-        <FormControl>
-          <AppCombobox
-            :model-value="value"
-            :options="categoryOptions"
-            :disabled="!values.fundId || submitting"
-            :placeholder="
-              values.fundId
-                ? 'Pilih kategori transaksi'
-                : 'Pilih pos dana terlebih dahulu'
-            "
-            data-testid="tx-category-select"
-            @update:model-value="handleChange"
-          />
-        </FormControl>
-      </FloatingField>
+    <FloatingField
+      v-slot="{ value, handleChange }"
+      name="amount"
+      label="Nominal"
+      required
+      always-float
+    >
+      <FormControl>
+        <FormattedNumberInput
+          :model-value="value"
+          prefix="Rp "
+          thousands
+          numeric
+          data-testid="tx-amount-input"
+          :disabled="submitting"
+          @update:model-value="handleChange"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ value, handleChange }"
-        name="amount"
-        label="Nominal"
-        required
-        always-float
-      >
-        <FormControl>
-          <FormattedNumberInput
-            :model-value="value"
-            prefix="Rp "
-            thousands
-            numeric
-            data-testid="tx-amount-input"
-            :disabled="submitting"
-            @update:model-value="handleChange"
-          />
-        </FormControl>
-      </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="counterparty"
+      label="Pihak Terkait (Opsional)"
+      class="sm:col-span-2"
+    >
+      <FormControl>
+        <Input
+          v-bind="componentField"
+          name="counterparty"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ componentField }"
-        name="counterparty"
-        label="Pihak Terkait (Opsional)"
-        class="sm:col-span-2"
-      >
-        <FormControl>
-          <Input
-            v-bind="componentField"
-            name="counterparty"
-            :disabled="submitting"
-          />
-        </FormControl>
-      </FloatingField>
+    <FloatingField
+      v-slot="{ componentField }"
+      name="description"
+      label="Uraian Transaksi"
+      required
+      class="sm:col-span-2"
+    >
+      <FormControl>
+        <Textarea
+          v-bind="componentField"
+          name="description"
+          rows="3"
+          :disabled="submitting"
+        />
+      </FormControl>
+    </FloatingField>
 
-      <FloatingField
-        v-slot="{ componentField }"
-        name="description"
-        label="Uraian Transaksi"
-        required
-        class="sm:col-span-2"
-      >
-        <FormControl>
-          <Textarea
-            v-bind="componentField"
-            name="description"
-            rows="3"
-            :disabled="submitting"
-          />
-        </FormControl>
-      </FloatingField>
+    <TransactionProofField
+      :file-name="proofFile?.name ?? editing?.proofFile?.originalName ?? null"
+      :clearable="Boolean(proofFile)"
+      :error-message="proofError"
+      :disabled="submitting"
+      @change="handleProofChange"
+      @clear="clearProof"
+    />
 
-      <TransactionProofField
-        :file-name="proofFile?.name ?? editing?.proofFile?.originalName ?? null"
-        :clearable="Boolean(proofFile)"
-        :error-message="proofError"
-        :disabled="submitting"
-        @change="handleProofChange"
-        @clear="clearProof"
-      />
-
+    <div
+      v-if="
+        !editing && values.direction === 'OUTFLOW' && (canSubmit || canApprove)
+      "
+      class="space-y-2 rounded-md border px-3 py-2 sm:col-span-2"
+    >
       <div
-        v-if="
-          !editing &&
-          values.direction === 'OUTFLOW' &&
-          (canSubmit || canApprove)
-        "
-        class="space-y-2 rounded-md border px-3 py-2 sm:col-span-2"
-      >
-        <div
-          v-if="canSubmit"
-          class="flex items-center gap-2"
-        >
-          <Checkbox
-            :id="submitCheckboxId"
-            :model-value="values.submitImmediately"
-            :disabled="values.approveImmediately || submitting"
-            data-testid="submit-immediately-checkbox"
-            @update:model-value="
-              (val) => setFieldValue('submitImmediately', val === true)
-            "
-          />
-          <Label
-            :for="submitCheckboxId"
-            class="cursor-pointer font-normal"
-          >
-            Simpan &amp; Ajukan Persetujuan
-          </Label>
-        </div>
-
-        <div
-          v-if="canApprove"
-          class="flex items-center gap-2"
-        >
-          <Checkbox
-            :id="approveCheckboxId"
-            :model-value="values.approveImmediately"
-            :disabled="submitting"
-            data-testid="approve-immediately-checkbox"
-            @update:model-value="handleApproveToggle"
-          />
-          <Label
-            :for="approveCheckboxId"
-            class="cursor-pointer font-normal"
-          >
-            Simpan &amp; Setujui Langsung
-          </Label>
-        </div>
-      </div>
-
-      <div
-        v-if="overBudgetRequired"
-        class="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 sm:col-span-2"
+        v-if="canSubmit"
+        class="flex items-center gap-2"
       >
         <Checkbox
-          :id="overBudgetCheckboxId"
-          :model-value="confirmOverBudget"
-          :disabled="submitting"
-          @update:model-value="(val) => (confirmOverBudget = val === true)"
+          :id="submitCheckboxId"
+          :model-value="values.submitImmediately"
+          :disabled="values.approveImmediately || submitting"
+          data-testid="submit-immediately-checkbox"
+          @update:model-value="
+            (val) => setFieldValue('submitImmediately', val === true)
+          "
         />
         <Label
-          :for="overBudgetCheckboxId"
+          :for="submitCheckboxId"
           class="cursor-pointer font-normal"
         >
-          Konfirmasi lanjutkan transaksi meskipun melebihi anggaran
+          Simpan &amp; Ajukan Persetujuan
         </Label>
       </div>
-    </DialogBody>
 
-    <DialogFooter
-      standard
-      class="justify-between"
+      <div
+        v-if="canApprove"
+        class="flex items-center gap-2"
+      >
+        <Checkbox
+          :id="approveCheckboxId"
+          :model-value="values.approveImmediately"
+          :disabled="submitting"
+          data-testid="approve-immediately-checkbox"
+          @update:model-value="handleApproveToggle"
+        />
+        <Label
+          :for="approveCheckboxId"
+          class="cursor-pointer font-normal"
+        >
+          Simpan &amp; Setujui Langsung
+        </Label>
+      </div>
+    </div>
+
+    <div
+      v-if="overBudgetRequired"
+      class="flex items-center gap-2 rounded-md border border-warning/30 bg-warning/10 px-3 py-2 sm:col-span-2"
     >
-      <Button
-        type="button"
-        variant="outline"
+      <Checkbox
+        :id="overBudgetCheckboxId"
+        :model-value="confirmOverBudget"
         :disabled="submitting"
-        @click="emit('cancel')"
+        @update:model-value="(val) => (confirmOverBudget = val === true)"
+      />
+      <Label
+        :for="overBudgetCheckboxId"
+        class="cursor-pointer font-normal"
       >
-        Batal
-      </Button>
-      <Button
-        type="submit"
-        :disabled="submitting"
-        data-testid="submit-transaction-form"
-      >
-        {{ submitting ? 'Menyimpan...' : 'Simpan' }}
-      </Button>
-    </DialogFooter>
+        Konfirmasi lanjutkan transaksi meskipun melebihi anggaran
+      </Label>
+    </div>
   </form>
 </template>

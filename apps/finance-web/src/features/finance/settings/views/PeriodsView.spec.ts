@@ -3,6 +3,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { defineComponent } from 'vue'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { ActionCell } from '@mts241alikhlash/ui'
 import { accountsApi } from '../api/accountsApi'
 import { fundsApi } from '../api/fundsApi'
 import { journalsApi } from '../api/journalsApi'
@@ -275,14 +276,15 @@ describe('PeriodsView', () => {
     vi.mocked(fundsApi.listFunds).mockResolvedValue(sampleFunds)
   })
 
-  it('disables reopen button unless finance-periods.reopen permission is held and requires reopenReason via zod', async () => {
+  it('hides reopen action unless finance-periods.reopen permission is held and requires reopenReason via zod', async () => {
     const { wrapper: withoutReopen } = mountPeriods()
     await flushPromises()
 
-    const disabledReopenBtn = withoutReopen.get(
-      '[data-testid="reopen-month-1"]',
-    )
-    expect((disabledReopenBtn.element as HTMLButtonElement).disabled).toBe(true)
+    const month1WithoutReopen = withoutReopen
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-period-month') === '1')
+    expect(month1WithoutReopen).toBeDefined()
+    expect(month1WithoutReopen!.props('items')).toEqual([])
     withoutReopen.unmount()
 
     held.codes = [
@@ -299,10 +301,19 @@ describe('PeriodsView', () => {
     const { wrapper: withReopen, invalidateSpy } = mountPeriods()
     await flushPromises()
 
-    const reopenBtn = withReopen.get('[data-testid="reopen-month-1"]')
-    expect((reopenBtn.element as HTMLButtonElement).disabled).toBe(false)
+    const month1WithReopen = withReopen
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-period-month') === '1')
+    expect(month1WithReopen).toBeDefined()
+    const reopenItem = (
+      month1WithReopen!.props('items') as {
+        label: string
+        onClick: () => void
+      }[]
+    ).find((item) => item.label === 'Buka Kembali')
+    expect(reopenItem).toBeDefined()
 
-    await reopenBtn.trigger('click')
+    reopenItem!.onClick()
     await flushPromises()
 
     const reopenDialog = withReopen.get('[data-testid="reopen-period-dialog"]')
@@ -378,7 +389,7 @@ describe('PeriodsView', () => {
       'Belum Seimbang',
     )
 
-    await formPanel.get('form').trigger('submit')
+    await formPanel.trigger('submit')
     await new Promise((resolve) => setTimeout(resolve, 30))
     await flushPromises()
     expect(journalsApi.postOpeningBalance).not.toHaveBeenCalled()
@@ -389,15 +400,21 @@ describe('PeriodsView', () => {
       'Seimbang',
     )
 
-    await formPanel.get('form').trigger('submit')
+    await formPanel.trigger('submit')
     await new Promise((resolve) => setTimeout(resolve, 30))
     await flushPromises()
     expect(journalsApi.postOpeningBalance).not.toHaveBeenCalled()
     expect(formPanel.text()).toContain('Pos wajib dipilih')
 
     await fundSelect.setValue('fund-spp')
-    await formPanel.get('form').trigger('submit')
+    await formPanel.trigger('submit')
     await new Promise((resolve) => setTimeout(resolve, 30))
+    await flushPromises()
+
+    expect(journalsApi.postOpeningBalance).not.toHaveBeenCalled()
+    await wrapper
+      .get('[data-testid="confirm-post-opening-balance"]')
+      .trigger('click')
     await flushPromises()
 
     expect(journalsApi.postOpeningBalance).toHaveBeenCalledWith(
@@ -452,7 +469,15 @@ describe('PeriodsView', () => {
     const tabTitles = wrapper.findAll('[role="tab"]').map((tab) => tab.text())
     expect(tabTitles.some((text) => text.includes('Saldo Awal'))).toBe(false)
 
-    await wrapper.get('[data-testid="close-month-2"]').trigger('click')
+    const month2Cell = wrapper
+      .findAllComponents(ActionCell)
+      .find((cell) => cell.attributes('data-period-month') === '2')
+    expect(month2Cell).toBeDefined()
+    const closeItem = (
+      month2Cell!.props('items') as { label: string; onClick: () => void }[]
+    ).find((item) => item.label === 'Tutup Periode')
+    expect(closeItem).toBeDefined()
+    closeItem!.onClick()
     await flushPromises()
 
     await wrapper.get('[data-testid="confirm-close-period"]').trigger('click')
