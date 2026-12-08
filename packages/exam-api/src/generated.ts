@@ -1940,7 +1940,7 @@ export interface components {
              */
             day: string;
             /** Format: binary */
-            file: string;
+            file: Blob;
             /** @enum {string} */
             kind: "STUDENT" | "SUPERVISOR" | "TECHNICIAN";
             /** Format: uuid */
@@ -2088,7 +2088,7 @@ export interface components {
              * Format: binary
              * @description The .seb configuration file, 1 MB maximum
              */
-            file: string;
+            file: Blob;
             name: string;
         };
         EssayContentDto: {
@@ -4222,9 +4222,9 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/pdf": string;
-                    "image/jpeg": string;
-                    "image/png": string;
+                    "application/pdf": Blob;
+                    "image/jpeg": Blob;
+                    "image/png": Blob;
                 };
             };
         };
@@ -4418,7 +4418,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                 };
             };
         };
@@ -4456,7 +4456,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/png": string;
+                    "image/png": Blob;
                 };
             };
         };
@@ -4631,7 +4631,7 @@ export interface operations {
                 "multipart/form-data": {
                     confirmDuplicates?: boolean;
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                     /** Format: uuid */
                     packageId: string;
                 };
@@ -4665,7 +4665,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                     /** Format: uuid */
                     packageId: string;
                 };
@@ -4711,7 +4711,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": string;
+                    "application/octet-stream": Blob;
                 };
             };
         };
@@ -4754,7 +4754,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                 };
             };
         };
@@ -4857,7 +4857,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": Blob;
                 };
             };
         };
@@ -5826,7 +5826,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/pdf": string;
+                    "application/pdf": Blob;
                 };
             };
         };
@@ -5845,7 +5845,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                 };
             };
         };
@@ -5880,7 +5880,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                 };
             };
         };
@@ -6999,7 +6999,7 @@ export interface operations {
                 content: {
                     "application/json": {
                         /** Format: binary */
-                        data?: string;
+                        data?: Blob;
                         /** @example Success */
                         message?: string;
                         /** @example 200 */
@@ -7360,7 +7360,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/png": string;
+                    "image/png": Blob;
                 };
             };
         };

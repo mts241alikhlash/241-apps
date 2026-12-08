@@ -25,7 +25,7 @@ const props = defineProps<{
   accounts: AccountItem[]
   isLoading: boolean
   isError: boolean
-  deleteAccount: (account: AccountItem) => Promise<unknown>
+  deleteAccount: (account: AccountItem) => Promise<void>
 }>()
 
 const emit = defineEmits<{

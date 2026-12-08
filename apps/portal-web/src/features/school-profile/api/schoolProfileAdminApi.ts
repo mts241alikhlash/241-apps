@@ -1,6 +1,7 @@
 import { createApiClient, type paths } from '@mts241alikhlash/portal-api'
 import {
   createServiceClient,
+  toFormData,
   unwrap,
   unwrapBlob,
 } from '@mts241alikhlash/web-shared/utils/service-client'
@@ -11,7 +12,6 @@ import type {
 } from '../types'
 
 const portalClient = createServiceClient<paths>(createApiClient)
-const passThrough = (body: unknown) => body as never
 
 export const schoolProfileAdminApi = {
   getProfile: (): Promise<AdminSchoolProfileResponse> =>
@@ -29,12 +29,10 @@ export const schoolProfileAdminApi = {
     unwrap(portalClient.POST('/portal/school-profile/discard')),
 
   uploadImage: (file: File): Promise<PortalFileResponse> => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       portalClient.POST('/portal/school-profile/images', {
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },

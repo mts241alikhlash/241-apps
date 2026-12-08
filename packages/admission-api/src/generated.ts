@@ -5278,7 +5278,7 @@ export interface operations {
                 "multipart/form-data": {
                     description?: string;
                     /** Format: binary */
-                    file?: string;
+                    file?: Blob;
                     isActive?: boolean;
                     title?: string;
                 };
@@ -5355,7 +5355,7 @@ export interface operations {
                 "multipart/form-data": {
                     description?: string;
                     /** Format: binary */
-                    file?: string;
+                    file?: Blob;
                     isActive?: boolean;
                     title?: string;
                 };
@@ -5416,7 +5416,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/pdf": string;
+                    "application/pdf": Blob;
                 };
             };
             /** @description Berkas tidak ditemukan */
@@ -5694,7 +5694,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/octet-stream": string;
+                    "application/octet-stream": Blob;
                 };
             };
             /** @description Berkas tidak ditemukan */
@@ -5952,7 +5952,7 @@ export interface operations {
             content: {
                 "multipart/form-data": {
                     /** Format: binary */
-                    file: string;
+                    file: Blob;
                     /** @enum {string} */
                     purpose: "poster" | "photo";
                 };
@@ -5999,7 +5999,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "image/webp": string;
+                    "image/webp": Blob;
                 };
             };
             /** @description Gambar tidak ditemukan */

@@ -48,9 +48,10 @@ describe('examBankService.importQuestions', () => {
       packageId: 'p1',
     })
 
-    const form = importQuestions.mock.calls[0][0] as FormData
-    expect(form.get('packageId')).toBe('p1')
-    expect(form.get('confirmDuplicates')).toBeNull()
+    expect(importQuestions.mock.calls[0][0]).toMatchObject({
+      packageId: 'p1',
+      confirmDuplicates: undefined,
+    })
   })
 
   it('sends the duplicate confirmation when it is set', async () => {
@@ -66,8 +67,9 @@ describe('examBankService.importQuestions', () => {
       confirmDuplicates: true,
     })
 
-    const form = importQuestions.mock.calls[0][0] as FormData
-    expect(form.get('confirmDuplicates')).toBe('true')
+    expect(importQuestions.mock.calls[0][0]).toMatchObject({
+      confirmDuplicates: true,
+    })
   })
 })
 
@@ -84,9 +86,8 @@ describe('examBankService.previewImport', () => {
     })
 
     expect(result).toEqual({ success: true, data: preview })
-    const form = previewImport.mock.calls[0][0] as FormData
-    expect(form.get('packageId')).toBe('p1')
-    expect(form.get('file')).toBeInstanceOf(File)
+    expect(previewImport.mock.calls[0][0]).toMatchObject({ packageId: 'p1' })
+    expect(previewImport.mock.calls[0][0].file).toBeInstanceOf(File)
   })
 
   it('hands the server reason for a refused preview to the page', async () => {

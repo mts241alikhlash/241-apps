@@ -123,3 +123,14 @@ export async function unwrapPage<
 export async function unwrapBlob(result: Result<Blob>): Promise<Blob> {
   return (await settle(result)) as Blob
 }
+
+export function toFormData(
+  body: Record<string, Blob | string | number | boolean | null | undefined>,
+): FormData {
+  const form = new FormData()
+  for (const [name, value] of Object.entries(body)) {
+    if (value === undefined || value === null) continue
+    form.append(name, value instanceof Blob ? value : String(value))
+  }
+  return form
+}

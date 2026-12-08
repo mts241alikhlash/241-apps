@@ -35,8 +35,7 @@ describe('examSebApi', () => {
     await examSebApi.create({ name: 'Ujian', configKey: 'k1', file })
     const [path, init] = POST.mock.calls[0]
     expect(path).toBe('/seb-configs')
-    const form = init.body as FormData
-    expect(form).toBeInstanceOf(FormData)
+    const form = init.bodySerializer(init.body) as FormData
     expect(form.get('name')).toBe('Ujian')
     expect(form.get('configKey')).toBe('k1')
     expect(form.get('file')).toBe(file)

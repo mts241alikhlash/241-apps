@@ -1,11 +1,10 @@
 import {
+  toFormData,
   unwrap,
   unwrapBlob,
 } from '@mts241alikhlash/web-shared/utils/service-client'
 import { examClient } from '@/shared/api/clients'
 import type { SaveOfflineScorePayload } from '../types'
-
-const passThrough = (body: unknown) => body as never
 
 const SHEET_FALLBACK_NAME = 'score-sheet.xlsx'
 
@@ -35,13 +34,11 @@ export const examOfflineApi = {
     ),
 
   importScores: (scheduleId: string, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       examClient.POST('/exam-offline/schedules/{id}/import', {
         params: { path: { id: scheduleId } },
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },

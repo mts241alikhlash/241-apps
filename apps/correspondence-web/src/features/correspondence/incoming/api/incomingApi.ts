@@ -1,6 +1,7 @@
 import type { components } from '@mts241alikhlash/correspondence-api'
 import {
   correspondenceClient,
+  toFormData,
   unwrap,
   unwrapBlob,
   unwrapPage,
@@ -39,8 +40,6 @@ export interface ListIncomingLettersQuery {
   sortOrder?: 'asc' | 'desc'
 }
 
-const passThrough = (body: unknown) => body as never
-
 export const incomingApi = {
   list: (query?: ListIncomingLettersQuery) =>
     unwrapPage<IncomingLetter, IncomingLetterPaginationMeta>(
@@ -77,13 +76,11 @@ export const incomingApi = {
     ),
 
   uploadFile: (id: string, file: File) => {
-    const form = new FormData()
-    form.append('file', file)
     return unwrap(
       correspondenceClient.POST('/correspondence/incoming-letters/{id}/file', {
         params: { path: { id } },
-        body: form as never,
-        bodySerializer: passThrough,
+        body: { file },
+        bodySerializer: toFormData,
       }),
     )
   },

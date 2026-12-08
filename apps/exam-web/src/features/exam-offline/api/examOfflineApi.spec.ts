@@ -61,7 +61,8 @@ describe('examOfflineApi', () => {
     const [path, init] = POST.mock.calls[0]
     expect(path).toBe('/exam-offline/schedules/{id}/import')
     expect(init.params).toEqual({ path: { id: 's1' } })
-    expect((init.body as FormData).get('file')).toBe(file)
+    expect(init.body).toEqual({ file })
+    expect((init.bodySerializer(init.body) as FormData).get('file')).toBe(file)
   })
 
   it('downloads the sheet with the file name the server gives', async () => {

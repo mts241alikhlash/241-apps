@@ -1,5 +1,8 @@
 import type { components } from '@mts241alikhlash/exam-api'
-import { unwrap } from '@mts241alikhlash/web-shared/utils/service-client'
+import {
+  toFormData,
+  unwrap,
+} from '@mts241alikhlash/web-shared/utils/service-client'
 import { examClient } from '@/shared/api/clients'
 
 type Schemas = components['schemas']
@@ -13,23 +16,13 @@ export interface CreateSebConfigPayload {
   file: File
 }
 
-const passThrough = (body: unknown) => body as never
-
 export const examSebApi = {
   list: () => unwrap(examClient.GET('/seb-configs')),
 
-  create: (payload: CreateSebConfigPayload) => {
-    const form = new FormData()
-    form.append('name', payload.name)
-    form.append('configKey', payload.configKey)
-    form.append('file', payload.file)
-    return unwrap(
-      examClient.POST('/seb-configs', {
-        body: form as never,
-        bodySerializer: passThrough,
-      }),
-    )
-  },
+  create: (body: CreateSebConfigPayload) =>
+    unwrap(
+      examClient.POST('/seb-configs', { body, bodySerializer: toFormData }),
+    ),
 
   generate: (body: Schemas['GenerateSebConfigDto']) =>
     unwrap(examClient.POST('/seb-configs/generate', { body })),

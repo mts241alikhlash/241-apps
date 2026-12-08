@@ -2,12 +2,23 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import openapiTS, { COMMENT_HEADER, astToString } from 'openapi-typescript'
+import openapiTS, {
+  COMMENT_HEADER,
+  NULL,
+  astToString,
+} from 'openapi-typescript'
+import ts from 'typescript'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 const contractsRoot = path.join(root, 'contracts')
 const packagesRoot = path.join(root, 'packages')
 const check = process.argv.includes('--check')
+const BLOB = ts.factory.createTypeReferenceNode('Blob')
+
+function binaryAsBlob(schema) {
+  if (schema.format !== 'binary') return undefined
+  return schema.nullable ? ts.factory.createUnionTypeNode([BLOB, NULL]) : BLOB
+}
 const services = [
   'academic',
   'admission',
@@ -62,7 +73,11 @@ for (const service of services) {
 
   const schema = JSON.parse(await readFile(contract, 'utf8'))
   const generatedContents = `${COMMENT_HEADER}${astToString(
-    await openapiTS(schema, { alphabetize: true, cwd: root }),
+    await openapiTS(schema, {
+      alphabetize: true,
+      cwd: root,
+      transform: binaryAsBlob,
+    }),
   )}`
   if (check) {
     if (!(await same(generated, generatedContents))) {
