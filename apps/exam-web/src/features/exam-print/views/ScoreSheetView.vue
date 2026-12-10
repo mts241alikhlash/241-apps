@@ -190,6 +190,8 @@ function changePageSize(size: number) {
           :classroom="sheet.schedule.classroomName ?? '-'"
           :kind="offlineKindLabel(sheet.schedule.offlineKind)"
           :max-score="sheet.schedule.maxScore"
+          :exam-type="sheet.schedule.examType"
+          :semester-id="sheet.schedule.semesterId"
           :date="formatPrintDate(sheet.schedule.startsAt)"
           :starts-at="sheet.schedule.startsAt"
           :ends-at="sheet.schedule.endsAt"

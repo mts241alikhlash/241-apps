@@ -203,7 +203,7 @@ export class ScheduleScopeService {
         if (activity.type === 'FINAL' && !hasManageAll) {
           throw new ApiForbiddenException(
             'FINAL_ADMIN_ONLY',
-            'Penilaian Akhir Semester hanya dapat dibuat oleh tata usaha atau kurikulum.',
+            'Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dibuat oleh tata usaha atau kurikulum.',
           )
         }
         if (allManage) return
@@ -268,7 +268,7 @@ export class ScheduleScopeService {
         ) {
           throw new ApiForbiddenException(
             'FINAL_ADMIN_ONLY',
-            'Penilaian Akhir Semester hanya dapat dikelola oleh admin ujian.',
+            'Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dikelola oleh admin ujian.',
           )
         }
         if (allManage) return

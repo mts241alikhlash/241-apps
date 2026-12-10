@@ -408,7 +408,7 @@ const onSubmit = handleSubmit(async () => {
           </FloatingField>
         </form>
         <p class="text-control text-muted-foreground">
-          Untuk UTS dan UAS, salin paketnya dan ganti sebagian soal agar soal
+          Untuk ASTS dan ASAS, salin paketnya dan ganti sebagian soal agar soal
           susulan berbeda dari ujian utama.
         </p>
       </DialogBody>

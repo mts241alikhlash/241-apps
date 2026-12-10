@@ -41,6 +41,7 @@ vi.mock('@/features/exam-shared/useRouteCategory', () => ({
 }))
 vi.mock('@/features/lookup/semester', () => ({
   AcademicPeriodFilter: { template: '<div />' },
+  semesterApi: { getSemesters: vi.fn().mockResolvedValue({ data: [] }) },
 }))
 vi.mock('@/features/exam-event/services/examEventService', () => ({
   examEventService: { loadEvents },

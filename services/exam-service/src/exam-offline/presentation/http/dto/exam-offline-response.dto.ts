@@ -1,5 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger'
 import { EXAM_OFFLINE_KINDS } from '../../../../exam-activity/domain/entities/exam-activity.entity.js'
+import {
+  EXAM_TYPES,
+  type ExamType,
+} from '../../../../exam-schedule/domain/entities/exam-schedule.entity.js'
 import type { OfflinePublicationCounts } from '../../../application/use-cases/request-offline-publication/request-offline-publication.use-case.js'
 import {
   OFFLINE_IMPORT_SKIP_REASONS,
@@ -20,6 +24,8 @@ import {
 export class OfflineScheduleRowDto {
   @ApiProperty({ format: 'uuid' }) scheduleId!: string
   @ApiProperty({ format: 'uuid' }) activityId!: string
+  @ApiProperty({ format: 'uuid' }) semesterId!: string
+  @ApiProperty({ enum: EXAM_TYPES }) examType!: ExamType
   @ApiProperty({ type: String, nullable: true }) subjectName!: string | null
   @ApiProperty({ type: String, nullable: true }) classroomName!: string | null
   @ApiProperty({ enum: EXAM_OFFLINE_KINDS }) offlineKind!:
@@ -37,6 +43,8 @@ export class OfflineScheduleRowDto {
     const dto = new OfflineScheduleRowDto()
     dto.scheduleId = domain.scheduleId
     dto.activityId = domain.activityId
+    dto.semesterId = domain.semesterId
+    dto.examType = domain.examType
     dto.subjectName = domain.subjectName
     dto.classroomName = domain.classroomName
     dto.offlineKind = domain.offlineKind

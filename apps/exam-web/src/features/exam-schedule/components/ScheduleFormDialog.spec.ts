@@ -246,7 +246,7 @@ describe('ScheduleFormDialog', () => {
     await flushPromises()
 
     expect(wrapper.text()).toContain('Jenis')
-    for (const label of ['Ulangan Harian', 'Tugas', 'UTS', 'UAS']) {
+    for (const label of ['Ulangan Harian', 'Tugas', 'ASTS', 'ASAS']) {
       expect(wrapper.text()).toContain(label)
     }
 

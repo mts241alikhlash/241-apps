@@ -360,7 +360,7 @@ describe('ActivityDetailView', () => {
 
     expect(get).toHaveBeenCalledWith('act-1')
     expect(wrapper.text()).toContain('Matematika')
-    expect(wrapper.text()).toContain('UTS')
+    expect(wrapper.text()).toContain('ASTS')
     expect(wrapper.text()).toContain('Berputar')
     expect(wrapper.text()).toContain('VII A')
     expect(wrapper.text()).not.toContain('Ubah')

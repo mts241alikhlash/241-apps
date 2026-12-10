@@ -17,6 +17,7 @@ const meta = (overrides: Partial<RoomMonitorMeta> = {}): RoomMonitorMeta => ({
   serverTime: '2026-11-02T01:10:00.000Z',
   room: {
     id: 'r1',
+    eventId: 'event-1',
     code: 'R01',
     name: 'Ruang 01',
     capacity: 30,

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
+import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
 import {
   typeLabel,
@@ -15,6 +15,8 @@ import {
 } from '@/features/exam-bank/types'
 import { formatScore } from '@/features/exam-grading/types'
 import type { ExamPackagePrintItem } from '@/features/exam-package/types'
+
+const header = useCardHeader()
 
 const props = defineProps<{
   subject: string
@@ -89,8 +91,8 @@ const resolutionNote = (item: ExamPackagePrintItem): string => {
         <LetterheadKop />
         <div class="space-y-0.5">
           <p class="sheet-title">Daftar Soal dan Kunci Jawaban</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.title }}</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.period }}</p>
+          <p class="sheet-subtitle">{{ header.title }}</p>
+          <p class="sheet-subtitle">{{ header.period }}</p>
         </div>
 
         <div class="sheet-meta">

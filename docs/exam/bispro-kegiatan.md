@@ -4,7 +4,7 @@ Dokumen ini menjelaskan taksonomi jenis dan kategori ujian, cara kerja kegiatan 
 
 ## 1. Jenis, kategori, dan istilah
 
-- **Periode Ujian (`ExamEvent`)**: rentang pelaksanaan resmi yang dibuka admin (hanya untuk **UTS** dan **UAS**).
+- **Periode Ujian (`ExamEvent`)**: rentang pelaksanaan resmi yang dibuka admin (hanya untuk **ASTS** dan **ASAS**).
 - **Kegiatan (`ExamActivity`)**: satu ujian atau kegiatan kelas untuk satu **tingkat**, dengan kelas-kelas yang dipilih. Sistem membuatkan **jadwal per kelas (`ExamSchedule`)** secara otomatis.
 - **Empat jenis (`ExamType`) dan dua kategori (`ExamCategory`)**:
 
@@ -12,8 +12,8 @@ Dokumen ini menjelaskan taksonomi jenis dan kategori ujian, cara kerja kegiatan 
 | ----------------- | -------------- | ------------------------- | -------------- |
 | `DAILY`           | Ulangan Harian | `NON_EXAM`                | Non-ujian      |
 | `ASSIGNMENT`      | Tugas          | `NON_EXAM`                | Non-ujian      |
-| `MIDTERM`         | UTS            | `EXAM`                    | Ujian          |
-| `FINAL`           | UAS            | `EXAM`                    | Ujian          |
+| `MIDTERM`         | ASTS           | `EXAM`                    | Ujian          |
+| `FINAL`           | ASAS           | `EXAM`                    | Ujian          |
 
 Kategori diturunkan di server dari `type` (lihat [ADR 0009](../adr/0009-exam-category-derives-from-type.md)). Jadwal **susulan (`MAKEUP`)** selalu mewarisi `type` (dan otomatis `category`) dari jadwal induknya.
 
@@ -21,7 +21,7 @@ Kategori diturunkan di server dari `type` (lihat [ADR 0009](../adr/0009-exam-cat
 
 Setiap jenis memiliki satu preset bawaan di tabel `exam_policy_presets`:
 
-| Setelan                                        | UTS (`MIDTERM`)    | UAS (`FINAL`)      | Ulangan Harian (`DAILY`) | Tugas (`ASSIGNMENT`)      |
+| Setelan                                        | ASTS (`MIDTERM`)   | ASAS (`FINAL`)     | Ulangan Harian (`DAILY`) | Tugas (`ASSIGNMENT`)      |
 | ---------------------------------------------- | ------------------ | ------------------ | ------------------------ | ------------------------- |
 | Batas pelanggaran sebelum dikumpulkan otomatis | 3                  | 3                  | 3                        | 3                         |
 | Ambang "fokus hilang"                          | 10 detik           | 10 detik           | 10 detik                 | 10 detik                  |
@@ -44,8 +44,8 @@ Hak akses ujian memisahkan kewenangan **Guru pengampu (`TEACHER`)**, **TU Kuriku
 | Aksi                                                                                   | Guru (`TEACHER`)                                                                                                      | TU (`CURRICULUM_STAFF`)                                                     | Wakamad Kesiswaan (`VICE_PRINCIPAL_STUDENT_AFFAIRS`)  | Admin Istiqra (`EXAM_ADMIN` / `VICE_PRINCIPAL_CURRICULUM` / `OPERATOR`) |
 | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
 | Membuat / mengubah kegiatan `DAILY` & `ASSIGNMENT` (`NON_EXAM`)                        | Ya (hanya mapel & kelas yang diampu atau miliknya sendiri)                                                            | Ya                                                                          | Ya                                                    | Ya                                                                      |
-| Membuat / mengubah kegiatan `MIDTERM` (UTS)                                            | Tidak (`EXAM_ADMIN_ONLY`)                                                                                             | Ya, hanya di dalam `ExamEvent` `MIDTERM` berstatus `ACTIVE` & dalam rentang | Ya, wajib tertaut `ExamEvent` `MIDTERM`               | Ya, wajib tertaut `ExamEvent` `MIDTERM`                                 |
-| Membuat / mengubah kegiatan `FINAL` (UAS)                                              | Tidak (`FINAL_ADMIN_ONLY`)                                                                                            | Tidak (`FINAL_ADMIN_ONLY`)                                                  | Ya, wajib tertaut `ExamEvent` `FINAL`                 | Ya, wajib tertaut `ExamEvent` `FINAL`                                   |
+| Membuat / mengubah kegiatan `MIDTERM` (ASTS)                                           | Tidak (`EXAM_ADMIN_ONLY`)                                                                                             | Ya, hanya di dalam `ExamEvent` `MIDTERM` berstatus `ACTIVE` & dalam rentang | Ya, wajib tertaut `ExamEvent` `MIDTERM`               | Ya, wajib tertaut `ExamEvent` `MIDTERM`                                 |
+| Membuat / mengubah kegiatan `FINAL` (ASAS)                                             | Tidak (`FINAL_ADMIN_ONLY`)                                                                                            | Tidak (`FINAL_ADMIN_ONLY`)                                                  | Ya, wajib tertaut `ExamEvent` `FINAL`                 | Ya, wajib tertaut `ExamEvent` `FINAL`                                   |
 | Membuka / mengelola Periode Ujian (`ExamEvent`), ruang, kursi, pengawas, cetak dokumen | Tidak                                                                                                                 | Ya (`exam-events.manage`)                                                   | Ya (`exam-events.manage`)                             | Ya (`exam-events.manage`)                                               |
 | Menyetujui paket soal & menyesuaikan kunci (`approve` / `adjust-key`)                  | Tidak                                                                                                                 | Tidak                                                                       | Tidak                                                 | Ya (`exam-questions.approve`, `exam-packages.adjust-key`)               |
 | Mengubah kebijakan kegiatan (`PATCH /exam-activities/:id/policy`)                      | Tidak                                                                                                                 | Tidak                                                                       | Ya (`exam-schedules.manage-all`, saat bukan `ACTIVE`) | Ya (`exam-schedules.manage-all`, saat bukan `ACTIVE`)                   |

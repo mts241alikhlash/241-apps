@@ -1,7 +1,12 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import ScoreSheet from './ScoreSheet.vue'
+
+vi.mock('@/features/lookup/semester', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  semesterApi: { getSemesters: vi.fn().mockResolvedValue({ data: [] }) },
+}))
 
 const students = [
   {
@@ -25,6 +30,8 @@ const mountSheet = () =>
       classroom: 'VII A',
       kind: 'Written',
       maxScore: 50,
+      examType: 'MIDTERM',
+      semesterId: 'semester-1',
       date: 'Senin, 30 November 2026',
       startsAt: '2026-11-30T01:00:00.000Z',
       endsAt: '2026-11-30T02:30:00.000Z',

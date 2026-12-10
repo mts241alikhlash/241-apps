@@ -45,7 +45,7 @@ export class ManageExamEventsUseCase {
     if (categoryOf(input.type) !== 'EXAM') {
       throw new ApiUnprocessableException(
         'EVENT_TYPE_NOT_EXAM',
-        'Periode ujian hanya untuk Penilaian Tengah Semester atau Penilaian Akhir Semester.',
+        'Periode ujian hanya untuk Asesmen Sumatif Tengah Semester (ASTS) atau Asesmen Sumatif Akhir Semester (ASAS).',
       )
     }
     return this.rooms.createEvent({ ...input, createdById: user.id })
@@ -135,7 +135,7 @@ export class ManageExamEventsUseCase {
     if (edit.type !== undefined && categoryOf(edit.type) !== 'EXAM') {
       throw new ApiUnprocessableException(
         'EVENT_TYPE_NOT_EXAM',
-        'Periode ujian hanya untuk Penilaian Tengah Semester atau Penilaian Akhir Semester.',
+        'Periode ujian hanya untuk Asesmen Sumatif Tengah Semester (ASTS) atau Asesmen Sumatif Akhir Semester (ASAS).',
       )
     }
     if (edit.type !== undefined) {

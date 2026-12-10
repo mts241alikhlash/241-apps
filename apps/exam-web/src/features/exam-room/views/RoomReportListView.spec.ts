@@ -6,6 +6,11 @@ import { ActionCell } from '@mts241alikhlash/ui'
 import RoomReportListView from './RoomReportListView.vue'
 import type { RoomReportSummary } from '../types'
 
+vi.mock('@/features/lookup/semester', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  semesterApi: { getSemesters: vi.fn().mockResolvedValue({ data: [] }) },
+}))
+
 const { loadEvents, loadReports, permissions, routeState, push } = vi.hoisted(
   () => {
     const params: Record<string, string> = {}

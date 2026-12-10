@@ -5,6 +5,11 @@ import { defineComponent } from 'vue'
 import { ServiceRequestError } from '@mts241alikhlash/web-shared/utils/service-client'
 import RosterPrintAllView from './RosterPrintAllView.vue'
 
+vi.mock('@/features/lookup/semester', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  semesterApi: { getSemesters: vi.fn().mockResolvedValue({ data: [] }) },
+}))
+
 const { loadEvents, loadRooms, loadRoster, loadLetterhead } = vi.hoisted(
   () => ({
     loadEvents: vi.fn(),

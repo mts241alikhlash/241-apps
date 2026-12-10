@@ -7,12 +7,12 @@ interface ServerFailure {
 const ERROR_CODE_MESSAGES: Record<string, string> = {
   PRESET_LOCKED: 'Preset kebijakan untuk ujian ini dikunci oleh jenisnya.',
   TOKEN_MODE_LOCKED: 'Ujian resmi wajib memakai token berputar.',
-  FINAL_ADMIN_ONLY: 'Kegiatan UAS hanya dapat dibuat oleh admin ujian.',
+  FINAL_ADMIN_ONLY: 'Kegiatan ASAS hanya dapat dibuat oleh admin ujian.',
   MIDTERM_OUTSIDE_EVENT:
-    'Kegiatan UTS harus berada di dalam periode UTS yang sedang aktif.',
+    'Kegiatan ASTS harus berada di dalam periode ASTS yang sedang aktif.',
   EVENT_REQUIRED:
     'Kegiatan ujian wajib ditautkan ke periode ujian yang sesuai.',
-  EVENT_TYPE_NOT_EXAM: 'Periode ujian hanya dapat dibuat untuk UTS atau UAS.',
+  EVENT_TYPE_NOT_EXAM: 'Periode ujian hanya dapat dibuat untuk ASTS atau ASAS.',
 }
 
 export function statusOf(err: unknown): number | undefined {

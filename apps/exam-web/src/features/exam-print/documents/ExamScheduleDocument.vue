@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
+import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import {
   compareGrade,
   gradeOfClassroom,
@@ -9,6 +9,8 @@ import {
 import { usePackageSubjects } from '@/features/exam-shared/usePackageSubjects'
 import { formatPrintDate, formatPrintTime } from '../format'
 import type { PrintPack, PrintSchedule } from '../types'
+
+const header = useCardHeader()
 
 const props = defineProps<{
   event: PrintPack['event']
@@ -134,8 +136,8 @@ const days = computed<Day[]>(() => {
       <div class="space-y-3">
         <div class="text-center">
           <p class="doc-title">Jadwal Ujian</p>
-          <p class="doc-subtitle">{{ CARD_HEADER.title }}</p>
-          <p class="doc-subtitle">{{ CARD_HEADER.period }}</p>
+          <p class="doc-subtitle">{{ header.title }}</p>
+          <p class="doc-subtitle">{{ header.period }}</p>
         </div>
         <table class="exam-grid">
           <thead>

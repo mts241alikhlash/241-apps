@@ -4,8 +4,8 @@ export async function seedAcademicCalendarTypes(prisma: PrismaClient) {
   const names = [
     'Awal Semester',
     'Akhir Semester',
-    'Ujian Tengah Semester',
-    'Ujian Akhir Semester',
+    'Asesmen Sumatif Tengah Semester',
+    'Asesmen Sumatif Akhir Semester',
     'Registrasi/Pendaftaran',
     'Hari Libur Nasional',
     'Hari Libur Mingguan',

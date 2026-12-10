@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { CARD_HEADER } from './cardHeader'
+import { useCardHeader } from './cardHeader'
 import artwork from '../assets/exam-card.svg'
+
+const header = useCardHeader()
 
 const props = defineProps<{
   name: string
@@ -50,9 +52,9 @@ const rows = computed(() => [
     />
     <p class="exam-card-title">KARTU PESERTA</p>
     <p class="exam-card-caption">RUANGAN</p>
-    <p class="exam-card-heading">{{ CARD_HEADER.title }}</p>
-    <p class="exam-card-subheading">{{ CARD_HEADER.period }}</p>
-    <p class="exam-card-school">{{ CARD_HEADER.school }}</p>
+    <p class="exam-card-heading">{{ header.title }}</p>
+    <p class="exam-card-subheading">{{ header.period }}</p>
+    <p class="exam-card-school">{{ header.school }}</p>
     <dl class="exam-card-rows">
       <template
         v-for="row in rows"

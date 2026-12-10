@@ -14,14 +14,14 @@ describe('examType', () => {
     expect(EXAM_TYPE_LABEL).toEqual({
       DAILY: 'Ulangan Harian',
       ASSIGNMENT: 'Tugas',
-      MIDTERM: 'UTS',
-      FINAL: 'UAS',
+      MIDTERM: 'ASTS',
+      FINAL: 'ASAS',
     })
     expect(EXAM_CATEGORY_LABEL).toEqual({
       EXAM: 'Ujian',
       NON_EXAM: 'Non-ujian',
     })
-    expect(examTypeLabel('MIDTERM')).toBe('UTS')
+    expect(examTypeLabel('MIDTERM')).toBe('ASTS')
     expect(examCategoryLabel('NON_EXAM')).toBe('Non-ujian')
   })
 

@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
+import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
 import { answerText, formatScore } from '@/features/exam-grading/types'
 import type { GradingItem } from '@/features/exam-grading/types'
 import type { GradingSheetStudent } from './gradingSheet'
+
+const header = useCardHeader()
 
 const props = defineProps<{
   subject: string
@@ -47,8 +49,8 @@ const shownAnswer = (item: GradingItem): string =>
         <LetterheadKop />
         <div class="space-y-0.5">
           <p class="sheet-title">Lembar Pemeriksaan Jawaban Uraian</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.title }}</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.period }}</p>
+          <p class="sheet-subtitle">{{ header.title }}</p>
+          <p class="sheet-subtitle">{{ header.period }}</p>
         </div>
 
         <div class="sheet-meta">

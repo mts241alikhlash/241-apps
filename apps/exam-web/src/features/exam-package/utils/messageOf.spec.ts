@@ -22,13 +22,15 @@ describe('messageOf', () => {
     ).toBe('Ujian resmi wajib memakai token berputar.')
     expect(
       messageOf(failure(403, 'Final admin only', 'FINAL_ADMIN_ONLY'), 'Gagal'),
-    ).toBe('Kegiatan UAS hanya dapat dibuat oleh admin ujian.')
+    ).toBe('Kegiatan ASAS hanya dapat dibuat oleh admin ujian.')
     expect(
       messageOf(
         failure(422, 'Midterm outside event', 'MIDTERM_OUTSIDE_EVENT'),
         'Gagal',
       ),
-    ).toBe('Kegiatan UTS harus berada di dalam periode UTS yang sedang aktif.')
+    ).toBe(
+      'Kegiatan ASTS harus berada di dalam periode ASTS yang sedang aktif.',
+    )
     expect(
       messageOf(failure(422, 'Event required', 'EVENT_REQUIRED'), 'Gagal'),
     ).toBe('Kegiatan ujian wajib ditautkan ke periode ujian yang sesuai.')
@@ -37,7 +39,7 @@ describe('messageOf', () => {
         failure(422, 'Event type not exam', 'EVENT_TYPE_NOT_EXAM'),
         'Gagal',
       ),
-    ).toBe('Periode ujian hanya dapat dibuat untuk UTS atau UAS.')
+    ).toBe('Periode ujian hanya dapat dibuat untuk ASTS atau ASAS.')
   })
 
   it('shows the message the server wrote for a refused request', () => {

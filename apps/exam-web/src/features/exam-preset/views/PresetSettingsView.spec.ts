@@ -136,8 +136,8 @@ describe('PresetSettingsView', () => {
     const text = wrapper.text()
     expect(text).toContain('Ulangan Harian')
     expect(text).toContain('Tugas')
-    expect(text).toContain('UTS')
-    expect(text).toContain('UAS')
+    expect(text).toContain('ASTS')
+    expect(text).toContain('ASAS')
     expect(text).toContain('Berlaku untuk kegiatan baru')
     wrapper.unmount()
   })
@@ -179,7 +179,7 @@ describe('PresetSettingsView', () => {
     await flushPromises()
 
     await wrapper
-      .get('input[aria-label="Batas pelanggaran UTS"]')
+      .get('input[aria-label="Batas pelanggaran ASTS"]')
       .setValue('11')
     await wrapper.get('[data-test="save-preset-MIDTERM"]').trigger('click')
     await flushPromises()
@@ -195,7 +195,7 @@ describe('PresetSettingsView', () => {
     const wrapper = mount(PresetSettingsView, { global: { stubs } })
     await flushPromises()
 
-    const input = wrapper.get('input[aria-label="Batas pelanggaran UTS"]')
+    const input = wrapper.get('input[aria-label="Batas pelanggaran ASTS"]')
     await input.setValue('9')
     expect((input.element as HTMLInputElement).value).toBe('9')
     await wrapper.get('[data-test="save-preset-MIDTERM"]').trigger('click')
@@ -215,7 +215,8 @@ describe('PresetSettingsView', () => {
     const wrapper = mount(PresetSettingsView, { global: { stubs } })
     await flushPromises()
 
-    const input = () => wrapper.get('input[aria-label="Batas pelanggaran UTS"]')
+    const input = () =>
+      wrapper.get('input[aria-label="Batas pelanggaran ASTS"]')
     await input().setValue('4')
     await wrapper.get('[data-test="save-preset-MIDTERM"]').trigger('click')
     await flushPromises()
@@ -234,11 +235,11 @@ describe('PresetSettingsView', () => {
 
     expect(wrapper.text()).toContain('Toleransi terlambat')
     expect(wrapper.text()).toContain('Izinkan lewat web (SEB)')
-    const late = wrapper.get('input[aria-label="Toleransi terlambat UTS"]')
+    const late = wrapper.get('input[aria-label="Toleransi terlambat ASTS"]')
     expect((late.element as HTMLInputElement).value).toBe('15')
 
     await wrapper
-      .get('button[role="switch"][aria-label="Izinkan lewat web (SEB) UTS"]')
+      .get('button[role="switch"][aria-label="Izinkan lewat web (SEB) ASTS"]')
       .trigger('click')
     await wrapper.get('[data-test="save-preset-MIDTERM"]').trigger('click')
     await flushPromises()

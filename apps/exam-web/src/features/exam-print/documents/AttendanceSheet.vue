@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
+import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import { formatPrintTime } from '../format'
+
+const header = useCardHeader()
 
 const ROWS_PER_PAGE = 26
 const SINGLE_PAGE_MAX = 36
@@ -109,8 +111,8 @@ const pairsOf = (sheet: Sheet): PairRow[] => {
           <LetterheadKop />
           <div class="space-y-0.5">
             <p class="sheet-title">Daftar Hadir Peserta</p>
-            <p class="sheet-subtitle">{{ CARD_HEADER.title }}</p>
-            <p class="sheet-subtitle">{{ CARD_HEADER.period }}</p>
+            <p class="sheet-subtitle">{{ header.title }}</p>
+            <p class="sheet-subtitle">{{ header.period }}</p>
           </div>
 
           <table class="sheet-meta">

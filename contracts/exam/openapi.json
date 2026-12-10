@@ -11030,6 +11030,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "eventId": {
+            "type": "string",
+            "format": "uuid"
+          },
           "code": {
             "type": "string"
           },
@@ -11057,6 +11061,7 @@
         },
         "required": [
           "id",
+          "eventId",
           "code",
           "name",
           "capacity",
@@ -14247,6 +14252,19 @@
             "type": "string",
             "format": "uuid"
           },
+          "semesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examType": {
+            "enum": [
+              "DAILY",
+              "ASSIGNMENT",
+              "MIDTERM",
+              "FINAL"
+            ],
+            "type": "string"
+          },
           "subjectName": {
             "type": "string",
             "nullable": true
@@ -14292,6 +14310,8 @@
         "required": [
           "scheduleId",
           "activityId",
+          "semesterId",
+          "examType",
           "subjectName",
           "classroomName",
           "offlineKind",

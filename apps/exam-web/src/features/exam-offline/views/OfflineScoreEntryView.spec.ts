@@ -57,6 +57,8 @@ vi.mock('../components/PublishScoresDialog.vue', () => ({
 const schedule: OfflineSchedule = {
   scheduleId: 's1',
   activityId: 'act',
+  semesterId: 'semester-1',
+  examType: 'MIDTERM',
   subjectName: 'Tafsir',
   classroomName: 'VII A',
   offlineKind: 'WRITTEN',

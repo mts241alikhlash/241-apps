@@ -9,6 +9,11 @@ import type {
 } from '@/features/exam-offline/types'
 import ScoreSheetView from './ScoreSheetView.vue'
 
+vi.mock('@/features/lookup/semester', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  semesterApi: { getSemesters: vi.fn().mockResolvedValue({ data: [] }) },
+}))
+
 const { service, printed } = vi.hoisted(() => ({
   service: { loadSchedules: vi.fn(), loadRoster: vi.fn() },
   printed: [] as { sheets: number; text: string; stacked: boolean }[],
@@ -39,6 +44,8 @@ const schedule = (
 ): OfflineSchedule => ({
   scheduleId,
   activityId: 'act',
+  semesterId: 'semester-1',
+  examType: 'MIDTERM',
   subjectName: 'Tafsir',
   classroomName,
   offlineKind: 'WRITTEN',

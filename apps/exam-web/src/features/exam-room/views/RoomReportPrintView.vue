@@ -11,7 +11,10 @@ import {
   CardFooter,
 } from '@mts241alikhlash/ui/card'
 import { Printer } from '@lucide/vue'
+import { examEventService } from '@/features/exam-event/services/examEventService'
+import type { ExamEvent } from '@/features/exam-event/types'
 import RoomReportDocument from '../components/RoomReportDocument.vue'
+import { provideCardHeader } from '../components/cardHeader'
 import { examRoomService } from '../services/examRoomService'
 import type { RoomMonitorMeta, RoomReport } from '../types'
 
@@ -23,6 +26,8 @@ const slotId = computed(() => String(route.params.slotId ?? ''))
 
 const report = ref<RoomReport | null>(null)
 const meta = ref<RoomMonitorMeta | null>(null)
+const event = ref<ExamEvent | null>(null)
+provideCardHeader(event)
 const error = ref<string | null>(null)
 const loading = ref(false)
 
@@ -46,6 +51,12 @@ async function load() {
       examRoomService.loadRoster(roomId.value, slotId.value),
     ])
     meta.value = rosterResult.meta
+    const events = await examEventService.loadEvents({ limit: 200 })
+    event.value = events.success
+      ? (events.data.find(
+          (item) => item.id === rosterResult.meta?.room.eventId,
+        ) ?? null)
+      : null
     if (reportResult.success) {
       report.value = reportResult.data
     } else {

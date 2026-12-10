@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
+import { useCardHeaderFor } from '@/features/exam-room/components/cardHeader'
+import type { ExamType } from '@/features/exam-shared/examType'
 import { formatPrintTime } from '../format'
 import type { ScoreSheetStudent } from './scoreSheet'
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     subject: string
     classroom: string
     kind: string
     maxScore: number
+    examType: ExamType
+    semesterId: string
     date: string
     startsAt: string
     endsAt: string
@@ -18,6 +21,11 @@ withDefaults(
   }>(),
   { stacked: false },
 )
+
+const header = useCardHeaderFor(() => ({
+  type: props.examType,
+  semesterId: props.semesterId,
+}))
 </script>
 
 <template>
@@ -28,8 +36,8 @@ withDefaults(
           <LetterheadKop />
           <div class="space-y-0.5">
             <p class="sheet-title">Score Sheet</p>
-            <p class="sheet-subtitle">{{ CARD_HEADER.title }}</p>
-            <p class="sheet-subtitle">{{ CARD_HEADER.period }}</p>
+            <p class="sheet-subtitle">{{ header.title }}</p>
+            <p class="sheet-subtitle">{{ header.period }}</p>
           </div>
 
           <table class="sheet-meta">

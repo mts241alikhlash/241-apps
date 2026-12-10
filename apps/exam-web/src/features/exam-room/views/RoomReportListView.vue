@@ -4,6 +4,8 @@ import {
   openPrintTab,
   printDocument,
 } from '../../exam-print/printDocument'
+import type { ExamEvent } from '@/features/exam-event/types'
+import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Filter, Printer } from '@lucide/vue'
@@ -66,7 +68,15 @@ import { examRoomService } from '../services/examRoomService'
 import type { RoomReport, RoomReportSummary } from '../types'
 
 const reports = ref<RoomReportSummary[]>([])
-const events = ref<{ id: string; name: string; status: string }[]>([])
+const events = ref<
+  {
+    id: string
+    name: string
+    status: string
+    type: ExamEvent['type']
+    semesterId: string
+  }[]
+>([])
 const eventId = ref('')
 const eventFieldId = useId()
 const mobileEventFieldId = useId()
@@ -558,6 +568,8 @@ async function load() {
         id: event.id,
         name: event.name,
         status: event.status,
+        type: event.type,
+        semesterId: event.semesterId,
       }))
       const active = result.data.find((event) => event.status === 'ACTIVE')
       eventId.value = active?.id ?? result.data[0]?.id ?? ''
@@ -569,6 +581,10 @@ async function load() {
 }
 
 onMounted(load)
+
+provideCardHeader(
+  () => events.value.find((event) => event.id === eventId.value) ?? null,
+)
 </script>
 
 <template>

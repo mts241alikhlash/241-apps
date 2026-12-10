@@ -53,8 +53,8 @@ export function useCalendarFormat() {
     const map: Record<string, string> = {
       SEMESTER_START: 'Awal Semester',
       SEMESTER_END: 'Akhir Semester',
-      EXAM_MID: 'UTS',
-      EXAM_FINAL: 'UAS',
+      EXAM_MID: 'ASTS',
+      EXAM_FINAL: 'ASAS',
       REGISTRATION: 'Registrasi',
       HOLIDAY_NATIONAL: 'Libur Nasional',
       HOLIDAY_WEEKLY: 'Libur Mingguan',
