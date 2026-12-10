@@ -3,10 +3,15 @@ import {
   calculateSubjectGrades,
   calculateSubjectScore,
   calculateTotalAverage,
+  finalWeightsOf,
   predicateFor,
+  rdmParts,
+  type AssessedItem,
   type ScoredAssessment,
   type SubjectGradeInput,
 } from './calculate-subject-grades.js'
+
+let nextItem = 0
 
 function assessment(
   type: AssessmentType,
@@ -14,7 +19,28 @@ function assessment(
   maxScore = 100,
   itemWeight = 1,
 ): ScoredAssessment {
-  return { type, score, maxScore, itemWeight }
+  nextItem += 1
+  return {
+    itemId: `item-${nextItem}`,
+    name: `Penilaian ${nextItem}`,
+    type,
+    score,
+    maxScore,
+    itemWeight,
+  }
+}
+
+function item(id: string, type: AssessmentType, maxScore = 100): AssessedItem {
+  return { id, name: id, type, maxScore }
+}
+
+function scored(
+  id: string,
+  type: AssessmentType,
+  score: number,
+  maxScore = 100,
+): ScoredAssessment {
+  return { itemId: id, name: id, type, score, maxScore, itemWeight: 1 }
 }
 
 function subject(
@@ -76,159 +102,157 @@ describe('predicateFor', () => {
 })
 
 describe('calculateSubjectScore', () => {
-  it('expresses each assessment as a percentage of its own maximum', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 100 },
-        assessments: [
-          assessment('DAILY', 20, 25),
-          assessment('DAILY', 80, 100),
-        ],
-      }),
-    )
-
-    expect(score).toBe(80)
-  })
-
-  it('weights the types against each other', () => {
-    const score = calculateSubjectScore(
-      subject({
-        assessments: [
-          assessment('DAILY', 80),
-          assessment('MIDTERM', 60),
-          assessment('FINAL', 90),
-        ],
-      }),
-    )
-
-    expect(score).toBe(77)
-  })
-
-  it('keeps a type at its weight however many assessments it holds', () => {
-    const three = calculateSubjectScore(
-      subject({
-        assessments: [
-          assessment('DAILY', 80),
-          assessment('DAILY', 80),
-          assessment('DAILY', 80),
-          assessment('MIDTERM', 60),
-          assessment('FINAL', 90),
-        ],
-      }),
-    )
-
-    expect(three).toBe(77)
-  })
-
-  it('lets item weight rank assessments inside one type', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 100 },
-        assessments: [
-          assessment('DAILY', 90, 100, 2),
-          assessment('DAILY', 60, 100, 1),
-        ],
-      }),
-    )
-
-    expect(score).toBe(80)
-  })
-
-  it('renormalizes over the types that have been assessed so far', () => {
-    const score = calculateSubjectScore(
-      subject({
-        assessments: [assessment('DAILY', 80), assessment('MIDTERM', 90)],
-      }),
-    )
-
-    expect(score).toBeCloseTo(84.29, 2)
-  })
-
-  it('counts a type the class was assessed in as zero for a student without a score', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 60, FINAL: 40 },
-        assessedTypes: ['DAILY', 'FINAL'],
-        assessments: [assessment('DAILY', 80)],
-      }),
-    )
-
-    expect(score).toBeCloseTo(48, 2)
-  })
-
-  it('leaves out a weighted type nobody in the class was assessed in yet', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 60, FINAL: 40 },
-        assessedTypes: ['DAILY'],
-        assessments: [assessment('DAILY', 80)],
-      }),
-    )
-
-    expect(score).toBeCloseTo(80, 2)
-  })
-
-  it('ignores a type the employee gave no weight', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 100, PRACTICAL: 0 },
-        assessments: [assessment('DAILY', 80), assessment('PRACTICAL', 10)],
-      }),
-    )
-
-    expect(score).toBe(80)
-  })
-
-  it('counts every type that has items equally when the subject has no weights', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: {},
-        assessments: [
-          assessment('DAILY', 80),
-          assessment('MIDTERM', 60),
-          assessment('FINAL', 70),
-        ],
-      }),
-    )
-
-    expect(score).toBeCloseTo(70, 2)
-  })
-
-  it('keeps ignoring types with no weight when other types are weighted', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 100 },
-        assessments: [assessment('DAILY', 80), assessment('FINAL', 10)],
-      }),
-    )
-
-    expect(score).toBe(80)
-  })
-
-  it('has no score before anything is graded', () => {
-    expect(calculateSubjectScore(subject({ assessments: [] }))).toBeNull()
-  })
-
-  it('has no score when every weight is zero', () => {
+  it('rounds the Sumatif average before weighting it, as RDM does', () => {
     expect(
       calculateSubjectScore(
         subject({
-          typeWeights: { DAILY: 0 },
-          assessments: [assessment('DAILY', 80)],
+          typeWeights: { DAILY: 60, FINAL: 40 },
+          assessments: [
+            scored('s1', 'DAILY', 80),
+            scored('s2', 'DAILY', 85),
+            scored('a1', 'FINAL', 87),
+          ],
         }),
       ),
-    ).toBeNull()
+    ).toBe(85)
   })
 
-  it('skips an assessment with a non-positive maximum instead of dividing by it', () => {
-    const score = calculateSubjectScore(
-      subject({
-        typeWeights: { DAILY: 100 },
-        assessments: [assessment('DAILY', 10, 0), assessment('DAILY', 70, 100)],
-      }),
-    )
+  it('counts an assessed item the student has no score for as zero', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 60, FINAL: 40 },
+          assessedItems: [
+            item('s1', 'DAILY'),
+            item('s2', 'DAILY'),
+            item('a1', 'FINAL'),
+          ],
+          assessments: [scored('s2', 'DAILY', 85), scored('a1', 'FINAL', 87)],
+        }),
+      ),
+    ).toBe(61)
+  })
 
-    expect(score).toBe(70)
+  it('counts a missing ASAS score as zero when the class sat ASAS', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 50, FINAL: 50 },
+          assessedItems: [
+            item('s1', 'DAILY'),
+            item('s2', 'DAILY'),
+            item('s3', 'DAILY'),
+            item('s4', 'DAILY'),
+            item('a1', 'FINAL'),
+          ],
+          assessments: [
+            scored('s1', 'DAILY', 80),
+            scored('s2', 'DAILY', 85),
+            scored('s3', 'DAILY', 87),
+            scored('s4', 'DAILY', 90),
+          ],
+        }),
+      ),
+    ).toBe(43)
+  })
+
+  it('averages every Sumatif item equally, whatever its type or item weight', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 10, ASSIGNMENT: 90 },
+          assessments: [
+            assessment('DAILY', 100, 100, 3),
+            assessment('ASSIGNMENT', 50),
+            assessment('MIDTERM', 60),
+          ],
+        }),
+      ),
+    ).toBe(70)
+  })
+
+  it('turns each item into a whole 0-100 value before averaging', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 100 },
+          assessments: [
+            assessment('DAILY', 8.75, 10),
+            assessment('DAILY', 8.74, 10),
+          ],
+        }),
+      ),
+    ).toBe(88)
+  })
+
+  it('weighs Sumatif and ASAS 1:1 when the class-subject has no weights', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: {},
+          assessments: [assessment('DAILY', 80), assessment('FINAL', 91)],
+        }),
+      ),
+    ).toBe(86)
+  })
+
+  it('uses Sumatif alone when the class has no ASAS item', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 60, FINAL: 40 },
+          assessments: [assessment('DAILY', 78)],
+        }),
+      ),
+    ).toBe(78)
+  })
+
+  it('has no score before anything is graded', () => {
+    expect(calculateSubjectScore(subject())).toBeNull()
+  })
+
+  it('skips an item with a non-positive maximum instead of dividing by it', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 100 },
+          assessments: [assessment('DAILY', 5, 0), assessment('DAILY', 90)],
+        }),
+      ),
+    ).toBe(90)
+  })
+})
+
+describe('finalWeightsOf', () => {
+  it('adds every non-ASAS type weight into the Sumatif weight', () => {
+    expect(
+      finalWeightsOf({ DAILY: 30, ASSIGNMENT: 20, MIDTERM: 10, FINAL: 40 }),
+    ).toEqual({ sumatif: 60, sas: 40 })
+  })
+
+  it('falls back to 1:1 when nothing is weighted', () => {
+    expect(finalWeightsOf({})).toEqual({ sumatif: 1, sas: 1 })
+    expect(finalWeightsOf({ DAILY: 0, FINAL: 0 })).toEqual({
+      sumatif: 1,
+      sas: 1,
+    })
+  })
+})
+
+describe('rdmParts', () => {
+  it('reports the rounded Sumatif and SAS values and the items left empty', () => {
+    expect(
+      rdmParts(
+        subject({
+          assessedItems: [
+            item('s1', 'DAILY'),
+            item('s2', 'MIDTERM'),
+            item('a1', 'FINAL'),
+          ],
+          assessments: [scored('s1', 'DAILY', 85), scored('a1', 'FINAL', 87)],
+        }),
+      ),
+    ).toEqual({ sumatif: 43, sas: 87, missingItemIds: ['s2'] })
   })
 })
 
@@ -245,8 +269,8 @@ describe('calculateSubjectGrades', () => {
       no: 1,
       code: 'MTK',
       name: 'Matematika',
-      score: '82.50',
-      scoreValue: 82.5,
+      score: '83',
+      scoreValue: 83,
       passingScore: 75,
       predicate: 'C',
       description: 'Cukup',
@@ -263,7 +287,7 @@ describe('calculateSubjectGrades', () => {
       }),
     ])
 
-    expect(row?.score).toBe('75.00')
+    expect(row?.score).toBe('75')
     expect(row?.isComplete).toBe(true)
   })
 
@@ -337,9 +361,7 @@ describe('manual final score', () => {
         subjectName: 'S',
         passingScore: 75,
         typeWeights: {},
-        assessments: [
-          { type: 'DAILY', itemWeight: 1, maxScore: 100, score: 50 },
-        ],
+        assessments: [scored('d1', 'DAILY', 50)],
         manualScore: 90,
       }),
     ).toBe(90)

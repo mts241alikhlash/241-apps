@@ -17,12 +17,12 @@ import {
 import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
 import { CheckCircle2, Loader2, RotateCcw, Save } from '@lucide/vue'
 import { computed, watch } from 'vue'
-import type { AssessmentType } from '@/features/assessment/assessment-item'
 import { useAssessmentWeights } from '../composables/useAssessmentWeights'
 import {
-  ASSESSMENT_TYPE_LABELS,
   ASSESSMENT_WEIGHT_TOTAL,
-  WEIGHT_TYPES,
+  WEIGHT_PARTS,
+  WEIGHT_PART_LABELS,
+  type WeightPart,
 } from '../types'
 
 const props = defineProps<{
@@ -57,15 +57,12 @@ const weightRule = z
 const formSchema = toTypedSchema(
   z
     .object({
-      DAILY: weightRule,
-      ASSIGNMENT: weightRule,
-      PRACTICAL: weightRule,
-      MIDTERM: weightRule,
+      SUMATIF: weightRule,
       FINAL: weightRule,
     })
     .refine(
       (vals) =>
-        WEIGHT_TYPES.reduce((sum, type) => sum + vals[type], 0) ===
+        WEIGHT_PARTS.reduce((sum, part) => sum + vals[part], 0) ===
         ASSESSMENT_WEIGHT_TOTAL,
       { message: 'Total bobot harus 100%.', path: ['FINAL'] },
     ),
@@ -74,10 +71,7 @@ const formSchema = toTypedSchema(
 const { handleSubmit, resetForm, setValues } = useForm({
   validationSchema: formSchema,
   initialValues: {
-    DAILY: 0,
-    ASSIGNMENT: 0,
-    PRACTICAL: 0,
-    MIDTERM: 0,
+    SUMATIF: 0,
     FINAL: 0,
   },
 })
@@ -92,50 +86,38 @@ watch(
   { immediate: true },
 )
 
-const TYPE_COLORS: Record<AssessmentType, string> = {
-  DAILY: 'bg-info',
-  ASSIGNMENT: 'bg-success',
-  PRACTICAL: 'bg-warning',
-  MIDTERM: 'bg-muted-foreground',
+const PART_COLORS: Record<WeightPart, string> = {
+  SUMATIF: 'bg-info',
   FINAL: 'bg-destructive',
 }
 
-const TYPE_BADGE_VARIANTS: Record<
-  AssessmentType,
-  'info' | 'success' | 'warning' | 'secondary' | 'destructive'
-> = {
-  DAILY: 'info',
-  ASSIGNMENT: 'success',
-  PRACTICAL: 'warning',
-  MIDTERM: 'secondary',
+const PART_BADGE_VARIANTS: Record<WeightPart, 'info' | 'destructive'> = {
+  SUMATIF: 'info',
   FINAL: 'destructive',
 }
 
-const SAMPLE_SCORES: Record<AssessmentType, number> = {
-  DAILY: 80,
-  ASSIGNMENT: 75,
-  PRACTICAL: 85,
-  MIDTERM: 60,
-  FINAL: 90,
+const SAMPLE_SCORES: Record<WeightPart, number> = {
+  SUMATIF: 83,
+  FINAL: 87,
 }
 
-const usedTypes = computed(() =>
-  WEIGHT_TYPES.filter((type) => weights.value[type] > 0),
+const usedParts = computed(() =>
+  WEIGHT_PARTS.filter((part) => weights.value[part] > 0),
 )
 
 const sampleResult = computed(() => {
-  if (!isBalanced.value || usedTypes.value.length === 0) return null
-  const sum = usedTypes.value.reduce(
-    (acc, type) => acc + (SAMPLE_SCORES[type] ?? 0) * weights.value[type],
+  if (!isBalanced.value || usedParts.value.length === 0) return null
+  const sum = usedParts.value.reduce(
+    (acc, part) => acc + SAMPLE_SCORES[part] * weights.value[part],
     0,
   )
-  return (sum / 100).toFixed(1)
+  return Math.floor(Number((sum / 100).toFixed(6)) + 0.5)
 })
 
-function setWeight(type: AssessmentType, value: number) {
+function setWeight(part: WeightPart, value: number) {
   weights.value = {
     ...weights.value,
-    [type]: Math.min(Math.max(value, 0), 100),
+    [part]: Math.min(Math.max(value, 0), 100),
   }
 }
 
@@ -165,12 +147,13 @@ const onSubmit = handleSubmit(async (values) => {
         <DialogTitle>Bobot Penilaian</DialogTitle>
         <DialogDescription>
           <template v-if="subjectName && classroomCode">
-            Atur bobot tiap jenis penilaian untuk {{ subjectName }} ({{
+            Atur bobot Sumatif dan ASAS untuk {{ subjectName }} ({{
               classroomCode
-            }}) agar total 100%.
+            }}) agar total 100%, sama seperti bobot di RDM.
           </template>
           <template v-else>
-            Atur bobot tiap jenis penilaian agar total 100%.
+            Atur bobot Sumatif dan ASAS agar total 100%, sama seperti bobot di
+            RDM.
           </template>
         </DialogDescription>
       </DialogHeader>
@@ -206,29 +189,29 @@ const onSubmit = handleSubmit(async (values) => {
                 </Button>
               </div>
               <div
-                v-for="type in WEIGHT_TYPES"
-                :key="type"
+                v-for="part in WEIGHT_PARTS"
+                :key="part"
                 class="flex items-center gap-2"
               >
                 <Badge
-                  :variant="TYPE_BADGE_VARIANTS[type] ?? 'outline'"
+                  :variant="PART_BADGE_VARIANTS[part]"
                   class="w-20 justify-start shrink-0"
                 >
-                  {{ ASSESSMENT_TYPE_LABELS[type] }}
+                  {{ WEIGHT_PART_LABELS[part] }}
                 </Badge>
                 <div
                   class="flex-1 h-1.5 rounded-full bg-muted/50 overflow-hidden"
                 >
                   <div
                     class="h-full rounded-full transition-all duration-300 ease-out"
-                    :class="TYPE_COLORS[type]"
-                    :style="{ width: `${weights[type]}%` }"
+                    :class="PART_COLORS[part]"
+                    :style="{ width: `${weights[part]}%` }"
                   />
                 </div>
                 <FloatingField
                   v-slot="{ value, handleChange }"
-                  :name="type"
-                  :label="ASSESSMENT_TYPE_LABELS[type]"
+                  :name="part"
+                  :label="WEIGHT_PART_LABELS[part]"
                   hide-label
                   class="w-24 shrink-0"
                 >
@@ -246,13 +229,17 @@ const onSubmit = handleSubmit(async (values) => {
                               ? 0
                               : Math.min(Math.max(Number(next), 0), 100)
                           handleChange(numeric)
-                          setWeight(type, numeric)
+                          setWeight(part, numeric)
                         }
                       "
                     />
                   </FormControl>
                 </FloatingField>
               </div>
+              <p class="text-control text-muted-foreground">
+                Sumatif adalah rata-rata semua penilaian harian, tugas,
+                praktikum, dan ASTS, dengan nilai kosong dihitung 0.
+              </p>
             </div>
 
             <div
@@ -298,26 +285,23 @@ const onSubmit = handleSubmit(async (values) => {
             <template v-if="sampleResult">
               <div class="space-y-1">
                 <div
-                  v-for="type in usedTypes"
-                  :key="type"
+                  v-for="part in usedParts"
+                  :key="part"
                   class="flex items-center justify-between text-muted-foreground"
                 >
-                  <span>{{ ASSESSMENT_TYPE_LABELS[type] }}</span>
+                  <span>{{ WEIGHT_PART_LABELS[part] }}</span>
                   <span>
-                    {{ SAMPLE_SCORES[type] }} × {{ weights[type] }}% =
+                    {{ SAMPLE_SCORES[part] }} × {{ weights[part] }}% =
                     <span class="text-foreground font-medium">
                       {{
-                        (
-                          ((SAMPLE_SCORES[type] ?? 0) * weights[type]) /
-                          100
-                        ).toFixed(1)
+                        ((SAMPLE_SCORES[part] * weights[part]) / 100).toFixed(1)
                       }}
                     </span>
                   </span>
                 </div>
               </div>
               <div class="border-t pt-2 flex items-center justify-between">
-                <span class="font-medium">Nilai Akhir</span>
+                <span class="font-medium">Nilai Akhir (dibulatkan)</span>
                 <span class="font-semibold">{{ sampleResult }}</span>
               </div>
             </template>

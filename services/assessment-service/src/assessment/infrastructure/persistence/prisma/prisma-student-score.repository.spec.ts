@@ -60,11 +60,15 @@ describe('PrismaStudentScoreRepository.findLiveForReportCard', () => {
         },
         assessmentWeight: { findMany: vi.fn().mockResolvedValue([]) },
         assessmentItem: {
-          findMany: vi
-            .fn()
-            .mockResolvedValue([
-              { teachingAssignmentId: 'ta-1', type: 'FINAL' },
-            ]),
+          findMany: vi.fn().mockResolvedValue([
+            {
+              id: 'asas',
+              name: 'ASAS',
+              teachingAssignmentId: 'ta-1',
+              type: 'FINAL',
+              maxScore: 100,
+            },
+          ]),
         },
       } as never,
       {} as never,
@@ -98,8 +102,8 @@ describe('PrismaStudentScoreRepository.findLiveForReportCard', () => {
       { score: 70, originalScore: 70, adjusted: false },
       { score: 75, originalScore: null, adjusted: true },
     ])
-    expect(rows[0].assessmentItem.teachingAssignment.assessedTypes).toEqual([
-      'FINAL',
+    expect(rows[0].assessmentItem.teachingAssignment.assessedItems).toEqual([
+      { id: 'asas', name: 'ASAS', type: 'FINAL', maxScore: 100 },
     ])
   })
 })

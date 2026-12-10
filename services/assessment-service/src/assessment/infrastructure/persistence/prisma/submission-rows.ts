@@ -1,4 +1,3 @@
-import type { AssessmentType } from '@mts241alikhlash/nest-core/domain'
 import type { TeachingAssignmentDetail } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import type { ReportCardScoreRow } from '../../../domain/repositories/student-score.repository.js'
 import type {
@@ -32,13 +31,21 @@ export function toReportCardRows(
   enrollmentId: string,
   assignment: TeachingAssignmentDetail,
 ): ReportCardScoreRow[] {
-  const assessedTypes = [
-    ...new Set(
+  const assessedItems = [
+    ...new Map(
       submission.rows
         .filter((row) => row.score !== null && !row.item.isFinalOverride)
-        .map((row) => row.item.type),
-    ),
-  ] as AssessmentType[]
+        .map((row) => [
+          row.assessmentItemId,
+          {
+            id: row.assessmentItemId,
+            name: row.item.name,
+            type: row.item.type,
+            maxScore: row.item.maxScore,
+          },
+        ]),
+    ).values(),
+  ]
   return submission.rows
     .filter((row) => row.enrollmentId === enrollmentId)
     .map((row) => ({
@@ -70,7 +77,7 @@ export function toReportCardRows(
             academicYearId: assignment.classroomAcademicYearId,
           },
           assessmentWeights: submission.weights,
-          assessedTypes,
+          assessedItems,
         },
       },
     }))

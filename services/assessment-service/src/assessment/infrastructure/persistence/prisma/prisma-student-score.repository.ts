@@ -213,14 +213,27 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
             },
           },
         },
-        select: { teachingAssignmentId: true, type: true },
-        distinct: ['teachingAssignmentId', 'type'],
+        select: {
+          id: true,
+          name: true,
+          teachingAssignmentId: true,
+          type: true,
+          maxScore: true,
+        },
       }),
     ])
-    const assessedByAssignment = new Map<string, AssessmentType[]>()
+    const assessedByAssignment = new Map<
+      string,
+      { id: string; name: string; type: AssessmentType; maxScore: number }[]
+    >()
     for (const row of assessed) {
       const list = assessedByAssignment.get(row.teachingAssignmentId) ?? []
-      list.push(AssessmentType[row.type])
+      list.push({
+        id: row.id,
+        name: row.name,
+        type: AssessmentType[row.type],
+        maxScore: row.maxScore,
+      })
       assessedByAssignment.set(row.teachingAssignmentId, list)
     }
 
@@ -273,7 +286,7 @@ export class PrismaStudentScoreRepository extends IStudentScoreRepository {
                 academicYearId: assignment.classroomAcademicYearId,
               },
               assessmentWeights: weightsByAssignment.get(assignment.id) ?? [],
-              assessedTypes: assessedByAssignment.get(assignment.id) ?? [],
+              assessedItems: assessedByAssignment.get(assignment.id) ?? [],
             },
           },
         },

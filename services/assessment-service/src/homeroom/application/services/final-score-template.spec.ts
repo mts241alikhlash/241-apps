@@ -12,18 +12,14 @@ function student(overrides: Partial<FinalScoreStudent>): FinalScoreStudent {
     studentName: 'Siswa',
     studentNis: '1',
     studentNisn: null,
-    daily: 80,
-    assignment: null,
-    practical: null,
-    midterm: 70,
-    final: 90,
-    score: 82.5,
+    sumatif: 75,
+    sas: 90,
+    score: 81,
     predicate: 'B',
     isComplete: true,
     manualScore: null,
-    calculatedScore: 82.5,
-    typeWeights: { DAILY: 40, ASSIGNMENT: 0, MIDTERM: 30, FINAL: 30 },
-    missingTypes: [],
+    calculatedScore: 81,
+    weights: { sumatif: 60, sas: 40 },
     items: [],
     ...overrides,
   }
@@ -49,7 +45,7 @@ const header = {
 }
 
 describe('buildFinalScoreHtml', () => {
-  it('prints one subject with only the weighted score types, students by name', () => {
+  it('prints one subject with Rerata Sumatif and ASAS, students by name', () => {
     const html = buildFinalScoreHtml(
       header,
       subject([
@@ -60,10 +56,10 @@ describe('buildFinalScoreHtml', () => {
 
     expect(html).toContain('Fiqih')
     expect(html).toContain('VII-A')
-    expect(html).toContain('<th>Harian</th><th>ASTS</th><th>ASAS</th>')
-    expect(html).not.toContain('<th>Tugas</th>')
+    expect(html).toContain('<th>Rerata Sumatif</th><th>ASAS</th>')
+    expect(html).not.toContain('<th>Harian</th>')
     expect(html.indexOf('Ahmad')).toBeLessThan(html.indexOf('Zaid'))
-    expect(html).toContain('82,5')
+    expect(html).toContain('>81<')
     expect(html).not.toContain('Nilai akhir diubah')
   })
 

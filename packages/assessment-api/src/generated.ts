@@ -1720,33 +1720,30 @@ export interface components {
             maxScore: number;
             name: string;
             originalScore: number | null;
-            score: number;
+            /** @description Null when the class was assessed in this item but this student was not */
+            score: number | null;
             type: string;
-            weight: number;
+            /** @description The score on a whole 0-100 scale as sent to RDM; a missing score counts as 0 */
+            value: number;
         };
         FinalScoreStudentDto: {
-            assignment: number | null;
             calculatedScore: number | null;
-            daily: number | null;
             /** Format: uuid */
             enrollmentId: string;
-            final: number | null;
             isComplete: boolean | null;
             items: components["schemas"]["FinalScoreItemDto"][];
             manualScore: number | null;
-            midterm: number | null;
-            /** @description Weighted types the class was assessed in but this student has no score for; each counts as zero */
-            missingTypes: string[];
-            practical: number | null;
             predicate: string | null;
+            /** @description Rounded average of the assessed ASAS items, as sent to RDM SAS */
+            sas: number | null;
             score: number | null;
             studentName: string | null;
             studentNis: string | null;
             studentNisn: string | null;
-            /** @description Weight per assessment type; empty means equal weights */
-            typeWeights: {
-                [key: string]: number;
-            };
+            /** @description Rounded average of every assessed non-ASAS item, as RDM computes Rerata Sumatif */
+            sumatif: number | null;
+            /** @description Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 1:1 */
+            weights: components["schemas"]["FinalScoreWeightsDto"];
         };
         FinalScoreSubjectDto: {
             canEditManual: boolean;
@@ -1765,6 +1762,10 @@ export interface components {
             /** Format: date-time */
             submittedAt: string;
             submittedByName: string | null;
+        };
+        FinalScoreWeightsDto: {
+            sas: number;
+            sumatif: number;
         };
         GenerateReportCardDto: {
             employeeNote?: string;

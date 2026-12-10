@@ -10,14 +10,9 @@ export interface FinalScorePrintHeader {
   academicYearName: string
 }
 
-type TypeKey = 'daily' | 'assignment' | 'practical' | 'midterm' | 'final'
-
-const TYPE_COLUMNS: { key: TypeKey; code: string; label: string }[] = [
-  { key: 'daily', code: 'DAILY', label: 'Harian' },
-  { key: 'assignment', code: 'ASSIGNMENT', label: 'Tugas' },
-  { key: 'practical', code: 'PRACTICAL', label: 'Praktikum' },
-  { key: 'midterm', code: 'MIDTERM', label: 'ASTS' },
-  { key: 'final', code: 'FINAL', label: 'ASAS' },
+const PART_COLUMNS: { key: 'sumatif' | 'sas'; label: string }[] = [
+  { key: 'sumatif', label: 'Rerata Sumatif' },
+  { key: 'sas', label: 'ASAS' },
 ]
 
 function number(value: number | null | undefined): string {
@@ -38,13 +33,9 @@ function infoCell(label: string, value: string): string {
   return `<td class="l">${label}</td><td class="s">:</td><td>${escapeHtml(value)}</td>`
 }
 
-export function visibleTypeColumns(students: FinalScoreStudent[]) {
-  const weights = students[0]?.typeWeights ?? {}
-  const weighted = Object.keys(weights).length > 0
-  return TYPE_COLUMNS.filter(
-    ({ key, code }) =>
-      students.some((s) => s[key] !== null) &&
-      (!weighted || (weights[code] ?? 0) > 0),
+export function visiblePartColumns(students: FinalScoreStudent[]) {
+  return PART_COLUMNS.filter(({ key }) =>
+    students.some((student) => student[key] !== null),
   )
 }
 
@@ -60,7 +51,7 @@ export function buildFinalScoreHtml(
   const students = [...subject.students].sort((a, b) =>
     (a.studentName ?? '').localeCompare(b.studentName ?? '', 'id'),
   )
-  const types = visibleTypeColumns(students)
+  const types = visiblePartColumns(students)
   const hasManual = students.some((s) => s.manualScore !== null)
   const rows = students
     .map(
