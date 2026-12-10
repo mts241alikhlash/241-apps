@@ -8,7 +8,7 @@ import type { GradingSchedule, GradingSessionRow } from '../types'
 
 const schedule: GradingSchedule = {
   id: 's1',
-  title: 'UTS Matematika',
+  title: 'ASTS Matematika',
   packageId: 'p1',
   durationMinutes: 90,
   kind: 'REGULAR',
@@ -61,7 +61,7 @@ describe('grading columns', () => {
     expect(text('awaiting')).toBe('4')
     expect(text('graded')).toBe('20')
     expect(text('classroom')).toBe('VII A')
-    expect(text('type')).toBe('UTS')
+    expect(text('type')).toBe('ASTS')
   })
 
   describe('makeups', () => {
@@ -122,7 +122,7 @@ describe('grading columns', () => {
         (column) => column.id === 'type',
       )!.meta as { mobileValue: (row: GradingSchedule) => string }
 
-      expect(type.mobileValue(makeup)).toBe('UTS · Susulan')
+      expect(type.mobileValue(makeup)).toBe('ASTS · Susulan')
     })
   })
 

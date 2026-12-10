@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
+import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -564,6 +565,8 @@ useBreadcrumbs(() => [
 ])
 
 void loadEvents()
+
+provideCardHeader(activeEvent)
 </script>
 
 <template>

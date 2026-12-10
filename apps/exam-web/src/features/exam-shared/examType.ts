@@ -20,8 +20,8 @@ export const EXAM_CATEGORIES = [
 export const EXAM_TYPE_LABEL: Record<ExamType, string> = {
   DAILY: 'Ulangan Harian',
   ASSIGNMENT: 'Tugas',
-  MIDTERM: 'UTS',
-  FINAL: 'UAS',
+  MIDTERM: 'ASTS',
+  FINAL: 'ASAS',
 }
 
 export const EXAM_CATEGORY_LABEL: Record<ExamCategory, string> = {

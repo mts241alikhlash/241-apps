@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import type { RoomReport } from '../types'
 import LetterheadKop from './LetterheadKop.vue'
-import { CARD_HEADER } from './cardHeader'
+import { useCardHeader } from './cardHeader'
 import { eventLabel } from '../types'
 import { formatPrintTime } from '@/features/exam-print/format'
+
+const header = useCardHeader()
 
 const props = defineProps<{
   report: RoomReport
@@ -161,9 +163,9 @@ const registeredWord = computed(() => spell(registered.value))
     <div class="space-y-4">
       <p class="text-justify leading-relaxed">
         Pada hari ini, {{ longDay }}, tanggal {{ longDate }}, tahun
-        {{ yearWord }}, telah dilaksanakan {{ CARD_HEADER.title }}
-        {{ CARD_HEADER.period }} dari pukul {{ startClock }} sampai dengan pukul
-        {{ endClock }} WIB di {{ CARD_HEADER.school }}.
+        {{ yearWord }}, telah dilaksanakan {{ header.title }}
+        {{ header.period }} dari pukul {{ startClock }} sampai dengan pukul
+        {{ endClock }} WIB di {{ header.school }}.
       </p>
 
       <table class="w-max border-collapse">
@@ -254,7 +256,7 @@ const registeredWord = computed(() => spell(registered.value))
       </p>
 
       <section class="space-y-1">
-        <p>Catatan selama pelaksanaan {{ CARD_HEADER.title }}* :</p>
+        <p>Catatan selama pelaksanaan {{ header.title }}* :</p>
         <template v-if="report.auditLogs.length === 0 && !report.incidentNotes">
           <div
             v-for="line in 3"

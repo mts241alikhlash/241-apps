@@ -350,7 +350,7 @@ describe('ActivityForm', () => {
   it('locks the token to Token berputar when an exam type is chosen', async () => {
     const wrapper = open({
       isAdmin: true,
-      events: [{ id: 'ev-1', name: 'UTS Ganjil', type: 'MIDTERM' }],
+      events: [{ id: 'ev-1', name: 'ASTS Ganjil', type: 'MIDTERM' }],
     })
     await emitFrom(wrapper, 'type', 'SelectStub', 'MIDTERM')
 
@@ -423,7 +423,7 @@ describe('ActivityForm', () => {
   it('blocks the form and explains when a teacher has no active midterm period', async () => {
     const wrapper = open({ category: 'EXAM', events: [] })
 
-    expect(wrapper.text()).toContain('Belum ada periode UTS yang aktif')
+    expect(wrapper.text()).toContain('Belum ada periode ASTS yang aktif')
     await submitForm(wrapper)
     expect(wrapper.emitted('submit')).toBeUndefined()
     wrapper.unmount()
@@ -433,7 +433,7 @@ describe('ActivityForm', () => {
     const wrapper = open({
       category: 'EXAM',
       isAdmin: true,
-      events: [{ id: 'ev-1', name: 'UAS Ganjil', type: 'FINAL' }],
+      events: [{ id: 'ev-1', name: 'ASAS Ganjil', type: 'FINAL' }],
       fixedEventId: 'ev-1',
     })
 

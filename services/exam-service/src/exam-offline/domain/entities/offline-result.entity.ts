@@ -1,3 +1,5 @@
+import type { ExamType } from '../../../exam-schedule/domain/entities/exam-schedule.entity.js'
+
 export const OFFLINE_PUBLICATION_STATUSES = [
   'PENDING',
   'SENT',
@@ -38,6 +40,8 @@ export interface OfflineRosterRow {
 export interface OfflineScheduleRow {
   scheduleId: string
   activityId: string
+  semesterId: string
+  examType: ExamType
   subjectName: string | null
   classroomName: string | null
   offlineKind: 'WRITTEN' | 'PRACTICAL'

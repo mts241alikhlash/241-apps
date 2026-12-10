@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
+import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import { computed, h, nextTick, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { ColumnDef } from '@tanstack/vue-table'
@@ -358,6 +359,8 @@ watch(levelTotal, () => {
   const lastPage = Math.max(1, Math.ceil(levelTotal.value / pageSize.value))
   if (page.value > lastPage) page.value = lastPage
 })
+
+provideCardHeader(activeEvent)
 </script>
 
 <template>

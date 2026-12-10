@@ -115,6 +115,7 @@ export interface RoomMonitorMeta {
   serverTime: string
   room: {
     id: string
+    eventId: string
     code: string
     name: string
     capacity: number
@@ -434,6 +435,7 @@ export class GetRoomMonitorUseCase {
         serverTime: now.toISOString(),
         room: {
           id: room.id,
+          eventId: room.eventId,
           code: room.code,
           name: room.name,
           capacity: room.capacity,

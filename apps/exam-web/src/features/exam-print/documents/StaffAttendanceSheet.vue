@@ -2,9 +2,11 @@
 import { computed } from 'vue'
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
 import {
-  CARD_HEADER,
+  useCardHeader,
   SCHOOL_SIGNERS,
 } from '@/features/exam-room/components/cardHeader'
+
+const header = useCardHeader()
 
 const SUPERVISORS_PER_PAGE = 20
 const NAME_FULL_SIZE_CHARS = 30
@@ -101,8 +103,8 @@ const pageTitle = (page: SheetPage): string =>
         <LetterheadKop />
         <div class="space-y-0.5">
           <p class="sheet-title">{{ pageTitle(page) }}</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.title }}</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.period }}</p>
+          <p class="sheet-subtitle">{{ header.title }}</p>
+          <p class="sheet-subtitle">{{ header.period }}</p>
         </div>
 
         <table class="sheet-meta">

@@ -40,7 +40,7 @@ const stubs = {
 }
 
 describe('EventFormDialog', () => {
-  it('only offers MIDTERM (UTS) and FINAL (UAS) types', () => {
+  it('only offers MIDTERM (ASTS) and FINAL (ASAS) types', () => {
     const wrapper = mount(EventFormDialog, {
       props: { open: true, semesterId: 'sem-1' },
       global: { stubs },
@@ -51,8 +51,8 @@ describe('EventFormDialog', () => {
       text: opt.text(),
     }))
     expect(options).toEqual([
-      { value: 'MIDTERM', text: 'UTS' },
-      { value: 'FINAL', text: 'UAS' },
+      { value: 'MIDTERM', text: 'ASTS' },
+      { value: 'FINAL', text: 'ASAS' },
     ])
   })
 })

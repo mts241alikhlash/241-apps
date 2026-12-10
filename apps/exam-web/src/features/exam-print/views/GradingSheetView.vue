@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { closePrintTab, openPrintTab, printStack } from '../printDocument'
+import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, nextTick, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -892,6 +893,8 @@ const searchLabel = computed(() => {
 
 if (isExam.value) void loadEvents()
 else void loadSchedules()
+
+provideCardHeader(activeEvent)
 </script>
 
 <template>

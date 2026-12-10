@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { openPrintTab, printStack } from '../../exam-print/printDocument'
+import type { ExamEvent } from '@/features/exam-event/types'
+import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import { computed, onMounted, ref, useId } from 'vue'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
@@ -47,7 +49,15 @@ const props = defineProps<{ kind: 'cards' | 'labels' }>()
 
 const eventFieldId = useId()
 
-const events = ref<{ id: string; name: string; startsAt?: string | null }[]>([])
+const events = ref<
+  {
+    id: string
+    name: string
+    startsAt?: string | null
+    type: ExamEvent['type']
+    semesterId: string
+  }[]
+>([])
 const eventId = ref('')
 const sheets = ref<RoomSheet[]>([])
 const loading = ref(false)
@@ -127,6 +137,8 @@ async function load() {
       id: event.id,
       name: event.name,
       startsAt: event.startsAt,
+      type: event.type,
+      semesterId: event.semesterId,
     }))
     const active = result.data.find((event) => event.status === 'ACTIVE')
     eventId.value = active?.id ?? result.data[0]?.id ?? ''
@@ -144,6 +156,10 @@ async function changeEvent(value: AcceptableValue) {
 }
 
 onMounted(load)
+
+provideCardHeader(
+  () => events.value.find((event) => event.id === eventId.value) ?? null,
+)
 </script>
 
 <template>

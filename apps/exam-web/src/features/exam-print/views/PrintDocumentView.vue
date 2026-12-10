@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { closePrintTab, openPrintTab } from '../printDocument'
+import { provideCardHeader } from '@/features/exam-room/components/cardHeader'
 import { gradeText } from '@mts241alikhlash/web-shared/utils/grade'
 import { computed, h, onScopeDispose, ref, useId, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -639,6 +640,8 @@ useBreadcrumbs(() => {
 })
 
 void loadEvents()
+
+provideCardHeader(activeEvent)
 </script>
 
 <template>

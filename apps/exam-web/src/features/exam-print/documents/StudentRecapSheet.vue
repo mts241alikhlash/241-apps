@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import LetterheadKop from '@/features/exam-room/components/LetterheadKop.vue'
-import { CARD_HEADER } from '@/features/exam-room/components/cardHeader'
+import { useCardHeader } from '@/features/exam-room/components/cardHeader'
 import QuestionHtml from '@/features/exam-bank/components/QuestionHtml.vue'
 import {
   answerText,
@@ -10,6 +10,8 @@ import {
   type GradingItem,
 } from '@/features/exam-grading/types'
 import type { GradingSheetStudent } from './gradingSheet'
+
+const header = useCardHeader()
 
 defineProps<{
   subject: string
@@ -82,8 +84,8 @@ const hasTrueFalseAnswer = (item: GradingItem): boolean =>
         <LetterheadKop />
         <div class="space-y-0.5">
           <p class="sheet-title">Rekap Soal dan Jawaban Siswa</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.title }}</p>
-          <p class="sheet-subtitle">{{ CARD_HEADER.period }}</p>
+          <p class="sheet-subtitle">{{ header.title }}</p>
+          <p class="sheet-subtitle">{{ header.period }}</p>
         </div>
 
         <div class="sheet-meta">

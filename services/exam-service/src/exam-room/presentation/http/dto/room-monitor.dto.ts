@@ -184,6 +184,7 @@ export class RoomMonitorParticipantDto {
 
 export class RoomMonitorRoomDto {
   @ApiProperty({ format: 'uuid' }) id!: string
+  @ApiProperty({ format: 'uuid' }) eventId!: string
   @ApiProperty() code!: string
   @ApiProperty() name!: string
   @ApiProperty() capacity!: number

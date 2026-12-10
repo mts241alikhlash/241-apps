@@ -34,7 +34,7 @@ export function assertTypeAllowed(input: {
   if (input.type === 'FINAL' && !input.manageAll) {
     throw new ApiForbiddenException(
       'FINAL_ADMIN_ONLY',
-      'Penilaian Akhir Semester hanya dapat dibuat oleh tata usaha atau kurikulum.',
+      'Asesmen Sumatif Akhir Semester (ASAS) hanya dapat dibuat oleh tata usaha atau kurikulum.',
     )
   }
 
@@ -42,7 +42,7 @@ export function assertTypeAllowed(input: {
     if (!input.canManageEvents) {
       throw new ApiForbiddenException(
         'EXAM_ADMIN_ONLY',
-        'Penilaian Tengah Semester hanya dapat dibuat oleh panitia atau admin ujian.',
+        'Asesmen Sumatif Tengah Semester (ASTS) hanya dapat dibuat oleh panitia atau admin ujian.',
       )
     }
     if (
@@ -53,7 +53,7 @@ export function assertTypeAllowed(input: {
     ) {
       throw new ApiUnprocessableException(
         'MIDTERM_OUTSIDE_EVENT',
-        'Penilaian Tengah Semester oleh panitia memerlukan periode UTS yang sedang aktif dan berada di dalam rentang waktunya.',
+        'Asesmen Sumatif Tengah Semester (ASTS) oleh panitia memerlukan periode ASTS yang sedang aktif dan berada di dalam rentang waktunya.',
       )
     }
   }

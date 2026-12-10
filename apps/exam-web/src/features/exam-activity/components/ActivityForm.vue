@@ -408,8 +408,8 @@ const onSubmit = handleSubmit((form) => {
       class="sm:col-span-2"
     >
       <AlertDescription>
-        Belum ada periode UTS yang aktif. Minta tata usaha atau kurikulum
-        membuka periode UTS sebelum membuat kegiatan ujian.
+        Belum ada periode ASTS yang aktif. Minta tata usaha atau kurikulum
+        membuka periode ASTS sebelum membuat kegiatan ujian.
       </AlertDescription>
     </Alert>
 

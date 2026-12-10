@@ -74,6 +74,8 @@ export class ListOfflineSchedulesUseCase {
         return {
           scheduleId: schedule.id,
           activityId: activity.id,
+          semesterId: schedule.semesterId,
+          examType: schedule.type,
           subjectName: subjectName.get(schedule.subjectId) ?? null,
           classroomName: classroomName.get(schedule.classroomId) ?? null,
           offlineKind: activity.offlineKind ?? 'WRITTEN',

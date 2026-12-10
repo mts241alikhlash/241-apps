@@ -91,7 +91,7 @@ describe('buildScheduleColumns', () => {
       'phase',
       'actions',
     ])
-    expect(mobile('type')).toBe('UTS')
+    expect(mobile('type')).toBe('ASTS')
     expect(mobile('classroom')).toBe('VII A')
     expect(
       (
@@ -285,9 +285,9 @@ describe('buildScheduleColumns', () => {
         .mobileValue
 
       expect(text(schedule({ kind: 'MAKEUP', makeupOfId: 's0' }))).toBe(
-        'UTS · Susulan',
+        'ASTS · Susulan',
       )
-      expect(text(schedule())).toBe('UTS')
+      expect(text(schedule())).toBe('ASTS')
     })
   })
 })

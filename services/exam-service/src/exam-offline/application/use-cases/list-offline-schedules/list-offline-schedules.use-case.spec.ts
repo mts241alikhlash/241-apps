@@ -82,6 +82,8 @@ describe('ListOfflineSchedulesUseCase', () => {
       {
         scheduleId: SCHEDULE_ID,
         activityId: ACTIVITY_ID,
+        semesterId: offlineSchedule().semesterId,
+        examType: offlineSchedule().type,
         subjectName: 'Tafsir',
         classroomName: CLASSROOM_7A.name,
         offlineKind: 'WRITTEN',

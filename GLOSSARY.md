@@ -110,7 +110,7 @@ Indonesian domain terms, the name used in code, and what they mean. One heading 
 - **Bank Soal** — `Question`, with versions `QuestionVersion` — the question bank.
 - **Periode Ujian** — `ExamEvent` — an official exam period (only for `MIDTERM` and `FINAL`).
 - **Kegiatan** — `ExamActivity` — one grade-level exam or classwork activity that generates per-classroom schedules (`ExamSchedule`) and copies a policy preset (`ExamPolicyPreset`).
-- **Jenis Ujian** — `ExamType` — the four activity and schedule types: **Ulangan Harian** (`DAILY`), **Tugas** (`ASSIGNMENT`), **UTS** (`MIDTERM`), and **UAS** (`FINAL`).
+- **Jenis Ujian** — `ExamType` — the four activity and schedule types: **Ulangan Harian** (`DAILY`), **Tugas** (`ASSIGNMENT`), **ASTS** (Asesmen Sumatif Tengah Semester, `MIDTERM`), and **ASAS** (Asesmen Sumatif Akhir Semester, `FINAL`). The school never says UTS/PTS or UAS/PAS.
 - **Kategori Ujian** — `ExamCategory` — derived from `ExamType` on the server: **Ujian** (`EXAM`, covering `MIDTERM` and `FINAL`) and **Non-ujian** (`NON_EXAM`, covering `DAILY` and `ASSIGNMENT`).
 - **Jadwal Ujian** — `ExamSchedule` — when a package is sat by a classroom, or by selected makeup participants (`ExamScheduleParticipant`).
 - **Mode Penyampaian** — `ExamDeliveryMode` — how an activity is taken: **Online** (`ONLINE`, on the Istiqra app, with a package) or **Offline** (`OFFLINE`, on paper or as a practical, no package, never started in the app). The UI keeps the English labels "Delivery", "Online" and "Offline".

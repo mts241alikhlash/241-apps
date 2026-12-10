@@ -46,7 +46,10 @@ async function loadMap(): Promise<SubjectNames> {
 
 export const subjectFromTitle = (title: string): string => {
   const subject = title
-    .replace(/^(Paket\s+)?(UAS|UTS|PAS|PTS|UH|Ulangan Harian|Tugas)\s+/i, '')
+    .replace(
+      /^(Paket\s+)?(ASAS|ASTS|UAS|UTS|PAS|PTS|UH|Ulangan Harian|Tugas)\s+/i,
+      '',
+    )
     .replace(/\s+Kelas\s+\d+.*$/i, '')
     .trim()
   return subject === '' ? title : subject
