@@ -110,7 +110,7 @@ services:
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:f6d3673dbd96bc0bca9d73e2d8edc8bf43b186e0139ef881a5105fb70af32863
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:3ece8a051b226ed4011d28e90f579eb63a772edf2c51cf26670fc8aa62213b7d
 
   hr-web:
     <<: *web-defaults
@@ -130,15 +130,15 @@ services:
 
   exam-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/exam-web@sha256:1e7aff9810ee803c34b12474baee38e518284cca6b10db31bc82a24bc526ba49
+    image: ghcr.io/mts241alikhlash/exam-web@sha256:8b0f64d9f4819d3d4c7f6af4bb47a6264c9df3c04e5fc6594e19b84a5e67b823
 
   finance-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/finance-web@sha256:196de16cb2c8ef87f9e97145e6a3d250aa73d6251b245e72e53a5019dd838583
+    image: ghcr.io/mts241alikhlash/finance-web@sha256:5b0822a1c5d5841eacb60ce01041e14b1024e6f6d566fc24f8562c2f8dc14a6c
 
   correspondence-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/correspondence-web@sha256:1d17945fefec26070a888b631208e070fa51f20de32cf6525ba58eaf2934a3d9
+    image: ghcr.io/mts241alikhlash/correspondence-web@sha256:2d746d79c8c1ebaa7c116aad67529b19eb2aeab860c0dafce35c3af3b13f5e9e
   identity-service:
     <<: *service-defaults
     image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
