@@ -1,6 +1,9 @@
 import { AssessmentType } from '../../../generated/prisma/client.js'
+import { toRdmValue } from '../../../rdm/domain/rdm-rules.js'
 
 export interface ScoredAssessment {
+  itemId: string
+  name: string
   type: AssessmentType
   itemWeight: number
   maxScore: number
@@ -14,9 +17,27 @@ export interface SubjectGradeInput {
   subjectName: string
   passingScore: number
   typeWeights: Partial<Record<AssessmentType, number>>
-  assessedTypes?: AssessmentType[]
+  assessedItems?: AssessedItem[]
   assessments: ScoredAssessment[]
   manualScore?: number
+}
+
+export interface AssessedItem {
+  id: string
+  name: string
+  type: AssessmentType
+  maxScore: number
+}
+
+export interface FinalWeights {
+  sumatif: number
+  sas: number
+}
+
+export interface RdmParts {
+  sumatif: number | null
+  sas: number | null
+  missingItemIds: string[]
 }
 
 export interface SubjectGradeRow {
@@ -61,80 +82,76 @@ export function predicateFor(
   return { predicate: 'A', isComplete: true }
 }
 
-function scoreForType(assessments: ScoredAssessment[]): number | null {
-  let weighted = 0
-  let totalWeight = 0
+export const roundHalfUp = (value: number): number =>
+  Math.floor(Number(value.toFixed(6)) + 0.5)
 
-  for (const assessment of assessments) {
-    if (assessment.maxScore <= 0 || assessment.itemWeight <= 0) continue
-    const percentage = (assessment.score / assessment.maxScore) * 100
-    weighted += percentage * assessment.itemWeight
-    totalWeight += assessment.itemWeight
+const isSas = (type: AssessmentType): boolean => type === AssessmentType.FINAL
+
+export function finalWeightsOf(
+  typeWeights: SubjectGradeInput['typeWeights'],
+): FinalWeights {
+  let sumatif = 0
+  let sas = 0
+  for (const [type, weight] of Object.entries(typeWeights)) {
+    if (isSas(type as AssessmentType)) sas += weight ?? 0
+    else sumatif += weight ?? 0
   }
-
-  return totalWeight > 0 ? weighted / totalWeight : null
+  return sumatif + sas > 0 ? { sumatif, sas } : { sumatif: 1, sas: 1 }
 }
 
-export function scoresByType(
-  input: SubjectGradeInput,
-): Partial<Record<AssessmentType, number>> {
-  const byType = new Map<AssessmentType, ScoredAssessment[]>()
+function assessedItemsOf(input: SubjectGradeInput): AssessedItem[] {
+  const byId = new Map<string, AssessedItem>(
+    (input.assessedItems ?? []).map((item) => [item.id, item]),
+  )
   for (const assessment of input.assessments) {
-    const bucket = byType.get(assessment.type)
-    if (bucket) bucket.push(assessment)
-    else byType.set(assessment.type, [assessment])
+    if (byId.has(assessment.itemId)) continue
+    byId.set(assessment.itemId, {
+      id: assessment.itemId,
+      name: assessment.name,
+      type: assessment.type,
+      maxScore: assessment.maxScore,
+    })
   }
-  const result: Partial<Record<AssessmentType, number>> = {}
-  for (const [type, assessments] of byType) {
-    const score = scoreForType(assessments)
-    if (score !== null) result[type] = round2(score)
+  return [...byId.values()]
+}
+
+export const toRdmItemValue = (
+  score: number | null,
+  maxScore: number,
+): number => (score === null ? 0 : toRdmValue(score, maxScore))
+
+export function rdmParts(input: SubjectGradeInput): RdmParts {
+  const scored = new Map(input.assessments.map((row) => [row.itemId, row]))
+  const items = assessedItemsOf(input).filter((item) => item.maxScore > 0)
+  const valueOf = (item: AssessedItem): number => {
+    const row = scored.get(item.id)
+    return row ? toRdmValue(row.score, item.maxScore) : 0
   }
-  return result
+  const averageOf = (list: AssessedItem[]): number | null =>
+    list.length === 0
+      ? null
+      : roundHalfUp(
+          list.reduce((sum, item) => sum + valueOf(item), 0) / list.length,
+        )
+  return {
+    sumatif: averageOf(items.filter((item) => !isSas(item.type))),
+    sas: averageOf(items.filter((item) => isSas(item.type))),
+    missingItemIds: items
+      .filter((item) => !scored.has(item.id))
+      .map((item) => item.id),
+  }
 }
 
 export function calculateSubjectScore(input: SubjectGradeInput): number | null {
-  if (input.manualScore !== undefined) return input.manualScore
-  const byType = new Map<AssessmentType, ScoredAssessment[]>()
-  for (const assessment of input.assessments) {
-    const bucket = byType.get(assessment.type)
-    if (bucket) bucket.push(assessment)
-    else byType.set(assessment.type, [assessment])
-  }
-
-  const hasWeights = Object.keys(input.typeWeights).length > 0
-
-  let weighted = 0
-  let totalWeight = 0
-
-  for (const [type, assessments] of byType) {
-    const typeWeight = hasWeights ? (input.typeWeights[type] ?? 0) : 1
-    if (typeWeight <= 0) continue
-
-    const typeScore = scoreForType(assessments)
-    if (typeScore === null) continue
-
-    weighted += typeScore * typeWeight
-    totalWeight += typeWeight
-  }
-
-  if (totalWeight > 0 && hasWeights) {
-    for (const type of missingTypes(input)) {
-      totalWeight += input.typeWeights[type] ?? 0
-    }
-  }
-
-  return totalWeight > 0 ? weighted / totalWeight : null
-}
-
-export function missingTypes(input: SubjectGradeInput): AssessmentType[] {
-  if (Object.keys(input.typeWeights).length === 0) return []
-  const scored = new Set(
-    input.assessments
-      .filter((item) => item.maxScore > 0 && item.itemWeight > 0)
-      .map((item) => item.type),
-  )
-  return (input.assessedTypes ?? []).filter(
-    (type) => (input.typeWeights[type] ?? 0) > 0 && !scored.has(type),
+  if (input.manualScore !== undefined) return roundHalfUp(input.manualScore)
+  const { sumatif, sas } = rdmParts(input)
+  const weights = finalWeightsOf(input.typeWeights)
+  const sumatifWeight = sumatif === null ? 0 : weights.sumatif
+  const sasWeight = sas === null ? 0 : weights.sas
+  const total = sumatifWeight + sasWeight
+  if (total <= 0) return null
+  return roundHalfUp(
+    ((sumatif ?? 0) * sumatifWeight + (sas ?? 0) * sasWeight) / total,
   )
 }
 
@@ -177,7 +194,7 @@ export function calculateSubjectGrades(
     const raw = calculateSubjectScore(subject)
     if (raw === null) continue
 
-    const scoreValue = round2(raw)
+    const scoreValue = raw
     const { predicate, isComplete } = predicateFor(
       scoreValue,
       subject.passingScore,
@@ -188,7 +205,7 @@ export function calculateSubjectGrades(
       subjectId: subject.subjectId,
       code: subject.subjectCode ?? '',
       name: subject.subjectName,
-      score: scoreValue.toFixed(2),
+      score: String(scoreValue),
       scoreValue,
       passingScore: subject.passingScore,
       predicate,

@@ -3,20 +3,21 @@ import { toast } from 'vue-sonner'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
 import {
   ASSESSMENT_WEIGHT_TOTAL,
-  WEIGHT_TYPES,
-  emptyWeightMap,
-  type AssessmentWeight,
+  WEIGHT_PARTS,
+  emptyPartWeights,
+  toPartWeights,
+  toWeightRows,
+  type PartWeights,
 } from '../types'
-import type { AssessmentType } from '@/features/assessment/assessment-item'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export function useAssessmentWeights() {
-  const weights = ref<Record<AssessmentType, number>>(emptyWeightMap())
+  const weights = ref<PartWeights>(emptyPartWeights())
   const loading = ref(false)
   const isSaving = ref(false)
 
   const total = computed(() =>
-    WEIGHT_TYPES.reduce((sum, type) => sum + weights.value[type], 0),
+    WEIGHT_PARTS.reduce((sum, part) => sum + weights.value[part], 0),
   )
 
   const isBalanced = computed(
@@ -31,14 +32,10 @@ export function useAssessmentWeights() {
     loading.value = true
     try {
       const res = await assessmentWeightApi.getWeights(teachingAssignmentId)
-      const next = emptyWeightMap()
-      for (const row of res.data?.data ?? []) {
-        next[row.type] = Math.round(Number(row.weight) * 100) / 100
-      }
-      weights.value = next
+      weights.value = toPartWeights(res.data?.data ?? [])
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat bobot penilaian.')
-      weights.value = emptyWeightMap()
+      weights.value = emptyPartWeights()
     } finally {
       loading.value = false
     }
@@ -49,13 +46,9 @@ export function useAssessmentWeights() {
 
     isSaving.value = true
     try {
-      const payload: AssessmentWeight[] = WEIGHT_TYPES.map((type) => ({
-        type,
-        weight: weights.value[type],
-      }))
       await assessmentWeightApi.replaceWeights({
         teachingAssignmentId,
-        weights: payload,
+        weights: toWeightRows(weights.value),
       })
       toast.success('Bobot penilaian disimpan.')
       return true
@@ -68,7 +61,7 @@ export function useAssessmentWeights() {
   }
 
   function applyDefault() {
-    weights.value = { ...emptyWeightMap(), DAILY: 40, MIDTERM: 30, FINAL: 30 }
+    weights.value = { SUMATIF: 50, FINAL: 50 }
   }
 
   return {

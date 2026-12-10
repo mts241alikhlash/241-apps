@@ -11,6 +11,10 @@ function decimal(value: number | null | undefined): string {
   return value === null || value === undefined ? '-' : value.toFixed(2)
 }
 
+function whole(value: number | null | undefined): string {
+  return value === null || value === undefined ? '-' : String(value)
+}
+
 function escapeHtml(value: string | number | null | undefined): string {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -55,12 +59,12 @@ function leggerBlock(
         <td class="name">${escapeHtml(student.studentName)}</td>
         ${subjects
           .map(
-            (s) => `<td class="c">${decimal(student.scores[s.subjectId])}</td>`,
+            (s) => `<td class="c">${whole(student.scores[s.subjectId])}</td>`,
           )
           .join('')}
         ${
           last
-            ? `<td class="c b">${decimal(student.total)}</td>
+            ? `<td class="c b">${whole(student.total)}</td>
         <td class="c b">${decimal(student.average)}</td>
         <td class="c b">${escapeHtml(student.rank ?? '-')}</td>
         <td class="c">${escapeHtml(student.absence.sickDays)}</td>

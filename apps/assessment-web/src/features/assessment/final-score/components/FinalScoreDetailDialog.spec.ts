@@ -4,32 +4,35 @@ import { flushPromises, mount } from '@vue/test-utils'
 import FinalScoreDetailDialog from './FinalScoreDetailDialog.vue'
 import type { FinalScoreStudent } from '../api/finalScoreApi'
 
+const item = (
+  name: string,
+  type: string,
+  score: number | null,
+): FinalScoreStudent['items'][number] => ({
+  name,
+  type,
+  score,
+  maxScore: 100,
+  value: score ?? 0,
+})
+
 const student: FinalScoreStudent = {
   enrollmentId: 'e1',
   studentName: 'Ahmad',
   studentNis: '001',
   studentNisn: '9001',
-  daily: 92,
-  practical: null,
-  assignment: 85,
-  midterm: 91,
-  final: 92,
-  score: 91.7,
+  sumatif: 90,
+  sas: 92,
+  score: 91,
   predicate: 'A',
   isComplete: true,
-  typeWeights: { DAILY: 40, ASSIGNMENT: 0, MIDTERM: 30, FINAL: 30 },
+  weights: { sumatif: 70, sas: 30 },
   items: [
-    { name: 'UH 1', type: 'DAILY', score: 90, maxScore: 100, weight: 1 },
-    { name: 'UH 2', type: 'DAILY', score: 94, maxScore: 100, weight: 1 },
-    {
-      name: 'Tugas 1',
-      type: 'ASSIGNMENT',
-      score: 85,
-      maxScore: 100,
-      weight: 1,
-    },
-    { name: 'ASTS', type: 'MIDTERM', score: 91, maxScore: 100, weight: 1 },
-    { name: 'ASAS', type: 'FINAL', score: 92, maxScore: 100, weight: 1 },
+    item('UH 1', 'DAILY', 90),
+    item('UH 2', 'DAILY', 94),
+    item('Tugas 1', 'ASSIGNMENT', 85),
+    item('ASTS', 'MIDTERM', 91),
+    item('ASAS', 'FINAL', 92),
   ],
 }
 
@@ -69,35 +72,36 @@ describe('FinalScoreDetailDialog', () => {
     ).toBe('Ahmad')
   })
 
-  it('shows each type with its average, weight and weighted share', async () => {
+  it('shows Sumatif and ASAS with their averages, weights and shares', async () => {
     await open()
     const text = bodyText()
 
-    expect(text).toContain('184 ÷ 2 = 92')
-    expect(text).toContain('36,8')
-    expect(text).toContain('27,3')
-    expect(text).toContain('27,6')
+    expect(text).toContain('Sumatif49070360 ÷ 4 = 9063')
+    expect(text).toContain('ASAS1923092 ÷ 1 = 9227,6')
   })
 
   it('closes with the final score, predicate and completion', async () => {
     await open()
 
-    expect(bodyText()).toContain('Nilai Akhir91,7PredikatAKetuntasanTuntas')
+    expect(bodyText()).toContain('Nilai Akhir91PredikatAKetuntasanTuntas')
   })
 
-  it('counts a type the student has no score in as zero', async () => {
+  it('shows an item the student has no score in as empty and counts it as zero', async () => {
     await open({
       student: {
         ...student,
-        final: null,
-        score: 64.4,
-        missingTypes: ['FINAL'],
-        items: student.items.filter((item) => item.type !== 'FINAL'),
+        sas: 0,
+        score: 63,
+        items: [
+          ...student.items.filter((row) => row.type !== 'FINAL'),
+          item('ASAS', 'FINAL', null),
+        ],
       },
     })
     const text = bodyText()
 
-    expect(text).toContain('ASAS0030Belum ada nilai, dihitung 00')
+    expect(text).toContain('Kosong')
+    expect(text).toContain('0 ÷ 1 = 0')
   })
 
   it('says so when the student has no score yet', async () => {

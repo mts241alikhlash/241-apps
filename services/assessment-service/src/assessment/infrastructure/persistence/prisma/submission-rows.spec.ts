@@ -45,7 +45,7 @@ const live = (
       subject: { id: 'ski', name: 'SKI', code: 'SKI' },
       classroom: { gradeId: 'g7', academicYearId: 'ay' },
       assessmentWeights: weights,
-      assessedTypes: [AssessmentType.DAILY, AssessmentType.FINAL],
+      assessedItems: [],
     },
   },
 })
@@ -70,8 +70,22 @@ describe('submission rows', () => {
     ]
 
     const back = toReportCardRows(submission(rows), 'e1', assignment)
+    const assessedItems = [
+      { id: 'uh1', name: 'UH1', type: AssessmentType.DAILY, maxScore: 100 },
+      { id: 'asas', name: 'ASAS', type: AssessmentType.FINAL, maxScore: 100 },
+    ]
+    const expected = rows.slice(0, 2).map((row) => ({
+      ...row,
+      assessmentItem: {
+        ...row.assessmentItem,
+        teachingAssignment: {
+          ...row.assessmentItem.teachingAssignment,
+          assessedItems,
+        },
+      },
+    }))
 
-    expect(back.map(withoutId)).toEqual(rows.slice(0, 2).map(withoutId))
+    expect(back.map(withoutId)).toEqual(expected.map(withoutId))
   })
 
   it('keeps only the asked enrollment', () => {
@@ -92,9 +106,14 @@ describe('submission rows', () => {
 
     const [row] = toReportCardRows(submission(rows), 'e1', assignment)
 
-    expect(row.assessmentItem.teachingAssignment.assessedTypes).toEqual([
-      AssessmentType.DAILY,
-      AssessmentType.FINAL,
+    expect(
+      row.assessmentItem.teachingAssignment.assessedItems?.map((item) => [
+        item.id,
+        item.type,
+      ]),
+    ).toEqual([
+      ['uh1', AssessmentType.DAILY],
+      ['asas', AssessmentType.FINAL],
     ])
   })
 })

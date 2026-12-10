@@ -10097,6 +10097,21 @@
           "submittedByName"
         ]
       },
+      "FinalScoreWeightsDto": {
+        "type": "object",
+        "properties": {
+          "sumatif": {
+            "type": "number"
+          },
+          "sas": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "sumatif",
+          "sas"
+        ]
+      },
       "FinalScoreItemDto": {
         "type": "object",
         "properties": {
@@ -10107,13 +10122,16 @@
             "type": "string"
           },
           "score": {
-            "type": "number"
+            "type": "number",
+            "nullable": true,
+            "description": "Null when the class was assessed in this item but this student was not"
           },
           "maxScore": {
             "type": "number"
           },
-          "weight": {
-            "type": "number"
+          "value": {
+            "type": "number",
+            "description": "The score on a whole 0-100 scale as sent to RDM; a missing score counts as 0"
           },
           "adjusted": {
             "type": "boolean"
@@ -10128,7 +10146,7 @@
           "type",
           "score",
           "maxScore",
-          "weight",
+          "value",
           "adjusted",
           "originalScore"
         ]
@@ -10152,25 +10170,15 @@
             "type": "string",
             "nullable": true
           },
-          "daily": {
+          "sumatif": {
             "type": "number",
-            "nullable": true
+            "nullable": true,
+            "description": "Rounded average of every assessed non-ASAS item, as RDM computes Rerata Sumatif"
           },
-          "assignment": {
+          "sas": {
             "type": "number",
-            "nullable": true
-          },
-          "practical": {
-            "type": "number",
-            "nullable": true
-          },
-          "midterm": {
-            "type": "number",
-            "nullable": true
-          },
-          "final": {
-            "type": "number",
-            "nullable": true
+            "nullable": true,
+            "description": "Rounded average of the assessed ASAS items, as sent to RDM SAS"
           },
           "score": {
             "type": "number",
@@ -10192,19 +10200,13 @@
             "type": "number",
             "nullable": true
           },
-          "typeWeights": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "number"
-            },
-            "description": "Weight per assessment type; empty means equal weights"
-          },
-          "missingTypes": {
-            "description": "Weighted types the class was assessed in but this student has no score for; each counts as zero",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "weights": {
+            "description": "Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 1:1",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FinalScoreWeightsDto"
+              }
+            ]
           },
           "items": {
             "type": "array",
@@ -10218,18 +10220,14 @@
           "studentName",
           "studentNis",
           "studentNisn",
-          "daily",
-          "assignment",
-          "practical",
-          "midterm",
-          "final",
+          "sumatif",
+          "sas",
           "score",
           "predicate",
           "isComplete",
           "manualScore",
           "calculatedScore",
-          "typeWeights",
-          "missingTypes",
+          "weights",
           "items"
         ]
       },

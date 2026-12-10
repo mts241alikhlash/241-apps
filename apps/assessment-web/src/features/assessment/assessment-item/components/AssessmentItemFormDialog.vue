@@ -408,23 +408,6 @@ function handleClassroomChange(nextClassroomId: AcceptableValue) {
 
             <FloatingField
               v-slot="{ value, handleChange }"
-              name="weight"
-              label="Bobot (%)"
-            >
-              <div class="content-start">
-                <FormControl>
-                  <Input
-                    type="number"
-                    min="0"
-                    :model-value="value"
-                    @update:model-value="(v) => handleChange(Number(v))"
-                  />
-                </FormControl>
-              </div>
-            </FloatingField>
-
-            <FloatingField
-              v-slot="{ value, handleChange }"
               name="maxScore"
               label="Skor Maksimal"
             >

@@ -32,7 +32,7 @@ export function groupScoresBySubject(
         subjectName: subject.name,
         passingScore: passingScoreOf(assignment, subject.id),
         typeWeights,
-        assessedTypes: [...(assignment.assessedTypes ?? [])],
+        assessedItems: [...(assignment.assessedItems ?? [])],
         assessments: [],
       }
       bySubject.set(subject.id, entry)
@@ -44,6 +44,8 @@ export function groupScoresBySubject(
     }
 
     entry.assessments.push({
+      itemId: item.id,
+      name: item.name,
       type: item.type,
       itemWeight: item.weight ?? 1,
       maxScore: item.maxScore ?? 100,

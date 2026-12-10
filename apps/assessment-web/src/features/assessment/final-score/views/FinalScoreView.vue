@@ -226,31 +226,16 @@ const center = (
   cell: ({ row }) => read(row.original),
 })
 
-const TYPE_COLUMNS = [
-  ['daily', 'Harian'],
-  ['assignment', 'Tugas'],
-  ['practical', 'Praktikum'],
-  ['midterm', 'ASTS'],
-  ['final', 'ASAS'],
+const PART_COLUMNS = [
+  ['sumatif', 'Rerata Sumatif'],
+  ['sas', 'ASAS'],
 ] as const
 
-const TYPE_CODES = {
-  daily: 'DAILY',
-  assignment: 'ASSIGNMENT',
-  practical: 'PRACTICAL',
-  midterm: 'MIDTERM',
-  final: 'FINAL',
-} as const
-
-const typeColumns = computed(() => {
-  const weights = studentRows.value[0]?.typeWeights ?? {}
-  const weighted = Object.keys(weights).length > 0
-  return TYPE_COLUMNS.filter(
-    ([key]) =>
-      studentRows.value.some((row) => row[key] !== null) &&
-      (!weighted || (weights[TYPE_CODES[key]] ?? 0) > 0),
-  ).map(([key, header]) => center(key, header, (row) => number(row[key])))
-})
+const typeColumns = computed(() =>
+  PART_COLUMNS.filter(([key]) =>
+    studentRows.value.some((row) => row[key] !== null),
+  ).map(([key, header]) => center(key, header, (row) => number(row[key]))),
+)
 
 const studentColumns = computed<ColumnDef<StudentRow>[]>(() => [
   {

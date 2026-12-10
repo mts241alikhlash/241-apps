@@ -16,9 +16,11 @@ import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-
 import { resolveDefaultPassingScore } from '../../services/resolve-default-passing-score.js'
 import {
   calculateSubjectGrades,
-  scoresByType,
   calculateSubjectScore,
-  missingTypes,
+  finalWeightsOf,
+  rdmParts,
+  toRdmItemValue,
+  type FinalWeights,
   type SubjectGradeInput,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
 import { groupScoresBySubject } from '../../../../report-card/application/services/group-scores-by-subject.js'
@@ -41,9 +43,9 @@ export const FINAL_SCORES_REFUSED_MESSAGE =
 export interface FinalScoreItem {
   name: string
   type: string
-  score: number
+  score: number | null
   maxScore: number
-  weight: number
+  value: number
   adjusted: boolean
   originalScore: number | null
 }
@@ -53,18 +55,14 @@ export interface FinalScoreStudent {
   studentName: string | null
   studentNis: string | null
   studentNisn: string | null
-  daily: number | null
-  assignment: number | null
-  practical: number | null
-  midterm: number | null
-  final: number | null
+  sumatif: number | null
+  sas: number | null
   score: number | null
   predicate: string | null
   isComplete: boolean | null
   manualScore: number | null
   calculatedScore: number | null
-  typeWeights: Record<string, number>
-  missingTypes: string[]
+  weights: FinalWeights
   items: FinalScoreItem[]
 }
 
@@ -135,8 +133,7 @@ function hasUnsent(
 }
 
 function calculatedOf(input: SubjectGradeInput): number | null {
-  const score = calculateSubjectScore({ ...input, manualScore: undefined })
-  return score === null ? null : Math.round(score * 100) / 100
+  return calculateSubjectScore({ ...input, manualScore: undefined })
 }
 
 @Injectable()
@@ -273,6 +270,9 @@ export class FinalScoresUseCase {
         })
       }
       const inputs = groupScoresBySubject(scores, await resolverFor(scores))
+      const scoreByItem = new Map(
+        scores.map((row) => [row.assessmentItemId, row]),
+      )
       for (const input of inputs) {
         const known = subjects.get(input.subjectId)
         if (known) known.passingScore = input.passingScore
@@ -288,7 +288,10 @@ export class FinalScoresUseCase {
             students: [],
           })
         }
-        const types = scoresByType(input)
+        const parts = rdmParts(input)
+        const scoredById = new Map(
+          input.assessments.map((row) => [row.itemId, row]),
+        )
         const [grade] = calculateSubjectGrades([input])
         const rows =
           rowsBySubject.get(input.subjectId) ??
@@ -298,35 +301,27 @@ export class FinalScoresUseCase {
           studentName: enrollment.studentName,
           studentNis: enrollment.studentNis,
           studentNisn: enrollment.studentNisn,
-          daily: types.DAILY ?? null,
-          assignment: types.ASSIGNMENT ?? null,
-          practical: types.PRACTICAL ?? null,
-          midterm: types.MIDTERM ?? null,
-          final: types.FINAL ?? null,
+          sumatif: parts.sumatif,
+          sas: parts.sas,
           score: grade?.scoreValue ?? null,
           predicate: grade?.predicate ?? null,
           isComplete: grade?.isComplete ?? null,
           manualScore: input.manualScore ?? null,
           calculatedScore: calculatedOf(input),
-          typeWeights: { ...input.typeWeights },
-          missingTypes: missingTypes(input).map(String),
-          items: scores
-            .filter(
-              (row) =>
-                row.score !== null &&
-                !row.assessmentItem.isFinalOverride &&
-                row.assessmentItem.teachingAssignment.subject.id ===
-                  input.subjectId,
-            )
-            .map((row) => ({
-              name: row.assessmentItem.name,
-              type: String(row.assessmentItem.type),
-              score: row.score ?? 0,
-              maxScore: row.assessmentItem.maxScore ?? 100,
-              weight: row.assessmentItem.weight ?? 1,
-              adjusted: row.adjusted ?? false,
-              originalScore: row.originalScore ?? null,
-            })),
+          weights: finalWeightsOf(input.typeWeights),
+          items: (input.assessedItems ?? []).map((item) => {
+            const row = scoredById.get(item.id)
+            const live = scoreByItem.get(item.id)
+            return {
+              name: item.name,
+              type: String(item.type),
+              score: row?.score ?? null,
+              maxScore: item.maxScore,
+              value: toRdmItemValue(row?.score ?? null, item.maxScore),
+              adjusted: live?.adjusted ?? false,
+              originalScore: live?.originalScore ?? null,
+            }
+          }),
         })
         rowsBySubject.set(input.subjectId, rows)
       }
@@ -389,18 +384,14 @@ export class FinalScoresUseCase {
                     studentName: enrollment.studentName,
                     studentNis: enrollment.studentNis,
                     studentNisn: enrollment.studentNisn,
-                    daily: null,
-                    assignment: null,
-                    practical: null,
-                    midterm: null,
-                    final: null,
+                    sumatif: null,
+                    sas: null,
                     score: null,
                     predicate: null,
                     isComplete: null,
                     manualScore: null,
                     calculatedScore: null,
-                    typeWeights: {},
-                    missingTypes: [],
+                    weights: { sumatif: 1, sas: 1 },
                     items: [],
                   },
               )

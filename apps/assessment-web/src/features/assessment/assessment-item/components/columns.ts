@@ -140,16 +140,6 @@ export const createAssessmentItemColumns = (
 
   const detailColumns: ColumnDef<AssessmentItem>[] = [
     {
-      id: 'weight',
-      header: 'Bobot',
-      meta: {
-        align: 'center',
-        mobileLabel: 'Bobot',
-        mobileValue: (row: AssessmentItem) => `${row.weight}%`,
-      },
-      cell: ({ row }) => `${row.original.weight}%`,
-    },
-    {
       id: 'maxScore',
       header: 'Skor Maks',
       meta: {

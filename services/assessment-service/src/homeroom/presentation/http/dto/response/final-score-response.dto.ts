@@ -8,11 +8,27 @@ import type {
 export class FinalScoreItemDto {
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: String }) type!: string
-  @ApiProperty({ type: Number }) score!: number
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Null when the class was assessed in this item but this student was not',
+  })
+  score!: number | null
   @ApiProperty({ type: Number }) maxScore!: number
-  @ApiProperty({ type: Number }) weight!: number
+  @ApiProperty({
+    type: Number,
+    description:
+      'The score on a whole 0-100 scale as sent to RDM; a missing score counts as 0',
+  })
+  value!: number
   @ApiProperty({ type: Boolean }) adjusted!: boolean
   @ApiProperty({ type: Number, nullable: true }) originalScore!: number | null
+}
+
+export class FinalScoreWeightsDto {
+  @ApiProperty({ type: Number }) sumatif!: number
+  @ApiProperty({ type: Number }) sas!: number
 }
 
 export class FinalScoreStudentDto {
@@ -20,28 +36,31 @@ export class FinalScoreStudentDto {
   @ApiProperty({ type: String, nullable: true }) studentName!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNis!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNisn!: string | null
-  @ApiProperty({ type: Number, nullable: true }) daily!: number | null
-  @ApiProperty({ type: Number, nullable: true }) assignment!: number | null
-  @ApiProperty({ type: Number, nullable: true }) practical!: number | null
-  @ApiProperty({ type: Number, nullable: true }) midterm!: number | null
-  @ApiProperty({ type: Number, nullable: true }) final!: number | null
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Rounded average of every assessed non-ASAS item, as RDM computes Rerata Sumatif',
+  })
+  sumatif!: number | null
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'Rounded average of the assessed ASAS items, as sent to RDM SAS',
+  })
+  sas!: number | null
   @ApiProperty({ type: Number, nullable: true }) score!: number | null
   @ApiProperty({ type: String, nullable: true }) predicate!: string | null
   @ApiProperty({ type: Boolean, nullable: true }) isComplete!: boolean | null
   @ApiProperty({ type: Number, nullable: true }) manualScore!: number | null
   @ApiProperty({ type: Number, nullable: true }) calculatedScore!: number | null
   @ApiProperty({
-    type: 'object',
-    additionalProperties: { type: 'number' },
-    description: 'Weight per assessment type; empty means equal weights',
-  })
-  typeWeights!: Record<string, number>
-  @ApiProperty({
-    type: [String],
+    type: () => FinalScoreWeightsDto,
     description:
-      'Weighted types the class was assessed in but this student has no score for; each counts as zero',
+      'Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 1:1',
   })
-  missingTypes!: string[]
+  weights!: FinalScoreWeightsDto
   @ApiProperty({ type: () => [FinalScoreItemDto] }) items!: FinalScoreItemDto[]
 
   static fromDomain(row: FinalScoreStudent): FinalScoreStudentDto {

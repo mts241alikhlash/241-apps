@@ -17,11 +17,11 @@ const score = (
 ) => ({
   id: `${subjectId}-${type}-${value}`,
   enrollmentId: 'enr-1',
-  assessmentItemId: 'item',
+  assessmentItemId: `${subjectId}-${type}`,
   score: value,
   assessmentItem: {
-    id: 'item',
-    name: 'item',
+    id: `${subjectId}-${type}`,
+    name: `${subjectId}-${type}`,
     type,
     weight: 1,
     maxScore: 100,
@@ -31,7 +31,12 @@ const score = (
       subject: { id: subjectId, name: subjectId.toUpperCase(), code: null },
       classroom: { gradeId: 'g7', academicYearId: 'ay' },
       assessmentWeights: weights,
-      assessedTypes,
+      assessedItems: assessedTypes.map((assessed) => ({
+        id: `${subjectId}-${assessed}`,
+        name: `${subjectId}-${assessed}`,
+        type: assessed,
+        maxScore: 100,
+      })),
     },
   },
 })
@@ -143,9 +148,8 @@ describe('FinalScoresUseCase', () => {
 
     const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
     expect(mtk?.students[0]).toMatchObject({
-      daily: 80,
-      final: 60,
-      midterm: null,
+      sumatif: 80,
+      sas: 60,
       score: 65,
       predicate: 'D',
       isComplete: false,
@@ -176,11 +180,13 @@ describe('FinalScoresUseCase', () => {
 
     const ski = result.subjects.find((s) => s.subjectId === 'ski')
     expect(ski?.students[0]).toMatchObject({
-      daily: 80,
-      final: null,
+      sumatif: 80,
+      sas: 0,
       score: 48,
-      missingTypes: ['FINAL'],
     })
+    expect(ski?.students[0]?.items).toContainEqual(
+      expect.objectContaining({ type: 'FINAL', score: null, value: 0 }),
+    )
   })
 
   it('shows a subject teacher only the subjects they teach in the class', async () => {
@@ -276,7 +282,7 @@ describe('FinalScoresUseCase', () => {
       )
 
       const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
-      expect(mtk?.students[0]).toMatchObject({ daily: 80, final: 60 })
+      expect(mtk?.students[0]).toMatchObject({ sumatif: 80, sas: 60 })
       expect(mtk?.submission).toEqual({
         submittedAt: new Date('2026-12-05T03:20:00Z'),
         submittedByName: 'Bu Guru',
@@ -295,7 +301,7 @@ describe('FinalScoresUseCase', () => {
       const result = await useCase.forClassroom(caller(homeroom), 'cls-1')
 
       const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
-      expect(mtk?.students[0]).toMatchObject({ daily: null, final: 50 })
+      expect(mtk?.students[0]).toMatchObject({ sumatif: null, sas: 50 })
     })
 
     it('shows a reader an unsent subject with no scores and submission null', async () => {
@@ -305,7 +311,7 @@ describe('FinalScoresUseCase', () => {
 
       const ipa = result.subjects.find((s) => s.subjectId === 'ipa')
       expect(ipa?.submission).toBeNull()
-      expect(ipa?.students[0]).toMatchObject({ score: null, final: null })
+      expect(ipa?.students[0]).toMatchObject({ score: null, sas: null })
     })
 
     it('flags unsent changes when the live rows differ from the submission', async () => {

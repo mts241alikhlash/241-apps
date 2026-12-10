@@ -7,6 +7,8 @@ import { IReportCardRepository } from '../../../domain/repositories/report-card.
 import { GenerateReportCardUseCase } from './generate-report-card.use-case.js'
 import type { GenerateReportCardInput } from './generate-report-card.input.js'
 
+let nextItemId = 0
+
 function scoreRow(options: {
   score: number | null
   type?: string
@@ -18,9 +20,12 @@ function scoreRow(options: {
   assignmentPassingScore?: number | null
   typeWeights?: { type: string; weight: number }[]
 }) {
+  nextItemId += 1
   return {
     score: options.score,
     assessmentItem: {
+      id: `item-${nextItemId}`,
+      name: `Penilaian ${nextItemId}`,
       type: options.type ?? 'DAILY',
       weight: options.weight ?? 1,
       maxScore: options.maxScore ?? 100,
@@ -103,7 +108,7 @@ describe('GenerateReportCardUseCase', () => {
       )
     })
 
-    it('applies the employee per-type weights', async () => {
+    it('weighs the Sumatif average against ASAS like RDM', async () => {
       const typeWeights = [
         { type: 'DAILY', weight: 40 },
         { type: 'MIDTERM', weight: 30 },
@@ -118,7 +123,7 @@ describe('GenerateReportCardUseCase', () => {
       await useCase.execute(input)
 
       expect(mockRepo.upsert).toHaveBeenCalledWith(
-        expect.objectContaining({ totalAverage: 77 }),
+        expect.objectContaining({ totalAverage: 76 }),
       )
     })
 

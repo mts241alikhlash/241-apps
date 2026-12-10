@@ -97,7 +97,8 @@ Indonesian domain terms, the name used in code, and what they mean. One heading 
 
 ## Assessment
 
-- **Butir Penilaian** — `AssessmentItem` — a graded item (quiz, assignment); its weight is `AssessmentWeight`.
+- **Butir Penilaian** — `AssessmentItem` — a graded item (quiz, assignment). Every non-ASAS item counts equally in Rerata Sumatif, as in RDM.
+- **Bobot Sumatif dan ASAS** — `AssessmentWeight` — the two weights of a class-subject's final score, matching RDM's Bobot Sumatif and SAS; Sumatif is the sum of the non-`FINAL` rows.
 - **Nilai Siswa** — `StudentScore` — a student's score on an item.
 - **Nilai Rapor** — `ReportCardSubject` score — the final report grade of one subject on a `Rapor`; the only grade assessment treats as final.
 - **Salinan Nilai Ujian** — `ExamScore` — an exam score kept in assessment for reference; it is not a report grade.

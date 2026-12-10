@@ -5,9 +5,9 @@ import type { HomeroomClassroomOption } from '../../homeroom/api/homeroomApi'
 export interface FinalScoreItem {
   name: string
   type: string
-  score: number
+  score: number | null
   maxScore: number
-  weight: number
+  value: number
   adjusted?: boolean
   originalScore?: number | null
 }
@@ -17,18 +17,14 @@ export interface FinalScoreStudent {
   studentName: string | null
   studentNis: string | null
   studentNisn: string | null
-  daily: number | null
-  assignment: number | null
-  practical: number | null
-  midterm: number | null
-  final: number | null
+  sumatif: number | null
+  sas: number | null
   score: number | null
   predicate: string | null
   isComplete: boolean | null
   manualScore?: number | null
   calculatedScore?: number | null
-  typeWeights: Record<string, number>
-  missingTypes?: string[]
+  weights: { sumatif: number; sas: number }
   items: FinalScoreItem[]
 }
 

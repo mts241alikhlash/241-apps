@@ -4,10 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { useBreadcrumbs } from '@mts241alikhlash/web-shared/composables/useBreadcrumbs'
 import { AcademicPeriodFilter } from '@/features/lookup/semester'
 import { gradeIdOf, gradeLabelOf } from '@/features/lookup/classroom'
-import {
-  useAssessmentItem,
-  type AssessmentType,
-} from '@/features/assessment/assessment-item'
+import { useAssessmentItem } from '@/features/assessment/assessment-item'
 import {
   ActionCell,
   BackButton,
@@ -35,7 +32,7 @@ import {
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { computed, h, onMounted, ref, watch } from 'vue'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
-import { emptyWeightMap } from '../types'
+import { emptyPartWeights, toPartWeights, type PartWeights } from '../types'
 import AssessmentWeightDialog from '../components/AssessmentWeightDialog.vue'
 import {
   createAssessmentWeightColumns,
@@ -80,9 +77,7 @@ const pageSize = ref(25)
 const dialogOpen = ref(false)
 const dialogAssignment = ref<AssessmentWeightRow | null>(null)
 
-const weightsByAssignment = ref<Record<string, Record<AssessmentType, number>>>(
-  {},
-)
+const weightsByAssignment = ref<Record<string, PartWeights>>({})
 
 const queryValue = (name: string): string | null => {
   const raw = route.query[name]
@@ -413,11 +408,7 @@ function openRow(row: DrillRow) {
 
 async function loadWeightFor(assignmentId: string) {
   const res = await assessmentWeightApi.getWeights(assignmentId)
-  const map = emptyWeightMap()
-  for (const row of res.data?.data ?? []) {
-    map[row.type] = Math.round(Number(row.weight) * 100) / 100
-  }
-  return map
+  return toPartWeights(res.data?.data ?? [])
 }
 
 async function ensureWeightsLoaded() {
@@ -434,7 +425,7 @@ async function ensureWeightsLoaded() {
         try {
           return [id, await loadWeightFor(id)] as const
         } catch {
-          return [id, emptyWeightMap()] as const
+          return [id, emptyPartWeights()] as const
         }
       }),
     )

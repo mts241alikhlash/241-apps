@@ -37,7 +37,12 @@ export interface ReportCardScoreRow {
         academicYearId: string
       }
       assessmentWeights: { type: AssessmentType; weight: number }[]
-      assessedTypes?: AssessmentType[]
+      assessedItems?: {
+        id: string
+        name: string
+        type: AssessmentType
+        maxScore: number
+      }[]
     }
   }
 }

@@ -68,7 +68,9 @@ export class ExportReportCardPdfUseCase {
         subjectId: subject.subjectId,
         code: subject.subjectCode ?? '',
         name: subject.subjectName,
-        score: subject.score.toFixed(2),
+        score: Number.isInteger(subject.score)
+          ? String(subject.score)
+          : subject.score.toFixed(2),
         scoreValue: subject.score,
         passingScore: subject.passingScore,
         predicate: subject.predicate,

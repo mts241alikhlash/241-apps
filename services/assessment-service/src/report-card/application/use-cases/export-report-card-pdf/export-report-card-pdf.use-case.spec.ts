@@ -171,7 +171,7 @@ describe('ExportReportCardPdfUseCase', () => {
 
     const html = mockPdfService.generatePdf.mock.calls[0][0] as string
     expect(html).toContain('IPA')
-    expect(html).toContain('90.00')
+    expect(html).toContain('>90<')
     expect(html).toContain('Sangat Baik')
     expect(html).not.toContain('Matematika')
   })
@@ -204,7 +204,7 @@ describe('ExportReportCardPdfUseCase', () => {
     const html = mockPdfService.generatePdf.mock.calls[0][0] as string
     expect(html).toContain('Jl. Contoh No. 1')
     expect(html).not.toContain('info@mts241alikhlash.sch.id')
-    expect(html).toContain('90.00')
+    expect(html).toContain('>90<')
     expect(html).toContain('Pak Kepala')
     expect(html).toContain('Siti Aminah, S.Pd.')
   })

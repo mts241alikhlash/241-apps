@@ -29,12 +29,9 @@ const props = defineProps<{
 }>()
 const open = defineModel<boolean>('open', { required: true })
 
-const TYPES = [
-  ['DAILY', 'Harian', 'daily'],
-  ['ASSIGNMENT', 'Tugas', 'assignment'],
-  ['PRACTICAL', 'Praktikum', 'practical'],
-  ['MIDTERM', 'ASTS', 'midterm'],
-  ['FINAL', 'ASAS', 'final'],
+const PARTS = [
+  ['SUMATIF', 'Sumatif', 'sumatif'],
+  ['FINAL', 'ASAS', 'sas'],
 ] as const
 
 const fmt = (value: number | null) =>
@@ -45,18 +42,15 @@ const fmt = (value: number | null) =>
 const sections = computed<Section[]>(() => {
   const student = props.student
   if (!student) return []
-  const weighted = Object.keys(student.typeWeights).length > 0
-  return TYPES.map(([type, label, key]) => {
-    const missing = student.missingTypes?.includes(type) ?? false
-    return {
-      type,
-      label,
-      missing,
-      average: missing ? 0 : student[key],
-      typeWeight: weighted ? (student.typeWeights[type] ?? 0) : 1,
-      items: student.items.filter((item) => item.type === type),
-    }
-  }).filter((section) => section.items.length > 0 || section.missing)
+  return PARTS.map(([type, label, key]) => ({
+    type,
+    label,
+    average: student[key],
+    typeWeight: student.weights[key],
+    items: student.items.filter((item) =>
+      type === 'FINAL' ? item.type === 'FINAL' : item.type !== 'FINAL',
+    ),
+  })).filter((section) => section.items.length > 0)
 })
 
 interface Section {
@@ -64,7 +58,6 @@ interface Section {
   total?: 'score' | 'predicate' | 'complete'
   type: string
   label: string
-  missing?: boolean
   average: number | null
   typeWeight: number
   items: FinalScoreItem[]
@@ -98,27 +91,13 @@ const working = (section: Section) => {
     : `${fmt(section.average)} × ${fmt(section.typeWeight)} ÷ ${fmt(totalWeight.value)} = ${fmt(value)}`
 }
 
-const scaledValue = (item: FinalScoreItem) =>
-  item.maxScore > 0 ? (item.score / item.maxScore) * 100 : 0
+const valueTotal = (section: Section) =>
+  section.items.reduce((sum, item) => sum + item.value, 0)
 
-const itemTotals = (section: Section) => ({
-  weight: section.items.reduce((sum, item) => sum + item.weight, 0),
-  product: section.items.reduce(
-    (sum, item) => sum + scaledValue(item) * item.weight,
-    0,
-  ),
-})
-
-const averageWorking = (section: Section) => {
-  if (section.missing) return 'Belum ada nilai, dihitung 0'
-  const weight = section.items.reduce((sum, item) => sum + item.weight, 0)
-  if (section.average === null || weight <= 0) return '-'
-  const total = section.items.reduce(
-    (sum, item) => sum + scaledValue(item) * item.weight,
-    0,
-  )
-  return `${fmt(total)} ÷ ${fmt(weight)} = ${fmt(section.average)}`
-}
+const averageWorking = (section: Section) =>
+  section.average === null
+    ? '-'
+    : `${fmt(valueTotal(section))} ÷ ${section.items.length} = ${fmt(section.average)}`
 
 const summaryRows = computed<Section[]>(() =>
   sections.value.map((section, index) => ({ ...section, no: index + 1 })),
@@ -204,7 +183,7 @@ const summaryColumns: ColumnDef<Section>[] = [
   },
   center('count', 'Jumlah Penilaian', (row: Section) => row.items.length),
   center('average', 'Rata-rata', (row: Section) => fmt(row.average)),
-  center('typeWeight', 'Bobot', (row: Section) => fmt(row.typeWeight)),
+  center('typeWeight', 'Bobot', (row: Section) => `${fmt(row.typeWeight)}`),
   center('working', 'Perhitungan Rata-rata', (row: Section) =>
     averageWorking(row),
   ),
@@ -230,9 +209,11 @@ const summaryColumns: ColumnDef<Section>[] = [
 ]
 
 const scoreText = (row: ItemRow) =>
-  row.maxScore === 100
-    ? fmt(row.score)
-    : `${fmt(row.score)} / ${fmt(row.maxScore)}`
+  row.score === null
+    ? 'Kosong'
+    : row.maxScore === 100
+      ? fmt(row.score)
+      : `${fmt(row.score)} / ${fmt(row.maxScore)}`
 
 const itemColumns: ColumnDef<ItemRow>[] = [
   { id: 'no', header: 'No', cell: ({ row }) => row.original.no },
@@ -257,11 +238,7 @@ const itemColumns: ColumnDef<ItemRow>[] = [
           })
         : scoreText(row.original),
   },
-  center('scaled', 'Nilai', (row: ItemRow) => scaled(row)),
-  center('weight', 'Bobot', (row: ItemRow) => fmt(row.weight)),
-  center('product', 'Nilai × Bobot', (row: ItemRow) =>
-    fmt(scaledValue(row) * row.weight),
-  ),
+  center('value', 'Nilai (0-100)', (row: ItemRow) => row.value),
 ]
 
 const collapsed = ref(new Set<string>())
@@ -282,10 +259,6 @@ function toggleSection(section: Section) {
 
 const isExpanded = (section: Section) => !collapsed.value.has(section.type)
 
-function scaled(item: FinalScoreItem) {
-  return fmt(item.maxScore > 0 ? (item.score / item.maxScore) * 100 : null)
-}
-
 const counted = computed(() =>
   sections.value.filter((s) => s.average !== null && s.typeWeight > 0),
 )
@@ -302,7 +275,10 @@ const counted = computed(() =>
         <DialogTitle>
           {{ student?.studentName ?? 'Siswa' }}
         </DialogTitle>
-        <DialogDescription>Rincian perhitungan nilai akhir.</DialogDescription>
+        <DialogDescription>
+          Rincian perhitungan nilai akhir, sama seperti RDM: setiap nilai
+          dibulatkan, nilai kosong dihitung 0.
+        </DialogDescription>
       </DialogHeader>
 
       <DialogBody class="space-y-4">
@@ -338,16 +314,13 @@ const counted = computed(() =>
                       "
                     >
                       <TableCell
-                        :colspan="4"
+                        :colspan="3"
                         class="px-4 py-1 text-right font-medium"
                       >
                         Jumlah
                       </TableCell>
                       <TableCell class="px-4 py-1 text-center font-medium">
-                        {{ fmt(itemTotals(row).weight) }}
-                      </TableCell>
-                      <TableCell class="px-4 py-1 text-center font-medium">
-                        {{ fmt(itemTotals(row).product) }}
+                        {{ fmt(valueTotal(row)) }}
                       </TableCell>
                     </TableRow>
                   </template>
