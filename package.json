@@ -25,6 +25,7 @@
     "prepare": "husky",
     "knip": "DATABASE_URL=postgresql://knip:knip@localhost:5432/knip DIRECT_URL=postgresql://knip:knip@localhost:5432/knip knip",
     "docs:check": "node scripts/check-docs.mjs",
+    "comments:check": "node scripts/check-comments.mjs",
     "test:e2e": "pnpm -r --if-present run test:e2e"
   },
   "devDependencies": {

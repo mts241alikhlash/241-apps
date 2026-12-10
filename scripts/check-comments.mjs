@@ -9,27 +9,332 @@ const SKIP = [
   /\.d\.ts$/,
   /(^|\/)dist\//,
 ]
+
 const DIRECTIVES = [
-  /^\/\/ @vitest-environment /,
-  /^\/\/ @ts-expect-error \S/,
-  /^\/\* @vite-ignore \*\//,
-  /^<!-- eslint-(disable|enable) vue\/no-v-html/,
-  /^<!-- @(fallthroughAttributes|strictTemplates) (true|false) -->$/,
+  /^\s*\/\/\/\s*<reference\b/,
+  /^\s*\/\/\s*@vitest-environment\b/,
+  /^\s*\/\/ @ts-expect-error \S/,
+  /^\s*\/\* @vite-ignore \*\//,
+  /^\s*<!--\s*eslint-(disable|enable)\b/,
+  /^\s*<!-- @(fallthroughAttributes|strictTemplates) (true|false) -->$/,
 ]
 
-export function commentLines(source, path) {
-  const found = []
-  source.split('\n').forEach((line, index) => {
-    const text = line.trim()
-    const comment =
-      text.startsWith('//') ||
-      text.startsWith('/*') ||
-      (path.endsWith('.vue') && text.startsWith('<!--'))
-    if (comment && !DIRECTIVES.some((directive) => directive.test(text))) {
-      found.push({ line: index + 1, text })
+function isDirective(sourceLine, column) {
+  if (!DIRECTIVES.some((pattern) => pattern.test(sourceLine))) return false
+  const offset = sourceLine.length - sourceLine.trimStart().length
+  return column - 1 === offset
+}
+
+const REGEX_PRECEDERS = new Set([
+  '(',
+  ',',
+  '=',
+  ':',
+  '[',
+  '!',
+  '&',
+  '|',
+  '?',
+  '{',
+  '}',
+  ';',
+  '+',
+  '-',
+  '*',
+  '%',
+  '<',
+  '>',
+  '~',
+  '^',
+])
+
+const REGEX_KEYWORDS = new Set([
+  'return',
+  'typeof',
+  'instanceof',
+  'case',
+  'in',
+  'of',
+  'new',
+  'delete',
+  'void',
+  'throw',
+  'else',
+  'do',
+  'yield',
+  'await',
+])
+
+const CLOSERS = { '`': '`', "'": "'", '"': '"' }
+
+function isWordChar(char) {
+  return /[A-Za-z0-9_$]/.test(char)
+}
+
+function lastSignificant(text, index) {
+  let i = index - 1
+  while (i >= 0 && /\s/.test(text[i])) i -= 1
+  if (i < 0) return { char: '', word: '' }
+  if (isWordChar(text[i])) {
+    let start = i
+    while (start > 0 && isWordChar(text[start - 1])) start -= 1
+    return { char: '', word: text.slice(start, i + 1) }
+  }
+  return { char: text[i], word: '' }
+}
+
+function startsRegex(text, index) {
+  const { char, word } = lastSignificant(text, index)
+  if (!char && !word) return true
+  if (word) return REGEX_KEYWORDS.has(word)
+  return REGEX_PRECEDERS.has(char)
+}
+
+export function scanJavaScript(text) {
+  const hits = []
+  const stack = []
+  const interpDepths = []
+  let index = 0
+
+  while (index < text.length) {
+    const char = text[index]
+    const next = text[index + 1]
+    const mode = stack[stack.length - 1]
+
+    if (mode === '`') {
+      if (char === '\\') {
+        index += 2
+        continue
+      }
+      if (char === '`') {
+        stack.pop()
+        index += 1
+        continue
+      }
+      if (char === '$' && next === '{') {
+        stack.push('interp')
+        interpDepths.push(0)
+        index += 2
+        continue
+      }
+      index += 1
+      continue
     }
-  })
-  return found
+
+    if (mode === "'" || mode === '"') {
+      if (char === '\\') {
+        index += 2
+        continue
+      }
+      if (char === CLOSERS[mode]) {
+        stack.pop()
+        index += 1
+        continue
+      }
+      index += 1
+      continue
+    }
+
+    if (mode === 'regex') {
+      if (char === '\\') {
+        index += 2
+        continue
+      }
+      if (char === '[') {
+        stack.push('class')
+        index += 1
+        continue
+      }
+      if (char === '/') {
+        stack.pop()
+        index += 1
+        continue
+      }
+      index += 1
+      continue
+    }
+
+    if (mode === 'class') {
+      if (char === '\\') {
+        index += 2
+        continue
+      }
+      if (char === ']') {
+        stack.pop()
+        index += 1
+        continue
+      }
+      index += 1
+      continue
+    }
+
+    if (mode === 'interp') {
+      if (char === '{') {
+        interpDepths[interpDepths.length - 1] += 1
+        index += 1
+        continue
+      }
+      if (char === '}') {
+        if (interpDepths[interpDepths.length - 1] === 0) {
+          stack.pop()
+          interpDepths.pop()
+        } else {
+          interpDepths[interpDepths.length - 1] -= 1
+        }
+        index += 1
+        continue
+      }
+    }
+
+    if (char === '/' && next === '/') {
+      const end = text.indexOf('\n', index)
+      const stop = end === -1 ? text.length : end
+      hits.push({ index, end: stop, kind: 'line' })
+      index = stop
+      continue
+    }
+
+    if (char === '/' && next === '*') {
+      const end = text.indexOf('*/', index + 2)
+      const stop = end === -1 ? text.length : end + 2
+      hits.push({ index, end: stop, kind: 'block' })
+      index = stop
+      continue
+    }
+
+    if (char === '`' || char === "'" || char === '"') {
+      stack.push(char)
+      index += 1
+      continue
+    }
+
+    if (char === '/' && startsRegex(text, index)) {
+      stack.push('regex')
+      index += 1
+      continue
+    }
+
+    index += 1
+  }
+
+  return hits
+}
+
+export function scanCss(text) {
+  const hits = []
+  let index = 0
+
+  while (index < text.length) {
+    const char = text[index]
+    if (char === '"' || char === "'") {
+      let i = index + 1
+      while (i < text.length && text[i] !== char) {
+        if (text[i] === '\\') i += 1
+        i += 1
+      }
+      index = i + 1
+      continue
+    }
+    if (char === '/' && text[index + 1] === '*') {
+      const end = text.indexOf('*/', index + 2)
+      const stop = end === -1 ? text.length : end + 2
+      hits.push({ index, end: stop, kind: 'block' })
+      index = stop
+      continue
+    }
+    index += 1
+  }
+
+  return hits
+}
+
+function scanHtml(text) {
+  const hits = []
+  const re = /<!--([\s\S]*?)-->/g
+  let match
+  while ((match = re.exec(text)) !== null) {
+    hits.push({
+      index: match.index,
+      end: match.index + match[0].length,
+      kind: 'html',
+    })
+  }
+  return hits
+}
+
+export function scanSource(file, text) {
+  if (file.endsWith('.css')) return scanCss(text)
+  if (!file.endsWith('.vue')) return scanJavaScript(text)
+
+  const hits = []
+  const blocks = /<(script|style)\b[^>]*>([\s\S]*?)<\/\1>/g
+  const gaps = []
+  let cursor = 0
+  let match
+
+  while ((match = blocks.exec(text)) !== null) {
+    gaps.push([cursor, match.index])
+    cursor = match.index + match[0].length
+    const innerStart = match.index + match[0].indexOf('>') + 1
+    const inner = match[2]
+    const found = match[1] === 'style' ? scanCss(inner) : scanJavaScript(inner)
+    for (const hit of found) {
+      hits.push({
+        index: hit.index + innerStart,
+        end: hit.end + innerStart,
+        kind: hit.kind,
+      })
+    }
+  }
+  gaps.push([cursor, text.length])
+
+  for (const [start, end] of gaps) {
+    for (const hit of scanHtml(text.slice(start, end))) {
+      hits.push({
+        index: hit.index + start,
+        end: hit.end + start,
+        kind: hit.kind,
+      })
+    }
+  }
+
+  return hits.sort((a, b) => a.index - b.index)
+}
+
+function lineStarts(text) {
+  const starts = [0]
+  for (let i = 0; i < text.length; i += 1) {
+    if (text[i] === '\n') starts.push(i + 1)
+  }
+  return starts
+}
+
+function locate(starts, index) {
+  let low = 0
+  let high = starts.length - 1
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2)
+    if (starts[mid] <= index) low = mid
+    else high = mid - 1
+  }
+  return { line: low + 1, column: index - starts[low] + 1 }
+}
+
+export function scanText(file, text) {
+  const findings = []
+  const starts = lineStarts(text)
+  for (const hit of scanSource(file, text)) {
+    const { line, column } = locate(starts, hit.index)
+    const lineStart = starts[line - 1]
+    const lineEnd = text.indexOf('\n', lineStart)
+    const sourceLine = text.slice(
+      lineStart,
+      lineEnd === -1 ? text.length : lineEnd,
+    )
+    if (isDirective(sourceLine, column)) continue
+    findings.push({ file, line, column, kind: hit.kind })
+  }
+  return findings
 }
 
 export function commentedFiles(files, read) {
@@ -37,9 +342,7 @@ export function commentedFiles(files, read) {
     .filter(
       (path) => SOURCE.test(path) && !SKIP.some((rule) => rule.test(path)),
     )
-    .flatMap((path) =>
-      commentLines(read(path), path).map((hit) => ({ path, ...hit })),
-    )
+    .flatMap((path) => scanText(path, read(path)))
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -47,7 +350,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     .split('\n')
     .filter(Boolean)
   const hits = commentedFiles(files, (path) => readFileSync(path, 'utf8'))
-  for (const hit of hits) console.error(`${hit.path}:${hit.line}: ${hit.text}`)
+  for (const hit of hits) {
+    console.error(`${hit.file}:${hit.line}:${hit.column} ${hit.kind} comment`)
+  }
   if (hits.length > 0) process.exit(1)
   console.log('no comments')
 }

@@ -19,13 +19,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "pnpm run lint",
-    "validate": "pnpm run check:comments && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run routes:check",
+    "validate": "pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build && pnpm run routes:check",
     "routes:check": "node --experimental-strip-types scripts/emit-routing-manifest.mjs --check",
     "routes:emit": "node --experimental-strip-types scripts/emit-routing-manifest.mjs",
     "changeset": "changeset",
     "version": "changeset version",
     "release": "changeset publish",
-    "check:comments": "node scripts/check-no-comments.mjs",
     "ci": "pnpm run validate"
   },
   "dependencies": {

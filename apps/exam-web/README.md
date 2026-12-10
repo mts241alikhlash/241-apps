@@ -15,7 +15,6 @@ Dev port 5181.
 ## Rules specific to this package
 
 - Navigation splits Exam (`/exam/...`, `meta.category = 'EXAM'`) and Classwork (`/classwork/...`, `meta.category = 'NON_EXAM'`), reusing the same activity, schedule, and grading views filtered by `route.meta.category`.
-- `scripts/check-no-comments.mjs` runs in `validate`; HTML `eslint-disable` directives with a reason are allowed.
 - `/settings/seb` (admin, `exam-schedules.manage-all`) manages SEB configurations and the "Uji konfigurasi" check. Outside SEB, `/my-exams*` renders `SebRequiredView` and calls no exam API. `shared/seb.ts` exposes `readSebKeys()` (returns `null` outside SEB) and `sebVersion()`; `startSession` and resume send `seb` from it.
 - The quit page after submit reads `VITE_SEB_QUIT_URL` and links to it when set.
 - Time up (the timer reaches zero, or a save answers `TIME_UP`): the sheet locks the answers, stops the answer sync and opens the blocking "Waktu habis" dialog, which submits with the pending answers and retries on its own (10 s, doubling up to 60 s, and at once on `online`) until the server answers; `WINDOW_CLOSED` or `SESSION_LOST` (also from loading the paper after a reload) end it in the finished state with the not-stored note, and `SESSION_LOCKED_BY_VIOLATION` or `TOKEN_REENTRY_REQUIRED` stop the automatic retry but keep "Kirim ulang". The heartbeat carries the session `deadline`; a changed deadline (a staff extension) restarts the clock and is written to the stored session.

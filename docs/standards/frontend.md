@@ -52,7 +52,11 @@ Applies to the Vue 3 + Vite apps in `apps/` and the Vue packages in `packages/` 
 
 **Rule.** No hard-coded user-visible text outside the app's i18n or feature config.
 **Why.** Copy changes belong in one place; names stay consistent.
-**Check.** review; exam-web's `check-no-comments.mjs`.
+**Check.** review.
+
+**Rule.** No code comments in source, template or style, trailing ones included; only tool directives (`/// <reference>`, `// @vitest-environment`, `// @ts-expect-error <reason>`, `/* @vite-ignore */`, `<!-- eslint-disable ... -->`, `<!-- @strictTemplates ... -->`) stay.
+**Why.** Explanations go in the commit message or a document, where they do not drift from the code.
+**Check.** `pnpm run comments:check` (`scripts/check-comments.mjs`); `runtime:check` runs the same scan over the whole repository in CI.
 
 List paging rules are in [ui](ui.md) (the table) and [api](api.md) (the endpoint).
 

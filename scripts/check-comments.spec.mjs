@@ -2,29 +2,81 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
-import { commentLines, commentedFiles } from './check-comments.mjs'
+import {
+  commentedFiles,
+  scanJavaScript,
+  scanSource,
+  scanText,
+} from './check-comments.mjs'
 
-test('commentLines finds line, block and template comments', () => {
-  const source = 'const a = 1\n// why\n/* block */\n<!-- section -->\n'
-  assert.deepEqual(
-    commentLines(source, 'x.vue').map((hit) => hit.line),
-    [2, 3, 4],
+const found = (text) =>
+  scanJavaScript(text).map((hit) => text.slice(hit.index, hit.end))
+
+test('scanJavaScript finds a line comment after a template interpolation', () => {
+  assert.deepEqual(found('const a = `x${b}y`;\n// hidden\n'), ['// hidden'])
+})
+
+test('scanJavaScript finds a comment after a nested interpolation', () => {
+  assert.deepEqual(found('const a = `x${ { b: `${c}` } }y`;\n/* hidden */\n'), [
+    '/* hidden */',
+  ])
+})
+
+test('scanJavaScript leaves URLs, slash regexes and slash templates alone', () => {
+  assert.deepEqual(found("const u = 'https://example.test/a'\n"), [])
+  assert.deepEqual(found('const re = /\\/\\//g\n'), [])
+  assert.deepEqual(found('const t = `https://example.test//path`\n'), [])
+})
+
+test('scanJavaScript finds a block comment at the top of a file', () => {
+  assert.deepEqual(found('/** doc */\nconst a = 1\n'), ['/** doc */'])
+})
+
+test('scanSource finds comments in CSS and in every Vue block', () => {
+  assert.equal(
+    scanSource('a.css', 'a { color: red; } /* hidden */\n').length,
+    1,
+  )
+  assert.equal(
+    scanSource(
+      'a.vue',
+      '<template>\n  <!-- hidden -->\n  <div />\n</template>\n',
+    ).length,
+    1,
+  )
+  assert.equal(
+    scanSource(
+      'a.vue',
+      '<script setup lang="ts">\n// hidden\nconst a = 1\n</script>\n',
+    ).length,
+    1,
+  )
+  assert.equal(
+    scanSource('a.vue', '<style>\n/* hidden */\n</style>\n').length,
+    1,
   )
 })
 
-test('commentLines keeps tool directives', () => {
-  const source = [
+test('scanText flags a comment trailing code', () => {
+  assert.equal(scanText('a.ts', 'const a = 1 // hidden').length, 1)
+})
+
+test('scanText keeps tool directives', () => {
+  const ts = [
+    '/// <reference types="vite/client" />',
     '// @vitest-environment happy-dom',
     '// @ts-expect-error deletedAt is not in the contract',
     '/* @vite-ignore */ href',
-    '<!-- eslint-disable vue/no-v-html -- sanitized -->',
-    '<!-- @strictTemplates true -->',
+    'const a = 1',
   ].join('\n')
-  assert.deepEqual(commentLines(source, 'x.vue'), [])
-})
-
-test('commentLines leaves URLs inside strings alone', () => {
-  assert.deepEqual(commentLines("const u = 'https://exam.example'", 'x.ts'), [])
+  assert.deepEqual(scanText('a.ts', ts), [])
+  const vue = [
+    '<template>',
+    '  <!-- eslint-disable vue/no-v-html -- sanitized -->',
+    '  <div v-html="x" />',
+    '</template>',
+  ].join('\n')
+  assert.deepEqual(scanText('a.vue', vue), [])
 })
 
 test('the repository carries no code comments', () => {
