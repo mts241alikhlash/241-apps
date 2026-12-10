@@ -19,7 +19,6 @@ Dev port 5183.
 - API calls go through `src/shared/api/clients.ts` (`correspondenceClient`, `identityClient` via `createServiceClient`), using contract paths and `unwrap` / `unwrapPage` / `unwrapBlob`.
 - Authenticated binary assets must be fetched via `useAuthenticatedAsset` (`src/shared/api/useAuthenticatedAsset.ts`) with automatic `URL.revokeObjectURL` cleanup on change, error, and unmount.
 - Sidebar labels under `menu` in `src/i18n/locales/id.ts` must stay at or below 26 characters (`scripts/check-menu-labels.spec.mjs`).
-- `scripts/check-no-comments.mjs` runs in `validate`; source files contain zero code comments except explicit lint/environment directives.
 - `src/style.css` includes `@source` directives for `ui`, `platform`, and `web-shared`, local `@font-face` rules for `Amiri` (`/fonts/Amiri-Regular.woff2` and `/fonts/Amiri-Bold.woff2`), and `@media print` base rules.
 
 ## Gotchas

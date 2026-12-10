@@ -18,7 +18,6 @@ Dev port 5182.
 - `api-routes.config.ts` routes only `identity` and `finance` prefixes; academic, student, and admission lookups are proxied by `finance-service` (`/finance-references/*`) so finance roles never trigger peer SSO app grants.
 - API calls go through `src/shared/api/clients.ts` (`financeClient`, `identityClient` via `createServiceClient`), using contract paths and `unwrap*` with zero direct axios calls.
 - Sidebar labels under `menu` in `src/i18n/locales/id.ts` must stay at or below 26 characters (`scripts/check-menu-labels.spec.mjs`).
-- `scripts/check-no-comments.mjs` runs in `validate`; source files contain zero code comments except explicit lint/environment directives.
 - `src/style.css` includes `@source` paths for `ui`, `platform`, and `web-shared`, plus `@media print` rules (`.no-print`, `@page`, white print background).
 - Routes (`src/features/`): `/` (dasbor dengan penerimaan harian, grafik arus kas bulanan, piutang aktif vs alumni, dan rekap kegiatan per kelas), `/transactions`, `/transactions/new`, `/approvals`, `/transfers`, `/bills`, `/bills/:id`, `/payments`, `/payments/new`, `/transfer-confirmations`, `/deposits`, `/savings`, `/savings/:userId`, `/my-finance`, `/journals`, `/budgets`, `/budgets/:id`, `/integrations`, `/fee-configs`, `/reports/cashbook`, `/reports/fund-cashbook`, `/reports/accounting` (Buku Besar, Neraca Saldo, Aktivitas ISAK 35, Neraca ISAK 35, Arus Kas), `/reports/arrears`, `/reports/savings`, `/settings/funds`, `/settings/accounts`, `/settings/periods`, dan `/profile`.
 
