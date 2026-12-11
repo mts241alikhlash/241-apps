@@ -6,7 +6,7 @@ import { IStudentScoreRepository } from '../../../../assessment/domain/repositor
 import { resolveDefaultPassingScore } from '../../services/resolve-default-passing-score.js'
 import {
   calculateSubjectGrades,
-  calculateTotalAverage,
+  classAverages,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
 import { createEnrollmentGrader } from '../../../../report-card/application/services/create-enrollment-grader.js'
 import { HOMEROOM_ENROLLMENT_LIMIT } from '../../../constants/homeroom.constants.js'
@@ -101,7 +101,7 @@ export class GetLeggerUseCase {
       rows.push({
         enrollment,
         subjects,
-        average: calculateTotalAverage(subjects),
+        average: null,
         absence: {
           sickDays: totals.sick,
           excusedDays: totals.excused,
@@ -110,6 +110,9 @@ export class GetLeggerUseCase {
       })
     }
 
+    classAverages(rows.map((row) => row.subjects)).forEach((average, index) => {
+      rows[index].average = average
+    })
     const ranks = denseRank(rows.map((row) => row.average))
     const subjectById = new Map<string, LeggerSubject>()
     const students: LeggerStudent[] = rows.map((row, index) => {

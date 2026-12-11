@@ -120,16 +120,16 @@ describe('GetLeggerUseCase', () => {
     expect(legger.subjects.map((s) => s.name)).toEqual(['Matematika', 'IPA'])
   })
 
-  it('ranks by average, sharing ties, and leaves a student with no scores unranked', async () => {
+  it('averages over every subject of the class, a subject not sent for the student counting as 0', async () => {
     const { useCase } = build()
 
     const legger = await useCase.execute(caller, 'class-7a', 'sem-1')
 
-    const rankOf = (id: string) =>
-      legger.students.find((s) => s.enrollmentId === id)?.rank
-    expect(rankOf('enr-budi')).toBe(1)
-    expect(rankOf('enr-ali')).toBe(2)
-    expect(rankOf('enr-cici')).toBeNull()
+    const of = (id: string) =>
+      legger.students.find((s) => s.enrollmentId === id)
+    expect(of('enr-budi')).toMatchObject({ total: 90, average: 45, rank: 2 })
+    expect(of('enr-ali')).toMatchObject({ total: 170, average: 85, rank: 1 })
+    expect(of('enr-cici')?.rank).toBeNull()
   })
 
   it('reports attendance totals of the semester per student', async () => {

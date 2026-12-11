@@ -13,6 +13,8 @@ import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academ
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { decorateReportCards } from './prisma-report-card.refs.js'
+import { classAverages } from '../../../application/services/calculate-subject-grades.js'
+import { denseRank } from '../../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { PaginatedResult } from '@mts241alikhlash/nest-core/domain'
 import {
@@ -273,21 +275,30 @@ export class PrismaReportCardRepository extends IReportCardRepository {
         totalAverage: true,
         rank: true,
         isPublished: true,
+        subjects: { select: { subjectId: true, score: true } },
       },
     })
 
-    const distinct = [
-      ...new Set(reportCardsInClass.map((item) => Number(item.totalAverage))),
-    ].sort((a, b) => b - a)
+    const averages = classAverages(
+      reportCardsInClass.map((item) =>
+        item.subjects.map((subject) => ({
+          subjectId: subject.subjectId,
+          scoreValue: Number(subject.score),
+        })),
+      ),
+    )
+    const ranks = denseRank(averages)
 
     let targetRank: number | null = null
-    for (const item of reportCardsInClass) {
-      const rankValue = distinct.indexOf(Number(item.totalAverage)) + 1
-      if (!item.isPublished && item.rank !== rankValue) {
-        await this.prisma.reportCard.update({
-          where: { id: item.id },
-          data: { rank: rankValue },
-        })
+    for (const [index, item] of reportCardsInClass.entries()) {
+      const totalAverage = averages[index] ?? Number(item.totalAverage)
+      const rankValue = ranks[index] ?? null
+      const data = {
+        ...(totalAverage !== Number(item.totalAverage) && { totalAverage }),
+        ...(rankValue !== item.rank && { rank: rankValue }),
+      }
+      if (!item.isPublished && Object.keys(data).length > 0) {
+        await this.prisma.reportCard.update({ where: { id: item.id }, data })
       }
       if (item.enrollmentId === targetEnrollmentId) {
         targetRank = rankValue
