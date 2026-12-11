@@ -48,6 +48,7 @@ model AssessmentItem {
   kktp                 Int?
   assessmentDate       DateTime?      @map("assessment_date") @db.Date
   isFinalOverride      Boolean        @default(false) @map("is_final_override")
+  examEventId          String?        @map("exam_event_id") @db.Uuid
   deletedAt            DateTime?      @map("deleted_at")
 
   studentScores StudentScore[]

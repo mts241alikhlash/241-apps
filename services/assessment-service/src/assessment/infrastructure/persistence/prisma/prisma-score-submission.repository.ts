@@ -68,18 +68,44 @@ export class PrismaScoreSubmissionRepository extends IScoreSubmissionRepository 
         rows: Prisma.JsonValue
       }[]
     >`SELECT DISTINCT ON ("teaching_assignment_id") "id", "teaching_assignment_id", "submitted_by_id", "submitted_at", "weights", "rows" FROM "score_submissions" WHERE "teaching_assignment_id" = ANY(${teachingAssignmentIds}::uuid[]) ORDER BY "teaching_assignment_id", "submitted_at" DESC`
-    for (const row of rows) {
-      latest.set(
-        row.teaching_assignment_id,
-        toSubmission({
-          id: row.id,
-          teachingAssignmentId: row.teaching_assignment_id,
-          submittedById: row.submitted_by_id,
-          submittedAt: row.submitted_at,
-          weights: row.weights,
-          rows: row.rows,
-        }),
-      )
+    const submissions = rows.map((row) =>
+      toSubmission({
+        id: row.id,
+        teachingAssignmentId: row.teaching_assignment_id,
+        submittedById: row.submitted_by_id,
+        submittedAt: row.submitted_at,
+        weights: row.weights,
+        rows: row.rows,
+      }),
+    )
+    const itemIds = [
+      ...new Set(
+        submissions.flatMap((submission) =>
+          submission.rows.map((row) => row.assessmentItemId),
+        ),
+      ),
+    ]
+    const names = new Map(
+      itemIds.length === 0
+        ? []
+        : (
+            await this.prisma.assessmentItem.findMany({
+              where: { id: { in: itemIds } },
+              select: { id: true, name: true },
+            })
+          ).map((item) => [item.id, item.name]),
+    )
+    for (const submission of submissions) {
+      latest.set(submission.teachingAssignmentId, {
+        ...submission,
+        rows: submission.rows.map((row) => ({
+          ...row,
+          item: {
+            ...row.item,
+            name: names.get(row.assessmentItemId) ?? row.item.name,
+          },
+        })),
+      })
     }
     return latest
   }

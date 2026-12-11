@@ -38,6 +38,58 @@ describe('PrismaScoreSubmissionRepository', () => {
     expect(latest.get('ta-2')?.submittedById).toBe('u1')
   })
 
+  it('latestFor shows the current item name, not the one saved at sending', async () => {
+    const row = (assessmentItemId: string, name: string) => ({
+      enrollmentId: 'e1',
+      assessmentItemId,
+      score: 80,
+      originalScore: 80,
+      adjusted: false,
+      note: null,
+      item: {
+        name,
+        type: 'FINAL',
+        weight: 1,
+        maxScore: 100,
+        isFinalOverride: false,
+        material: null,
+      },
+    })
+    const queryRaw = vi.fn().mockResolvedValue([
+      {
+        id: 's1',
+        teaching_assignment_id: 'ta-1',
+        submitted_by_id: null,
+        submitted_at: new Date('2026-12-07T00:00:00Z'),
+        weights: [],
+        rows: [
+          row('item-asas', 'Ujian Akhir Semester Ganjil 2026/2027'),
+          row('item-gone', 'UH 1'),
+        ],
+      },
+    ])
+    const findMany = vi
+      .fn()
+      .mockResolvedValue([
+        { id: 'item-asas', name: 'Asesmen Sumatif Akhir Semester' },
+      ])
+    const repository = new PrismaScoreSubmissionRepository({
+      $queryRaw: queryRaw,
+      assessmentItem: { findMany },
+    } as never)
+
+    const latest = await repository.latestFor(['ta-1'])
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: { id: { in: ['item-asas', 'item-gone'] } },
+      select: { id: true, name: true },
+    })
+    expect(latest.get('ta-1')?.rows.map((r) => r.item.name)).toEqual([
+      'Asesmen Sumatif Akhir Semester',
+      'UH 1',
+    ])
+  })
+
   it('latestFor asks nothing for an empty list', async () => {
     const queryRaw = vi.fn()
     const repository = new PrismaScoreSubmissionRepository({
