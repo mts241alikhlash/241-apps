@@ -11,7 +11,9 @@ const scope = {
   examType: 'FINAL',
 }
 
-function build(options: { teaches?: boolean; items?: unknown[] } = {}) {
+function build(
+  options: { teaches?: boolean; items?: unknown[]; stored?: unknown[] } = {},
+) {
   const items = {
     findAllByTeachingAssignment: vi.fn().mockResolvedValue(options.items ?? []),
     create: vi.fn().mockResolvedValue({ id: 'item-new' }),
@@ -40,6 +42,9 @@ function build(options: { teaches?: boolean; items?: unknown[] } = {}) {
     } as never,
     items as never,
     scores as never,
+    {
+      findForClassSubject: vi.fn().mockResolvedValue(options.stored ?? []),
+    } as never,
   )
   return { useCase, items, scores }
 }
@@ -87,6 +92,32 @@ describe('ExamScoreAdjustmentUseCase', () => {
     expect(scores.saveAdjustments).toHaveBeenCalledWith(
       'item-asas',
       [{ enrollmentId: 'e-1', adjustedScore: 90 }],
+      'u-1',
+    )
+  })
+
+  it('follows the period name assessment stored, not the one an old page sends', async () => {
+    const { useCase, items, scores } = build({
+      stored: [
+        { eventName: 'Asesmen Sumatif Akhir Semester', examType: 'FINAL' },
+      ],
+      items: [
+        {
+          id: 'item-asas',
+          name: 'Asesmen Sumatif Akhir Semester',
+          type: 'FINAL',
+        },
+      ],
+    })
+
+    await useCase.save(teacher, scope, [
+      { studentId: 'st-1', adjustedScore: 65 },
+    ])
+
+    expect(items.create).not.toHaveBeenCalled()
+    expect(scores.saveAdjustments).toHaveBeenCalledWith(
+      'item-asas',
+      [{ enrollmentId: 'e-1', adjustedScore: 65 }],
       'u-1',
     )
   })
