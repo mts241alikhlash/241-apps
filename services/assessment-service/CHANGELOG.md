@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.7.4
+
+### Patch Changes
+
+- da64b17: Link ASAS and ASTS items to their exam period by id, so a renamed period keeps filling the same item, and show the current item name on sent score copies.
+
 ## 0.7.3
 
 ### Patch Changes
