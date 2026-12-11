@@ -3,6 +3,7 @@ import {
   calculateSubjectGrades,
   calculateSubjectScore,
   calculateTotalAverage,
+  classAverages,
   finalWeightsOf,
   predicateFor,
   rdmParts,
@@ -365,5 +366,25 @@ describe('manual final score', () => {
         manualScore: 90,
       }),
     ).toBe(90)
+  })
+})
+
+describe('classAverages', () => {
+  const row = (subjectId: string, scoreValue: number) => ({
+    subjectId,
+    scoreValue,
+  })
+
+  it('divides by every subject the class has, so a missing subject counts as 0', () => {
+    expect(
+      classAverages([
+        [row('mtk', 88), row('ipa', 88), row('uf', 84)],
+        [row('mtk', 88), row('ipa', 88)],
+      ]),
+    ).toEqual([86.67, 58.67])
+  })
+
+  it('leaves a student with no sent subject without an average', () => {
+    expect(classAverages([[row('mtk', 80)], []])).toEqual([80, null])
   })
 })

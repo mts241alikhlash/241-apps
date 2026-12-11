@@ -218,6 +218,21 @@ export function calculateSubjectGrades(
   return rows
 }
 
+export function classAverages(
+  students: { subjectId: string; scoreValue: number }[][],
+): (number | null)[] {
+  const subjectCount = new Set(
+    students.flatMap((rows) => rows.map((row) => row.subjectId)),
+  ).size
+  return students.map((rows) =>
+    rows.length === 0
+      ? null
+      : round2(
+          rows.reduce((sum, row) => sum + row.scoreValue, 0) / subjectCount,
+        ),
+  )
+}
+
 export function calculateTotalAverage(rows: SubjectGradeRow[]): number | null {
   if (rows.length === 0) return null
   const total = rows.reduce((sum, row) => sum + row.scoreValue, 0)

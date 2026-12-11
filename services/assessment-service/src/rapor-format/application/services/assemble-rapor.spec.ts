@@ -71,6 +71,7 @@ describe('assembleRapor', () => {
     expect(ali.rank).toBe(2)
     expect(printed[1].rank).toBe(1)
     expect(printed[2].rank).toBe(3)
+    expect(printed[2].average).toBe(35)
     expect(ali.classSize).toBe(3)
     const mtk = ali.subjects[0].subject
     expect(mtk.classAverage).toBe(80)

@@ -86,7 +86,9 @@ export class GenerateReportCardUseCase {
           )
 
         if (calculatedRank !== null) {
-          reportCard = { ...reportCard, rank: calculatedRank }
+          reportCard = (await this.reportCardRepository.findByEnrollmentId(
+            enrollmentId,
+          )) ?? { ...reportCard, rank: calculatedRank }
         }
       }
     }

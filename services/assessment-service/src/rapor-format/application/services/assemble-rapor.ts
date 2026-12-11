@@ -1,4 +1,5 @@
 import { denseRank } from '../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
+import { classAverages as studentAverages } from '../../../report-card/application/services/calculate-subject-grades.js'
 import {
   EMPTY_BIODATA,
   PERSONALITY_ASPECTS,
@@ -37,14 +38,7 @@ export function assembleRapor(
   context: AssembleContext,
 ): PrintedStudent[] {
   const classAverages = classAveragesBySubject(students)
-  const averages = students.map((student) =>
-    student.subjects.length === 0
-      ? null
-      : round2(
-          student.subjects.reduce((sum, s) => sum + s.scoreValue, 0) /
-            student.subjects.length,
-        ),
-  )
+  const averages = studentAverages(students.map((student) => student.subjects))
   const ranks = denseRank(averages)
 
   return students.map((student, index) => {

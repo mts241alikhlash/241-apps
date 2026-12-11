@@ -39,7 +39,7 @@ Indonesian domain terms, the name used in code, and what they mean. One heading 
 - **Tingkat Kelas** — `Grade` — a grade level; offered in a year as `GradeAcademicYear`.
 - **Kelas** — `Classroom` — a class group, with a **wali kelas** (`ClassroomSupervisor`, homeroom teacher).
 - **Homeroom record** — `HomeroomRecord` — one student's homeroom part of the rapor for a semester (wali kelas).
-- **Legger** — class legger — the class recap: subjects by students, with totals, average and rank.
+- **Legger** — class legger — the class recap: subjects by students, with totals, average and rank. The average divides by every subject with a sent score in the class, so a subject not yet sent for a student counts as 0; rank shares ties without skipping.
 - **Worship conduct / Moral conduct** — `worshipConduct` / `moralConduct` — Kelakuan: ketaatan beribadah / upaya peningkatan akhlaq.
 - **Diligence / Discipline / Neatness / Cleanliness** — Kerajinan / Kedisiplinan / Kerapihan / Kebersihan.
 - **Sick days / Excused days / Absent days** — `sickDays` / `excusedDays` / `absentDays` — Sakit / Ijin / Tanpa keterangan (same words as `AttendanceStatus`).
