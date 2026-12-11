@@ -268,18 +268,19 @@ describe('FinalScoresUseCase', () => {
     })
     const homeroom = ['student-scores.read']
 
-    it('shows an editor the live draft and when it was sent', async () => {
+    const teacher = ['student-scores.read', 'student-scores.update']
+    const operator = ['student-scores.manage', 'student-scores.update']
+
+    it('shows the subject teacher the live draft and when it was sent', async () => {
       const useCase = build({
+        teaches: ['mtk'],
         submitted: [score('mtk', 'FINAL', 50, mtkWeights)],
         submissions: new Map([
           ['ta-mtk', submission([score('mtk', 'FINAL', 50, mtkWeights)])],
         ]),
       })
 
-      const result = await useCase.forClassroom(
-        caller(['student-scores.manage']),
-        'cls-1',
-      )
+      const result = await useCase.forClassroom(caller(teacher), 'cls-1')
 
       const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
       expect(mtk?.students[0]).toMatchObject({ sumatif: 80, sas: 60 })
@@ -287,6 +288,35 @@ describe('FinalScoresUseCase', () => {
         submittedAt: new Date('2026-12-05T03:20:00Z'),
         submittedByName: 'Bu Guru',
       })
+    })
+
+    it('shows an operator the submitted copy of subjects they do not teach, like the homeroom teacher', async () => {
+      const useCase = build({
+        submitted: [score('mtk', 'FINAL', 50, mtkWeights)],
+        submissions: new Map([
+          ['ta-mtk', submission([score('mtk', 'FINAL', 50, mtkWeights)])],
+        ]),
+      })
+
+      const result = await useCase.forClassroom(caller(operator), 'cls-1')
+
+      const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
+      expect(mtk?.students[0]).toMatchObject({ sumatif: null, sas: 50 })
+      expect(mtk?.canEditManual).toBe(false)
+      expect(mtk?.hasUnsentChanges).toBe(false)
+    })
+
+    it('shows an operator the live draft of a subject they teach', async () => {
+      const useCase = build({
+        teaches: ['mtk'],
+        submitted: [score('mtk', 'FINAL', 50, mtkWeights)],
+      })
+
+      const result = await useCase.forClassroom(caller(operator), 'cls-1')
+
+      const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
+      expect(mtk?.students[0]).toMatchObject({ sumatif: 80, sas: 60 })
+      expect(mtk?.canEditManual).toBe(true)
     })
 
     it('shows a reader the submitted copy, not later edits', async () => {
@@ -316,13 +346,11 @@ describe('FinalScoresUseCase', () => {
 
     it('flags unsent changes when the live rows differ from the submission', async () => {
       const useCase = build({
+        teaches: ['mtk', 'ipa'],
         submissions: new Map([['ta-mtk', submission(liveMtk())]]),
       })
 
-      const result = await useCase.forClassroom(
-        caller(['student-scores.manage']),
-        'cls-1',
-      )
+      const result = await useCase.forClassroom(caller(operator), 'cls-1')
 
       const byId = new Map(result.subjects.map((s) => [s.subjectId, s]))
       expect(byId.get('mtk')?.hasUnsentChanges).toBe(false)
@@ -332,6 +360,7 @@ describe('FinalScoresUseCase', () => {
     it('ignores sent rows of students no longer listed in the class', async () => {
       const sent = submission(liveMtk())
       const useCase = build({
+        teaches: ['mtk'],
         submissions: new Map([
           [
             'ta-mtk',
@@ -346,10 +375,7 @@ describe('FinalScoresUseCase', () => {
         ]),
       })
 
-      const result = await useCase.forClassroom(
-        caller(['student-scores.manage']),
-        'cls-1',
-      )
+      const result = await useCase.forClassroom(caller(teacher), 'cls-1')
 
       const mtk = result.subjects.find((s) => s.subjectId === 'mtk')
       expect(mtk?.hasUnsentChanges).toBe(false)

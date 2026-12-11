@@ -223,8 +223,7 @@ export class FinalScoresUseCase {
     }
 
     const editable = await this.editableSubjects(caller, scope, classroomId)
-    const isEditable = (subjectId: string) =>
-      editable === null || editable.has(subjectId)
+    const isEditable = (subjectId: string) => editable.has(subjectId)
     const inScope = (row: ReportCardScoreRow) =>
       taught === null ||
       taught.has(row.assessmentItem.teachingAssignment.subject.id)
@@ -239,12 +238,11 @@ export class FinalScoresUseCase {
       const live = (
         await this.studentScores.findLiveForReportCard(enrollment.id)
       ).filter(inScope)
-      const submitted =
-        editable === null
-          ? []
-          : (await this.studentScores.findAllForReportCard(enrollment.id))
-              .filter(inScope)
-              .filter((row) => !isEditable(subjectOf(row)))
+      const submitted = (
+        await this.studentScores.findAllForReportCard(enrollment.id)
+      )
+        .filter(inScope)
+        .filter((row) => !isEditable(subjectOf(row)))
       for (const row of live) {
         const assignmentId = row.assessmentItem.teachingAssignment.id
         assignmentBySubject.set(subjectOf(row), assignmentId)
@@ -406,8 +404,7 @@ export class FinalScoresUseCase {
     caller: HomeroomCaller,
     scope: Scope,
     classroomId: string,
-  ): Promise<Set<string> | null> {
-    if (caller.permissions.includes('student-scores.manage')) return null
+  ): Promise<Set<string>> {
     if (!caller.permissions.includes('student-scores.update')) return new Set()
     const employeeId = await this.employees.findEmployeeIdByUserId(caller.id)
     if (employeeId === null) return new Set()
