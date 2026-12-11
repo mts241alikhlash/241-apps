@@ -42,10 +42,10 @@
       "host": "assessment.localhost",
       "sslHost": "assessment.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/assessment",
-      "webVersion": "0.7.1",
-      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:f1baf7858836a6f65d012a4036262dd9230d36395b9943b541eebd685c9b8949",
-      "routesVersion": "0.7.1",
-      "routesSha256": "634ddeda152536e29b922614f4c2112b0f478717b4d6005d8496081e53e52d56"
+      "webVersion": "0.8.0",
+      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:e8bf3fa99f3684b14716b289d47d627e4d2f3d4654b3234a0094f92eee63fd0b",
+      "routesVersion": "0.8.0",
+      "routesSha256": "bb2bfe5da5725db78d4ff49d1d6cb7903bd0fa74516330fe43ae3c2866c366cd"
     },
     "hr": {
       "host": "hr.localhost",
@@ -156,8 +156,8 @@
       "healthPath": "/health"
     },
     "assessment": {
-      "version": "0.7.4",
-      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:7c58dc20c01121baae9d1fc22f39cde2e52447ab90a5cfacc7440460478034ee",
+      "version": "0.8.0",
+      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:75797f051b25f90dc1280c6254b84604783d278c882289934e136eaaecd52d1a",
       "upstream": "assessment-service:4000",
       "healthPath": "/health"
     },
