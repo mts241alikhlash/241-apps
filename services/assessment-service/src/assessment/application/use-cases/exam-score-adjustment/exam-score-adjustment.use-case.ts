@@ -10,6 +10,7 @@ import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/en
 import { IAssessmentItemRepository } from '../../../domain/repositories/assessment-item.repository.js'
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import { IStudentScoreRepository } from '../../../domain/repositories/student-score.repository.js'
+import { IExamScoreRepository } from '../../../../exam-score/domain/repositories/exam-score.repository.js'
 import {
   raporItemNameOf,
   raporItemTypeOf,
@@ -59,6 +60,7 @@ export class ExamScoreAdjustmentUseCase {
     private readonly enrollments: IEnrollmentLookupPort,
     private readonly items: IAssessmentItemRepository,
     private readonly scores: IStudentScoreRepository,
+    private readonly examScores: IExamScoreRepository,
   ) {}
 
   async list(
@@ -76,7 +78,10 @@ export class ExamScoreAdjustmentUseCase {
       scope.classroomId,
       scope.semesterId,
     )
-    const item = await this.findItem(teachingAssignmentId, scope)
+    const item = await this.findItem(
+      teachingAssignmentId,
+      await this.storedPeriodOf(scope),
+    )
     const saved = item
       ? await this.scores.listAdjustments(
           item.id,
@@ -123,12 +128,13 @@ export class ExamScoreAdjustmentUseCase {
     })
     if (rows.length === 0) return
 
+    const period = await this.storedPeriodOf(scope)
     const item =
-      (await this.findItem(teachingAssignmentId, scope)) ??
+      (await this.findItem(teachingAssignmentId, period)) ??
       (await this.items.create({
         teachingAssignmentId,
-        name: raporItemNameOf(scope),
-        type: raporItemTypeOf(scope),
+        name: raporItemNameOf(period),
+        type: raporItemTypeOf(period),
         weight: 1,
         maxScore: ITEM_MAX_SCORE,
         material: null,
@@ -166,6 +172,24 @@ export class ExamScoreAdjustmentUseCase {
         teachingAssignmentId,
       )
     )
+  }
+
+  private async storedPeriodOf(
+    scope: ExamAdjustmentScope,
+  ): Promise<ExamAdjustmentScope> {
+    const [stored] = await this.examScores.findForClassSubject({
+      classroomId: scope.classroomId,
+      subjectId: scope.subjectId,
+      semesterId: scope.semesterId,
+      examTitle: scope.examTitle,
+    })
+    return stored
+      ? {
+          ...scope,
+          eventName: stored.eventName,
+          examType: stored.examType ?? scope.examType,
+        }
+      : scope
   }
 
   private async findItem(
