@@ -5314,7 +5314,7 @@
   "info": {
     "title": "Assessment Service API",
     "description": "Assessment Service",
-    "version": "0.7.2",
+    "version": "0.7.3",
     "contact": {}
   },
   "tags": [],
