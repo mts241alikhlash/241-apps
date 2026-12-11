@@ -110,8 +110,7 @@ describe('GenerateReportCardUseCase', () => {
 
     it('weighs the Sumatif average against ASAS like RDM', async () => {
       const typeWeights = [
-        { type: 'DAILY', weight: 40 },
-        { type: 'MIDTERM', weight: 30 },
+        { type: 'DAILY', weight: 70 },
         { type: 'FINAL', weight: 30 },
       ]
       mockScoreRepository.findAllForReportCard.mockResolvedValue([

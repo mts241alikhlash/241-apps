@@ -6,6 +6,7 @@ import {
   IAssessmentItemRepository,
   type AssessmentItemWithDetails,
 } from '../../../assessment/domain/repositories/assessment-item.repository.js'
+import { IAssessmentWeightRepository } from '../../../assessment/domain/repositories/assessment-weight.repository.js'
 import { IGradingScopeReadPort } from '../../../assessment/domain/repositories/grading-scope-read.port.js'
 import {
   IStudentScoreRepository,
@@ -93,8 +94,10 @@ describe('FillRdmTemplateUseCase', () => {
   let scores: ItemEnrollmentScore[]
   let employeeId: string | null
   let teaches: boolean
+  let weights: { type: AssessmentType; weight: number }[]
 
   beforeEach(async () => {
+    weights = []
     setting = {
       sumatifTypes: [
         AssessmentType.DAILY,
@@ -128,6 +131,12 @@ describe('FillRdmTemplateUseCase', () => {
           provide: IAssessmentItemRepository,
           useValue: {
             findAllByTeachingAssignment: () => Promise.resolve(items),
+          },
+        },
+        {
+          provide: IAssessmentWeightRepository,
+          useValue: {
+            findByTeachingAssignment: () => Promise.resolve(weights),
           },
         },
         {
@@ -304,6 +313,78 @@ describe('FillRdmTemplateUseCase', () => {
     expect(sum4.getCell('B3').value).toBeNull()
     expect(sum4.getCell('C5').value).toBeNull()
     expect(sum4.getCell('F7').value).toBeNull()
+  })
+
+  it('fills SUM 1 with one Sumatif value per student when Sumatif is weighted by type', async () => {
+    weights = [
+      { type: AssessmentType.DAILY, weight: 30 },
+      { type: AssessmentType.MIDTERM, weight: 30 },
+      { type: AssessmentType.FINAL, weight: 40 },
+    ]
+    items = [
+      makeItem({ id: 'd1', name: 'UH 1', type: AssessmentType.DAILY }),
+      makeItem({ id: 'd2', name: 'UH 2', type: AssessmentType.DAILY }),
+      makeItem({ id: 'm1', name: 'ASTS', type: AssessmentType.MIDTERM }),
+    ]
+    scores = [
+      { assessmentItemId: 'd1', enrollmentId: 'e-1', score: 80 },
+      { assessmentItemId: 'd2', enrollmentId: 'e-1', score: 90 },
+      { assessmentItemId: 'm1', enrollmentId: 'e-1', score: 70 },
+      { assessmentItemId: 'd1', enrollmentId: 'e-2', score: 60 },
+    ]
+    const template = await buildRdmTemplateFixture(
+      'sumatif',
+      [
+        { nis: '1001', nisn: '0011111111', name: 'Ahmad' },
+        { nis: '1002', nisn: '0022222222', name: 'Budi' },
+        { nis: '1003', nisn: '0033333333', name: 'Citra' },
+      ],
+      1,
+    )
+
+    const result = await useCase.execute({
+      userId: USER_ID,
+      teachingAssignmentId: TA_ID,
+      file: template,
+      originalFileName: 'Template.xlsx',
+      itemIds: ['d1'],
+    })
+
+    expect(result.summary.sheets).toEqual([
+      { sheetName: 'SUM 1', itemId: '', itemName: 'Sumatif', written: 2 },
+    ])
+    expect(result.summary.itemsNotSent).toEqual([])
+    const wb = new ExcelJS.Workbook()
+    const patched = Buffer.from(result.fileBase64, 'base64')
+    await wb.xlsx.load(patched as unknown as Parameters<typeof wb.xlsx.load>[0])
+    const sum1 = wb.getWorksheet('SUM 1')!
+    expect(sum1.getCell('B2').value).toBe('Sumatif')
+    expect(sum1.getCell('F7').value).toBe(78)
+    expect(sum1.getCell('F8').value).toBe(15)
+    expect(sum1.getCell('F9').value).toBeNull()
+  })
+
+  it('refuses a template with several SUM sheets when Sumatif is weighted by type', async () => {
+    weights = [
+      { type: AssessmentType.DAILY, weight: 60 },
+      { type: AssessmentType.MIDTERM, weight: 0 },
+      { type: AssessmentType.FINAL, weight: 40 },
+    ]
+    items = [makeItem({ id: 'd1', name: 'UH 1', type: AssessmentType.DAILY })]
+    const template = await buildRdmTemplateFixture(
+      'sumatif',
+      [{ nis: '1001', nisn: '0011111111', name: 'Ahmad' }],
+      2,
+    )
+
+    await expect(
+      useCase.execute({
+        userId: USER_ID,
+        teachingAssignmentId: TA_ID,
+        file: template,
+        originalFileName: 'Template.xlsx',
+      }),
+    ).rejects.toThrow(BadRequestException)
   })
 
   it('limits selection by itemIds, orders by name, and reports itemsNotSent', async () => {

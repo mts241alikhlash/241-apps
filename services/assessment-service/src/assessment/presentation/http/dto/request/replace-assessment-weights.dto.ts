@@ -39,7 +39,7 @@ export class ReplaceAssessmentWeightsDto {
   @ApiProperty({
     type: [AssessmentWeightRecordDto],
     description:
-      'The complete set. Types left out contribute nothing. The listed weights must total 100.',
+      'The complete set, totalling 100; a type weighted 0 is kept. With only DAILY and FINAL, Sumatif averages every item equally. Listing ASSIGNMENT, PRACTICAL or MIDTERM weighs each Sumatif type by its share instead.',
   })
   @IsArray()
   @ArrayMinSize(1)

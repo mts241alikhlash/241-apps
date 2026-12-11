@@ -6,6 +6,7 @@ import {
   classAverages,
   finalWeightsOf,
   predicateFor,
+  isTypeWeighted,
   rdmParts,
   type AssessedItem,
   type ScoredAssessment,
@@ -52,7 +53,7 @@ function subject(
     subjectCode: 'MTK',
     subjectName: 'Matematika',
     passingScore: 75,
-    typeWeights: { DAILY: 40, MIDTERM: 30, FINAL: 30 },
+    typeWeights: { DAILY: 70, FINAL: 30 },
     assessments: [],
     ...overrides,
   }
@@ -157,11 +158,11 @@ describe('calculateSubjectScore', () => {
     ).toBe(43)
   })
 
-  it('averages every Sumatif item equally, whatever its type or item weight', () => {
+  it('averages every Sumatif item equally while only the Sumatif total is weighted', () => {
     expect(
       calculateSubjectScore(
         subject({
-          typeWeights: { DAILY: 10, ASSIGNMENT: 90 },
+          typeWeights: { DAILY: 100 },
           assessments: [
             assessment('DAILY', 100, 100, 3),
             assessment('ASSIGNMENT', 50),
@@ -221,6 +222,83 @@ describe('calculateSubjectScore', () => {
         }),
       ),
     ).toBe(90)
+  })
+})
+
+describe('Sumatif weighted by type', () => {
+  it('weighs each type average inside Sumatif, then Sumatif against ASAS', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 30, MIDTERM: 30, FINAL: 40 },
+          assessments: [
+            assessment('DAILY', 80),
+            assessment('DAILY', 90),
+            assessment('MIDTERM', 70),
+            assessment('FINAL', 80),
+          ],
+        }),
+      ),
+    ).toBe(79)
+  })
+
+  it('leaves out a type weighted 0', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 60, ASSIGNMENT: 0, FINAL: 40 },
+          assessments: [
+            assessment('DAILY', 80),
+            assessment('ASSIGNMENT', 20),
+            assessment('FINAL', 80),
+          ],
+        }),
+      ),
+    ).toBe(80)
+  })
+
+  it('shares the Sumatif weight among the types that have items', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 30, PRACTICAL: 30, FINAL: 40 },
+          assessments: [assessment('DAILY', 80), assessment('FINAL', 70)],
+        }),
+      ),
+    ).toBe(76)
+  })
+
+  it('counts an empty score as 0 inside its type', () => {
+    expect(
+      rdmParts(
+        subject({
+          typeWeights: { DAILY: 30, MIDTERM: 30, FINAL: 40 },
+          assessedItems: [
+            item('d1', 'DAILY'),
+            item('d2', 'DAILY'),
+            item('m1', 'MIDTERM'),
+          ],
+          assessments: [scored('d1', 'DAILY', 80), scored('m1', 'MIDTERM', 70)],
+        }),
+      ),
+    ).toEqual({ sumatif: 55, sas: null, missingItemIds: ['d2'] })
+  })
+
+  it('has no Sumatif when every type with items is weighted 0', () => {
+    expect(
+      calculateSubjectScore(
+        subject({
+          typeWeights: { DAILY: 0, ASSIGNMENT: 0, FINAL: 100 },
+          assessments: [assessment('ASSIGNMENT', 70), assessment('FINAL', 80)],
+        }),
+      ),
+    ).toBe(80)
+  })
+
+  it('applies only once a type other than Harian has a weight row', () => {
+    expect(isTypeWeighted({ DAILY: 60, FINAL: 40 })).toBe(false)
+    expect(isTypeWeighted({})).toBe(false)
+    expect(isTypeWeighted({ DAILY: 60, MIDTERM: 0, FINAL: 40 })).toBe(true)
   })
 })
 

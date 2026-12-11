@@ -6,6 +6,7 @@ import {
   IAssessmentItemRepository,
   type AssessmentItemWithDetails,
 } from '../../../assessment/domain/repositories/assessment-item.repository.js'
+import { IAssessmentWeightRepository } from '../../../assessment/domain/repositories/assessment-weight.repository.js'
 import { IGradingScopeReadPort } from '../../../assessment/domain/repositories/grading-scope-read.port.js'
 import {
   IStudentScoreRepository,
@@ -72,8 +73,10 @@ describe('DownloadRdmWorkbookUseCase', () => {
   let teaches: boolean
   let classroomCode: string
   let subjectName: string
+  let weights: { type: AssessmentType; weight: number }[]
 
   beforeEach(async () => {
+    weights = []
     setting = {
       sumatifTypes: [
         AssessmentType.DAILY,
@@ -106,6 +109,12 @@ describe('DownloadRdmWorkbookUseCase', () => {
           provide: IAssessmentItemRepository,
           useValue: {
             findAllByTeachingAssignment: () => Promise.resolve(items),
+          },
+        },
+        {
+          provide: IAssessmentWeightRepository,
+          useValue: {
+            findByTeachingAssignment: () => Promise.resolve(weights),
           },
         },
         {
@@ -221,6 +230,43 @@ describe('DownloadRdmWorkbookUseCase', () => {
     expect(sum2.getCell('C5').value).toBe(75)
     expect(sum2.getCell('F7').value).toBe(88)
     expect(sum2.getCell('F8').value).toBeNull()
+  })
+
+  it('sends one Sumatif value per student when the class-subject weighs Sumatif by type', async () => {
+    weights = [
+      { type: AssessmentType.DAILY, weight: 30 },
+      { type: AssessmentType.MIDTERM, weight: 30 },
+      { type: AssessmentType.FINAL, weight: 40 },
+    ]
+    items = [
+      makeItem({ id: 'd1', name: 'UH 1' }),
+      makeItem({ id: 'd2', name: 'UH 2' }),
+      makeItem({ id: 'm1', name: 'ASTS', type: AssessmentType.MIDTERM }),
+      makeItem({ id: 'sas', name: 'ASAS', type: AssessmentType.FINAL }),
+    ]
+    scores = [
+      { assessmentItemId: 'd1', enrollmentId: 'e-1', score: 80 },
+      { assessmentItemId: 'd2', enrollmentId: 'e-1', score: 90 },
+      { assessmentItemId: 'm1', enrollmentId: 'e-1', score: 70 },
+      { assessmentItemId: 'd1', enrollmentId: 'e-2', score: 60 },
+    ]
+
+    const result = await useCase.execute({
+      userId: USER_ID,
+      teachingAssignmentId: TA_ID,
+      kind: 'sumatif',
+    })
+
+    expect(result.itemsNotIncluded).toBe(0)
+    const wb = new ExcelJS.Workbook()
+    await wb.xlsx.load(
+      result.buffer as unknown as Parameters<typeof wb.xlsx.load>[0],
+    )
+    expect(wb.worksheets.map((ws) => ws.name)).toEqual(['SUM 1'])
+    const sum1 = wb.getWorksheet('SUM 1')!
+    expect(sum1.getCell('B2').value).toBe('Sumatif')
+    expect(sum1.getCell('F7').value).toBe(78)
+    expect(sum1.getCell('F8').value).toBe(15)
   })
 
   it('caps sumatif sheets at 15 and reports remaining count in itemsNotIncluded', async () => {

@@ -5,14 +5,19 @@ import {
   ASSESSMENT_WEIGHT_TOTAL,
   WEIGHT_PARTS,
   emptyPartWeights,
+  emptySumatifShares,
+  sharesTotal,
   toPartWeights,
+  toSumatifShares,
   toWeightRows,
   type PartWeights,
+  type SumatifShares,
 } from '../types'
 import { notifyError } from '@mts241alikhlash/web-shared/utils/notify-error'
 
 export function useAssessmentWeights() {
   const weights = ref<PartWeights>(emptyPartWeights())
+  const shares = ref<SumatifShares>(emptySumatifShares())
   const loading = ref(false)
   const isSaving = ref(false)
 
@@ -24,6 +29,14 @@ export function useAssessmentWeights() {
     () => Math.round(total.value * 100) / 100 === ASSESSMENT_WEIGHT_TOTAL,
   )
 
+  const sharesTotalValue = computed(() => sharesTotal(shares.value))
+
+  const sharesValid = computed(
+    () =>
+      sharesTotalValue.value === 0 ||
+      sharesTotalValue.value === ASSESSMENT_WEIGHT_TOTAL,
+  )
+
   const remaining = computed(
     () => Math.round((ASSESSMENT_WEIGHT_TOTAL - total.value) * 100) / 100,
   )
@@ -32,23 +45,26 @@ export function useAssessmentWeights() {
     loading.value = true
     try {
       const res = await assessmentWeightApi.getWeights(teachingAssignmentId)
-      weights.value = toPartWeights(res.data?.data ?? [])
+      const rows = res.data?.data ?? []
+      weights.value = toPartWeights(rows)
+      shares.value = toSumatifShares(rows)
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat bobot penilaian.')
       weights.value = emptyPartWeights()
+      shares.value = emptySumatifShares()
     } finally {
       loading.value = false
     }
   }
 
   async function save(teachingAssignmentId: string): Promise<boolean> {
-    if (!isBalanced.value) return false
+    if (!isBalanced.value || !sharesValid.value) return false
 
     isSaving.value = true
     try {
       await assessmentWeightApi.replaceWeights({
         teachingAssignmentId,
-        weights: toWeightRows(weights.value),
+        weights: toWeightRows(weights.value, shares.value),
       })
       toast.success('Bobot penilaian disimpan.')
       return true
@@ -62,10 +78,14 @@ export function useAssessmentWeights() {
 
   function applyDefault() {
     weights.value = { SUMATIF: 50, FINAL: 50 }
+    shares.value = emptySumatifShares()
   }
 
   return {
     weights,
+    shares,
+    sharesTotal: sharesTotalValue,
+    sharesValid,
     loading,
     isSaving,
     total,

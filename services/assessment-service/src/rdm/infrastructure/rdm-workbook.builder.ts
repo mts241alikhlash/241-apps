@@ -20,6 +20,7 @@ export interface BuildRdmWorkbookInput {
   classSubject: string
   students: RdmWorkbookStudent[]
   sheets: RdmWorkbookSheetInput[]
+  sumatifSheets?: number
 }
 
 const FIRST_STUDENT_ROW = 7
@@ -32,7 +33,7 @@ export async function buildRdmWorkbook(
     input.kind === 'sas'
       ? ['SAS 1']
       : Array.from(
-          { length: RDM_MAX_SUMATIF_SHEETS },
+          { length: input.sumatifSheets ?? RDM_MAX_SUMATIF_SHEETS },
           (_, index) => `SUM ${index + 1}`,
         )
 

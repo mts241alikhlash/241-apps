@@ -3,6 +3,7 @@ import {
   IAssessmentItemRepository,
   type AssessmentItemWithDetails,
 } from '../../../assessment/domain/repositories/assessment-item.repository.js'
+import { IAssessmentWeightRepository } from '../../../assessment/domain/repositories/assessment-weight.repository.js'
 import { IGradingScopeReadPort } from '../../../assessment/domain/repositories/grading-scope-read.port.js'
 import { IStudentScoreRepository } from '../../../assessment/domain/repositories/student-score.repository.js'
 import { IAcademicLookupPort } from '../../../platform/academic-lookup/academic-lookup.port.js'
@@ -27,10 +28,13 @@ import {
 import { assertTeaches } from '../assert-teaches.js'
 import {
   buildSasCountError,
+  COMBINED_SUMATIF_NAME,
+  combinedSumatifScores,
   loadRoster,
   loadScoresByItem,
   buildClassSubjectWarning,
   resolveAssignmentMeta,
+  typeWeightedSumatif,
 } from '../rdm-assignment.helper.js'
 import type {
   FillRdmTemplateInput,
@@ -127,6 +131,7 @@ export class FillRdmTemplateUseCase {
   constructor(
     private readonly rdmSettingRepository: IRdmSettingRepository,
     private readonly assessmentItemRepository: IAssessmentItemRepository,
+    private readonly assessmentWeightRepository: IAssessmentWeightRepository,
     private readonly studentScoreRepository: IStudentScoreRepository,
     private readonly employeeIdentity: IEmployeeIdentityReadPort,
     private readonly gradingScope: IGradingScopeReadPort,
@@ -155,6 +160,23 @@ export class FillRdmTemplateUseCase {
     const eligibleItems = allItems.filter((item) =>
       kind === 'sumatif' ? sumatifSet.has(item.type) : item.type === sasType,
     )
+
+    const typeWeights =
+      kind === 'sumatif'
+        ? await typeWeightedSumatif(
+            this.assessmentWeightRepository,
+            input.teachingAssignmentId,
+          )
+        : null
+    if (typeWeights) {
+      return this.fillCombinedSumatif(
+        input,
+        template,
+        eligibleItems,
+        allItems,
+        typeWeights,
+      )
+    }
 
     const selectedItems = selectItems(
       kind,
@@ -233,6 +255,77 @@ export class FillRdmTemplateUseCase {
         ambiguousRows: matchResult.ambiguousRows,
         missingStudents: matchResult.missing.map((student) => student.name),
         itemsNotSent,
+      },
+    }
+  }
+
+  private async fillCombinedSumatif(
+    input: FillRdmTemplateInput,
+    template: Awaited<ReturnType<typeof readRdmTemplateRows>>,
+    sumatifItems: AssessmentItemWithDetails[],
+    allItems: AssessmentItemWithDetails[],
+    typeWeights: NonNullable<Awaited<ReturnType<typeof typeWeightedSumatif>>>,
+  ): Promise<FillRdmTemplateResult> {
+    if (template.sheetNames.length !== 1) {
+      throw new BadRequestException(
+        'Mapel ini memakai bobot per jenis, jadi Sumatif dikirim sebagai satu nilai. Atur jumlah Sumatif di RDM menjadi 1, lalu unduh ulang templatenya.',
+      )
+    }
+    if (sumatifItems.length === 0) {
+      throw new BadRequestException(
+        'Tidak ada penilaian yang dapat dikirim ke template Sumatif ini',
+      )
+    }
+    const meta = await resolveAssignmentMeta(
+      this.academicLookup,
+      input.teachingAssignmentId,
+      allItems,
+    )
+    const roster = await loadRoster(
+      this.enrollmentLookup,
+      meta.classroomId,
+      meta.semesterId,
+    )
+    const matchResult = matchStudents(template.rows, roster)
+    const scoreMap = await loadScoresByItem(
+      this.studentScoreRepository,
+      sumatifItems.map((item) => item.id),
+      [...new Set(matchResult.matched.values())],
+    )
+    const scores = combinedSumatifScores(
+      sumatifItems,
+      scoreMap,
+      [...matchResult.matched.entries()],
+      typeWeights,
+    )
+    const sheetName = template.sheetNames[0]
+    const patchedBuffer = await patchRdmTemplate(input.file, [
+      {
+        sheetName,
+        name: COMBINED_SUMATIF_NAME,
+        material: null,
+        kktp: null,
+        scores,
+      },
+    ])
+    return {
+      fileName: buildOutputFileName(input.originalFileName),
+      fileBase64: patchedBuffer.toString('base64'),
+      summary: {
+        kind: 'sumatif',
+        classSubjectWarning: buildClassSubjectWarning(template.e2, meta),
+        sheets: [
+          {
+            sheetName,
+            itemId: '',
+            itemName: COMBINED_SUMATIF_NAME,
+            written: scores.size,
+          },
+        ],
+        unmatchedRows: matchResult.unmatchedRows,
+        ambiguousRows: matchResult.ambiguousRows,
+        missingStudents: matchResult.missing.map((student) => student.name),
+        itemsNotSent: [],
       },
     }
   }
