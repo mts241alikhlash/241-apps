@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.7.3
+
+### Patch Changes
+
+- 63764cc: Legger, printed rapor and stored report cards average a student's scores over every subject with a sent score in the class, so a subject not yet sent for that student counts as 0 instead of being left out; ranks follow the new averages.
+
 ## 0.7.2
 
 ### Patch Changes
