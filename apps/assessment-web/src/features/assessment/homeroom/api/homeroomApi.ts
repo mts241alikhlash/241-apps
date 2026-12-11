@@ -49,6 +49,45 @@ export interface HomeroomStudent {
   promotionTarget: string | null
 }
 
+export type HomeroomStudentInput = Pick<
+  HomeroomStudent,
+  | 'enrollmentId'
+  | 'extracurriculars'
+  | 'worshipConduct'
+  | 'moralConduct'
+  | 'diligence'
+  | 'discipline'
+  | 'neatness'
+  | 'cleanliness'
+  | 'sickDays'
+  | 'excusedDays'
+  | 'absentDays'
+  | 'homeroomNote'
+  | 'cocurricularNote'
+  | 'promotionStatus'
+  | 'promotionTarget'
+>
+
+export const toHomeroomStudentInput = (
+  student: HomeroomStudent,
+): HomeroomStudentInput => ({
+  enrollmentId: student.enrollmentId,
+  extracurriculars: student.extracurriculars,
+  worshipConduct: student.worshipConduct,
+  moralConduct: student.moralConduct,
+  diligence: student.diligence,
+  discipline: student.discipline,
+  neatness: student.neatness,
+  cleanliness: student.cleanliness,
+  sickDays: student.sickDays,
+  excusedDays: student.excusedDays,
+  absentDays: student.absentDays,
+  homeroomNote: student.homeroomNote,
+  cocurricularNote: student.cocurricularNote,
+  promotionStatus: student.promotionStatus,
+  promotionTarget: student.promotionTarget,
+})
+
 export interface HomeroomData {
   classroomId: string
   semesterId: string
@@ -110,7 +149,7 @@ export const homeroomApi = {
     ),
   saveData: (
     classroomId: string,
-    students: Omit<HomeroomStudent, 'achievements' | 'cocurriculars'>[],
+    students: HomeroomStudentInput[],
     semesterId?: string,
   ) =>
     api.put<ApiSingleResponse<{ saved: number }>>(

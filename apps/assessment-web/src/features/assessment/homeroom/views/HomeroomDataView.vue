@@ -26,6 +26,7 @@ import {
 } from '@mts241alikhlash/ui/card'
 import {
   homeroomApi,
+  toHomeroomStudentInput,
   type HomeroomData,
   type HomeroomStudent,
   type Legger,
@@ -327,14 +328,7 @@ async function load() {
 async function save(student: HomeroomStudent) {
   const target = current.value
   if (!target) return
-  const {
-    no: _no,
-    classroomId: _classroomId,
-    classroomCode: _classroomCode,
-    achievements: _achievements,
-    cocurriculars: _cocurriculars,
-    ...record
-  } = student as StudentRow
+  const record = toHomeroomStudentInput(student)
   saving.value = true
   try {
     await homeroomApi.saveData(
@@ -343,13 +337,7 @@ async function save(student: HomeroomStudent) {
       selectedSemesterId.value || undefined,
     )
     target.data.students = target.data.students.map((item) =>
-      item.enrollmentId === record.enrollmentId
-        ? {
-            ...record,
-            achievements: item.achievements,
-            cocurriculars: item.cocurriculars,
-          }
-        : item,
+      item.enrollmentId === record.enrollmentId ? { ...item, ...record } : item,
     )
     toast.success('Data rapor disimpan.')
   } finally {
