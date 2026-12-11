@@ -1,5 +1,11 @@
 # assessment-web
 
+## 0.7.1
+
+### Patch Changes
+
+- b01a8a0: Save rapor data with only the fields the homeroom endpoint accepts, so the student's name, NIS, NISN, gender and birth details no longer make the save fail with 400.
+
 ## 0.7.0
 
 ### Minor Changes
