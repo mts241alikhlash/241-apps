@@ -97,7 +97,8 @@ vi.mock('../../rapor-format/api/raporFormatApi', () => ({
   },
 }))
 
-vi.mock('../api/homeroomApi', () => ({
+vi.mock('../api/homeroomApi', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   homeroomApi: {
     saveData,
     getLegger: vi.fn().mockResolvedValue({
@@ -254,5 +255,33 @@ describe('HomeroomDataView', () => {
     expect(saved).not.toHaveProperty('achievements')
     expect(saved).not.toHaveProperty('cocurriculars')
     expect(saved).not.toHaveProperty('parentNote')
+  })
+
+  it('sends only the fields the rapor data endpoint accepts', async () => {
+    const { w } = await openFirstStudent()
+
+    await saveButton(w).trigger('click')
+    await flushPromises()
+
+    const saved = saveData.mock.calls.at(-1)?.[1][0]
+    expect(Object.keys(saved).sort()).toEqual(
+      [
+        'enrollmentId',
+        'extracurriculars',
+        'worshipConduct',
+        'moralConduct',
+        'diligence',
+        'discipline',
+        'neatness',
+        'cleanliness',
+        'sickDays',
+        'excusedDays',
+        'absentDays',
+        'homeroomNote',
+        'cocurricularNote',
+        'promotionStatus',
+        'promotionTarget',
+      ].sort(),
+    )
   })
 })
