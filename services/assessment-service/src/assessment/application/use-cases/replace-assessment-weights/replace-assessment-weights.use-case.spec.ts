@@ -133,7 +133,7 @@ describe('ReplaceAssessmentWeightsUseCase', () => {
     ).rejects.toThrow(BadRequestException)
   })
 
-  it('does not store types weighted at zero', async () => {
+  it('keeps a type weighted 0, so Sumatif leaves that type out on purpose', async () => {
     await run(
       input([
         { type: 'DAILY', weight: 100 },
@@ -143,7 +143,10 @@ describe('ReplaceAssessmentWeightsUseCase', () => {
 
     const { weights } =
       mockWeightRepository.replaceForTeachingAssignment.mock.calls[0][0]
-    expect(weights).toEqual([{ type: 'DAILY', weight: 100 }])
+    expect(weights).toEqual([
+      { type: 'DAILY', weight: 100 },
+      { type: 'PRACTICAL', weight: 0 },
+    ])
   })
 
   it('rejects an unknown teaching assignment', async () => {

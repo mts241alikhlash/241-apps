@@ -6,6 +6,7 @@ import {
   IAssessmentItemRepository,
   type AssessmentItemWithDetails,
 } from '../../../assessment/domain/repositories/assessment-item.repository.js'
+import { IAssessmentWeightRepository } from '../../../assessment/domain/repositories/assessment-weight.repository.js'
 import { IGradingScopeReadPort } from '../../../assessment/domain/repositories/grading-scope-read.port.js'
 import {
   IStudentScoreRepository,
@@ -118,6 +119,10 @@ describe('ImportRdmWorkbookUseCase', () => {
           useValue: {
             findAllByTeachingAssignment: () => Promise.resolve(items),
           },
+        },
+        {
+          provide: IAssessmentWeightRepository,
+          useValue: { findByTeachingAssignment: () => Promise.resolve([]) },
         },
         {
           provide: IStudentScoreRepository,

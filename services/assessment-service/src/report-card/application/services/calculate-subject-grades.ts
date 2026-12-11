@@ -87,6 +87,38 @@ export const roundHalfUp = (value: number): number =>
 
 const isSas = (type: AssessmentType): boolean => type === AssessmentType.FINAL
 
+const TYPE_WEIGHT_MARKERS: AssessmentType[] = [
+  AssessmentType.ASSIGNMENT,
+  AssessmentType.PRACTICAL,
+  AssessmentType.MIDTERM,
+]
+
+export const isTypeWeighted = (
+  typeWeights: SubjectGradeInput['typeWeights'],
+): boolean =>
+  TYPE_WEIGHT_MARKERS.some((type) => typeWeights[type] !== undefined)
+
+export function sumatifOf<T extends { type: AssessmentType }>(
+  items: T[],
+  valueOf: (item: T) => number,
+  typeWeights: SubjectGradeInput['typeWeights'],
+): number | null {
+  const sumatifItems = items.filter((item) => !isSas(item.type))
+  if (sumatifItems.length === 0) return null
+  const mean = (list: T[]) =>
+    list.reduce((sum, item) => sum + valueOf(item), 0) / list.length
+  if (!isTypeWeighted(typeWeights)) return roundHalfUp(mean(sumatifItems))
+  let weighted = 0
+  let totalWeight = 0
+  for (const type of new Set(sumatifItems.map((item) => item.type))) {
+    const weight = typeWeights[type] ?? 0
+    if (weight <= 0) continue
+    weighted += mean(sumatifItems.filter((item) => item.type === type)) * weight
+    totalWeight += weight
+  }
+  return totalWeight > 0 ? roundHalfUp(weighted / totalWeight) : null
+}
+
 export function finalWeightsOf(
   typeWeights: SubjectGradeInput['typeWeights'],
 ): FinalWeights {
@@ -134,7 +166,7 @@ export function rdmParts(input: SubjectGradeInput): RdmParts {
           list.reduce((sum, item) => sum + valueOf(item), 0) / list.length,
         )
   return {
-    sumatif: averageOf(items.filter((item) => !isSas(item.type))),
+    sumatif: sumatifOf(items, valueOf, input.typeWeights),
     sas: averageOf(items.filter((item) => isSas(item.type))),
     missingItemIds: items
       .filter((item) => !scored.has(item.id))

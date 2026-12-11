@@ -72,7 +72,7 @@ export class ReplaceAssessmentWeightsUseCase {
 
     return this.assessmentWeightRepository.replaceForTeachingAssignment({
       teachingAssignmentId: input.teachingAssignmentId,
-      weights: input.weights.filter((record) => record.weight > 0),
+      weights: input.weights,
     })
   }
 }

@@ -1,6 +1,13 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common'
 import type { AssessmentItemWithDetails } from '../../assessment/domain/repositories/assessment-item.repository.js'
+import type { IAssessmentWeightRepository } from '../../assessment/domain/repositories/assessment-weight.repository.js'
 import type { IStudentScoreRepository } from '../../assessment/domain/repositories/student-score.repository.js'
+import {
+  isTypeWeighted,
+  sumatifOf,
+  toRdmItemValue,
+  type SubjectGradeInput,
+} from '../../report-card/application/services/calculate-subject-grades.js'
 import type { IAcademicLookupPort } from '../../platform/academic-lookup/academic-lookup.port.js'
 import type { IEnrollmentLookupPort } from '../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import type { RosterStudent } from '../domain/rdm-rules.js'
@@ -125,4 +132,41 @@ export function buildClassSubjectWarning(
 
   const expectedLabel = classroomCode ? expectedByCode : (expectedByName ?? '')
   return `Kelas/mapel di file (${actual || '-'}) berbeda dengan kelas dan mapel yang dipilih (${expectedLabel})`
+}
+
+export const COMBINED_SUMATIF_NAME = 'Sumatif'
+
+export async function typeWeightedSumatif(
+  weights: IAssessmentWeightRepository,
+  teachingAssignmentId: string,
+): Promise<SubjectGradeInput['typeWeights'] | null> {
+  const typeWeights: SubjectGradeInput['typeWeights'] = {}
+  for (const row of await weights.findByTeachingAssignment(
+    teachingAssignmentId,
+  )) {
+    typeWeights[row.type] = row.weight
+  }
+  return isTypeWeighted(typeWeights) ? typeWeights : null
+}
+
+export function combinedSumatifScores<K>(
+  items: AssessmentItemWithDetails[],
+  scoreMap: Map<string, Map<string, number | null>>,
+  students: [K, string][],
+  typeWeights: SubjectGradeInput['typeWeights'],
+): Map<K, number> {
+  const scorable = items.filter((item) => item.maxScore > 0)
+  const result = new Map<K, number>()
+  for (const [key, enrollmentId] of students) {
+    const scoreOf = (item: AssessmentItemWithDetails) =>
+      scoreMap.get(item.id)?.get(enrollmentId) ?? null
+    if (scorable.every((item) => scoreOf(item) === null)) continue
+    const value = sumatifOf(
+      scorable,
+      (item) => toRdmItemValue(scoreOf(item), item.maxScore),
+      typeWeights,
+    )
+    if (value !== null) result.set(key, value)
+  }
+  return result
 }

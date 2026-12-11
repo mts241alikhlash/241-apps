@@ -2082,7 +2082,7 @@ export interface components {
              * @description The class and subject these weights apply to
              */
             teachingAssignmentId: string;
-            /** @description The complete set. Types left out contribute nothing. The listed weights must total 100. */
+            /** @description The complete set, totalling 100; a type weighted 0 is kept. With only DAILY and FINAL, Sumatif averages every item equally. Listing ASSIGNMENT, PRACTICAL or MIDTERM weighs each Sumatif type by its share instead. */
             weights: components["schemas"]["AssessmentWeightRecordDto"][];
         };
         ReplaceRdmSettingDto: {

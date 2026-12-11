@@ -20,8 +20,11 @@ import { computed, watch } from 'vue'
 import { useAssessmentWeights } from '../composables/useAssessmentWeights'
 import {
   ASSESSMENT_WEIGHT_TOTAL,
+  SUMATIF_TYPES,
+  SUMATIF_TYPE_LABELS,
   WEIGHT_PARTS,
   WEIGHT_PART_LABELS,
+  type SumatifType,
   type WeightPart,
 } from '../types'
 
@@ -39,6 +42,9 @@ const emit = defineEmits<{
 
 const {
   weights,
+  shares,
+  sharesTotal,
+  sharesValid,
   loading,
   isSaving,
   total,
@@ -118,6 +124,17 @@ function setWeight(part: WeightPart, value: number) {
   weights.value = {
     ...weights.value,
     [part]: Math.min(Math.max(value, 0), 100),
+  }
+}
+
+function setShare(
+  type: SumatifType,
+  value: string | number | null | undefined,
+) {
+  const numeric = Number(value ?? 0)
+  shares.value = {
+    ...shares.value,
+    [type]: Number.isFinite(numeric) ? Math.min(Math.max(numeric, 0), 100) : 0,
   }
 }
 
@@ -236,9 +253,52 @@ const onSubmit = handleSubmit(async (values) => {
                   </FormControl>
                 </FloatingField>
               </div>
-              <p class="text-control text-muted-foreground">
-                Sumatif adalah rata-rata semua penilaian harian, tugas,
-                praktikum, dan ASTS, dengan nilai kosong dihitung 0.
+            </div>
+
+            <div class="space-y-2 rounded-md border p-3">
+              <span class="block text-control font-medium text-muted-foreground"
+                >Rincian Sumatif</span
+              >
+              <div class="grid grid-cols-2 gap-2">
+                <label
+                  v-for="type in SUMATIF_TYPES"
+                  :key="type"
+                  class="flex items-center gap-2 text-control"
+                >
+                  <span class="w-20 shrink-0">{{
+                    SUMATIF_TYPE_LABELS[type]
+                  }}</span>
+                  <FormattedNumberInput
+                    :model-value="shares[type]"
+                    :aria-label="`Bagian ${SUMATIF_TYPE_LABELS[type]} dalam Sumatif`"
+                    numeric
+                    suffix="%"
+                    :max-digits="3"
+                    class="text-right"
+                    @update:model-value="(next) => setShare(type, next)"
+                  />
+                </label>
+              </div>
+              <p
+                class="text-control"
+                :class="
+                  sharesValid ? 'text-muted-foreground' : 'text-destructive'
+                "
+              >
+                <template v-if="sharesTotal === 0">
+                  Kosongkan semua agar Sumatif menjadi rata-rata semua penilaian
+                  harian, tugas, praktikum, dan ASTS, dengan nilai kosong
+                  dihitung 0.
+                </template>
+                <template v-else-if="sharesValid">
+                  Sumatif dihitung dari rata-rata tiap jenis sesuai bagiannya.
+                  Ke RDM, Sumatif dikirim sebagai satu nilai, jadi atur jumlah
+                  Sumatif di RDM menjadi 1.
+                </template>
+                <template v-else>
+                  Rincian Sumatif harus total 100%, sekarang
+                  {{ sharesTotal }}%.
+                </template>
               </p>
             </div>
 
@@ -331,7 +391,11 @@ const onSubmit = handleSubmit(async (values) => {
           type="submit"
           form="assessment-weight-form"
           :disabled="
-            !teachingAssignmentId || !isBalanced || isSaving || loading
+            !teachingAssignmentId ||
+            !isBalanced ||
+            !sharesValid ||
+            isSaving ||
+            loading
           "
         >
           <Loader2

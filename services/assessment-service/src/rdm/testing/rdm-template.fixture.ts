@@ -12,12 +12,13 @@ const MAX_STUDENT_ROW = 107
 export async function buildRdmTemplateFixture(
   kind: RdmKind,
   students: RdmFixtureStudent[],
+  sumatifSheets = 15,
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook()
   const sheetNames =
     kind === 'sas'
       ? ['SAS 1']
-      : Array.from({ length: 15 }, (_, index) => `SUM ${index + 1}`)
+      : Array.from({ length: sumatifSheets }, (_, index) => `SUM ${index + 1}`)
 
   for (const sheetName of sheetNames) {
     const sheet = workbook.addWorksheet(sheetName)

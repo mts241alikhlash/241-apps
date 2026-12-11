@@ -39,9 +39,62 @@ export function toPartWeights(rows: AssessmentWeight[]): PartWeights {
   }
 }
 
-export function toWeightRows(parts: PartWeights): AssessmentWeight[] {
+export type SumatifType = Exclude<AssessmentType, 'FINAL'>
+
+export type SumatifShares = Record<SumatifType, number>
+
+export const SUMATIF_TYPES: SumatifType[] = [
+  'DAILY',
+  'ASSIGNMENT',
+  'PRACTICAL',
+  'MIDTERM',
+]
+
+export const SUMATIF_TYPE_LABELS: Record<SumatifType, string> = {
+  DAILY: 'Harian',
+  ASSIGNMENT: 'Tugas',
+  PRACTICAL: 'Praktikum',
+  MIDTERM: 'ASTS',
+}
+
+export const emptySumatifShares = (): SumatifShares => ({
+  DAILY: 0,
+  ASSIGNMENT: 0,
+  PRACTICAL: 0,
+  MIDTERM: 0,
+})
+
+export const sharesTotal = (shares: SumatifShares): number =>
+  twoDecimals(SUMATIF_TYPES.reduce((sum, type) => sum + shares[type], 0))
+
+export function toSumatifShares(rows: AssessmentWeight[]): SumatifShares {
+  const shares = emptySumatifShares()
+  const split = rows.some((row) => row.type !== 'DAILY' && row.type !== 'FINAL')
+  if (!split) return shares
+  const sumatif = rows
+    .filter((row) => row.type !== 'FINAL')
+    .reduce((sum, row) => sum + Number(row.weight), 0)
+  if (sumatif <= 0) return shares
+  for (const row of rows) {
+    if (row.type === 'FINAL') continue
+    shares[row.type] = twoDecimals((Number(row.weight) / sumatif) * 100)
+  }
+  return shares
+}
+
+export function toWeightRows(
+  parts: PartWeights,
+  shares: SumatifShares,
+): AssessmentWeight[] {
+  const final: AssessmentWeight = { type: 'FINAL', weight: parts.FINAL }
+  if (sharesTotal(shares) === 0) {
+    return [{ type: 'DAILY', weight: parts.SUMATIF }, final]
+  }
   return [
-    { type: 'DAILY', weight: parts.SUMATIF },
-    { type: 'FINAL', weight: parts.FINAL },
+    ...SUMATIF_TYPES.map((type) => ({
+      type,
+      weight: (shares[type] * parts.SUMATIF) / 100,
+    })),
+    final,
   ]
 }
