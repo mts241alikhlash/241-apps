@@ -21,6 +21,7 @@ Port 4000 locally; database `assessment` (7 models: `AssessmentWeight`, `Assessm
 ## Gotchas
 
 - Exam scores arrive from exam-service; a score changed after it was sent reaches here again but the report card is not updated.
+- An exam score lands in the assessment item linked to its exam period by id (`exam_event_id`), so renaming a period never adds a second ASAS or ASTS item; an exam without a period falls back to its title. A sent copy shows the item's current name.
 
 ## Open work
 

@@ -201,6 +201,9 @@ export class PrismaAssessmentItemRepository extends IAssessmentItemRepository {
         ...(dto.isFinalOverride !== undefined && {
           isFinalOverride: dto.isFinalOverride,
         }),
+        ...(dto.examEventId !== undefined && {
+          examEventId: dto.examEventId,
+        }),
       },
       include: ASSESSMENT_ITEM_WITH_DETAILS_INCLUDE,
     })
@@ -221,6 +224,9 @@ export class PrismaAssessmentItemRepository extends IAssessmentItemRepository {
         ...(dto.assessmentDate !== undefined && {
           assessmentDate:
             dto.assessmentDate === null ? null : new Date(dto.assessmentDate),
+        }),
+        ...(dto.examEventId !== undefined && {
+          examEventId: dto.examEventId,
         }),
       },
       include: ASSESSMENT_ITEM_WITH_DETAILS_INCLUDE,

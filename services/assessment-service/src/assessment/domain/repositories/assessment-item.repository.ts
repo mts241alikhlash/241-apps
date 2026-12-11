@@ -24,6 +24,7 @@ export interface CreateAssessmentItemRepositoryInput {
   kktp?: number | null
   assessmentDate?: string | null
   isFinalOverride?: boolean
+  examEventId?: string | null
 }
 
 export type UpdateAssessmentItemRepositoryInput =

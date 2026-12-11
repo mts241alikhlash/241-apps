@@ -17,6 +17,7 @@ function build(
   const items = {
     findAllByTeachingAssignment: vi.fn().mockResolvedValue(options.items ?? []),
     create: vi.fn().mockResolvedValue({ id: 'item-new' }),
+    update: vi.fn().mockResolvedValue(undefined),
   }
   const scores = {
     listAdjustments: vi
@@ -119,6 +120,61 @@ describe('ExamScoreAdjustmentUseCase', () => {
       'item-asas',
       [{ enrollmentId: 'e-1', adjustedScore: 65 }],
       'u-1',
+    )
+  })
+
+  it('finds the item by the stored period id after the period is renamed', async () => {
+    const { useCase, items, scores } = build({
+      stored: [
+        {
+          eventId: 'ev-1',
+          eventName: 'Asesmen Sumatif Akhir Semester',
+          examType: 'FINAL',
+        },
+      ],
+      items: [
+        {
+          id: 'item-asas',
+          name: 'Ujian Akhir Semester Ganjil 2026/2027',
+          type: 'FINAL',
+          examEventId: 'ev-1',
+        },
+      ],
+    })
+
+    await useCase.save(teacher, scope, [
+      { studentId: 'st-1', adjustedScore: 70 },
+    ])
+
+    expect(items.create).not.toHaveBeenCalled()
+    expect(scores.saveAdjustments).toHaveBeenCalledWith(
+      'item-asas',
+      [{ enrollmentId: 'e-1', adjustedScore: 70 }],
+      'u-1',
+    )
+  })
+
+  it('creates a missing item already linked to the stored period id', async () => {
+    const { useCase, items } = build({
+      stored: [
+        {
+          eventId: 'ev-1',
+          eventName: 'Asesmen Sumatif Akhir Semester',
+          examType: 'FINAL',
+        },
+      ],
+    })
+
+    await useCase.save(teacher, scope, [
+      { studentId: 'st-1', adjustedScore: 70 },
+    ])
+
+    expect(items.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Asesmen Sumatif Akhir Semester',
+        type: 'FINAL',
+        examEventId: 'ev-1',
+      }),
     )
   })
 

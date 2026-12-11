@@ -12,6 +12,7 @@ export interface AssessmentItemEntity {
   kktp: number | null
   assessmentDate?: Date | null
   isFinalOverride?: boolean
+  examEventId?: string | null
   deletedAt: Date | null
 }
 

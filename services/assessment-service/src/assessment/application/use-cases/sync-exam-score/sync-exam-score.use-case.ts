@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common'
 import { AssessmentType } from '@mts241alikhlash/nest-core/domain'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
+import type { AssessmentItemEntity } from '../../../domain/entities/assessment-item.entity.js'
 import { IAssessmentItemRepository } from '../../../domain/repositories/assessment-item.repository.js'
 import { BulkUpsertStudentScoresUseCase } from '../bulk-upsert-student-scores/bulk-upsert-student-scores.use-case.js'
 
@@ -10,10 +11,16 @@ export interface PublishedExamScore {
   subjectId: string
   semesterId: string
   examTitle: string
+  eventId: string | null
   eventName: string | null
   examType: string | null
   score: number
 }
+
+export type ExamPeriod = Pick<
+  PublishedExamScore,
+  'eventId' | 'eventName' | 'examTitle' | 'examType'
+>
 
 const ITEM_NAME_MAX_LENGTH = 100
 const ITEM_MAX_SCORE = 100
@@ -39,6 +46,53 @@ export const raporItemTypeOf = (
 ): AssessmentType =>
   score.examType === 'MIDTERM' ? AssessmentType.MIDTERM : AssessmentType.FINAL
 
+export function findExamItem<T extends AssessmentItemEntity>(
+  items: T[],
+  period: ExamPeriod,
+): T | null {
+  const type = String(raporItemTypeOf(period))
+  const candidates = items.filter(
+    (item) => String(item.type) === type && !item.isFinalOverride,
+  )
+  const linked = period.eventId
+    ? candidates.find((item) => item.examEventId === period.eventId)
+    : undefined
+  if (linked) return linked
+  const name = raporItemNameOf(period).toLowerCase()
+  return (
+    candidates.find(
+      (item) => !item.examEventId && item.name.trim().toLowerCase() === name,
+    ) ?? null
+  )
+}
+
+export async function examItemFor(
+  items: IAssessmentItemRepository,
+  teachingAssignmentId: string,
+  period: ExamPeriod,
+): Promise<AssessmentItemEntity> {
+  const existing = findExamItem(
+    await items.findAllByTeachingAssignment(teachingAssignmentId),
+    period,
+  )
+  if (existing && period.eventId && !existing.examEventId) {
+    await items.update(existing.id, { examEventId: period.eventId })
+  }
+  return (
+    existing ??
+    (await items.create({
+      teachingAssignmentId,
+      name: raporItemNameOf(period),
+      type: raporItemTypeOf(period),
+      weight: 1,
+      maxScore: ITEM_MAX_SCORE,
+      material: null,
+      kktp: null,
+      examEventId: period.eventId,
+    }))
+  )
+}
+
 @Injectable()
 export class SyncExamScoreUseCase {
   private readonly logger = new Logger(SyncExamScoreUseCase.name)
@@ -62,26 +116,7 @@ export class SyncExamScoreUseCase {
       return false
     }
 
-    const name = raporItemNameOf(score)
-    const type = raporItemTypeOf(score)
-    const existing = (
-      await this.items.findAllByTeachingAssignment(teachingAssignmentId)
-    ).find(
-      (item) =>
-        item.name.trim().toLowerCase() === name.toLowerCase() &&
-        String(item.type) === String(type),
-    )
-    const item =
-      existing ??
-      (await this.items.create({
-        teachingAssignmentId,
-        name,
-        type,
-        weight: 1,
-        maxScore: ITEM_MAX_SCORE,
-        material: null,
-        kktp: null,
-      }))
+    const item = await examItemFor(this.items, teachingAssignmentId, score)
 
     await this.bulkUpsert.execute({
       assessmentItemId: item.id,

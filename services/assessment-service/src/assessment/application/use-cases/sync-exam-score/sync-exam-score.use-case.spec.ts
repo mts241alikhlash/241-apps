@@ -13,18 +13,26 @@ const score = {
   subjectId: 'sub-1',
   semesterId: 'sem-1',
   examTitle: 'ASTS MTK',
-  eventName: 'Asesmen Sumatif Tengah Semester Ganjil',
+  eventId: 'ev-1',
+  eventName: 'Asesmen Sumatif Tengah Semester',
   examType: 'MIDTERM',
   score: 80,
 }
 
 function build(options: {
   teachingAssignmentId: string | null
-  items?: { id: string; name: string; type: AssessmentType }[]
+  items?: {
+    id: string
+    name: string
+    type: AssessmentType
+    examEventId?: string | null
+    isFinalOverride?: boolean
+  }[]
 }) {
   const items = {
     findAllByTeachingAssignment: vi.fn().mockResolvedValue(options.items ?? []),
     create: vi.fn().mockResolvedValue({ id: 'item-new' }),
+    update: vi.fn().mockResolvedValue(undefined),
   }
   const bulkUpsert = { execute: vi.fn().mockResolvedValue(undefined) }
   const useCase = new SyncExamScoreUseCase(
@@ -52,6 +60,7 @@ describe('SyncExamScoreUseCase', () => {
         teachingAssignmentId: 'ta-1',
         name: score.eventName,
         type: AssessmentType.MIDTERM,
+        examEventId: 'ev-1',
       }),
     )
     expect(bulkUpsert.execute).toHaveBeenCalledWith({
@@ -71,6 +80,108 @@ describe('SyncExamScoreUseCase', () => {
     await useCase.execute({ ...score, examTitle: 'ASTS MTK (Susulan)' })
 
     expect(items.create).not.toHaveBeenCalled()
+    expect(bulkUpsert.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ assessmentItemId: 'item-1' }),
+    )
+  })
+
+  it('follows the period id after the period is renamed', async () => {
+    const { useCase, items, bulkUpsert } = build({
+      teachingAssignmentId: 'ta-1',
+      items: [
+        {
+          id: 'item-1',
+          name: 'Ujian Tengah Semester Ganjil 2026/2027',
+          type: AssessmentType.MIDTERM,
+          examEventId: 'ev-1',
+        },
+      ],
+    })
+
+    await useCase.execute(score)
+
+    expect(items.create).not.toHaveBeenCalled()
+    expect(items.update).not.toHaveBeenCalled()
+    expect(bulkUpsert.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ assessmentItemId: 'item-1' }),
+    )
+  })
+
+  it('links an older column of the same period name to the period id', async () => {
+    const { useCase, items, bulkUpsert } = build({
+      teachingAssignmentId: 'ta-1',
+      items: [
+        {
+          id: 'item-1',
+          name: score.eventName,
+          type: AssessmentType.MIDTERM,
+          examEventId: null,
+        },
+      ],
+    })
+
+    await useCase.execute(score)
+
+    expect(items.update).toHaveBeenCalledWith('item-1', {
+      examEventId: 'ev-1',
+    })
+    expect(items.create).not.toHaveBeenCalled()
+    expect(bulkUpsert.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ assessmentItemId: 'item-1' }),
+    )
+  })
+
+  it('never writes into a column of another period or a manual final score', async () => {
+    const { useCase, items, bulkUpsert } = build({
+      teachingAssignmentId: 'ta-1',
+      items: [
+        {
+          id: 'item-other',
+          name: score.eventName,
+          type: AssessmentType.MIDTERM,
+          examEventId: 'ev-other',
+        },
+        {
+          id: 'item-manual',
+          name: score.eventName,
+          type: AssessmentType.MIDTERM,
+          examEventId: null,
+          isFinalOverride: true,
+        },
+      ],
+    })
+
+    await useCase.execute(score)
+
+    expect(items.create).toHaveBeenCalled()
+    expect(bulkUpsert.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ assessmentItemId: 'item-new' }),
+    )
+  })
+
+  it('matches an exam without a period by its title', async () => {
+    const { useCase, items, bulkUpsert } = build({
+      teachingAssignmentId: 'ta-1',
+      items: [
+        {
+          id: 'item-1',
+          name: 'Ulangan Bab 1',
+          type: AssessmentType.FINAL,
+          examEventId: null,
+        },
+      ],
+    })
+
+    await useCase.execute({
+      ...score,
+      eventId: null,
+      eventName: null,
+      examTitle: 'Ulangan Bab 1 (Susulan)',
+      examType: null,
+    })
+
+    expect(items.create).not.toHaveBeenCalled()
+    expect(items.update).not.toHaveBeenCalled()
     expect(bulkUpsert.execute).toHaveBeenCalledWith(
       expect.objectContaining({ assessmentItemId: 'item-1' }),
     )

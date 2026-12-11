@@ -12,13 +12,13 @@ import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scop
 import { IStudentScoreRepository } from '../../../domain/repositories/student-score.repository.js'
 import { IExamScoreRepository } from '../../../../exam-score/domain/repositories/exam-score.repository.js'
 import {
-  raporItemNameOf,
-  raporItemTypeOf,
+  examItemFor,
+  findExamItem,
+  type ExamPeriod,
 } from '../sync-exam-score/sync-exam-score.use-case.js'
 
 const MANAGE_ALL = 'student-scores.manage'
 const READ_ALL = 'exam-scores.read-all'
-const ITEM_MAX_SCORE = 100
 
 export interface ExamAdjustmentActor {
   id: string
@@ -78,8 +78,8 @@ export class ExamScoreAdjustmentUseCase {
       scope.classroomId,
       scope.semesterId,
     )
-    const item = await this.findItem(
-      teachingAssignmentId,
+    const item = findExamItem(
+      await this.items.findAllByTeachingAssignment(teachingAssignmentId),
       await this.storedPeriodOf(scope),
     )
     const saved = item
@@ -128,18 +128,11 @@ export class ExamScoreAdjustmentUseCase {
     })
     if (rows.length === 0) return
 
-    const period = await this.storedPeriodOf(scope)
-    const item =
-      (await this.findItem(teachingAssignmentId, period)) ??
-      (await this.items.create({
-        teachingAssignmentId,
-        name: raporItemNameOf(period),
-        type: raporItemTypeOf(period),
-        weight: 1,
-        maxScore: ITEM_MAX_SCORE,
-        material: null,
-        kktp: null,
-      }))
+    const item = await examItemFor(
+      this.items,
+      teachingAssignmentId,
+      await this.storedPeriodOf(scope),
+    )
     await this.scores.saveAdjustments(item.id, rows, actor.id)
   }
 
@@ -176,7 +169,7 @@ export class ExamScoreAdjustmentUseCase {
 
   private async storedPeriodOf(
     scope: ExamAdjustmentScope,
-  ): Promise<ExamAdjustmentScope> {
+  ): Promise<ExamPeriod> {
     const [stored] = await this.examScores.findForClassSubject({
       classroomId: scope.classroomId,
       subjectId: scope.subjectId,
@@ -185,24 +178,11 @@ export class ExamScoreAdjustmentUseCase {
     })
     return stored
       ? {
-          ...scope,
+          eventId: stored.eventId ?? null,
           eventName: stored.eventName,
+          examTitle: scope.examTitle,
           examType: stored.examType ?? scope.examType,
         }
-      : scope
-  }
-
-  private async findItem(
-    teachingAssignmentId: string,
-    scope: ExamAdjustmentScope,
-  ) {
-    const name = raporItemNameOf(scope).toLowerCase()
-    const type = String(raporItemTypeOf(scope))
-    return (
-      (await this.items.findAllByTeachingAssignment(teachingAssignmentId)).find(
-        (item) =>
-          item.name.trim().toLowerCase() === name && String(item.type) === type,
-      ) ?? null
-    )
+      : { ...scope, eventId: null }
   }
 }
