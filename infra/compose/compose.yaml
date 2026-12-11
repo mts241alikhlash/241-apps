@@ -253,7 +253,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:172df7a0d8e32145bc42a7c2069c2a4960c29adfb805612de525f8df01dcc931
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:7c58dc20c01121baae9d1fc22f39cde2e52447ab90a5cfacc7440460478034ee
     env_file:
       - path: env/assessment-service.env
     expose:
@@ -374,7 +374,7 @@ services:
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:172df7a0d8e32145bc42a7c2069c2a4960c29adfb805612de525f8df01dcc931
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:7c58dc20c01121baae9d1fc22f39cde2e52447ab90a5cfacc7440460478034ee
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
