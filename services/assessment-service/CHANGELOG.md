@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.7.2
+
+### Patch Changes
+
+- 38fa020: On the homeroom pages (Nilai Akhir, Data Rapor) an operator who may manage every score now sees what the homeroom teacher sees: the copy each subject teacher last sent, and the live draft only for the subjects they teach in that class.
+
 ## 0.7.1
 
 ### Patch Changes
