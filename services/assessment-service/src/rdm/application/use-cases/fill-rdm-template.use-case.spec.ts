@@ -289,7 +289,7 @@ describe('FillRdmTemplateUseCase', () => {
 
     const sum1 = wb.getWorksheet('SUM 1')!
     expect(sum1.getCell('B2').value).toBe('Tugas 1')
-    expect(sum1.getCell('B3').value).toBeNull()
+    expect(sum1.getCell('B3').value).toBe('Tugas 1')
     expect(sum1.getCell('C5').value).toBeNull()
     expect(sum1.getCell('F7').value).toBe(85)
     expect(sum1.getCell('F8').value).toBe(0)

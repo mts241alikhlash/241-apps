@@ -318,6 +318,13 @@ export class PushRdmUseCase {
         file,
         `RDM-${KIND_LABEL[kind]}.xlsx`,
       )
+      if (result.imported + result.duplicates < sheets.length) {
+        throw new PushStop(
+          'FAILED',
+          'import',
+          `RDM hanya menyimpan ${result.imported + result.duplicates} dari ${sheets.length} sheet nilai ${KIND_LABEL[kind]}`,
+        )
+      }
       if (result.rejected > 0) {
         throw new PushStop(
           'FAILED',
@@ -413,15 +420,24 @@ function compareReportScores(
   detail: TeachingAssignmentDetail,
   roster: RosterStudent[],
 ): RdmPushDifference[] {
-  const nameOf = new Map(
-    roster.map((student) => [student.enrollmentId, student.name]),
-  )
+  const sentIds = new Set(snapshot.rows.map((row) => row.enrollmentId))
+  const students = roster.filter((student) => sentIds.has(student.enrollmentId))
   const matched = matchStudents(
-    rows.map((row, index) => ({ row: index, nis: row.nis, nisn: '' })),
-    roster,
-  ).matched
+    rows.map((row, index) => ({ row: index, nis: row.nis, nisn: row.nisn })),
+    students,
+  )
+  if (matched.missing.length > 0) {
+    throw new PushStop(
+      'FAILED',
+      'compare',
+      `Siswa tidak ada di rapor RDM: ${matched.missing.map((student) => student.name).join(', ')}`,
+    )
+  }
+  const nameOf = new Map(
+    students.map((student) => [student.enrollmentId, student.name]),
+  )
   const differences: RdmPushDifference[] = []
-  for (const [index, enrollmentId] of matched) {
+  for (const [index, enrollmentId] of matched.matched) {
     const [subject] = groupScoresBySubject(
       toReportCardRows(snapshot, enrollmentId, detail),
       () => detail.passingScore ?? 0,

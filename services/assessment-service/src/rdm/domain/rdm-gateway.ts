@@ -12,6 +12,7 @@ export interface RdmClassEntry {
 export interface RdmReportRow {
   studentId: string
   nis: string
+  nisn: string
   score: string
   predicate: string
   description: string

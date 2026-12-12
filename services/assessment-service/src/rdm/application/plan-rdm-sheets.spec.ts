@@ -98,6 +98,14 @@ describe('planRdmSheets', () => {
     expect(sheets[0].kktp).toBeNull()
   })
 
+  it('uses the item name as material when the item has none', () => {
+    const sheets = planRdmSheets({ ...base, kind: 'sumatif' })
+    expect(sheets.map((sheet) => sheet.material)).toEqual([
+      'LD',
+      'Pemrograman Python Dasar',
+    ])
+  })
+
   it('rejects two SAS items', () => {
     expect(() =>
       planRdmSheets({

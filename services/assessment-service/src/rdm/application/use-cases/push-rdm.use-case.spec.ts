@@ -139,6 +139,7 @@ const rdmRow = (
 ): RdmReportRow => ({
   studentId,
   nis,
+  nisn: `00${nis}`,
   score,
   predicate: '',
   description: 'Menunjukkan penguasaan yang baik dalam Literasi Digital',
@@ -156,6 +157,7 @@ class FakeSession implements RdmSession {
     rdmRow('s-2', '1002', '66'),
   ]
   rejected = 0
+  stored = 2
 
   classes() {
     this.calls.push('classes')
@@ -182,7 +184,7 @@ class FakeSession implements RdmSession {
     this.calls.push(`import:${kind}`)
     this.uploads.push({ kind, file })
     return Promise.resolve({
-      imported: 2,
+      imported: this.stored,
       rejected: this.rejected,
       duplicates: 0,
     })
@@ -217,6 +219,7 @@ async function setup(
     live?: 'same' | 'changed'
     busy?: boolean
     teaches?: boolean
+    rosterWithoutNis?: boolean
     login?: () => Promise<RdmSession>
   } = {},
 ) {
@@ -275,7 +278,14 @@ async function setup(
       },
       {
         provide: IEnrollmentLookupPort,
-        useValue: { search: () => Promise.resolve(ENROLLMENTS) },
+        useValue: {
+          search: () =>
+            Promise.resolve(
+              options.rosterWithoutNis
+                ? ENROLLMENTS.map((e) => ({ ...e, studentNis: null }))
+                : ENROLLMENTS,
+            ),
+        },
       },
       {
         provide: IAssessmentItemRepository,
@@ -446,9 +456,44 @@ describe('PushRdmUseCase', () => {
     expect(session.calls).not.toContain('send')
   })
 
+  it('compares students matched by NISN when the app has no NIS', async () => {
+    const { useCase, session } = await setup({ rosterWithoutNis: true })
+    session.after = [rdmRow('s-1', '1001', '86'), rdmRow('s-2', '1002', '35')]
+
+    const result = await useCase.execute(input())
+
+    expect(result).toMatchObject({
+      status: 'FAILED',
+      step: 'compare',
+      differences: [{ studentName: 'Budi', app: 66, rdm: 35 }],
+    })
+    expect(session.calls).not.toContain('send')
+  })
+
+  it('stops before sending when a student has no report row in RDM', async () => {
+    const { useCase, session } = await setup()
+    session.after = [rdmRow('s-1', '1001', '86')]
+
+    const result = await useCase.execute(input())
+
+    expect(result).toMatchObject({ status: 'FAILED', step: 'compare' })
+    expect(result.message).toContain('Budi')
+    expect(session.calls).not.toContain('send')
+  })
+
   it('stops at import when RDM rejects rows', async () => {
     const { useCase, session } = await setup()
     session.rejected = 1
+
+    const result = await useCase.execute(input())
+
+    expect(result).toMatchObject({ status: 'FAILED', step: 'import' })
+    expect(session.calls).not.toContain('import:sas')
+  })
+
+  it('stops at import when RDM stores fewer sheets than uploaded', async () => {
+    const { useCase, session } = await setup()
+    session.stored = 0
 
     const result = await useCase.execute(input())
 
