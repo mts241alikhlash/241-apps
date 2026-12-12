@@ -127,6 +127,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assessment-items/rdm/push/{teachingAssignmentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push a class-subject's scores sent to the homeroom teacher into RDM */
+        post: operations["RdmPushController_push"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assessment-items/rdm/workbook": {
         parameters: {
             query?: never;
@@ -1980,6 +1997,10 @@ export interface components {
             total: number;
             withoutScores: number;
         };
+        PushRdmDto: {
+            /** @description Cancel the scores already sent in RDM and send again; resets capaian edited in RDM */
+            confirmResend?: boolean;
+        };
         RaporFormatDataResponseDto: {
             /** Format: uuid */
             classroomId: string;
@@ -2065,6 +2086,22 @@ export interface components {
         RdmItemRefDto: {
             id: string;
             name: string;
+        };
+        RdmPushDifferenceDto: {
+            app: number | null;
+            rdm: number;
+            studentName: string;
+        };
+        RdmPushResponseDto: {
+            differences: components["schemas"]["RdmPushDifferenceDto"][];
+            message: string;
+            /** @enum {string} */
+            status: "SUCCESS" | "FAILED" | "SKIPPED";
+            /** @enum {string|null} */
+            step: "login" | "classes" | "template" | "import" | "rows" | "kirim" | "batal" | "snapshot" | "match" | "compare" | null;
+            /** @description Live scores differ from the submitted snapshot that was pushed */
+            unsentChanges: boolean;
+            written: number;
         };
         RdmSettingResponseDto: {
             /** @enum {string} */
@@ -2838,6 +2875,44 @@ export interface operations {
                         statusCode?: number;
                     };
                 };
+            };
+        };
+    };
+    RdmPushController_push: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                teachingAssignmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushRdmDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["RdmPushResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Already sent in RDM without confirmResend, or another push runs */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

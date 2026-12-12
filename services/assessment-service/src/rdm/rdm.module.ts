@@ -7,24 +7,35 @@ import { FillRdmTemplateUseCase } from './application/use-cases/fill-rdm-templat
 import { GetRdmAccountUseCase } from './application/use-cases/get-rdm-account.use-case.js'
 import { GetRdmCandidatesUseCase } from './application/use-cases/get-rdm-candidates.use-case.js'
 import { ImportRdmWorkbookUseCase } from './application/use-cases/import-rdm-workbook.use-case.js'
+import { PushRdmUseCase } from './application/use-cases/push-rdm.use-case.js'
 import { ReplaceRdmSettingUseCase } from './application/use-cases/replace-rdm-setting.use-case.js'
 import { SaveRdmAccountUseCase } from './application/use-cases/save-rdm-account.use-case.js'
 import { IRdmAccountRepository } from './domain/rdm-account.repository.js'
 import { RdmGateway } from './domain/rdm-gateway.js'
+import { IRdmPushLock } from './domain/rdm-push-lock.js'
+import { IRdmPushRepository } from './domain/rdm-push.repository.js'
 import { IRdmImportRepository } from './domain/rdm-import.repository.js'
 import { IRdmSettingRepository } from './domain/rdm-setting.js'
 import { HttpRdmGateway } from './infrastructure/http-rdm-gateway.js'
 import { PrismaRdmAccountRepository } from './infrastructure/prisma-rdm-account.repository.js'
+import { PrismaRdmPushRepository } from './infrastructure/prisma-rdm-push.repository.js'
 import { PrismaRdmImportRepository } from './infrastructure/prisma-rdm-import.repository.js'
 import { PrismaRdmSettingRepository } from './infrastructure/prisma-rdm-setting.repository.js'
 import { RdmCredentialCipher } from './infrastructure/rdm-credential-cipher.js'
+import { PrismaRdmPushLock } from './infrastructure/rdm-push-lock.js'
 import { RdmAccountController } from './presentation/http/rdm-account.controller.js'
+import { RdmPushController } from './presentation/http/rdm-push.controller.js'
 import { RdmSettingController } from './presentation/http/rdm-setting.controller.js'
 import { RdmController } from './presentation/http/rdm.controller.js'
 
 @Module({
   imports: [AssessmentModule],
-  controllers: [RdmController, RdmSettingController, RdmAccountController],
+  controllers: [
+    RdmController,
+    RdmSettingController,
+    RdmAccountController,
+    RdmPushController,
+  ],
   providers: [
     {
       provide: IRdmSettingRepository,
@@ -55,7 +66,10 @@ import { RdmController } from './presentation/http/rdm.controller.js'
       useFactory: (config: RdmConfig) =>
         new HttpRdmGateway(config.baseUrl ?? ''),
     },
+    { provide: IRdmPushRepository, useClass: PrismaRdmPushRepository },
+    { provide: IRdmPushLock, useClass: PrismaRdmPushLock },
     GetRdmAccountUseCase,
+    PushRdmUseCase,
     SaveRdmAccountUseCase,
     ReplaceRdmSettingUseCase,
     GetRdmCandidatesUseCase,

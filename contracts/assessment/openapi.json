@@ -4784,6 +4784,68 @@
         ]
       }
     },
+    "/assessment-items/rdm/push/{teachingAssignmentId}": {
+      "post": {
+        "operationId": "RdmPushController_push",
+        "parameters": [
+          {
+            "name": "teachingAssignmentId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PushRdmDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RdmPushResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already sent in RDM without confirmResend, or another push runs"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Push a class-subject's scores sent to the homeroom teacher into RDM",
+        "tags": [
+          "RDM"
+        ]
+      }
+    },
     "/homeroom/classrooms": {
       "get": {
         "operationId": "HomeroomController_findClassrooms",
@@ -9658,6 +9720,88 @@
         "required": [
           "username",
           "password"
+        ]
+      },
+      "PushRdmDto": {
+        "type": "object",
+        "properties": {
+          "confirmResend": {
+            "type": "boolean",
+            "description": "Cancel the scores already sent in RDM and send again; resets capaian edited in RDM"
+          }
+        }
+      },
+      "RdmPushDifferenceDto": {
+        "type": "object",
+        "properties": {
+          "studentName": {
+            "type": "string"
+          },
+          "app": {
+            "type": "number",
+            "nullable": true
+          },
+          "rdm": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "studentName",
+          "app",
+          "rdm"
+        ]
+      },
+      "RdmPushResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": [
+              "SUCCESS",
+              "FAILED",
+              "SKIPPED"
+            ],
+            "type": "string"
+          },
+          "step": {
+            "nullable": true,
+            "enum": [
+              "login",
+              "classes",
+              "template",
+              "import",
+              "rows",
+              "kirim",
+              "batal",
+              "snapshot",
+              "match",
+              "compare"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "written": {
+            "type": "number"
+          },
+          "unsentChanges": {
+            "type": "boolean",
+            "description": "Live scores differ from the submitted snapshot that was pushed"
+          },
+          "differences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RdmPushDifferenceDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "step",
+          "message",
+          "written",
+          "unsentChanges",
+          "differences"
         ]
       },
       "HomeroomClassroomResponseDto": {
