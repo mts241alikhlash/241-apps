@@ -5,6 +5,7 @@ type PhpMap<T> = Record<string, T> | unknown[]
 export interface RdmStudent {
   siswa_id: string
   siswa_nis: string
+  siswa_nisn?: string | null
 }
 
 export interface RdmStoredReport {
@@ -58,6 +59,7 @@ export function computeRdmReportRows(
         return {
           studentId: id,
           nis: student.siswa_nis,
+          nisn: student.siswa_nisn ?? '',
           score: String(saved.rapor_nilai ?? ''),
           predicate: saved.rapor_predikat ?? '',
           description: saved.rapor_deskripsi ?? '',
@@ -104,6 +106,7 @@ export function computeRdmReportRows(
       return {
         studentId: id,
         nis: student.siswa_nis,
+        nisn: student.siswa_nisn ?? '',
         score: String(score),
         predicate: '',
         description:

@@ -56,7 +56,11 @@ export function planRdmSheets(input: PlanRdmSheetsInput): PlannedRdmSheet[] {
       ? planTypeWeighted(input, eligible, input.typeWeights)
       : planPerItem(input, eligible)
   const fallback = input.fallbackKktp ?? null
-  return sheets.map((sheet) => ({ ...sheet, kktp: sheet.kktp ?? fallback }))
+  return sheets.map((sheet) => ({
+    ...sheet,
+    material: sheet.material?.trim() ? sheet.material : sheet.name,
+    kktp: sheet.kktp ?? fallback,
+  }))
 }
 
 function planTypeWeighted(

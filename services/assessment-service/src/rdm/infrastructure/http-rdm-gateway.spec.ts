@@ -146,6 +146,7 @@ describe('HttpRdmGateway', () => {
         {
           studentId: 'c2lzd2EtMQ==',
           nis: '990001',
+          nisn: '0099000001',
           score: '82',
           predicate: '',
           description:
@@ -155,6 +156,7 @@ describe('HttpRdmGateway', () => {
         {
           studentId: 'c2lzd2EtMg==',
           nis: '990002',
+          nisn: '0099000002',
           score: '69',
           predicate: '',
           description:
@@ -201,6 +203,7 @@ describe('HttpRdmGateway', () => {
       {
         studentId: 's1',
         nis: '990001',
+        nisn: '0099000001',
         score: '82',
         predicate: '',
         description: 'Baik',
