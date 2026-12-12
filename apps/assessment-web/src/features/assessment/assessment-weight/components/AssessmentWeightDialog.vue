@@ -292,8 +292,10 @@ const onSubmit = handleSubmit(async (values) => {
                 </template>
                 <template v-else-if="sharesValid">
                   Sumatif dihitung dari rata-rata tiap jenis sesuai bagiannya.
-                  Ke RDM, Sumatif dikirim sebagai satu nilai, jadi atur jumlah
-                  Sumatif di RDM menjadi 1.
+                  Ke RDM, Sumatif dikirim per penilaian bila bagian tiap jenis
+                  sebanding dengan jumlah penilaiannya, per jenis bila bagiannya
+                  sama, atau sebagai satu nilai bila berbeda. Unduh file RDM
+                  untuk melihat jumlah Sumatif yang perlu diatur di RDM.
                 </template>
                 <template v-else>
                   Rincian Sumatif harus total 100%, sekarang
