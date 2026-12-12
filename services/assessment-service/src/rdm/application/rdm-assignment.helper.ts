@@ -2,9 +2,13 @@ import { BadRequestException, NotFoundException } from '@nestjs/common'
 import type { AssessmentItemWithDetails } from '../../assessment/domain/repositories/assessment-item.repository.js'
 import type { IAssessmentWeightRepository } from '../../assessment/domain/repositories/assessment-weight.repository.js'
 import type { IStudentScoreRepository } from '../../assessment/domain/repositories/student-score.repository.js'
+import type { AssessmentType } from '../../generated/prisma/client.js'
+import { RDM_MAX_MATERIAL_LENGTH } from '../constants/rdm.constants.js'
 import {
   isTypeWeighted,
+  roundHalfUp,
   sumatifOf,
+  sumatifPlanOf,
   toRdmItemValue,
   type SubjectGradeInput,
 } from '../../report-card/application/services/calculate-subject-grades.js'
@@ -149,24 +153,83 @@ export async function typeWeightedSumatif(
   return isTypeWeighted(typeWeights) ? typeWeights : null
 }
 
-export function combinedSumatifScores<K>(
+const SUMATIF_TYPE_NAMES: Partial<Record<AssessmentType, string>> = {
+  DAILY: 'Harian',
+  ASSIGNMENT: 'Tugas',
+  PRACTICAL: 'Praktikum',
+  MIDTERM: 'ASTS',
+}
+
+export interface SumatifSheet<K> {
+  itemId: string
+  itemIds: string[]
+  name: string
+  material: string | null
+  kktp: number | null
+  scores: Map<K, number>
+}
+
+function joinedMaterial(items: AssessmentItemWithDetails[]): string | null {
+  const materials = [
+    ...new Set(items.map((item) => item.material?.trim() ?? '')),
+  ].filter(Boolean)
+  return materials.length === 0
+    ? null
+    : materials.join('; ').slice(0, RDM_MAX_MATERIAL_LENGTH)
+}
+
+export function sumatifSheets<K>(
   items: AssessmentItemWithDetails[],
   scoreMap: Map<string, Map<string, number | null>>,
   students: [K, string][],
   typeWeights: SubjectGradeInput['typeWeights'],
-): Map<K, number> {
-  const scorable = items.filter((item) => item.maxScore > 0)
-  const result = new Map<K, number>()
-  for (const [key, enrollmentId] of students) {
-    const scoreOf = (item: AssessmentItemWithDetails) =>
-      scoreMap.get(item.id)?.get(enrollmentId) ?? null
-    if (scorable.every((item) => scoreOf(item) === null)) continue
-    const value = sumatifOf(
-      scorable,
-      (item) => toRdmItemValue(scoreOf(item), item.maxScore),
-      typeWeights,
-    )
-    if (value !== null) result.set(key, value)
-  }
-  return result
+): SumatifSheet<K>[] {
+  const { layout, groups } = sumatifPlanOf(
+    items
+      .filter((item) => item.maxScore > 0)
+      .sort((a, b) => a.name.localeCompare(b.name)),
+    typeWeights,
+  )
+  return groups.map(({ type, items: group }) => {
+    const scores = new Map<K, number>()
+    for (const [key, enrollmentId] of students) {
+      const scoreOf = (item: AssessmentItemWithDetails) =>
+        scoreMap.get(item.id)?.get(enrollmentId) ?? null
+      if (group.every((item) => scoreOf(item) === null)) continue
+      const value =
+        layout === 'combined'
+          ? sumatifOf(
+              group,
+              (item) => toRdmItemValue(scoreOf(item), item.maxScore),
+              typeWeights,
+            )
+          : roundHalfUp(
+              group.reduce(
+                (sum, item) =>
+                  sum + toRdmItemValue(scoreOf(item), item.maxScore),
+                0,
+              ) / group.length,
+            )
+      if (value !== null) scores.set(key, value)
+    }
+    if (layout === 'item') {
+      const [item] = group
+      return {
+        itemId: item.id,
+        itemIds: [item.id],
+        name: item.name,
+        material: item.material,
+        kktp: item.kktp,
+        scores,
+      }
+    }
+    return {
+      itemId: '',
+      itemIds: group.map((item) => item.id),
+      name: type ? (SUMATIF_TYPE_NAMES[type] ?? type) : COMBINED_SUMATIF_NAME,
+      material: joinedMaterial(group),
+      kktp: null,
+      scores,
+    }
+  })
 }

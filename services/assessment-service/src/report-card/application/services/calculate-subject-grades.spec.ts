@@ -8,6 +8,7 @@ import {
   predicateFor,
   isTypeWeighted,
   rdmParts,
+  sumatifPlanOf,
   type AssessedItem,
   type ScoredAssessment,
   type SubjectGradeInput,
@@ -295,10 +296,108 @@ describe('Sumatif weighted by type', () => {
     ).toBe(80)
   })
 
+  it('rounds each type average before averaging, as RDM does with one sheet per type', () => {
+    expect(
+      rdmParts(
+        subject({
+          typeWeights: { DAILY: 30, MIDTERM: 30, FINAL: 40 },
+          assessments: [
+            assessment('DAILY', 84),
+            assessment('DAILY', 85),
+            assessment('MIDTERM', 70),
+          ],
+        }),
+      ).sumatif,
+    ).toBe(78)
+  })
+
+  it('averages every item when the type weights follow the item counts', () => {
+    expect(
+      rdmParts(
+        subject({
+          typeWeights: { DAILY: 45, MIDTERM: 15, FINAL: 40 },
+          assessments: [
+            assessment('DAILY', 80),
+            assessment('DAILY', 85),
+            assessment('DAILY', 86),
+            assessment('MIDTERM', 70),
+          ],
+        }),
+      ).sumatif,
+    ).toBe(80)
+  })
+
+  it('keeps unequal type weights unrounded inside one combined value', () => {
+    expect(
+      rdmParts(
+        subject({
+          typeWeights: { DAILY: 42, MIDTERM: 18, FINAL: 40 },
+          assessments: [
+            assessment('DAILY', 84),
+            assessment('DAILY', 85),
+            assessment('MIDTERM', 70),
+          ],
+        }),
+      ).sumatif,
+    ).toBe(80)
+  })
+
   it('applies only once a type other than Harian has a weight row', () => {
     expect(isTypeWeighted({ DAILY: 60, FINAL: 40 })).toBe(false)
     expect(isTypeWeighted({})).toBe(false)
     expect(isTypeWeighted({ DAILY: 60, MIDTERM: 0, FINAL: 40 })).toBe(true)
+  })
+})
+
+describe('sumatifPlanOf', () => {
+  const items = [
+    { id: 'd1', type: 'DAILY' as const },
+    { id: 'd2', type: 'DAILY' as const },
+    { id: 'm1', type: 'MIDTERM' as const },
+    { id: 'a1', type: 'ASSIGNMENT' as const },
+    { id: 'f1', type: 'FINAL' as const },
+  ]
+  const layoutOf = (typeWeights: SubjectGradeInput['typeWeights']) => {
+    const plan = sumatifPlanOf(items, typeWeights)
+    return [
+      plan.layout,
+      plan.groups.map((group) => group.items.map((entry) => entry.id)),
+    ]
+  }
+
+  it('sends each item when no type weights are set', () => {
+    expect(layoutOf({ DAILY: 60, FINAL: 40 })).toEqual([
+      'item',
+      [['d1'], ['d2'], ['m1'], ['a1']],
+    ])
+  })
+
+  it('sends each item of the weighted types when weights follow item counts', () => {
+    expect(layoutOf({ DAILY: 40, MIDTERM: 20, ASSIGNMENT: 0 })).toEqual([
+      'item',
+      [['d1'], ['d2'], ['m1']],
+    ])
+  })
+
+  it('sends one value per type when the weighted types share equally', () => {
+    expect(layoutOf({ DAILY: 20, MIDTERM: 20, ASSIGNMENT: 20 })).toEqual([
+      'type',
+      [['d1', 'd2'], ['a1'], ['m1']],
+    ])
+  })
+
+  it('sends one combined value when the weights differ', () => {
+    expect(layoutOf({ DAILY: 30, MIDTERM: 20, ASSIGNMENT: 10 })).toEqual([
+      'combined',
+      [['d1', 'd2', 'a1', 'm1']],
+    ])
+  })
+
+  it('has no groups when every type with items is weighted 0', () => {
+    expect(layoutOf({ DAILY: 0, MIDTERM: 0, ASSIGNMENT: 0 })).toEqual([
+      'item',
+      [],
+    ])
   })
 })
 

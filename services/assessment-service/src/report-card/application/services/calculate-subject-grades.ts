@@ -98,25 +98,93 @@ export const isTypeWeighted = (
 ): boolean =>
   TYPE_WEIGHT_MARKERS.some((type) => typeWeights[type] !== undefined)
 
+const SUMATIF_TYPE_ORDER: AssessmentType[] = [
+  AssessmentType.DAILY,
+  AssessmentType.ASSIGNMENT,
+  AssessmentType.PRACTICAL,
+  AssessmentType.MIDTERM,
+]
+
+export type SumatifLayout = 'item' | 'type' | 'combined'
+
+export interface SumatifPlan<T> {
+  layout: SumatifLayout
+  groups: { type: AssessmentType | null; items: T[] }[]
+}
+
+export function sumatifPlanOf<T extends { type: AssessmentType }>(
+  items: T[],
+  typeWeights: SubjectGradeInput['typeWeights'],
+): SumatifPlan<T> {
+  const sumatifItems = items.filter((item) => !isSas(item.type))
+  const perItem = (list: T[]): SumatifPlan<T> => ({
+    layout: 'item',
+    groups: list.map((item) => ({ type: item.type, items: [item] })),
+  })
+  if (!isTypeWeighted(typeWeights)) return perItem(sumatifItems)
+  const byType = new Map<AssessmentType, T[]>()
+  for (const item of sumatifItems) {
+    if ((typeWeights[item.type] ?? 0) <= 0) continue
+    byType.set(item.type, [...(byType.get(item.type) ?? []), item])
+  }
+  const types = [...byType.entries()]
+    .sort(
+      ([a], [b]) =>
+        SUMATIF_TYPE_ORDER.indexOf(a) - SUMATIF_TYPE_ORDER.indexOf(b),
+    )
+    .map(([type, list]) => ({
+      type,
+      items: list,
+      weight: typeWeights[type] ?? 0,
+    }))
+  const first = types.at(0)
+  if (!first) return perItem([])
+  if (
+    types.every(
+      (group) =>
+        group.weight * first.items.length === first.weight * group.items.length,
+    )
+  ) {
+    return perItem(
+      sumatifItems.filter((item) => (typeWeights[item.type] ?? 0) > 0),
+    )
+  }
+  if (types.every((group) => group.weight === first.weight)) {
+    return {
+      layout: 'type',
+      groups: types.map(({ type, items: list }) => ({ type, items: list })),
+    }
+  }
+  return {
+    layout: 'combined',
+    groups: [{ type: null, items: types.flatMap((group) => group.items) }],
+  }
+}
+
 export function sumatifOf<T extends { type: AssessmentType }>(
   items: T[],
   valueOf: (item: T) => number,
   typeWeights: SubjectGradeInput['typeWeights'],
 ): number | null {
-  const sumatifItems = items.filter((item) => !isSas(item.type))
-  if (sumatifItems.length === 0) return null
-  const mean = (list: T[]) =>
-    list.reduce((sum, item) => sum + valueOf(item), 0) / list.length
-  if (!isTypeWeighted(typeWeights)) return roundHalfUp(mean(sumatifItems))
+  const { layout, groups } = sumatifPlanOf(items, typeWeights)
+  if (groups.length === 0) return null
+  const mean = (values: number[]) =>
+    values.reduce((sum, value) => sum + value, 0) / values.length
+  const meanOf = (list: T[]) => mean(list.map(valueOf))
+  if (layout !== 'combined') {
+    return roundHalfUp(
+      mean(groups.map((group) => roundHalfUp(meanOf(group.items)))),
+    )
+  }
   let weighted = 0
   let totalWeight = 0
-  for (const type of new Set(sumatifItems.map((item) => item.type))) {
+  for (const type of new Set(groups[0].items.map((item) => item.type))) {
     const weight = typeWeights[type] ?? 0
-    if (weight <= 0) continue
-    weighted += mean(sumatifItems.filter((item) => item.type === type)) * weight
+    weighted +=
+      meanOf(groups[0].items.filter((item) => item.type === type)) * weight
     totalWeight += weight
   }
-  return totalWeight > 0 ? roundHalfUp(weighted / totalWeight) : null
+  return roundHalfUp(weighted / totalWeight)
 }
 
 export function finalWeightsOf(

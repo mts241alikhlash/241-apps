@@ -315,16 +315,16 @@ describe('FillRdmTemplateUseCase', () => {
     expect(sum4.getCell('F7').value).toBeNull()
   })
 
-  it('fills SUM 1 with one Sumatif value per student when Sumatif is weighted by type', async () => {
-    weights = [
-      { type: AssessmentType.DAILY, weight: 30 },
-      { type: AssessmentType.MIDTERM, weight: 30 },
-      { type: AssessmentType.FINAL, weight: 40 },
-    ]
+  async function fillWeighted(
+    typeWeights: { type: AssessmentType; weight: number }[],
+    sheetCount: number,
+  ) {
+    weights = typeWeights
     items = [
       makeItem({ id: 'd1', name: 'UH 1', type: AssessmentType.DAILY }),
       makeItem({ id: 'd2', name: 'UH 2', type: AssessmentType.DAILY }),
       makeItem({ id: 'm1', name: 'ASTS', type: AssessmentType.MIDTERM }),
+      makeItem({ id: 'a1', name: 'Tugas 1', type: AssessmentType.ASSIGNMENT }),
     ]
     scores = [
       { assessmentItemId: 'd1', enrollmentId: 'e-1', score: 80 },
@@ -339,9 +339,8 @@ describe('FillRdmTemplateUseCase', () => {
         { nis: '1002', nisn: '0022222222', name: 'Budi' },
         { nis: '1003', nisn: '0033333333', name: 'Citra' },
       ],
-      1,
+      sheetCount,
     )
-
     const result = await useCase.execute({
       userId: USER_ID,
       teachingAssignmentId: TA_ID,
@@ -349,19 +348,70 @@ describe('FillRdmTemplateUseCase', () => {
       originalFileName: 'Template.xlsx',
       itemIds: ['d1'],
     })
-
-    expect(result.summary.sheets).toEqual([
-      { sheetName: 'SUM 1', itemId: '', itemName: 'Sumatif', written: 2 },
-    ])
-    expect(result.summary.itemsNotSent).toEqual([])
     const wb = new ExcelJS.Workbook()
     const patched = Buffer.from(result.fileBase64, 'base64')
     await wb.xlsx.load(patched as unknown as Parameters<typeof wb.xlsx.load>[0])
-    const sum1 = wb.getWorksheet('SUM 1')!
-    expect(sum1.getCell('B2').value).toBe('Sumatif')
-    expect(sum1.getCell('F7').value).toBe(78)
-    expect(sum1.getCell('F8').value).toBe(15)
-    expect(sum1.getCell('F9').value).toBeNull()
+    return {
+      summary: result.summary,
+      cells: wb.worksheets.map((ws) => [
+        ws.getCell('B2').value,
+        ws.getCell('F7').value,
+        ws.getCell('F8').value,
+        ws.getCell('F9').value,
+      ]),
+    }
+  }
+
+  it('fills one sheet per type when the weighted types share Sumatif equally', async () => {
+    const { summary, cells } = await fillWeighted(
+      [
+        { type: AssessmentType.DAILY, weight: 30 },
+        { type: AssessmentType.MIDTERM, weight: 30 },
+        { type: AssessmentType.ASSIGNMENT, weight: 0 },
+        { type: AssessmentType.FINAL, weight: 40 },
+      ],
+      2,
+    )
+    expect(summary.sheets).toEqual([
+      { sheetName: 'SUM 1', itemId: '', itemName: 'Harian', written: 2 },
+      { sheetName: 'SUM 2', itemId: '', itemName: 'ASTS', written: 1 },
+    ])
+    expect(summary.itemsNotSent).toEqual([{ id: 'a1', name: 'Tugas 1' }])
+    expect(cells).toEqual([
+      ['Harian', 85, 30, null],
+      ['ASTS', 70, null, null],
+    ])
+  })
+
+  it('fills SUM 1 with one Sumatif value when the type weights differ', async () => {
+    const { summary, cells } = await fillWeighted(
+      [
+        { type: AssessmentType.DAILY, weight: 42 },
+        { type: AssessmentType.MIDTERM, weight: 18 },
+        { type: AssessmentType.ASSIGNMENT, weight: 0 },
+        { type: AssessmentType.FINAL, weight: 40 },
+      ],
+      1,
+    )
+    expect(summary.sheets).toEqual([
+      { sheetName: 'SUM 1', itemId: '', itemName: 'Sumatif', written: 2 },
+    ])
+    expect(cells).toEqual([['Sumatif', 81, 21, null]])
+  })
+
+  it('refuses a template whose Sumatif count differs from the sheets to send', async () => {
+    await expect(
+      fillWeighted(
+        [
+          { type: AssessmentType.DAILY, weight: 30 },
+          { type: AssessmentType.MIDTERM, weight: 30 },
+          { type: AssessmentType.FINAL, weight: 40 },
+        ],
+        1,
+      ),
+    ).rejects.toThrow(
+      'Sumatif dikirim sebagai 2 nilai (Harian, ASTS). Atur jumlah Sumatif di RDM menjadi 2',
+    )
   })
 
   it('refuses a template with several SUM sheets when Sumatif is weighted by type', async () => {

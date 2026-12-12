@@ -28,12 +28,11 @@ import {
 import { assertTeaches } from '../assert-teaches.js'
 import {
   buildSasCountError,
-  COMBINED_SUMATIF_NAME,
-  combinedSumatifScores,
   loadRoster,
   loadScoresByItem,
   buildClassSubjectWarning,
   resolveAssignmentMeta,
+  sumatifSheets,
   typeWeightedSumatif,
 } from '../rdm-assignment.helper.js'
 import type {
@@ -87,7 +86,7 @@ function selectItems(
   return selected
 }
 
-function assertRdmNameLengths(items: AssessmentItemWithDetails[]): void {
+function assertRdmNameLengths(items: { name: string }[]): void {
   const tooLong = items
     .map((item) => item.name.trim())
     .filter((name) => name.length > RDM_COMPONENT_NAME_MAX_LENGTH)
@@ -169,7 +168,7 @@ export class FillRdmTemplateUseCase {
           )
         : null
     if (typeWeights) {
-      return this.fillCombinedSumatif(
+      return this.fillTypeWeightedSumatif(
         input,
         template,
         eligibleItems,
@@ -259,18 +258,13 @@ export class FillRdmTemplateUseCase {
     }
   }
 
-  private async fillCombinedSumatif(
+  private async fillTypeWeightedSumatif(
     input: FillRdmTemplateInput,
     template: Awaited<ReturnType<typeof readRdmTemplateRows>>,
     sumatifItems: AssessmentItemWithDetails[],
     allItems: AssessmentItemWithDetails[],
     typeWeights: NonNullable<Awaited<ReturnType<typeof typeWeightedSumatif>>>,
   ): Promise<FillRdmTemplateResult> {
-    if (template.sheetNames.length !== 1) {
-      throw new BadRequestException(
-        'Mapel ini memakai bobot per jenis, jadi Sumatif dikirim sebagai satu nilai. Atur jumlah Sumatif di RDM menjadi 1, lalu unduh ulang templatenya.',
-      )
-    }
     if (sumatifItems.length === 0) {
       throw new BadRequestException(
         'Tidak ada penilaian yang dapat dikirim ke template Sumatif ini',
@@ -292,40 +286,44 @@ export class FillRdmTemplateUseCase {
       sumatifItems.map((item) => item.id),
       [...new Set(matchResult.matched.values())],
     )
-    const scores = combinedSumatifScores(
+    const sheets = sumatifSheets(
       sumatifItems,
       scoreMap,
       [...matchResult.matched.entries()],
       typeWeights,
-    )
-    const sheetName = template.sheetNames[0]
-    const patchedBuffer = await patchRdmTemplate(input.file, [
-      {
-        sheetName,
-        name: COMBINED_SUMATIF_NAME,
-        material: null,
-        kktp: null,
-        scores,
-      },
-    ])
+    ).map((sheet, index) => ({ ...sheet, sheetName: `SUM ${index + 1}` }))
+    if (sheets.length > RDM_MAX_SUMATIF_SHEETS) {
+      throw new BadRequestException(
+        `Maksimal ${RDM_MAX_SUMATIF_SHEETS} penilaian per file RDM`,
+      )
+    }
+    if (template.sheetNames.length !== sheets.length) {
+      throw new BadRequestException(
+        `Mapel ini memakai Rincian Sumatif, jadi Sumatif dikirim sebagai ${sheets.length} nilai (${sheets.map((sheet) => sheet.name).join(', ')}). Atur jumlah Sumatif di RDM menjadi ${sheets.length}, lalu unduh ulang templatenya.`,
+      )
+    }
+    assertRdmNameLengths(sheets)
+    const patchedBuffer = await patchRdmTemplate(input.file, sheets)
+    const sentIds = new Set(sheets.flatMap((sheet) => sheet.itemIds))
     return {
       fileName: buildOutputFileName(input.originalFileName),
       fileBase64: patchedBuffer.toString('base64'),
       summary: {
         kind: 'sumatif',
         classSubjectWarning: buildClassSubjectWarning(template.e2, meta),
-        sheets: [
-          {
-            sheetName,
-            itemId: '',
-            itemName: COMBINED_SUMATIF_NAME,
-            written: scores.size,
-          },
-        ],
+        sheets: sheets.map((sheet) => ({
+          sheetName: sheet.sheetName,
+          itemId: sheet.itemId,
+          itemName: sheet.name,
+          written: sheet.scores.size,
+        })),
         unmatchedRows: matchResult.unmatchedRows,
         ambiguousRows: matchResult.ambiguousRows,
         missingStudents: matchResult.missing.map((student) => student.name),
-        itemsNotSent: [],
+        itemsNotSent: sumatifItems
+          .filter((item) => !sentIds.has(item.id))
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map((item) => ({ id: item.id, name: item.name })),
       },
     }
   }

@@ -15,11 +15,10 @@ import {
 } from '../../infrastructure/rdm-workbook.builder.js'
 import { assertTeaches } from '../assert-teaches.js'
 import {
-  COMBINED_SUMATIF_NAME,
-  combinedSumatifScores,
   loadRoster,
   loadScoresByItem,
   resolveAssignmentMeta,
+  sumatifSheets,
   typeWeightedSumatif,
 } from '../rdm-assignment.helper.js'
 import type {
@@ -93,11 +92,6 @@ export class DownloadRdmWorkbookUseCase {
           )
         : null
     const maxSheets = input.kind === 'sas' ? 1 : RDM_MAX_SUMATIF_SHEETS
-    const includedItems = typeWeights
-      ? eligibleItems
-      : eligibleItems.slice(0, maxSheets)
-    const itemsNotIncluded = eligibleItems.length - includedItems.length
-
     const meta = await resolveAssignmentMeta(
       this.academicLookup,
       input.teachingAssignmentId,
@@ -110,25 +104,18 @@ export class DownloadRdmWorkbookUseCase {
 
     const scoreMap = await loadScoresByItem(
       this.studentScoreRepository,
-      includedItems.map((item) => item.id),
+      eligibleItems.map((item) => item.id),
       roster.map((student) => student.enrollmentId),
     )
 
-    const sheets: RdmWorkbookSheetInput[] = typeWeights
-      ? [
-          {
-            name: COMBINED_SUMATIF_NAME,
-            material: null,
-            kktp: null,
-            scores: combinedSumatifScores(
-              includedItems,
-              scoreMap,
-              roster.map((student, index) => [index, student.enrollmentId]),
-              typeWeights,
-            ),
-          },
-        ]
-      : includedItems.map((item) => {
+    const allSheets: RdmWorkbookSheetInput[] = typeWeights
+      ? sumatifSheets(
+          eligibleItems,
+          scoreMap,
+          roster.map((student, index) => [index, student.enrollmentId]),
+          typeWeights,
+        )
+      : eligibleItems.map((item) => {
           const itemScores = scoreMap.get(item.id)
           const sheetScores = new Map<number, number>()
           for (const [studentIndex, student] of roster.entries()) {
@@ -143,6 +130,8 @@ export class DownloadRdmWorkbookUseCase {
             scores: sheetScores,
           }
         })
+    const sheets = allSheets.slice(0, maxSheets)
+    const itemsNotIncluded = allSheets.length - sheets.length
 
     const buffer = await buildRdmWorkbook({
       kind: input.kind,
@@ -153,7 +142,7 @@ export class DownloadRdmWorkbookUseCase {
         name: student.name,
       })),
       sheets,
-      ...(typeWeights && { sumatifSheets: 1 }),
+      ...(typeWeights && { sumatifSheets: Math.max(sheets.length, 1) }),
     })
 
     return {

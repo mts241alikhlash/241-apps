@@ -232,15 +232,13 @@ describe('DownloadRdmWorkbookUseCase', () => {
     expect(sum2.getCell('F8').value).toBeNull()
   })
 
-  it('sends one Sumatif value per student when the class-subject weighs Sumatif by type', async () => {
-    weights = [
-      { type: AssessmentType.DAILY, weight: 30 },
-      { type: AssessmentType.MIDTERM, weight: 30 },
-      { type: AssessmentType.FINAL, weight: 40 },
-    ]
+  async function sumatifWorkbook(
+    typeWeights: { type: AssessmentType; weight: number }[],
+  ) {
+    weights = typeWeights
     items = [
-      makeItem({ id: 'd1', name: 'UH 1' }),
-      makeItem({ id: 'd2', name: 'UH 2' }),
+      makeItem({ id: 'd1', name: 'UH 1', material: 'Bab 1' }),
+      makeItem({ id: 'd2', name: 'UH 2', material: 'Bab 2' }),
       makeItem({ id: 'm1', name: 'ASTS', type: AssessmentType.MIDTERM }),
       makeItem({ id: 'sas', name: 'ASAS', type: AssessmentType.FINAL }),
     ]
@@ -250,23 +248,60 @@ describe('DownloadRdmWorkbookUseCase', () => {
       { assessmentItemId: 'm1', enrollmentId: 'e-1', score: 70 },
       { assessmentItemId: 'd1', enrollmentId: 'e-2', score: 60 },
     ]
-
     const result = await useCase.execute({
       userId: USER_ID,
       teachingAssignmentId: TA_ID,
       kind: 'sumatif',
     })
-
     expect(result.itemsNotIncluded).toBe(0)
     const wb = new ExcelJS.Workbook()
     await wb.xlsx.load(
       result.buffer as unknown as Parameters<typeof wb.xlsx.load>[0],
     )
-    expect(wb.worksheets.map((ws) => ws.name)).toEqual(['SUM 1'])
-    const sum1 = wb.getWorksheet('SUM 1')!
-    expect(sum1.getCell('B2').value).toBe('Sumatif')
-    expect(sum1.getCell('F7').value).toBe(78)
-    expect(sum1.getCell('F8').value).toBe(15)
+    return wb.worksheets.map((ws) => [
+      ws.name,
+      ws.getCell('B2').value,
+      ws.getCell('B3').value,
+      ws.getCell('F7').value,
+      ws.getCell('F8').value,
+    ])
+  }
+
+  it('sends each item when the type weights follow the item counts', async () => {
+    expect(
+      await sumatifWorkbook([
+        { type: AssessmentType.DAILY, weight: 40 },
+        { type: AssessmentType.MIDTERM, weight: 20 },
+        { type: AssessmentType.FINAL, weight: 40 },
+      ]),
+    ).toEqual([
+      ['SUM 1', 'ASTS', null, 70, null],
+      ['SUM 2', 'UH 1', 'Bab 1', 80, 60],
+      ['SUM 3', 'UH 2', 'Bab 2', 90, null],
+    ])
+  })
+
+  it('sends one value per type when the types share Sumatif equally', async () => {
+    expect(
+      await sumatifWorkbook([
+        { type: AssessmentType.DAILY, weight: 30 },
+        { type: AssessmentType.MIDTERM, weight: 30 },
+        { type: AssessmentType.FINAL, weight: 40 },
+      ]),
+    ).toEqual([
+      ['SUM 1', 'Harian', 'Bab 1; Bab 2', 85, 30],
+      ['SUM 2', 'ASTS', null, 70, null],
+    ])
+  })
+
+  it('sends one Sumatif value when the type weights differ', async () => {
+    expect(
+      await sumatifWorkbook([
+        { type: AssessmentType.DAILY, weight: 42 },
+        { type: AssessmentType.MIDTERM, weight: 18 },
+        { type: AssessmentType.FINAL, weight: 40 },
+      ]),
+    ).toEqual([['SUM 1', 'Sumatif', 'Bab 1; Bab 2', 81, 21]])
   })
 
   it('caps sumatif sheets at 15 and reports remaining count in itemsNotIncluded', async () => {
