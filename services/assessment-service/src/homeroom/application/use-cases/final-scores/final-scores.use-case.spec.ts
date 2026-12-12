@@ -357,6 +357,15 @@ describe('FinalScoresUseCase', () => {
       expect(byId.get('ipa')?.hasUnsentChanges).toBe(true)
     })
 
+    it('names the teaching assignment of each subject', async () => {
+      const useCase = build({ teaches: ['mtk', 'ipa'] })
+
+      const result = await useCase.forClassroom(caller(operator), 'cls-1')
+
+      const byId = new Map(result.subjects.map((s) => [s.subjectId, s]))
+      expect(byId.get('mtk')?.teachingAssignmentId).toBe('ta-mtk')
+    })
+
     it('ignores sent rows of students no longer listed in the class', async () => {
       const sent = submission(liveMtk())
       const useCase = build({

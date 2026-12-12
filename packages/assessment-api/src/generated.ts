@@ -1826,6 +1826,8 @@ export interface components {
             subjectId: string;
             /** @description The latest send to the homeroom teacher; null when the subject was never sent */
             submission: components["schemas"]["FinalScoreSubmissionDto"] | null;
+            /** Format: uuid */
+            teachingAssignmentId: string | null;
         };
         FinalScoreSubmissionDto: {
             /** Format: date-time */

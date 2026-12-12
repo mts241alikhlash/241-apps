@@ -69,6 +69,7 @@ export interface FinalScoreSubject {
   code: string | null
   passingScore: number
   canEditManual: boolean
+  teachingAssignmentId: string | null
   submission: { submittedAt: Date; submittedByName: string | null } | null
   hasUnsentChanges: boolean
   students: FinalScoreStudent[]
@@ -170,6 +171,7 @@ export class FinalScoresUseCase {
           curriculumPassing.get(assignment.subjectId) ??
           defaultPassingScore,
         canEditManual: false,
+        teachingAssignmentId: null,
         submission: null,
         hasUnsentChanges: false,
         students: [],
@@ -216,6 +218,7 @@ export class FinalScoresUseCase {
           code: input.subjectCode,
           passingScore: input.passingScore,
           canEditManual: false,
+          teachingAssignmentId: null,
           submission: null,
           hasUnsentChanges: false,
           students: [],
@@ -235,6 +238,7 @@ export class FinalScoresUseCase {
             code: input.subjectCode,
             passingScore: input.passingScore,
             canEditManual: false,
+            teachingAssignmentId: null,
             submission: null,
             hasUnsentChanges: false,
             students: [],
@@ -300,6 +304,7 @@ export class FinalScoresUseCase {
       const assignmentId = assignmentBySubject.get(subjectId)
       const submission = assignmentId ? latest.get(assignmentId) : undefined
       return {
+        teachingAssignmentId: assignmentId ?? null,
         submission: submission
           ? {
               submittedAt: submission.submittedAt,

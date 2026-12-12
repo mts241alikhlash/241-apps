@@ -10749,6 +10749,11 @@
           "canEditManual": {
             "type": "boolean"
           },
+          "teachingAssignmentId": {
+            "type": "string",
+            "nullable": true,
+            "format": "uuid"
+          },
           "submission": {
             "nullable": true,
             "description": "The latest send to the homeroom teacher; null when the subject was never sent",
@@ -10776,6 +10781,7 @@
           "code",
           "passingScore",
           "canEditManual",
+          "teachingAssignmentId",
           "submission",
           "hasUnsentChanges",
           "students"
