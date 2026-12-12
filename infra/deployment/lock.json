@@ -42,10 +42,10 @@
       "host": "assessment.localhost",
       "sslHost": "assessment.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/assessment",
-      "webVersion": "0.8.1",
-      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:00314505109b2638a9d4d9de4db9c62a1c298778fa1f1e8ea9efbb95188641f1",
-      "routesVersion": "0.8.1",
-      "routesSha256": "a38edd9200f0377692f557748a1bf7fe5419af7c9f7a136adfcf1faf564ab109"
+      "webVersion": "0.9.0",
+      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:43c7b9f1134e5ec4ed5e5c01c2692191433331ff59fd15252325c25c54bddf46",
+      "routesVersion": "0.9.0",
+      "routesSha256": "698253a3a281fa85d67eb2d7f871032429aa452280ee06d43a4a34ca96219515"
     },
     "hr": {
       "host": "hr.localhost",
@@ -108,8 +108,8 @@
   },
   "services": {
     "identity": {
-      "version": "0.6.2",
-      "image": "ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948",
+      "version": "0.6.3",
+      "image": "ghcr.io/mts241alikhlash/identity-service@sha256:aece7c09667c02404e9aad2b8114b7485ac39e91ac1eb1ee1b4de4d0a4e308d8",
       "upstream": "identity-service:3000",
       "healthPath": "/health"
     },
@@ -156,8 +156,8 @@
       "healthPath": "/health"
     },
     "assessment": {
-      "version": "0.9.0",
-      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:bfcbd82bd68ecc7d91a026071c3bd170d7ff41093c682676a7de1a949c3f0b18",
+      "version": "0.10.0",
+      "image": "ghcr.io/mts241alikhlash/assessment-service@sha256:ee95934042f9a7c9d628c5baacef0df3028e4cde699ae620689e7958f071d74b",
       "upstream": "assessment-service:4000",
       "healthPath": "/health"
     },

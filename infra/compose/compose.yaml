@@ -110,7 +110,7 @@ services:
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:00314505109b2638a9d4d9de4db9c62a1c298778fa1f1e8ea9efbb95188641f1
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:43c7b9f1134e5ec4ed5e5c01c2692191433331ff59fd15252325c25c54bddf46
 
   hr-web:
     <<: *web-defaults
@@ -141,7 +141,7 @@ services:
     image: ghcr.io/mts241alikhlash/correspondence-web@sha256:2d746d79c8c1ebaa7c116aad67529b19eb2aeab860c0dafce35c3af3b13f5e9e
   identity-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
+    image: ghcr.io/mts241alikhlash/identity-service@sha256:aece7c09667c02404e9aad2b8114b7485ac39e91ac1eb1ee1b4de4d0a4e308d8
     env_file:
       - path: env/identity-service.env
     expose:
@@ -253,7 +253,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:bfcbd82bd68ecc7d91a026071c3bd170d7ff41093c682676a7de1a949c3f0b18
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:ee95934042f9a7c9d628c5baacef0df3028e4cde699ae620689e7958f071d74b
     env_file:
       - path: env/assessment-service.env
     networks:
@@ -321,7 +321,7 @@ services:
 
   identity-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/identity-service@sha256:f625a5dfc51192f95b409a9fabacf6ccde25d51893959d1d2827083eeca8e948
+    image: ghcr.io/mts241alikhlash/identity-service@sha256:aece7c09667c02404e9aad2b8114b7485ac39e91ac1eb1ee1b4de4d0a4e308d8
     profiles: ['migrate']
     env_file:
       - path: env/identity-service.env
@@ -377,7 +377,7 @@ services:
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:bfcbd82bd68ecc7d91a026071c3bd170d7ff41093c682676a7de1a949c3f0b18
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:ee95934042f9a7c9d628c5baacef0df3028e4cde699ae620689e7958f071d74b
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
