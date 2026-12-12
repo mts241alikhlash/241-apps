@@ -158,6 +158,8 @@ class FakeSession implements RdmSession {
   ]
   rejected = 0
   stored = 2
+  weights = { summative: 60, final: 40 }
+  readonly savedWeights: { summative: number; final: number }[] = []
 
   classes() {
     this.calls.push('classes')
@@ -194,6 +196,7 @@ class FakeSession implements RdmSession {
     this.calls.push('rows')
     const uploaded = this.calls.includes('import:sas')
     return Promise.resolve({
+      weights: this.weights,
       sent: uploaded ? false : this.sent,
       rows: uploaded
         ? this.after
@@ -204,6 +207,16 @@ class FakeSession implements RdmSession {
   send(_rdmClassId: string, rows: RdmReportRow[]) {
     this.calls.push('send')
     this.sentRows = rows
+    return Promise.resolve()
+  }
+
+  saveWeights(
+    _rdmClassId: string,
+    weights: { summative: number; final: number },
+  ) {
+    this.calls.push('weights')
+    this.savedWeights.push(weights)
+    this.weights = weights
     return Promise.resolve()
   }
 
@@ -479,6 +492,40 @@ describe('PushRdmUseCase', () => {
     expect(result).toMatchObject({ status: 'FAILED', step: 'compare' })
     expect(result.message).toContain('Budi')
     expect(session.calls).not.toContain('send')
+  })
+
+  it('sets the RDM class weights to the app weights before upload', async () => {
+    const { useCase, session } = await setup()
+    session.weights = { summative: 50, final: 50 }
+
+    const result = await useCase.execute(input())
+
+    expect(result.status).toBe('SUCCESS')
+    expect(session.savedWeights).toEqual([{ summative: 60, final: 40 }])
+    expect(session.calls.slice(0, 4)).toEqual([
+      'classes',
+      'rows',
+      'weights',
+      'template:sumatif',
+    ])
+  })
+
+  it('changes no RDM weights before an unconfirmed resend', async () => {
+    const { useCase, session } = await setup()
+    session.weights = { summative: 50, final: 50 }
+    session.sent = true
+
+    await expect(useCase.execute(input())).rejects.toThrow(ConflictException)
+    expect(session.savedWeights).toEqual([])
+  })
+
+  it('keeps RDM weights in the same proportion', async () => {
+    const { useCase, session } = await setup()
+    session.weights = { summative: 3, final: 2 }
+
+    await useCase.execute(input())
+
+    expect(session.savedWeights).toEqual([])
   })
 
   it('stops at import when RDM rejects rows', async () => {

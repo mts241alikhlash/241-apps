@@ -6,6 +6,7 @@ export const RDM_PUSH_STEP_LABELS: Record<string, string> = {
   rows: 'Membaca rapor RDM',
   send: 'Kirim di RDM',
   cancel: 'Batal kirim di RDM',
+  weights: 'Bobot RDM',
   snapshot: 'Nilai wali kelas',
   match: 'Pencocokan siswa',
   compare: 'Cek nilai rapor',

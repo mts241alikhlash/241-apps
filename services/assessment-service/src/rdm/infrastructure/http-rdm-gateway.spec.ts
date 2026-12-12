@@ -142,6 +142,7 @@ describe('HttpRdmGateway', () => {
 
     expect(rows).toEqual({
       sent: false,
+      weights: { summative: 60, final: 40 },
       rows: [
         {
           studentId: 'c2lzd2EtMQ==',
@@ -226,6 +227,30 @@ describe('HttpRdmGateway', () => {
       'kirimnilai[0][desc_min]': '',
       selectKelas: IXA,
     })
+  })
+
+  it('saves class weights keeping the other RDM weight fields', async () => {
+    const { gateway, calls } = fakeRdm({
+      ...loginRoutes(),
+      ...classRoutes,
+      [`POST /guru/kelas/savebobot/${IXA}`]: () => json(fixture('ok.json')),
+    })
+    const session = await gateway.openSession('guru01', PASSWORD)
+
+    await session.saveWeights(IXA, { summative: 70, final: 30 })
+
+    const save = calls.find(
+      (call) => call.path === `/guru/kelas/savebobot/${IXA}`,
+    )
+    expect(Object.fromEntries(new URLSearchParams(save?.body))).toEqual({
+      bebanjtm: '2',
+      'bobotkelas[harian]': '70',
+      'bobotkelas[paspat]': '30',
+      'bobotkelas[porto]': '1',
+      'bobotkelas[praktek]': '0',
+      'bobotkelas[proyek]': '0',
+    })
+    expect(save?.cookie).toContain(`selectkelas=${encodeURIComponent(IXA)}`)
   })
 
   it('downloads a template by the encoded class id', async () => {

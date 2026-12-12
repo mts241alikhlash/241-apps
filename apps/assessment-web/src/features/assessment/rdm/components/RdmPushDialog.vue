@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
+import { toTypedSchema } from '@mts241alikhlash/ui/form'
+import { useForm } from 'vee-validate'
+import * as z from 'zod'
 import { AlertTriangle, CheckCircle2, Loader2, Send } from '@lucide/vue'
+import { DataTable } from '@mts241alikhlash/ui'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -12,19 +16,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@mts241alikhlash/ui/dialog'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@mts241alikhlash/ui/table'
+import { FloatingField, FormControl } from '@mts241alikhlash/ui/form'
+import { Input } from '@mts241alikhlash/ui/input'
 import { rdmApi } from '../api/rdmApi'
+import { formatRdmDate } from '../rdm-dates'
 import { RDM_PUSH_STEP_LABELS, RDM_RESEND_PREFIX } from '../rdm-push-steps'
 import { extractRdmErrorMessage } from '../services/rdmService'
 import type { RdmAccount, RdmPushResult } from '../types'
-import RdmAccountCard from './RdmAccountCard.vue'
+import { rdmDifferenceColumns } from './rdm-push-columns'
 
 const props = defineProps<{
   teachingAssignmentId: string
@@ -33,25 +32,60 @@ const props = defineProps<{
 const open = defineModel<boolean>('open', { required: true })
 
 const account = ref<RdmAccount | null>(null)
-const pushing = ref(false)
+const busy = ref(false)
 const result = ref<RdmPushResult | null>(null)
 const resendMessage = ref('')
 const error = ref('')
+
+const { handleSubmit, resetForm } = useForm({
+  validationSchema: toTypedSchema(
+    z.object({
+      username: z.string().trim().min(1, 'Username RDM wajib diisi.'),
+      password: z.string().min(1, 'Password RDM wajib diisi.'),
+    }),
+  ),
+  initialValues: { username: '', password: '' },
+})
+
+const needsAccount = computed(
+  () => account.value !== null && !account.value.verifiedAt,
+)
 
 watch(open, async (isOpen) => {
   if (!isOpen) return
   result.value = null
   resendMessage.value = ''
   error.value = ''
+  account.value = null
   try {
     account.value = (await rdmApi.getAccount()).data.data
+    resetForm({
+      values: { username: account.value.username ?? '', password: '' },
+    })
   } catch (err) {
     error.value = await extractRdmErrorMessage(err, 'Gagal memuat akun RDM.')
   }
 })
 
+const saveAccount = handleSubmit(async (values) => {
+  busy.value = true
+  error.value = ''
+  try {
+    account.value = (
+      await rdmApi.saveAccount({
+        username: values.username.trim(),
+        password: values.password,
+      })
+    ).data.data
+  } catch (err) {
+    error.value = await extractRdmErrorMessage(err, 'Gagal menyimpan akun RDM.')
+  } finally {
+    busy.value = false
+  }
+})
+
 async function push(confirmResend: boolean) {
-  pushing.value = true
+  busy.value = true
   error.value = ''
   resendMessage.value = ''
   try {
@@ -66,7 +100,7 @@ async function push(confirmResend: boolean) {
     if (message.startsWith(RDM_RESEND_PREFIX)) resendMessage.value = message
     else error.value = message
   } finally {
-    pushing.value = false
+    busy.value = false
   }
 }
 
@@ -75,29 +109,90 @@ const stepLabel = (step: string | null) =>
 </script>
 
 <template>
-  <Dialog v-model:open="open">
-    <DialogContent class="gap-2">
+  <Dialog
+    :open="open"
+    @update:open="(value) => !busy && (open = value)"
+  >
+    <DialogContent
+      size="md"
+      @open-auto-focus.prevent
+    >
       <DialogHeader standard>
-        <DialogTitle class="flex items-center gap-2">
-          <Send />
-          Kirim ke RDM
-        </DialogTitle>
-        <DialogDescription>{{ title }}</DialogDescription>
+        <DialogTitle>Kirim ke RDM · {{ title }}</DialogTitle>
+        <DialogDescription>
+          Kirim nilai yang sudah dikirim ke wali kelas ke RDM.
+        </DialogDescription>
       </DialogHeader>
 
-      <DialogBody class="flex flex-col gap-3">
-        <RdmAccountCard
-          v-if="account && !account.verifiedAt"
-          @saved="account = $event"
-        />
+      <DialogBody class="space-y-3">
+        <form
+          v-if="needsAccount"
+          id="rdm-account-form"
+          class="space-y-4"
+          @submit.prevent="saveAccount"
+        >
+          <p class="text-muted-foreground">
+            {{
+              account?.username
+                ? 'Akun RDM belum terverifikasi. Simpan ulang untuk mengecek login.'
+                : 'Simpan akun RDM Anda sekali untuk mengirim nilai.'
+            }}
+          </p>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="username"
+            label="Username RDM"
+            required
+          >
+            <div class="content-start">
+              <FormControl>
+                <Input
+                  :model-value="value"
+                  autocomplete="off"
+                  @update:model-value="handleChange"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
+          <FloatingField
+            v-slot="{ value, handleChange }"
+            name="password"
+            label="Password RDM"
+            required
+          >
+            <div class="content-start">
+              <FormControl>
+                <Input
+                  :model-value="value"
+                  type="password"
+                  autocomplete="new-password"
+                  @update:model-value="handleChange"
+                />
+              </FormControl>
+            </div>
+          </FloatingField>
+        </form>
 
         <template v-else-if="account">
+          <p
+            v-if="account.verifiedAt"
+            class="text-muted-foreground"
+          >
+            Akun RDM {{ account.username }} · terverifikasi
+            {{ formatRdmDate(account.verifiedAt) }}
+          </p>
           <p v-if="!result && !resendMessage">
             Kirim nilai yang sudah dikirim ke wali kelas ke RDM?
           </p>
 
-          <Alert v-if="resendMessage">
-            <AlertDescription>{{ resendMessage }}</AlertDescription>
+          <Alert
+            v-if="resendMessage"
+            class="border-warning/30 bg-warning/10 text-warning"
+          >
+            <AlertTriangle class="size-4" />
+            <AlertDescription class="text-warning">
+              {{ resendMessage }}
+            </AlertDescription>
           </Alert>
 
           <template v-if="result">
@@ -114,6 +209,7 @@ const stepLabel = (step: string | null) =>
               v-else
               variant="destructive"
             >
+              <AlertTriangle class="size-4" />
               <AlertDescription>
                 {{ stepLabel(result.step) }}: {{ result.message }}
               </AlertDescription>
@@ -128,25 +224,12 @@ const stepLabel = (step: string | null) =>
                 nilai yang terakhir dikirim.
               </AlertDescription>
             </Alert>
-            <Table v-if="result.differences.length > 0">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Nama</TableHead>
-                  <TableHead>Aplikasi</TableHead>
-                  <TableHead>RDM</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow
-                  v-for="row in result.differences"
-                  :key="row.studentName"
-                >
-                  <TableCell>{{ row.studentName }}</TableCell>
-                  <TableCell>{{ row.app ?? '-' }}</TableCell>
-                  <TableCell>{{ row.rdm }}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
+            <DataTable
+              v-if="result.differences.length > 0"
+              :columns="rdmDifferenceColumns"
+              :data="result.differences"
+              hide-pagination
+            />
           </template>
         </template>
 
@@ -154,38 +237,68 @@ const stepLabel = (step: string | null) =>
           v-if="error"
           variant="destructive"
         >
+          <AlertTriangle class="size-4" />
           <AlertDescription>{{ error }}</AlertDescription>
         </Alert>
       </DialogBody>
 
-      <DialogFooter v-if="account?.verifiedAt && !result">
+      <DialogFooter
+        v-if="result || !account"
+        standard
+      >
         <Button
           variant="outline"
-          :disabled="pushing"
+          @click="open = false"
+        >
+          Tutup
+        </Button>
+      </DialogFooter>
+      <DialogFooter
+        v-else
+        standard
+        class="justify-between"
+      >
+        <Button
+          variant="outline"
+          :disabled="busy"
           @click="open = false"
         >
           Batal
         </Button>
         <Button
-          v-if="resendMessage"
-          :disabled="pushing"
+          v-if="needsAccount"
+          type="submit"
+          form="rdm-account-form"
+          :disabled="busy"
+        >
+          <Loader2
+            v-if="busy"
+            class="animate-spin"
+          />
+          Simpan & cek
+        </Button>
+        <Button
+          v-else-if="resendMessage"
+          :disabled="busy"
           @click="push(true)"
         >
           <Loader2
-            v-if="pushing"
+            v-if="busy"
             class="animate-spin"
           />
+          <Send v-else />
           Kirim ulang
         </Button>
         <Button
           v-else
-          :disabled="pushing"
+          :disabled="busy"
           @click="push(false)"
         >
           <Loader2
-            v-if="pushing"
+            v-if="busy"
             class="animate-spin"
           />
+          <Send v-else />
           Kirim
         </Button>
       </DialogFooter>

@@ -120,5 +120,5 @@ export function computeRdmReportRows(
             : '',
       }
     })
-  return { rows, sent: Object.keys(stored).length > 0 }
+  return { rows, sent: Object.keys(stored).length > 0, weights }
 }

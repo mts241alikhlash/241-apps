@@ -22,6 +22,7 @@ import { IEmployeeIdentityReadPort } from '../../../platform/employee-identity/e
 import { IEnrollmentLookupPort } from '../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import {
   calculateSubjectScore,
+  finalWeightsOf,
   isTypeWeighted,
 } from '../../../report-card/application/services/calculate-subject-grades.js'
 import { groupScoresBySubject } from '../../../report-card/application/services/group-scores-by-subject.js'
@@ -150,12 +151,25 @@ export class PushRdmUseCase {
       const session = await this.login(detail, cipher)
       const rdmClassId = await this.findClass(session, detail)
       const before = await session.rows(rdmClassId)
-      if (before.sent) {
-        if (!input.confirmResend) {
-          throw new ConflictException(RDM_RESEND_MESSAGE)
-        }
-        await session.cancelSend(rdmClassId)
+      if (before.sent && !input.confirmResend) {
+        throw new ConflictException(RDM_RESEND_MESSAGE)
       }
+      const appWeights = finalWeightsOf(
+        snapshotToRdmInput(snapshot, []).typeWeights,
+      )
+      if (
+        before.weights.summative * appWeights.sas !==
+        before.weights.final * appWeights.sumatif
+      ) {
+        const summative = Math.round(
+          (100 * appWeights.sumatif) / (appWeights.sumatif + appWeights.sas),
+        )
+        await session.saveWeights(rdmClassId, {
+          summative,
+          final: 100 - summative,
+        })
+      }
+      if (before.sent) await session.cancelSend(rdmClassId)
       const roster = await loadRoster(
         this.enrollments,
         detail.classroomId,
