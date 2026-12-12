@@ -451,6 +451,12 @@ export const SYSTEM_PERMISSIONS: SystemPermission[] = [
   },
   {
     module: 'assessment-items',
+    action: 'rdm-push-all',
+    code: 'assessment-items.rdm-push-all',
+    description: "Push every class-subject's submitted scores to RDM",
+  },
+  {
+    module: 'assessment-items',
     action: 'read',
     code: 'assessment-items.read',
     description: 'Read assessment items',

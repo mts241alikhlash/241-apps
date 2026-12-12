@@ -7,6 +7,8 @@ import { FillRdmTemplateUseCase } from './application/use-cases/fill-rdm-templat
 import { GetRdmAccountUseCase } from './application/use-cases/get-rdm-account.use-case.js'
 import { GetRdmCandidatesUseCase } from './application/use-cases/get-rdm-candidates.use-case.js'
 import { ImportRdmWorkbookUseCase } from './application/use-cases/import-rdm-workbook.use-case.js'
+import { ListRdmPushStatusUseCase } from './application/use-cases/list-rdm-push-status.use-case.js'
+import { PushRdmAllUseCase } from './application/use-cases/push-rdm-all.use-case.js'
 import { PushRdmUseCase } from './application/use-cases/push-rdm.use-case.js'
 import { ReplaceRdmSettingUseCase } from './application/use-cases/replace-rdm-setting.use-case.js'
 import { SaveRdmAccountUseCase } from './application/use-cases/save-rdm-account.use-case.js'
@@ -70,6 +72,8 @@ import { RdmController } from './presentation/http/rdm.controller.js'
     { provide: IRdmPushLock, useClass: PrismaRdmPushLock },
     GetRdmAccountUseCase,
     PushRdmUseCase,
+    PushRdmAllUseCase,
+    ListRdmPushStatusUseCase,
     SaveRdmAccountUseCase,
     ReplaceRdmSettingUseCase,
     GetRdmCandidatesUseCase,

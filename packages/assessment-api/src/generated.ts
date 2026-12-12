@@ -127,6 +127,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/assessment-items/rdm/push-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Push every class-subject of a semester to RDM, one by one, in the background */
+        post: operations["RdmPushController_pushAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/assessment-items/rdm/push-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List class-subjects of a semester with their last RDM push */
+        get: operations["RdmPushController_status"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assessment-items/rdm/push/{teachingAssignmentId}": {
         parameters: {
             query?: never;
@@ -1997,6 +2031,12 @@ export interface components {
             total: number;
             withoutScores: number;
         };
+        PushRdmAllDto: {
+            /** @description Cancel and resend class-subjects already sent in RDM; otherwise they are skipped */
+            confirmResend: boolean;
+            /** Format: uuid */
+            semesterId: string;
+        };
         PushRdmDto: {
             /** @description Cancel the scores already sent in RDM and send again; resets capaian edited in RDM */
             confirmResend?: boolean;
@@ -2087,6 +2127,21 @@ export interface components {
             id: string;
             name: string;
         };
+        RdmLastPushDto: {
+            /** Format: uuid */
+            batchId: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            message: string;
+            /** @enum {string} */
+            status: "SUCCESS" | "FAILED" | "SKIPPED";
+            /** @enum {string|null} */
+            step: "login" | "classes" | "template" | "import" | "rows" | "kirim" | "batal" | "snapshot" | "match" | "compare" | null;
+        };
+        RdmPushBatchResponseDto: {
+            /** Format: uuid */
+            batchId: string;
+        };
         RdmPushDifferenceDto: {
             app: number | null;
             rdm: number;
@@ -2102,6 +2157,17 @@ export interface components {
             /** @description Live scores differ from the submitted snapshot that was pushed */
             unsentChanges: boolean;
             written: number;
+        };
+        RdmPushStatusRowDto: {
+            accountVerified: boolean;
+            className: string;
+            /** @description Scores were sent to the homeroom teacher */
+            hasSnapshot: boolean;
+            lastPush: components["schemas"]["RdmLastPushDto"] | null;
+            subjectName: string;
+            teacherName: string | null;
+            /** Format: uuid */
+            teachingAssignmentId: string;
         };
         RdmSettingResponseDto: {
             /** @enum {string} */
@@ -2869,6 +2935,62 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["RdmImportPreviewDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    RdmPushController_pushAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushRdmAllDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["RdmPushBatchResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    RdmPushController_status: {
+        parameters: {
+            query: {
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["RdmPushStatusRowDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

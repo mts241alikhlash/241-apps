@@ -1,6 +1,19 @@
 import { ApiProperty } from '@nestjs/swagger'
 import type { RdmPushResult } from '../../../../application/use-cases/push-rdm.use-case.js'
 
+export const RDM_PUSH_STEPS = [
+  'login',
+  'classes',
+  'template',
+  'import',
+  'rows',
+  'kirim',
+  'batal',
+  'snapshot',
+  'match',
+  'compare',
+]
+
 export class RdmPushDifferenceDto {
   @ApiProperty()
   studentName!: string
@@ -19,18 +32,7 @@ export class RdmPushResponseDto {
   @ApiProperty({
     type: String,
     nullable: true,
-    enum: [
-      'login',
-      'classes',
-      'template',
-      'import',
-      'rows',
-      'kirim',
-      'batal',
-      'snapshot',
-      'match',
-      'compare',
-    ],
+    enum: RDM_PUSH_STEPS,
   })
   step!: RdmPushResult['step']
 

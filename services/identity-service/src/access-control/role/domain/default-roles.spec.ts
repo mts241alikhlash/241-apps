@@ -364,6 +364,14 @@ describe('default roles', () => {
     expect(codesOf('PRINCIPAL')).not.toContain('assessment-items.rdm')
   })
 
+  it('grants the RDM bulk push to operators and academic admins only', () => {
+    for (const role of ['OPERATOR', 'ACADEMIC_ADMIN']) {
+      expect(codesOf(role)).toContain('assessment-items.rdm-push-all')
+    }
+    expect(codesOf('TEACHER')).not.toContain('assessment-items.rdm-push-all')
+    expect(codesOf('PRINCIPAL')).not.toContain('assessment-items.rdm-push-all')
+  })
+
   describe('exam questions', () => {
     const teacherCodes = ['read', 'create', 'update', 'delete'].map(
       (action) => `exam-questions.${action}`,

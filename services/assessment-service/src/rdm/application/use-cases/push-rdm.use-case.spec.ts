@@ -493,6 +493,25 @@ describe('PushRdmUseCase', () => {
     expect(pushes[0]).toMatchObject({ status: 'FAILED', step: 'login' })
   })
 
+  it('skips without a second login once the account is unverified', async () => {
+    const { useCase, gateway } = await setup({
+      login: () =>
+        Promise.reject(
+          new RdmGatewayError(
+            'login',
+            'Username dan password tidak sesuai.',
+            true,
+          ),
+        ),
+    })
+
+    await useCase.execute(input())
+    const second = await useCase.execute({ ...input(), actingAs: 'operator' })
+
+    expect(second).toMatchObject({ status: 'SKIPPED', step: 'login' })
+    expect(gateway.logins).toHaveLength(1)
+  })
+
   it('refuses a teacher outside the teaching assignment', async () => {
     const { useCase, gateway } = await setup({ teaches: false })
 

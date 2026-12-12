@@ -14,6 +14,14 @@ export interface RdmPushRecordInput {
   written: number
 }
 
+export interface RdmPushRecord extends RdmPushRecordInput {
+  createdAt: Date
+}
+
 export abstract class IRdmPushRepository {
   abstract record(input: RdmPushRecordInput): Promise<void>
+  abstract latestFor(
+    teachingAssignmentIds: string[],
+  ): Promise<Map<string, RdmPushRecord>>
+  abstract candidateTeachingAssignmentIds(): Promise<string[]>
 }
