@@ -99,7 +99,7 @@ export async function loadScoresByItem(
 
 export function buildSasCountError(
   sasType: string,
-  items: AssessmentItemWithDetails[],
+  items: { name: string }[],
 ): BadRequestException {
   const names =
     [...items]
@@ -169,7 +169,7 @@ export interface SumatifSheet<K> {
   scores: Map<K, number>
 }
 
-function joinedMaterial(items: AssessmentItemWithDetails[]): string | null {
+function joinedMaterial(items: RdmSheetItem[]): string | null {
   const materials = [
     ...new Set(items.map((item) => item.material?.trim() ?? '')),
   ].filter(Boolean)
@@ -178,8 +178,13 @@ function joinedMaterial(items: AssessmentItemWithDetails[]): string | null {
     : materials.join('; ').slice(0, RDM_MAX_MATERIAL_LENGTH)
 }
 
+export type RdmSheetItem = Pick<
+  AssessmentItemWithDetails,
+  'id' | 'name' | 'type' | 'maxScore' | 'material' | 'kktp'
+>
+
 export function sumatifSheets<K>(
-  items: AssessmentItemWithDetails[],
+  items: RdmSheetItem[],
   scoreMap: Map<string, Map<string, number | null>>,
   students: [K, string][],
   typeWeights: SubjectGradeInput['typeWeights'],
@@ -193,7 +198,7 @@ export function sumatifSheets<K>(
   return groups.map(({ type, items: group }) => {
     const scores = new Map<K, number>()
     for (const [key, enrollmentId] of students) {
-      const scoreOf = (item: AssessmentItemWithDetails) =>
+      const scoreOf = (item: RdmSheetItem) =>
         scoreMap.get(item.id)?.get(enrollmentId) ?? null
       if (group.every((item) => scoreOf(item) === null)) continue
       const value =
