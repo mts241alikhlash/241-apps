@@ -5567,7 +5567,7 @@
   "info": {
     "title": "Assessment Service API",
     "description": "Assessment Service",
-    "version": "0.10.1",
+    "version": "0.10.2",
     "contact": {}
   },
   "tags": [],
