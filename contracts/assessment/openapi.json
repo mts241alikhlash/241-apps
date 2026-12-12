@@ -9846,6 +9846,7 @@
               "rows",
               "send",
               "cancel",
+              "weights",
               "snapshot",
               "match",
               "compare"
@@ -9996,6 +9997,7 @@
               "rows",
               "send",
               "cancel",
+              "weights",
               "snapshot",
               "match",
               "compare"

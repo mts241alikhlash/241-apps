@@ -2,6 +2,7 @@ import {
   RdmGateway,
   RdmGatewayError,
   type RdmClassEntry,
+  type RdmClassWeights,
   type RdmImportResult,
   type RdmReportRow,
   type RdmRows,
@@ -23,9 +24,14 @@ interface RdmReply {
   message?: string
 }
 
-interface RdmClassWeights {
-  harian: number | string
-  paspat: number | string
+interface RdmWeightsReply {
+  bobot?: {
+    bebanjtm?: number | string
+    bobotkelas?: Record<string, number | string> & {
+      harian: number | string
+      paspat: number | string
+    }
+  }
 }
 
 interface RdmClassRow {
@@ -156,9 +162,7 @@ class HttpRdmSession implements RdmSession {
       {},
       rdmClassId,
     )
-    const weights = await this.json<{
-      bobot?: { bobotkelas?: RdmClassWeights }
-    }>('rows', `guru/kelas/bobot/${id}`, {}, rdmClassId)
+    const weights = await this.weightsOf('rows', rdmClassId)
     const grades = await this.json<RdmGradesReply>(
       'rows',
       'guru/pengetahuan/sumatif',
@@ -193,6 +197,38 @@ class HttpRdmSession implements RdmSession {
         })),
         selectKelas: rdmClassId,
       },
+      rdmClassId,
+    )
+  }
+
+  async saveWeights(
+    rdmClassId: string,
+    weights: RdmClassWeights,
+  ): Promise<void> {
+    const current = (await this.weightsOf('weights', rdmClassId)).bobot
+    await this.json(
+      'weights',
+      `guru/kelas/savebobot/${encodeURIComponent(rdmClassId)}`,
+      {
+        ...current,
+        bobotkelas: {
+          ...current?.bobotkelas,
+          harian: weights.summative,
+          paspat: weights.final,
+        },
+      },
+      rdmClassId,
+    )
+  }
+
+  private weightsOf(
+    step: RdmStep,
+    rdmClassId: string,
+  ): Promise<RdmWeightsReply & RdmReply> {
+    return this.json<RdmWeightsReply>(
+      step,
+      `guru/kelas/bobot/${encodeURIComponent(rdmClassId)}`,
+      {},
       rdmClassId,
     )
   }

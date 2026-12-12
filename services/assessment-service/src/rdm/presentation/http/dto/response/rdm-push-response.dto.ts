@@ -9,6 +9,7 @@ export const RDM_PUSH_STEPS = [
   'rows',
   'send',
   'cancel',
+  'weights',
   'snapshot',
   'match',
   'compare',

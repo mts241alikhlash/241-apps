@@ -1,10 +1,10 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { defineComponent, h } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 
 const api = vi.hoisted(() => ({
   getAccount: vi.fn(),
+  saveAccount: vi.fn(),
   push: vi.fn(),
 }))
 vi.mock('../api/rdmApi', () => ({ rdmApi: api }))
@@ -26,21 +26,6 @@ async function open() {
       open: false,
       teachingAssignmentId: 'ta-1',
       title: 'Informatika · IX-A',
-    },
-    global: {
-      stubs: {
-        RdmAccountCard: defineComponent({
-          emits: ['saved'],
-          setup:
-            (_, { emit }) =>
-            () =>
-              h(
-                'button',
-                { 'data-card': '', onClick: () => emit('saved', verified) },
-                'kartu akun',
-              ),
-        }),
-      },
     },
     attachTo: document.body,
   })
@@ -137,26 +122,39 @@ describe('RdmPushDialog', () => {
     expect(text()).toContain(
       'Nilai rapor di RDM berbeda dengan aplikasi untuk 1 siswa',
     )
-    const cells = [...document.querySelectorAll('td')].map((td) =>
-      td.textContent?.trim(),
+    const rows = [...document.querySelectorAll('tbody tr')].map((tr) =>
+      [...tr.querySelectorAll('td')].map((td) => td.textContent?.trim()),
     )
-    expect(cells).toEqual(['Budi', '66', '65'])
-    expect(
-      [...document.querySelectorAll('th')].map((th) => th.textContent?.trim()),
-    ).toEqual(['Nama', 'Aplikasi', 'RDM'])
+    expect(rows).toEqual([['Budi', '66', '65']])
   })
 
   it('asks for the RDM account first when it is not verified', async () => {
     api.getAccount.mockReturnValue(
       reply({ configured: true, username: null, verifiedAt: null }),
     )
+    api.saveAccount.mockReturnValue(reply(verified))
     await open()
 
-    expect(document.querySelector('[data-card]')).toBeTruthy()
     expect(button('Kirim')).toBeUndefined()
-
-    document.querySelector<HTMLButtonElement>('[data-card]')!.click()
+    const input = (index: number) =>
+      document.querySelectorAll<HTMLInputElement>(
+        'form#rdm-account-form input',
+      )[index]
+    input(0).value = 'guru.inf'
+    input(0).dispatchEvent(new Event('input'))
+    input(1).value = 'rahasia'
+    input(1).dispatchEvent(new Event('input'))
     await flushPromises()
+    document
+      .querySelector('form#rdm-account-form')!
+      .dispatchEvent(new Event('submit'))
+    await vi.waitFor(() => expect(api.saveAccount).toHaveBeenCalled())
+    await flushPromises()
+
+    expect(api.saveAccount).toHaveBeenCalledWith({
+      username: 'guru.inf',
+      password: 'rahasia',
+    })
     expect(button('Kirim')).toBeTruthy()
   })
 })

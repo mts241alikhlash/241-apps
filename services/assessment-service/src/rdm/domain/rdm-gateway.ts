@@ -1,5 +1,12 @@
 export type RdmStep =
-  'login' | 'classes' | 'template' | 'import' | 'rows' | 'send' | 'cancel'
+  | 'login'
+  | 'classes'
+  | 'template'
+  | 'import'
+  | 'rows'
+  | 'send'
+  | 'cancel'
+  | 'weights'
 
 export type RdmTemplateKind = 'sumatif' | 'sas'
 
@@ -19,9 +26,15 @@ export interface RdmReportRow {
   guidanceDescription: string
 }
 
+export interface RdmClassWeights {
+  summative: number
+  final: number
+}
+
 export interface RdmRows {
   rows: RdmReportRow[]
   sent: boolean
+  weights: RdmClassWeights
 }
 
 export interface RdmImportResult {
@@ -53,6 +66,7 @@ export interface RdmSession {
   rows(rdmClassId: string): Promise<RdmRows>
   send(rdmClassId: string, rows: RdmReportRow[]): Promise<void>
   cancelSend(rdmClassId: string): Promise<void>
+  saveWeights(rdmClassId: string, weights: RdmClassWeights): Promise<void>
 }
 
 export abstract class RdmGateway {
