@@ -30,7 +30,7 @@ import { IRdmAccountRepository } from '../../domain/rdm-account.repository.js'
 import {
   RdmGateway,
   RdmGatewayError,
-  type RdmRaporRow,
+  type RdmReportRow,
   type RdmSession,
   type RdmTemplateKind,
 } from '../../domain/rdm-gateway.js'
@@ -148,13 +148,13 @@ export class PushRdmUseCase {
         )
       }
       const session = await this.login(detail, cipher)
-      const selectKelas = await this.findClass(session, detail)
-      const before = await session.rows(selectKelas)
+      const rdmClassId = await this.findClass(session, detail)
+      const before = await session.rows(rdmClassId)
       if (before.sent) {
         if (!input.confirmResend) {
           throw new ConflictException(RDM_RESEND_MESSAGE)
         }
-        await session.batal(selectKelas)
+        await session.cancelSend(rdmClassId)
       }
       const roster = await loadRoster(
         this.enrollments,
@@ -163,7 +163,7 @@ export class PushRdmUseCase {
       )
       const templates = new Map<RdmTemplateKind, Buffer>()
       for (const kind of KINDS) {
-        templates.set(kind, await session.template(kind, selectKelas))
+        templates.set(kind, await session.template(kind, rdmClassId))
       }
       const read = new Map<RdmTemplateKind, RdmTemplateReadResult>()
       for (const kind of KINDS) {
@@ -173,15 +173,20 @@ export class PushRdmUseCase {
       }
       await this.upload(
         session,
-        selectKelas,
+        rdmClassId,
         snapshot,
         detail,
         roster,
         templates,
         read,
       )
-      const after = await session.rows(selectKelas)
-      const differences = compareRapor(after.rows, snapshot, detail, roster)
+      const after = await session.rows(rdmClassId)
+      const differences = compareReportScores(
+        after.rows,
+        snapshot,
+        detail,
+        roster,
+      )
       if (differences.length > 0) {
         throw new PushStop(
           'FAILED',
@@ -190,7 +195,7 @@ export class PushRdmUseCase {
           differences,
         )
       }
-      await session.kirim(selectKelas, after.rows)
+      await session.send(rdmClassId, after.rows)
       return this.finish(input, {
         status: 'SUCCESS',
         step: null,
@@ -260,7 +265,7 @@ export class PushRdmUseCase {
     let ambiguous = false
     for (const name of names) {
       const result = matchRdmClass(entries, name, detail.subjectName)
-      if ('match' in result) return result.match.selectKelas
+      if ('match' in result) return result.match.rdmClassId
       ambiguous ||= result.error === 'ambiguous'
     }
     const offered = entries
@@ -275,7 +280,7 @@ export class PushRdmUseCase {
 
   private async upload(
     session: RdmSession,
-    selectKelas: string,
+    rdmClassId: string,
     snapshot: ScoreSubmission,
     detail: TeachingAssignmentDetail,
     roster: RosterStudent[],
@@ -309,15 +314,15 @@ export class PushRdmUseCase {
       const file = await patchRdmTemplate(templates.get(kind)!, sheets)
       const result = await session.importWorkbook(
         kind,
-        selectKelas,
+        rdmClassId,
         file,
         `RDM-${KIND_LABEL[kind]}.xlsx`,
       )
-      if (result.gagal > 0) {
+      if (result.rejected > 0) {
         throw new PushStop(
           'FAILED',
           'import',
-          `RDM menolak ${result.gagal} baris nilai ${KIND_LABEL[kind]}`,
+          `RDM menolak ${result.rejected} baris nilai ${KIND_LABEL[kind]}`,
         )
       }
     }
@@ -402,8 +407,8 @@ function assertAllMatched(
   }
 }
 
-function compareRapor(
-  rows: RdmRaporRow[],
+function compareReportScores(
+  rows: RdmReportRow[],
   snapshot: ScoreSubmission,
   detail: TeachingAssignmentDetail,
   roster: RosterStudent[],
@@ -422,7 +427,7 @@ function compareRapor(
       () => detail.passingScore ?? 0,
     )
     const app = subject ? calculateSubjectScore(subject) : null
-    const rdm = Number(rows[index].rapor)
+    const rdm = Number(rows[index].score)
     if ((app ?? 0) !== rdm) {
       differences.push({
         studentName: nameOf.get(enrollmentId) ?? '',

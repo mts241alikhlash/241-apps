@@ -3,7 +3,7 @@ import {
   RdmGatewayError,
   type RdmClassEntry,
   type RdmImportResult,
-  type RdmRaporRow,
+  type RdmReportRow,
   type RdmRows,
   type RdmSession,
   type RdmStep,
@@ -11,17 +11,21 @@ import {
 } from '../domain/rdm-gateway.js'
 import { encodeRdmForm } from './rdm-form.js'
 import {
-  computeRdmRows,
+  computeRdmReportRows,
+  type RdmGradesReply,
   type RdmStudent,
-  type RdmSumatifParts,
-  type RdmWeights,
-} from './rdm-rapor-rows.js'
+} from './rdm-report-rows.js'
 
 type FetchFn = (input: string, init?: RequestInit) => Promise<Response>
 
 interface RdmReply {
   success?: boolean
   message?: string
+}
+
+interface RdmClassWeights {
+  harian: number | string
+  paspat: number | string
 }
 
 interface RdmClassRow {
@@ -69,7 +73,7 @@ class HttpRdmSession implements RdmSession {
   ) {}
 
   async login(username: string, password: string): Promise<void> {
-    const page = await this.send('login', '', { method: 'GET' })
+    const page = await this.request('login', '', { method: 'GET' })
     const html = await page.text()
     const csrf = csrfToken(html)
     if (!csrf)
@@ -100,19 +104,19 @@ class HttpRdmSession implements RdmSession {
     return (reply.data ?? []).map((row) => {
       this.electives.set(row.ajar_id, row.mapel_pilihan === '1')
       return {
-        selectKelas: row.ajar_id,
+        rdmClassId: row.ajar_id,
         className: row.nama_kelas,
         subjectName: row.mapel_nama,
       }
     })
   }
 
-  async template(kind: RdmTemplateKind, selectKelas: string): Promise<Buffer> {
-    const response = await this.send(
+  async template(kind: RdmTemplateKind, rdmClassId: string): Promise<Buffer> {
+    const response = await this.request(
       'template',
-      `guru/pengetahuan/template/${kind}/${encodeURIComponent(selectKelas)}`,
+      `guru/pengetahuan/template/${kind}/${encodeURIComponent(rdmClassId)}`,
       { method: 'GET' },
-      selectKelas,
+      rdmClassId,
     )
     if (!(response.headers.get('content-type') ?? '').includes('spreadsheet')) {
       throw new RdmGatewayError('template', 'RDM tidak mengirim template Excel')
@@ -122,83 +126,83 @@ class HttpRdmSession implements RdmSession {
 
   async importWorkbook(
     kind: RdmTemplateKind,
-    selectKelas: string,
+    rdmClassId: string,
     file: Buffer,
     fileName: string,
   ): Promise<RdmImportResult> {
     const form = new FormData()
     form.append('file', new Blob([new Uint8Array(file)]), fileName)
-    const response = await this.send(
+    const response = await this.request(
       'import',
-      `guru/pengetahuan/importnilai/${kind}/${encodeURIComponent(selectKelas)}`,
+      `guru/pengetahuan/importnilai/${kind}/${encodeURIComponent(rdmClassId)}`,
       { method: 'POST', body: form },
-      selectKelas,
+      rdmClassId,
     )
     const reply = await this.parse<
       RdmReply & { sukses?: unknown; gagal?: unknown; double1?: unknown }
     >('import', response)
     return {
-      sukses: Number(reply.sukses ?? 0),
-      gagal: Number(reply.gagal ?? 0),
-      double: Number(reply.double1 ?? 0),
+      imported: Number(reply.sukses ?? 0),
+      rejected: Number(reply.gagal ?? 0),
+      duplicates: Number(reply.double1 ?? 0),
     }
   }
 
-  async rows(selectKelas: string): Promise<RdmRows> {
-    const id = encodeURIComponent(selectKelas)
+  async rows(rdmClassId: string): Promise<RdmRows> {
+    const id = encodeURIComponent(rdmClassId)
     const students = await this.json<{ data?: RdmStudent[] }>(
       'rows',
       `guru/kelas/datasiswa/${id}`,
       {},
-      selectKelas,
+      rdmClassId,
     )
-    const weights = await this.json<{ bobot?: { bobotkelas?: RdmWeights } }>(
-      'rows',
-      `guru/kelas/bobot/${id}`,
-      {},
-      selectKelas,
-    )
-    const parts = await this.json<RdmSumatifParts>(
+    const weights = await this.json<{
+      bobot?: { bobotkelas?: RdmClassWeights }
+    }>('rows', `guru/kelas/bobot/${id}`, {}, rdmClassId)
+    const grades = await this.json<RdmGradesReply>(
       'rows',
       'guru/pengetahuan/sumatif',
       {},
-      selectKelas,
+      rdmClassId,
     )
-    const bobot = weights.bobot?.bobotkelas
-    if (!bobot)
+    const classWeights = weights.bobot?.bobotkelas
+    if (!classWeights)
       throw new RdmGatewayError('rows', 'Bobot kelas di RDM belum diatur')
-    return computeRdmRows(
+    return computeRdmReportRows(
       students.data ?? [],
-      parts,
-      { harian: Number(bobot.harian), paspat: Number(bobot.paspat) },
-      this.electives.get(selectKelas) ?? false,
+      grades,
+      {
+        summative: Number(classWeights.harian),
+        final: Number(classWeights.paspat),
+      },
+      this.electives.get(rdmClassId) ?? false,
     )
   }
 
-  async kirim(selectKelas: string, rows: RdmRaporRow[]): Promise<void> {
+  async send(rdmClassId: string, rows: RdmReportRow[]): Promise<void> {
     await this.json(
-      'kirim',
+      'send',
       'guru/pengetahuan/kirimnilai',
       {
         kirimnilai: rows.map((row) => ({
-          siswa_id: row.siswaId,
-          rapor: row.rapor,
-          predikat: row.predikat,
-          desc: row.desc,
-          desc_min: row.descMin,
+          siswa_id: row.studentId,
+          rapor: row.score,
+          predikat: row.predicate,
+          desc: row.description,
+          desc_min: row.guidanceDescription,
         })),
-        selectKelas,
+        selectKelas: rdmClassId,
       },
-      selectKelas,
+      rdmClassId,
     )
   }
 
-  async batal(selectKelas: string): Promise<void> {
+  async cancelSend(rdmClassId: string): Promise<void> {
     await this.json(
-      'batal',
+      'cancel',
       'guru/pengetahuan/batalnilai',
-      { kirimnilai: [], selectKelas },
-      selectKelas,
+      { kirimnilai: [], selectKelas: rdmClassId },
+      rdmClassId,
     )
   }
 
@@ -206,9 +210,9 @@ class HttpRdmSession implements RdmSession {
     step: RdmStep,
     path: string,
     form: Record<string, unknown>,
-    selectKelas?: string,
+    rdmClassId?: string,
   ): Promise<T & RdmReply> {
-    const response = await this.send(
+    const response = await this.request(
       step,
       path,
       {
@@ -216,7 +220,7 @@ class HttpRdmSession implements RdmSession {
         body: encodeRdmForm(form),
         headers: { 'content-type': FORM },
       },
-      selectKelas,
+      rdmClassId,
     )
     return this.parse<T>(step, response)
   }
@@ -239,15 +243,15 @@ class HttpRdmSession implements RdmSession {
     return reply
   }
 
-  private async send(
+  private async request(
     step: RdmStep,
     path: string,
     init: RequestInit,
-    selectKelas?: string,
+    rdmClassId?: string,
   ): Promise<Response> {
     const cookies = [...this.cookies].map(([name, value]) => `${name}=${value}`)
-    if (selectKelas !== undefined) {
-      cookies.push(`selectkelas=${encodeURIComponent(selectKelas)}`)
+    if (rdmClassId !== undefined) {
+      cookies.push(`selectkelas=${encodeURIComponent(rdmClassId)}`)
     }
     let response: Response
     try {

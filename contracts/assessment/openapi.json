@@ -9844,8 +9844,8 @@
               "template",
               "import",
               "rows",
-              "kirim",
-              "batal",
+              "send",
+              "cancel",
               "snapshot",
               "match",
               "compare"
@@ -9994,8 +9994,8 @@
               "template",
               "import",
               "rows",
-              "kirim",
-              "batal",
+              "send",
+              "cancel",
               "snapshot",
               "match",
               "compare"

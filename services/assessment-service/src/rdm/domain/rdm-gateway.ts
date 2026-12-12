@@ -1,32 +1,32 @@
 export type RdmStep =
-  'login' | 'classes' | 'template' | 'import' | 'rows' | 'kirim' | 'batal'
+  'login' | 'classes' | 'template' | 'import' | 'rows' | 'send' | 'cancel'
 
 export type RdmTemplateKind = 'sumatif' | 'sas'
 
 export interface RdmClassEntry {
-  selectKelas: string
+  rdmClassId: string
   className: string
   subjectName: string
 }
 
-export interface RdmRaporRow {
-  siswaId: string
+export interface RdmReportRow {
+  studentId: string
   nis: string
-  rapor: string
-  predikat: string
-  desc: string
-  descMin: string
+  score: string
+  predicate: string
+  description: string
+  guidanceDescription: string
 }
 
 export interface RdmRows {
-  rows: RdmRaporRow[]
+  rows: RdmReportRow[]
   sent: boolean
 }
 
 export interface RdmImportResult {
-  sukses: number
-  gagal: number
-  double: number
+  imported: number
+  rejected: number
+  duplicates: number
 }
 
 export class RdmGatewayError extends Error {
@@ -42,16 +42,16 @@ export class RdmGatewayError extends Error {
 
 export interface RdmSession {
   classes(): Promise<RdmClassEntry[]>
-  template(kind: RdmTemplateKind, selectKelas: string): Promise<Buffer>
+  template(kind: RdmTemplateKind, rdmClassId: string): Promise<Buffer>
   importWorkbook(
     kind: RdmTemplateKind,
-    selectKelas: string,
+    rdmClassId: string,
     file: Buffer,
     fileName: string,
   ): Promise<RdmImportResult>
-  rows(selectKelas: string): Promise<RdmRows>
-  kirim(selectKelas: string, rows: RdmRaporRow[]): Promise<void>
-  batal(selectKelas: string): Promise<void>
+  rows(rdmClassId: string): Promise<RdmRows>
+  send(rdmClassId: string, rows: RdmReportRow[]): Promise<void>
+  cancelSend(rdmClassId: string): Promise<void>
 }
 
 export abstract class RdmGateway {

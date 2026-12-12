@@ -2138,7 +2138,7 @@ export interface components {
             /** @enum {string} */
             status: "SUCCESS" | "FAILED" | "SKIPPED";
             /** @enum {string|null} */
-            step: "login" | "classes" | "template" | "import" | "rows" | "kirim" | "batal" | "snapshot" | "match" | "compare" | null;
+            step: "login" | "classes" | "template" | "import" | "rows" | "send" | "cancel" | "snapshot" | "match" | "compare" | null;
         };
         RdmPushBatchResponseDto: {
             /** Format: uuid */
@@ -2155,7 +2155,7 @@ export interface components {
             /** @enum {string} */
             status: "SUCCESS" | "FAILED" | "SKIPPED";
             /** @enum {string|null} */
-            step: "login" | "classes" | "template" | "import" | "rows" | "kirim" | "batal" | "snapshot" | "match" | "compare" | null;
+            step: "login" | "classes" | "template" | "import" | "rows" | "send" | "cancel" | "snapshot" | "match" | "compare" | null;
             /** @description Live scores differ from the submitted snapshot that was pushed */
             unsentChanges: boolean;
             written: number;

@@ -1,11 +1,7 @@
 import { matchRdmClass } from './match-rdm-class.js'
 
-const entry = (
-  selectKelas: string,
-  className: string,
-  subjectName: string,
-) => ({
-  selectKelas,
+const entry = (rdmClassId: string, className: string, subjectName: string) => ({
+  rdmClassId,
   className,
   subjectName,
 })

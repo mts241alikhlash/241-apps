@@ -7,47 +7,47 @@ export interface RdmStudent {
   siswa_nis: string
 }
 
-export interface RdmStoredRapor {
+export interface RdmStoredReport {
   rapor_nilai: string | number | null
   rapor_predikat: string | null
   rapor_deskripsi: string | null
   rapor_deskmin: string | null
 }
 
-export interface RdmSumatifParts {
+export interface RdmGradesReply {
   komponen: { komponennilai_id: string; komponennilai_materi: string }[] | null
   datanilai: PhpMap<Record<string, string>> | null
   datapredikat: PhpMap<Record<string, string>> | null
   datapas: PhpMap<string> | null
-  datarapor: PhpMap<RdmStoredRapor> | null
+  datarapor: PhpMap<RdmStoredReport> | null
   siswapilihan: { siswa_id: string }[] | null
 }
 
 export interface RdmWeights {
-  harian: number
-  paspat: number
+  summative: number
+  final: number
 }
 
 const record = <T>(value: PhpMap<T> | null): Record<string, T> =>
   value && !Array.isArray(value) ? value : {}
 
-const DESC_PREFIX: Record<number, string> = {
+const DESCRIPTION_PREFIX: Record<number, string> = {
   3: 'Menunjukkan penguasaan yang sangat baik dalam ',
   1: 'Menunjukkan penguasaan yang cukup baik dalam ',
 }
 
-export function computeRdmRows(
+export function computeRdmReportRows(
   students: RdmStudent[],
-  parts: RdmSumatifParts,
+  reply: RdmGradesReply,
   weights: RdmWeights,
   elective: boolean,
 ): RdmRows {
-  const scores = record(parts.datanilai)
-  const predicates = record(parts.datapredikat)
-  const sas = record(parts.datapas)
-  const stored = record(parts.datarapor)
-  const components = parts.komponen ?? []
-  const chosen = new Set((parts.siswapilihan ?? []).map((s) => s.siswa_id))
+  const scores = record(reply.datanilai)
+  const predicates = record(reply.datapredikat)
+  const sas = record(reply.datapas)
+  const stored = record(reply.datarapor)
+  const components = reply.komponen ?? []
+  const chosen = new Set((reply.siswapilihan ?? []).map((s) => s.siswa_id))
 
   const rows = students
     .filter((student) => !elective || chosen.has(student.siswa_id))
@@ -56,15 +56,15 @@ export function computeRdmRows(
       const saved = stored[id]
       if (saved) {
         return {
-          siswaId: id,
+          studentId: id,
           nis: student.siswa_nis,
-          rapor: String(saved.rapor_nilai ?? ''),
-          predikat: saved.rapor_predikat ?? '',
-          desc: saved.rapor_deskripsi ?? '',
-          descMin: saved.rapor_deskmin ?? '',
+          score: String(saved.rapor_nilai ?? ''),
+          predicate: saved.rapor_predikat ?? '',
+          description: saved.rapor_deskripsi ?? '',
+          guidanceDescription: saved.rapor_deskmin ?? '',
         }
       }
-      const pas = id in sas ? parseInt(sas[id], 10) : 0
+      const finalScore = id in sas ? parseInt(sas[id], 10) : 0
       let best = 0
       let bestScore = 0
       let bestMaterial = ''
@@ -77,41 +77,41 @@ export function computeRdmRows(
         for (const component of components) {
           const key = component.komponennilai_id
           const has = key in own
-          const score = has ? parseInt(own[key], 10) : 0
+          const componentScore = has ? parseInt(own[key], 10) : 0
           const predicate = has
             ? parseInt(predicates[id]?.[key] ?? '0', 10)
             : null
-          if ((predicate ?? 0) >= best && score > bestScore) {
+          if ((predicate ?? 0) >= best && componentScore > bestScore) {
             best = predicate ?? 0
-            bestScore = score
+            bestScore = componentScore
             bestMaterial = component.komponennilai_materi
           }
-          if (predicate === 0 && score < low) {
-            low = score
+          if (predicate === 0 && componentScore < low) {
+            low = componentScore
             lowMaterial = component.komponennilai_materi
           }
-          total += score
+          total += componentScore
         }
         daily = components.length ? Math.round(total / components.length) : 0
       }
-      const rapor =
-        daily + pas > 0
+      const score =
+        daily + finalScore > 0
           ? Math.round(
-              (daily * weights.harian + pas * weights.paspat) /
-                (weights.harian + weights.paspat),
+              (daily * weights.summative + finalScore * weights.final) /
+                (weights.summative + weights.final),
             )
           : 0
       return {
-        siswaId: id,
+        studentId: id,
         nis: student.siswa_nis,
-        rapor: String(rapor),
-        predikat: '',
-        desc:
+        score: String(score),
+        predicate: '',
+        description:
           best > 0
-            ? (DESC_PREFIX[best] ?? 'Menunjukkan penguasaan yang baik dalam ') +
-              bestMaterial
+            ? (DESCRIPTION_PREFIX[best] ??
+                'Menunjukkan penguasaan yang baik dalam ') + bestMaterial
             : '',
-        descMin:
+        guidanceDescription:
           low !== 100 && lowMaterial !== ''
             ? `Perlu bimbingan dalam ${lowMaterial}`
             : '',

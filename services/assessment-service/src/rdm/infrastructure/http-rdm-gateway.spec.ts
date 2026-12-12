@@ -66,9 +66,10 @@ function fakeRdm(routes: Record<string, Route>) {
 }
 
 const classRoutes: Record<string, Route> = {
-  'POST /guru/getkelas': () => json(fixture('getkelas.json')),
-  [`POST /guru/kelas/datasiswa/${IXA}`]: () => json(fixture('datasiswa.json')),
-  [`POST /guru/kelas/bobot/${IXA}`]: () => json(fixture('bobot.json')),
+  'POST /guru/getkelas': () => json(fixture('teacher-classes.json')),
+  [`POST /guru/kelas/datasiswa/${IXA}`]: () =>
+    json(fixture('class-students.json')),
+  [`POST /guru/kelas/bobot/${IXA}`]: () => json(fixture('class-weights.json')),
 }
 
 async function captureError(
@@ -104,11 +105,11 @@ describe('HttpRdmGateway', () => {
     expect(calls.at(-1)?.cookie).toContain('rdmData=session-abc')
     expect(classes).toEqual([
       {
-        selectKelas: 'YWphci12aWlpYQ==:a2V5',
+        rdmClassId: 'YWphci12aWlpYQ==:a2V5',
         className: 'VIII.A',
         subjectName: 'Seni dan Budaya',
       },
-      { selectKelas: IXA, className: 'IX.A', subjectName: 'Informatika' },
+      { rdmClassId: IXA, className: 'IX.A', subjectName: 'Informatika' },
     ])
   })
 
@@ -127,12 +128,12 @@ describe('HttpRdmGateway', () => {
     ).not.toContain(PASSWORD)
   })
 
-  it('computes the rapor rows RDM shows before Kirim', async () => {
+  it('computes the report rows RDM shows before sending', async () => {
     const { gateway, calls } = fakeRdm({
       ...loginRoutes(),
       ...classRoutes,
       'POST /guru/pengetahuan/sumatif': () =>
-        json(fixture('sumatif-unsent.json')),
+        json(fixture('grades-unsent.json')),
     })
     const session = await gateway.openSession('guru01', PASSWORD)
     await session.classes()
@@ -143,20 +144,22 @@ describe('HttpRdmGateway', () => {
       sent: false,
       rows: [
         {
-          siswaId: 'c2lzd2EtMQ==',
+          studentId: 'c2lzd2EtMQ==',
           nis: '990001',
-          rapor: '82',
-          predikat: '',
-          desc: 'Menunjukkan penguasaan yang sangat baik dalam Literasi Digital',
-          descMin: '',
+          score: '82',
+          predicate: '',
+          description:
+            'Menunjukkan penguasaan yang sangat baik dalam Literasi Digital',
+          guidanceDescription: '',
         },
         {
-          siswaId: 'c2lzd2EtMg==',
+          studentId: 'c2lzd2EtMg==',
           nis: '990002',
-          rapor: '69',
-          predikat: '',
-          desc: 'Menunjukkan penguasaan yang baik dalam Pemrograman Python Dasar',
-          descMin: 'Perlu bimbingan dalam Literasi Digital',
+          score: '69',
+          predicate: '',
+          description:
+            'Menunjukkan penguasaan yang baik dalam Pemrograman Python Dasar',
+          guidanceDescription: 'Perlu bimbingan dalam Literasi Digital',
         },
       ],
     })
@@ -170,21 +173,22 @@ describe('HttpRdmGateway', () => {
     const { gateway } = fakeRdm({
       ...loginRoutes(),
       ...classRoutes,
-      'POST /guru/pengetahuan/sumatif': () =>
-        json(fixture('sumatif-sent.json')),
+      'POST /guru/pengetahuan/sumatif': () => json(fixture('grades-sent.json')),
     })
     const session = await gateway.openSession('guru01', PASSWORD)
 
     const rows = await session.rows(IXA)
 
     expect(rows.sent).toBe(true)
-    expect(rows.rows.map((row) => [row.nis, row.rapor, row.descMin])).toEqual([
+    expect(
+      rows.rows.map((row) => [row.nis, row.score, row.guidanceDescription]),
+    ).toEqual([
       ['990001', '82', ''],
       ['990002', '69', 'Perlu bimbingan dalam Literasi Digital'],
     ])
   })
 
-  it('sends Kirim and Batal in RDM form encoding', async () => {
+  it('sends and cancels in RDM form encoding', async () => {
     const { gateway, calls } = fakeRdm({
       ...loginRoutes(),
       'POST /guru/pengetahuan/kirimnilai': () => json(fixture('ok.json')),
@@ -192,26 +196,26 @@ describe('HttpRdmGateway', () => {
     })
     const session = await gateway.openSession('guru01', PASSWORD)
 
-    await session.batal(IXA)
-    await session.kirim(IXA, [
+    await session.cancelSend(IXA)
+    await session.send(IXA, [
       {
-        siswaId: 's1',
+        studentId: 's1',
         nis: '990001',
-        rapor: '82',
-        predikat: '',
-        desc: 'Baik',
-        descMin: '',
+        score: '82',
+        predicate: '',
+        description: 'Baik',
+        guidanceDescription: '',
       },
     ])
 
-    const batal = calls.find(
+    const cancel = calls.find(
       (call) => call.path === '/guru/pengetahuan/batalnilai',
     )
-    expect(batal?.body).toBe(`selectKelas=${encodeURIComponent(IXA)}`)
-    const kirim = calls.find(
+    expect(cancel?.body).toBe(`selectKelas=${encodeURIComponent(IXA)}`)
+    const send = calls.find(
       (call) => call.path === '/guru/pengetahuan/kirimnilai',
     )
-    expect(Object.fromEntries(new URLSearchParams(kirim?.body))).toEqual({
+    expect(Object.fromEntries(new URLSearchParams(send?.body))).toEqual({
       'kirimnilai[0][siswa_id]': 's1',
       'kirimnilai[0][rapor]': '82',
       'kirimnilai[0][predikat]': '',
@@ -270,7 +274,7 @@ describe('HttpRdmGateway', () => {
       'a.xlsx',
     )
 
-    expect(result).toEqual({ sukses: 27, gagal: 0, double: 0 })
+    expect(result).toEqual({ imported: 27, rejected: 0, duplicates: 0 })
   })
 
   it('reports the step when RDM does not answer JSON', async () => {

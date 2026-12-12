@@ -271,7 +271,7 @@ describe('FinalScoreView', () => {
     })
   })
 
-  describe('Kirim ke RDM', () => {
+  describe('RDM push button', () => {
     const sent = {
       teachingAssignmentId: 'ta-mtk',
       submission: {

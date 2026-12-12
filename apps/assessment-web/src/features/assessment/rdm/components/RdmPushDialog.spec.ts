@@ -117,7 +117,7 @@ describe('RdmPushDialog', () => {
     expect(text()).toContain('Terkirim ke RDM: 27 nilai')
   })
 
-  it('lists rapor differences when RDM disagrees', async () => {
+  it('lists report score differences when RDM disagrees', async () => {
     api.getAccount.mockReturnValue(reply(verified))
     api.push.mockReturnValue(
       reply({

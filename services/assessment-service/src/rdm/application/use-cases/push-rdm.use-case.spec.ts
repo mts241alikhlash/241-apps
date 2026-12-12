@@ -23,7 +23,7 @@ import { IRdmAccountRepository } from '../../domain/rdm-account.repository.js'
 import {
   RdmGateway,
   RdmGatewayError,
-  type RdmRaporRow,
+  type RdmReportRow,
   type RdmRows,
   type RdmSession,
   type RdmTemplateKind,
@@ -132,37 +132,41 @@ const SNAPSHOT: ScoreSubmission = {
   ],
 }
 
-const rdmRow = (siswaId: string, nis: string, rapor: string): RdmRaporRow => ({
-  siswaId,
+const rdmRow = (
+  studentId: string,
+  nis: string,
+  score: string,
+): RdmReportRow => ({
+  studentId,
   nis,
-  rapor,
-  predikat: '',
-  desc: 'Menunjukkan penguasaan yang baik dalam Literasi Digital',
-  descMin: '',
+  score,
+  predicate: '',
+  description: 'Menunjukkan penguasaan yang baik dalam Literasi Digital',
+  guidanceDescription: '',
 })
 
 class FakeSession implements RdmSession {
   readonly calls: string[] = []
   readonly uploads: { kind: RdmTemplateKind; file: Buffer }[] = []
-  kirimRows: RdmRaporRow[] | null = null
+  sentRows: RdmReportRow[] | null = null
   sent = false
   templateStudents = STUDENTS
-  after: RdmRaporRow[] = [
+  after: RdmReportRow[] = [
     rdmRow('s-1', '1001', '86'),
     rdmRow('s-2', '1002', '66'),
   ]
-  gagal = 0
+  rejected = 0
 
   classes() {
     this.calls.push('classes')
     return Promise.resolve([
       {
-        selectKelas: 'kelas-ixa',
+        rdmClassId: 'kelas-ixa',
         className: 'IX.A',
         subjectName: 'Informatika',
       },
       {
-        selectKelas: 'kelas-ixb',
+        rdmClassId: 'kelas-ixb',
         className: 'IX.B',
         subjectName: 'Informatika',
       },
@@ -174,10 +178,14 @@ class FakeSession implements RdmSession {
     return buildRdmTemplateFixture(kind, this.templateStudents, 3)
   }
 
-  importWorkbook(kind: RdmTemplateKind, _selectKelas: string, file: Buffer) {
+  importWorkbook(kind: RdmTemplateKind, _rdmClassId: string, file: Buffer) {
     this.calls.push(`import:${kind}`)
     this.uploads.push({ kind, file })
-    return Promise.resolve({ sukses: 2, gagal: this.gagal, double: 0 })
+    return Promise.resolve({
+      imported: 2,
+      rejected: this.rejected,
+      duplicates: 0,
+    })
   }
 
   rows(): Promise<RdmRows> {
@@ -187,18 +195,18 @@ class FakeSession implements RdmSession {
       sent: uploaded ? false : this.sent,
       rows: uploaded
         ? this.after
-        : this.after.map((r) => ({ ...r, rapor: '0' })),
+        : this.after.map((r) => ({ ...r, score: '0' })),
     })
   }
 
-  kirim(_selectKelas: string, rows: RdmRaporRow[]) {
-    this.calls.push('kirim')
-    this.kirimRows = rows
+  send(_rdmClassId: string, rows: RdmReportRow[]) {
+    this.calls.push('send')
+    this.sentRows = rows
     return Promise.resolve()
   }
 
-  batal() {
-    this.calls.push('batal')
+  cancelSend() {
+    this.calls.push('cancel')
     return Promise.resolve()
   }
 }
@@ -334,7 +342,7 @@ const input = (confirmResend = false) => ({
 })
 
 describe('PushRdmUseCase', () => {
-  it('pushes IX-A snapshot and calls kirim with RDM rows', async () => {
+  it('pushes IX-A snapshot and sends the RDM rows', async () => {
     const { useCase, session, gateway, pushes } = await setup()
 
     const result = await useCase.execute(input())
@@ -357,9 +365,9 @@ describe('PushRdmUseCase', () => {
       'import:sumatif',
       'import:sas',
       'rows',
-      'kirim',
+      'send',
     ])
-    expect(session.kirimRows).toEqual(session.after)
+    expect(session.sentRows).toEqual(session.after)
     expect(pushes).toEqual([
       expect.objectContaining({
         teachingAssignmentId: TA_ID,
@@ -409,7 +417,7 @@ describe('PushRdmUseCase', () => {
     await expect(useCase.execute(input())).rejects.toThrow(
       new ConflictException(RDM_RESEND_MESSAGE),
     )
-    expect(session.calls).not.toContain('batal')
+    expect(session.calls).not.toContain('cancel')
     expect(pushes).toEqual([])
   })
 
@@ -420,11 +428,11 @@ describe('PushRdmUseCase', () => {
     const result = await useCase.execute(input(true))
 
     expect(result.status).toBe('SUCCESS')
-    expect(session.calls.slice(0, 3)).toEqual(['classes', 'rows', 'batal'])
-    expect(session.calls.at(-1)).toBe('kirim')
+    expect(session.calls.slice(0, 3)).toEqual(['classes', 'rows', 'cancel'])
+    expect(session.calls.at(-1)).toBe('send')
   })
 
-  it('stops before kirim when rapor differs', async () => {
+  it('stops before sending when the report score differs', async () => {
     const { useCase, session } = await setup()
     session.after = [rdmRow('s-1', '1001', '86'), rdmRow('s-2', '1002', '65')]
 
@@ -435,12 +443,12 @@ describe('PushRdmUseCase', () => {
       step: 'compare',
       differences: [{ studentName: 'Budi', app: 66, rdm: 65 }],
     })
-    expect(session.calls).not.toContain('kirim')
+    expect(session.calls).not.toContain('send')
   })
 
   it('stops at import when RDM rejects rows', async () => {
     const { useCase, session } = await setup()
-    session.gagal = 1
+    session.rejected = 1
 
     const result = await useCase.execute(input())
 
