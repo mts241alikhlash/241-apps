@@ -6,7 +6,6 @@ export const RDM_NOT_CONFIGURED_MESSAGE = 'Integrasi RDM belum dikonfigurasi'
 export class RdmConfig {
   constructor(
     readonly baseUrl: string | null,
-    readonly publicHost: string | null,
     readonly cipher: RdmCredentialCipher | null,
   ) {}
 

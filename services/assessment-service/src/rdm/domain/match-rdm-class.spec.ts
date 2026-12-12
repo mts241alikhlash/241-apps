@@ -24,6 +24,34 @@ describe('matchRdmClass', () => {
     })
   })
 
+  it('matches app dashed class names to RDM dotted ones', () => {
+    const entries = [entry('a', 'IX.A', 'Informatika')]
+    expect(matchRdmClass(entries, 'IX-A', 'Informatika')).toEqual({
+      match: entries[0],
+    })
+  })
+
+  it('falls back to the only RDM entry of the class when no subject matches', () => {
+    const entries = [
+      entry('a', 'VIII.A', 'Seni dan Budaya'),
+      entry('b', 'IX.A', 'Informatika'),
+    ]
+    expect(matchRdmClass(entries, 'VIII-A', 'Prakarya')).toEqual({
+      match: entries[0],
+    })
+  })
+
+  it('returns ambiguous when the class has several other subjects', () => {
+    const entries = [
+      entry('a', 'VIII.A', 'Seni dan Budaya'),
+      entry('b', 'VIII.A', 'Informatika'),
+    ]
+    expect(matchRdmClass(entries, 'VIII-A', 'Prakarya')).toEqual({
+      error: 'ambiguous',
+      offered: entries,
+    })
+  })
+
   it('matchRdmClass returns ambiguous for two equal entries', () => {
     const entries = [
       entry('a', 'IX.A', 'Informatika'),
@@ -37,7 +65,7 @@ describe('matchRdmClass', () => {
 
   it('returns none with every entry offered', () => {
     const entries = [entry('a', 'IX.A', 'Informatika')]
-    expect(matchRdmClass(entries, 'IX.A', 'Prakarya')).toEqual({
+    expect(matchRdmClass(entries, 'IX.B', 'Informatika')).toEqual({
       error: 'none',
       offered: entries,
     })

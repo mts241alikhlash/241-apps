@@ -69,7 +69,6 @@ export const envSchema = z
       .default(100),
     PROFILE_LOOKUP_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000),
     RDM_BASE_URL: z.url('RDM_BASE_URL must be a valid URL').optional(),
-    RDM_PUBLIC_HOST: z.string().optional(),
     RDM_CREDENTIAL_KEY: z
       .string()
       .refine(

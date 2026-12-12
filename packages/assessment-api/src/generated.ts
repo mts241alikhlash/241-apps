@@ -41,6 +41,24 @@ export interface paths {
         patch: operations["AssessmentItemController_update"];
         trace?: never;
     };
+    "/assessment-items/rdm/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get the caller's RDM account status */
+        get: operations["RdmAccountController_get"];
+        /** Save the caller's RDM account after a test login */
+        put: operations["RdmAccountController_save"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assessment-items/rdm/candidates": {
         parameters: {
             query?: never;
@@ -1978,6 +1996,13 @@ export interface components {
             printDate?: string | null;
             printPlace?: string | null;
         };
+        RdmAccountResponseDto: {
+            /** @description Whether the RDM integration is configured */
+            configured: boolean;
+            username: string | null;
+            /** Format: date-time */
+            verifiedAt: string | null;
+        };
         RdmCandidateItemDto: {
             id: string;
             kktp: number | null;
@@ -2294,6 +2319,12 @@ export interface components {
             /** Format: date */
             printDate?: string | null;
             printPlace?: string | null;
+        };
+        SaveRdmAccountDto: {
+            /** @description RDM password; stored encrypted, never returned */
+            password: string;
+            /** @description RDM username of the teacher */
+            username: string;
         };
         ScaleBandDto: {
             label: string;
@@ -2617,6 +2648,60 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["AssessmentItemResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    RdmAccountController_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["RdmAccountResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    RdmAccountController_save: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveRdmAccountDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["RdmAccountResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

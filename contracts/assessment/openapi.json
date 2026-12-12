@@ -4696,6 +4696,94 @@
         ]
       }
     },
+    "/assessment-items/rdm/account": {
+      "get": {
+        "operationId": "RdmAccountController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RdmAccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get the caller's RDM account status",
+        "tags": [
+          "RDM"
+        ]
+      },
+      "put": {
+        "operationId": "RdmAccountController_save",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveRdmAccountDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/RdmAccountResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save the caller's RDM account after a test login",
+        "tags": [
+          "RDM"
+        ]
+      }
+    },
     "/homeroom/classrooms": {
       "get": {
         "operationId": "HomeroomController_findClassrooms",
@@ -9528,6 +9616,48 @@
         "required": [
           "sumatifTypes",
           "sasType"
+        ]
+      },
+      "RdmAccountResponseDto": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean",
+            "description": "Whether the RDM integration is configured"
+          },
+          "username": {
+            "type": "string",
+            "nullable": true
+          },
+          "verifiedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "configured",
+          "username",
+          "verifiedAt"
+        ]
+      },
+      "SaveRdmAccountDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "RDM username of the teacher"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "description": "RDM password; stored encrypted, never returned"
+          }
+        },
+        "required": [
+          "username",
+          "password"
         ]
       },
       "HomeroomClassroomResponseDto": {

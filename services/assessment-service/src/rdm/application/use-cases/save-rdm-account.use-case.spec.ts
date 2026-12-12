@@ -14,7 +14,7 @@ import { GetRdmAccountUseCase } from './get-rdm-account.use-case.js'
 import { SaveRdmAccountUseCase } from './save-rdm-account.use-case.js'
 
 const cipher = new RdmCredentialCipher(randomBytes(32).toString('base64'))
-const config = new RdmConfig('http://web', 'rdm.example', cipher)
+const config = new RdmConfig('http://web', cipher)
 const session = {} as RdmSession
 
 function setup(gateway: FakeRdmGateway, rdmConfig = config) {
@@ -79,7 +79,7 @@ describe('SaveRdmAccountUseCase', () => {
 
   it('refuses when RDM is not configured', async () => {
     const gateway = new FakeRdmGateway(() => Promise.resolve(session))
-    const { save } = setup(gateway, new RdmConfig(null, null, null))
+    const { save } = setup(gateway, new RdmConfig(null, null))
     await expect(
       save.execute({ userId: 'u1', username: 'g', password: 'p' }),
     ).rejects.toBeInstanceOf(ServiceUnavailableException)
@@ -90,7 +90,7 @@ describe('SaveRdmAccountUseCase', () => {
 describe('GetRdmAccountUseCase', () => {
   it('answers configured:false when env is missing', async () => {
     const gateway = new FakeRdmGateway(() => Promise.resolve(session))
-    const { get } = setup(gateway, new RdmConfig(null, null, null))
+    const { get } = setup(gateway, new RdmConfig(null, null))
     expect(await get.execute('u1')).toEqual({
       configured: false,
       username: null,

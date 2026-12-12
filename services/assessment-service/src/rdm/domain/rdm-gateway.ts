@@ -11,6 +11,7 @@ export interface RdmClassEntry {
 
 export interface RdmRaporRow {
   siswaId: string
+  nis: string
   rapor: string
   predikat: string
   desc: string
