@@ -112,7 +112,7 @@ export async function extractRdmErrorMessage(
   const rawMessage = (response?.data as { message?: unknown } | undefined)
     ?.message
 
-  if (status === 400 || status === 403) {
+  if (status !== undefined && [400, 403, 409, 502, 503].includes(status)) {
     const message = formatApiMessage(rawMessage)
     if (message) return message
   }

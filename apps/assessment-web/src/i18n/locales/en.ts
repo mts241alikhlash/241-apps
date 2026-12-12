@@ -28,6 +28,7 @@ export default {
     settings: 'Settings',
     homeroomRapor: 'Homeroom Rapor Data',
     rdmSettings: 'Score Export',
+    rdmPushAll: 'Send to RDM',
     raporFormatSettings: 'Rapor Settings',
     attendance: 'Attendance',
     attendanceInput: 'Record Attendance',

@@ -1,7 +1,15 @@
 <script setup lang="ts">
 import { computed, h, onMounted, ref, watch } from 'vue'
 import type { ColumnDef } from '@tanstack/vue-table'
-import { Filter, Loader2, Pencil, Printer, Save, Send } from '@lucide/vue'
+import {
+  CloudUpload,
+  Filter,
+  Loader2,
+  Pencil,
+  Printer,
+  Save,
+  Send,
+} from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { Input } from '@mts241alikhlash/ui/input'
 import { ActionCell, DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -34,6 +42,7 @@ import SubjectFilter from '../components/SubjectFilter.vue'
 import HomeroomFilters from '../../homeroom/components/HomeroomFilters.vue'
 import HomeroomFilterDialog from '../../homeroom/components/HomeroomFilterDialog.vue'
 import { useHomeroomClassroom } from '../../homeroom/composables/useHomeroomClassroom'
+import { RdmPushDialog, rdmApi } from '../../rdm'
 import {
   finalScoreApi,
   type ClassFinalScores,
@@ -87,6 +96,7 @@ const current = computed(() => {
     subjectName: subject.name,
     passingScore: subject.passingScore,
     canEditManual: subject.canEditManual ?? false,
+    teachingAssignmentId: subject.teachingAssignmentId ?? null,
     submission: subject.submission ?? null,
     hasUnsentChanges: subject.hasUnsentChanges ?? false,
     students:
@@ -114,6 +124,17 @@ const sendStatus = computed(() => {
   return target.canEditManual && target.hasUnsentChanges
     ? `${sent} · Ada perubahan yang belum dikirim`
     : sent
+})
+
+const rdmConfigured = ref(false)
+const rdmOpen = ref(false)
+
+onMounted(async () => {
+  try {
+    rdmConfigured.value = (await rdmApi.getAccount()).data.data.configured
+  } catch {
+    rdmConfigured.value = false
+  }
 })
 
 const confirmSendOpen = ref(false)
@@ -439,6 +460,19 @@ onMounted(() => void loadSemesters())
             <Send />
             Kirim ke Wali Kelas
           </Button>
+          <Button
+            v-if="
+              rdmConfigured &&
+              current.canEditManual &&
+              current.submission &&
+              current.teachingAssignmentId
+            "
+            variant="outline"
+            @click="rdmOpen = true"
+          >
+            <CloudUpload />
+            Kirim ke RDM
+          </Button>
         </div>
       </CardHeader>
 
@@ -570,5 +604,12 @@ onMounted(() => void loadSemesters())
         full-width
       />
     </HomeroomFilterDialog>
+
+    <RdmPushDialog
+      v-if="current?.teachingAssignmentId"
+      v-model:open="rdmOpen"
+      :teaching-assignment-id="current.teachingAssignmentId"
+      :title="current.subjectName"
+    />
   </div>
 </template>

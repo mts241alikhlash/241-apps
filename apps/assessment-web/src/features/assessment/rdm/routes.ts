@@ -42,4 +42,18 @@ export const rdmRoutes: RouteRecordRaw[] = [
       requiredPermission: 'assessment-items.rdm',
     },
   },
+  {
+    path: '/assessment/rdm-push',
+    name: 'rdm-push-all',
+    component: () => import('./views/RdmPushAllView.vue'),
+    meta: {
+      title: 'Kirim ke RDM',
+      breadcrumbs: [
+        { title: 'Penilaian Harian', href: '#' },
+        { title: 'Kirim ke RDM' },
+      ],
+      requiresAuth: true,
+      requiredPermission: 'assessment-items.rdm-push-all',
+    },
+  },
 ]
