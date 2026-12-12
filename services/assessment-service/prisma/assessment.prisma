@@ -321,3 +321,31 @@ model CocurricularScore {
   @@index([enrollmentId])
   @@map("cocurricular_scores")
 }
+
+model RdmAccount {
+  id                 String    @id @default(uuid()) @db.Uuid
+  userId             String    @unique @map("user_id") @db.Uuid
+  username           String    @db.VarChar(100)
+  passwordCiphertext String    @map("password_ciphertext")
+  verifiedAt         DateTime? @map("verified_at")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  @@map("rdm_accounts")
+}
+
+model RdmPush {
+  id                   String   @id @default(uuid()) @db.Uuid
+  teachingAssignmentId String   @map("teaching_assignment_id") @db.Uuid
+  pushedById           String   @map("pushed_by_id") @db.Uuid
+  batchId              String?  @map("batch_id") @db.Uuid
+  status               String   @db.VarChar(10)
+  step                 String?  @db.VarChar(20)
+  message              String?
+  written              Int      @default(0)
+  createdAt            DateTime @default(now()) @map("created_at")
+
+  @@index([teachingAssignmentId, createdAt])
+  @@index([batchId])
+  @@map("rdm_pushes")
+}

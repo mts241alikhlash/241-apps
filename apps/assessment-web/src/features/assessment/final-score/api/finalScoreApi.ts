@@ -34,6 +34,7 @@ export interface FinalScoreSubject {
   code: string | null
   passingScore: number
   canEditManual?: boolean
+  teachingAssignmentId?: string | null
   submission?: { submittedAt: string; submittedByName: string | null } | null
   hasUnsentChanges?: boolean
   students: FinalScoreStudent[]

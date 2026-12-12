@@ -20,6 +20,7 @@ Deployment definitions: the one Compose stack (project `241-apps`), the nginx ga
 
 - Compose loads `compose.override.yaml` on its own only when no `-f` is given: every command names both files.
 - Old containers keep serving while migrations run: a migration must work with the previous release's code.
+- `assessment-service` also joins the external network `rdm41_default` of the self-hosted RDM in `/opt/rdm`; that stack must be up before `compose up`. Its env sets `RDM_BASE_URL=http://rdm41-web-1` and `RDM_CREDENTIAL_KEY` (32 bytes, base64); without both, "Kirim ke RDM" answers 503.
 - The repository and its Actions logs are public: deploy failures print container names and states only.
 
 ## Open work

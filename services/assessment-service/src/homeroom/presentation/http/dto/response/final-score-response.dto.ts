@@ -80,6 +80,8 @@ export class FinalScoreSubjectDto {
   @ApiProperty({ type: String, nullable: true }) code!: string | null
   @ApiProperty({ type: Number }) passingScore!: number
   @ApiProperty({ type: Boolean }) canEditManual!: boolean
+  @ApiProperty({ type: String, format: 'uuid', nullable: true })
+  teachingAssignmentId!: string | null
   @ApiProperty({
     type: () => FinalScoreSubmissionDto,
     nullable: true,

@@ -68,6 +68,14 @@ export const envSchema = z
       .max(1000)
       .default(100),
     PROFILE_LOOKUP_CACHE_TTL_MS: z.coerce.number().int().min(0).default(60000),
+    RDM_BASE_URL: z.url('RDM_BASE_URL must be a valid URL').optional(),
+    RDM_CREDENTIAL_KEY: z
+      .string()
+      .refine(
+        (val) => Buffer.from(val, 'base64').length === 32,
+        'RDM_CREDENTIAL_KEY must be 32 bytes, base64 encoded',
+      )
+      .optional(),
     JWT_ACCESS_EXPIRATION: z
       .string()
       .regex(

@@ -88,6 +88,28 @@ vi.mock('../api/finalScoreApi', () => ({
   },
 }))
 
+interface RdmAccountFixture {
+  configured: boolean
+  username: string | null
+  verifiedAt: string | null
+}
+const rdmAccount = vi.hoisted(() => {
+  const value: RdmAccountFixture = {
+    configured: true,
+    username: 'guru',
+    verifiedAt: null,
+  }
+  return { value }
+})
+vi.mock('../../rdm/api/rdmApi', () => ({
+  rdmApi: {
+    getAccount: vi.fn(() =>
+      Promise.resolve({ data: { data: rdmAccount.value } }),
+    ),
+    push: vi.fn(),
+  },
+}))
+
 import FinalScoreView from './FinalScoreView.vue'
 
 async function mountAt(path: string) {
@@ -246,6 +268,46 @@ describe('FinalScoreView', () => {
       expect(w.text()).toContain(
         'Guru pengampu belum mengirim nilai mapel ini.',
       )
+    })
+  })
+
+  describe('RDM push button', () => {
+    const sent = {
+      teachingAssignmentId: 'ta-mtk',
+      submission: {
+        submittedAt: '2026-12-11T06:48:00Z',
+        submittedByName: null,
+      },
+    }
+
+    it('offers the RDM push for a subject sent to the homeroom teacher', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      fixture.subject = sent
+      const { w } = await mountAt('/report-card/final-scores')
+
+      expect(button(w, 'Kirim ke RDM')).toBeTruthy()
+    })
+
+    it('hides the RDM push before the subject is sent', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      fixture.subject = { teachingAssignmentId: 'ta-mtk' }
+      const { w } = await mountAt('/report-card/final-scores')
+
+      expect(button(w, 'Kirim ke RDM')).toBeUndefined()
+    })
+
+    it('hides the RDM push when the integration is not configured', async () => {
+      fixture.classrooms = [classroom('c7a', 7)]
+      fixture.subject = sent
+      rdmAccount.value = { configured: false, username: null, verifiedAt: null }
+      const { w } = await mountAt('/report-card/final-scores')
+
+      expect(button(w, 'Kirim ke RDM')).toBeUndefined()
+      rdmAccount.value = {
+        configured: true,
+        username: 'guru',
+        verifiedAt: null,
+      }
     })
   })
 })

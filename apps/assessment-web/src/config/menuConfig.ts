@@ -55,6 +55,11 @@ export const menuSections: MenuSection[] = [
             url: '/assessment/score-exchange',
             requiredPermission: 'assessment-items.rdm',
           },
+          {
+            title: 'menu.rdmPushAll',
+            url: '/assessment/rdm-push',
+            requiredPermission: 'assessment-items.rdm-push-all',
+          },
         ],
       },
       {

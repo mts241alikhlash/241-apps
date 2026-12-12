@@ -32,6 +32,7 @@ function subject(students: FinalScoreStudent[]): FinalScoreSubject {
     code: 'FQH',
     passingScore: 75,
     canEditManual: false,
+    teachingAssignmentId: null,
     submission: null,
     hasUnsentChanges: false,
     students,

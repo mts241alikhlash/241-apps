@@ -28,6 +28,7 @@ export default {
     settings: 'Pengaturan',
     homeroomRapor: 'Data Rapor',
     rdmSettings: 'Ekspor Nilai',
+    rdmPushAll: 'Kirim ke RDM',
     raporFormatSettings: 'Pengaturan Rapor',
     attendance: 'Presensi',
     attendanceInput: 'Input Presensi',
