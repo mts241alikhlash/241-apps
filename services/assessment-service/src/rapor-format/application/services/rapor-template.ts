@@ -481,7 +481,6 @@ function identitasPage(student: PrintedStudent, data: RaporPrintData): string {
     row('8.', 'Anak ke', text(bio?.childOrder)),
     row('9.', 'Alamat Peserta Didik', text(bio?.address)),
     row('10.', 'Nomor Telepon Rumah/HP', text(bio?.phone)),
-    row('11.', 'Sekolah Asal', text(bio?.previousSchool)),
     row('12.', 'Diterima di sekolah ini', '', false, true),
     row('', 'a. Di kelas', text(bio?.admittedGrade), true),
     row(
