@@ -1,5 +1,11 @@
 # assessment-web
 
+## 0.9.2
+
+### Patch Changes
+
+- 36c599b: The dashboard no longer crashes for roles without any dashboard permission, such as an extracurricular coach: the school dashboard shows only with `dashboards.read`, and other roles see the empty dashboard instead of a failed school dashboard request.
+
 ## 0.9.1
 
 ### Patch Changes
