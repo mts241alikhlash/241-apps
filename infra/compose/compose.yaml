@@ -110,7 +110,7 @@ services:
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:92568fe6541a8b215fc2aa9ab99b19acd6f7f778941fffbc158bd054a0a94ae0
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:9bce3121027e2d5d5440d7cc3eedbf7909b300051fc62ff796e81bfa897ea0ed
 
   hr-web:
     <<: *web-defaults

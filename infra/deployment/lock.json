@@ -42,10 +42,10 @@
       "host": "assessment.localhost",
       "sslHost": "assessment.mts241alikhlash.sch.id",
       "root": "/usr/share/nginx/html/assessment",
-      "webVersion": "0.9.1",
-      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:92568fe6541a8b215fc2aa9ab99b19acd6f7f778941fffbc158bd054a0a94ae0",
-      "routesVersion": "0.9.1",
-      "routesSha256": "a412b4241b374769726e9c16eac6aa7db0dfbe7d60f02d5bd6db610b27f3c9b1"
+      "webVersion": "0.9.2",
+      "webImage": "ghcr.io/mts241alikhlash/assessment-web@sha256:9bce3121027e2d5d5440d7cc3eedbf7909b300051fc62ff796e81bfa897ea0ed",
+      "routesVersion": "0.9.2",
+      "routesSha256": "47b8721eee07a93e906614ed3ef75dbcf99f3c7a59df7ae21672527dd5b4298d"
     },
     "hr": {
       "host": "hr.localhost",
