@@ -16,6 +16,7 @@ export function snapshotToRdmInput(
   const items = new Map<string, RdmPlanItem>()
   const scoreMap = new Map<string, Map<string, number | null>>()
   for (const row of snapshot.rows) {
+    if (row.item.isFinalOverride) continue
     if (!items.has(row.assessmentItemId)) {
       items.set(row.assessmentItemId, {
         id: row.assessmentItemId,
