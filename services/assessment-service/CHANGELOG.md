@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.10.4
+
+### Patch Changes
+
+- a73c35f: The report card identity page no longer prints the previous school row; the report is issued by the current school, and the row stays out of the official identity page.
+
 ## 0.10.3
 
 ### Patch Changes
