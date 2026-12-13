@@ -65,7 +65,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <InstitutionDashboard v-if="!needsPersonal" />
+  <InstitutionDashboard v-if="canReadInstitution" />
 
   <div
     v-else
