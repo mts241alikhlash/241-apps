@@ -206,6 +206,14 @@ describe('buildRaporHtml', () => {
     expect(html).toContain('Keaktifan &lt;belajar&gt;')
   })
 
+  it('leaves the previous school out of the identity page', () => {
+    const html = buildRaporHtml(data, 'identitas')
+
+    expect(html).toContain('IDENTITAS PESERTA DIDIK')
+    expect(html).toContain('Diterima di sekolah ini')
+    expect(html).not.toContain('Sekolah Asal')
+  })
+
   it('signs as kepala madrasah and wali kelas with the print place and date', () => {
     const nilai = buildRaporHtml(data, 'nilai')
 
