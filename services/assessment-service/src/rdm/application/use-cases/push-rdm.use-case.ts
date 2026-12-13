@@ -195,7 +195,7 @@ export class PushRdmUseCase {
         read,
       )
       const after = await session.rows(rdmClassId)
-      const differences = compareReportScores(
+      const { differences, manual } = compareReportScores(
         after.rows,
         snapshot,
         detail,
@@ -209,7 +209,31 @@ export class PushRdmUseCase {
           differences,
         )
       }
-      await session.send(rdmClassId, after.rows)
+      await session.send(
+        rdmClassId,
+        after.rows.map((row) => {
+          const score = manual.get(row.studentId)?.score
+          return score === undefined ? row : { ...row, score: String(score) }
+        }),
+      )
+      if (manual.size > 0) {
+        const kept = new Map(
+          (await session.rows(rdmClassId)).rows.map((row) => [
+            row.studentId,
+            row.score,
+          ]),
+        )
+        const lost = [...manual]
+          .filter(([id, { score }]) => kept.get(id) !== String(score))
+          .map(([, { name }]) => name)
+        if (lost.length > 0) {
+          throw new PushStop(
+            'FAILED',
+            'send',
+            `RDM tidak menyimpan nilai akhir manual untuk: ${lost.join(', ')}`,
+          )
+        }
+      }
       return this.finish(input, {
         status: 'SUCCESS',
         step: null,
@@ -433,7 +457,10 @@ function compareReportScores(
   snapshot: ScoreSubmission,
   detail: TeachingAssignmentDetail,
   roster: RosterStudent[],
-): RdmPushDifference[] {
+): {
+  differences: RdmPushDifference[]
+  manual: Map<string, { score: number; name: string }>
+} {
   const sentIds = new Set(snapshot.rows.map((row) => row.enrollmentId))
   const students = roster.filter((student) => sentIds.has(student.enrollmentId))
   const matched = matchStudents(
@@ -451,20 +478,22 @@ function compareReportScores(
     students.map((student) => [student.enrollmentId, student.name]),
   )
   const differences: RdmPushDifference[] = []
+  const manual = new Map<string, { score: number; name: string }>()
   for (const [index, enrollmentId] of matched.matched) {
     const [subject] = groupScoresBySubject(
       toReportCardRows(snapshot, enrollmentId, detail),
       () => detail.passingScore ?? 0,
     )
-    const app = subject ? calculateSubjectScore(subject) : null
+    const name = nameOf.get(enrollmentId) ?? ''
+    const app = subject
+      ? calculateSubjectScore({ ...subject, manualScore: undefined })
+      : null
     const rdm = Number(rows[index].score)
-    if ((app ?? 0) !== rdm) {
-      differences.push({
-        studentName: nameOf.get(enrollmentId) ?? '',
-        app,
-        rdm,
-      })
+    if ((app ?? 0) !== rdm) differences.push({ studentName: name, app, rdm })
+    const final = subject ? calculateSubjectScore(subject) : null
+    if (subject?.manualScore !== undefined && final !== null) {
+      manual.set(rows[index].studentId, { score: final, name })
     }
   }
-  return differences
+  return { differences, manual }
 }

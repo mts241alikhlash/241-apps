@@ -115,6 +115,26 @@ const row = (
   },
 })
 
+const manualFinal = (
+  enrollmentId: string,
+  score: number,
+): SubmittedScoreRow => ({
+  enrollmentId,
+  assessmentItemId: 'manual-final',
+  score,
+  originalScore: null,
+  adjusted: false,
+  note: null,
+  item: {
+    name: 'Nilai Akhir Manual',
+    type: AssessmentType.FINAL,
+    weight: 1,
+    maxScore: 100,
+    isFinalOverride: true,
+    material: null,
+  },
+})
+
 const SNAPSHOT: ScoreSubmission = {
   id: 'submission-1',
   teachingAssignmentId: TA_ID,
@@ -150,6 +170,7 @@ class FakeSession implements RdmSession {
   readonly calls: string[] = []
   readonly uploads: { kind: RdmTemplateKind; file: Buffer }[] = []
   sentRows: RdmReportRow[] | null = null
+  keptRows: RdmReportRow[] | null = null
   sent = false
   templateStudents = STUDENTS
   after: RdmReportRow[] = [
@@ -194,6 +215,13 @@ class FakeSession implements RdmSession {
 
   rows(): Promise<RdmRows> {
     this.calls.push('rows')
+    if (this.calls.includes('send')) {
+      return Promise.resolve({
+        weights: this.weights,
+        sent: true,
+        rows: this.keptRows ?? this.sentRows ?? [],
+      })
+    }
     const uploaded = this.calls.includes('import:sas')
     return Promise.resolve({
       weights: this.weights,
@@ -546,6 +574,38 @@ describe('PushRdmUseCase', () => {
 
     expect(result).toMatchObject({ status: 'FAILED', step: 'import' })
     expect(session.calls).not.toContain('import:sas')
+  })
+
+  it('leaves the manual final score out of the RDM templates and sends it as the report score', async () => {
+    const { useCase, session } = await setup({
+      snapshot: {
+        ...SNAPSHOT,
+        rows: [...SNAPSHOT.rows, manualFinal('e-2', 90)],
+      },
+    })
+
+    const result = await useCase.execute(input())
+
+    expect(result.status).toBe('SUCCESS')
+    expect(session.sentRows?.map((r) => [r.nis, r.score])).toEqual([
+      ['1001', '86'],
+      ['1002', '90'],
+    ])
+  })
+
+  it('fails when RDM does not keep the manual final score', async () => {
+    const { useCase, session } = await setup({
+      snapshot: {
+        ...SNAPSHOT,
+        rows: [...SNAPSHOT.rows, manualFinal('e-2', 90)],
+      },
+    })
+    session.keptRows = session.after
+
+    const result = await useCase.execute(input())
+
+    expect(result).toMatchObject({ status: 'FAILED', step: 'send' })
+    expect(result.message).toContain('Budi')
   })
 
   it('reports unsent live changes', async () => {
