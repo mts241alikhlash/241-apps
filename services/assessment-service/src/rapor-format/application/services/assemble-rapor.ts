@@ -1,4 +1,4 @@
-import { denseRank } from '../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
+import { competitionRank } from '../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
 import { classAverages as studentAverages } from '../../../report-card/application/services/calculate-subject-grades.js'
 import {
   EMPTY_BIODATA,
@@ -39,7 +39,7 @@ export function assembleRapor(
 ): PrintedStudent[] {
   const classAverages = classAveragesBySubject(students)
   const averages = studentAverages(students.map((student) => student.subjects))
-  const ranks = denseRank(averages)
+  const ranks = competitionRank(averages)
 
   return students.map((student, index) => {
     const subjects: PrintedSubject[] = student.subjects.map((subject) => {

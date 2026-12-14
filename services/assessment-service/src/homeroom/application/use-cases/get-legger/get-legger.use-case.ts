@@ -42,12 +42,10 @@ export interface Legger {
   students: LeggerStudent[]
 }
 
-export function denseRank(values: (number | null)[]): (number | null)[] {
-  const distinct = [
-    ...new Set(values.filter((v): v is number => v !== null)),
-  ].sort((a, b) => b - a)
+export function competitionRank(values: (number | null)[]): (number | null)[] {
+  const ranked = values.filter((v): v is number => v !== null)
   return values.map((value) =>
-    value === null ? null : distinct.indexOf(value) + 1,
+    value === null ? null : ranked.filter((other) => other > value).length + 1,
   )
 }
 
@@ -113,7 +111,7 @@ export class GetLeggerUseCase {
     classAverages(rows.map((row) => row.subjects)).forEach((average, index) => {
       rows[index].average = average
     })
-    const ranks = denseRank(rows.map((row) => row.average))
+    const ranks = competitionRank(rows.map((row) => row.average))
     const subjectById = new Map<string, LeggerSubject>()
     const students: LeggerStudent[] = rows.map((row, index) => {
       const scores: Record<string, number> = {}

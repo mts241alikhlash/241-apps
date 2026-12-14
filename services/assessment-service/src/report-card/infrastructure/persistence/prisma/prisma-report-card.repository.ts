@@ -14,7 +14,7 @@ import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/en
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { decorateReportCards } from './prisma-report-card.refs.js'
 import { classAverages } from '../../../application/services/calculate-subject-grades.js'
-import { denseRank } from '../../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
+import { competitionRank } from '../../../../homeroom/application/use-cases/get-legger/get-legger.use-case.js'
 import { IReportCardRepository } from '../../../domain/repositories/report-card.repository.js'
 import { PaginatedResult } from '@mts241alikhlash/nest-core/domain'
 import {
@@ -287,7 +287,7 @@ export class PrismaReportCardRepository extends IReportCardRepository {
         })),
       ),
     )
-    const ranks = denseRank(averages)
+    const ranks = competitionRank(averages)
 
     let targetRank: number | null = null
     for (const [index, item] of reportCardsInClass.entries()) {
