@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.10.5
+
+### Patch Changes
+
+- b142fce: Rank tied students the same and skip the places they take, so two students at rank 2 are followed by rank 4 in the legger, report cards and printed rapor.
+
 ## 0.10.4
 
 ### Patch Changes
