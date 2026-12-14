@@ -5,7 +5,7 @@ import type { IEnrollmentLookupPort } from '../../../../platform/enrollment-look
 import type { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
 import type { IStudentScoreRepository } from '../../../../assessment/domain/repositories/student-score.repository.js'
 import { HomeroomAccessService } from '../../services/homeroom-access.service.js'
-import { GetLeggerUseCase, denseRank } from './get-legger.use-case.js'
+import { GetLeggerUseCase, competitionRank } from './get-legger.use-case.js'
 
 const caller = { id: 'user-1', permissions: ['homeroom-records.read'] }
 
@@ -95,13 +95,19 @@ function build(supervises = true) {
   return { useCase, studentScores }
 }
 
-describe('denseRank', () => {
-  it('shares a rank among ties and does not skip the next one', () => {
-    expect(denseRank([90, 85, 85, 70])).toEqual([1, 2, 2, 3])
+describe('competitionRank', () => {
+  it('shares a rank among ties and skips the places they take', () => {
+    expect(competitionRank([90, 85, 85, 70])).toEqual([1, 2, 2, 4])
+  })
+
+  it('skips every place a larger tie takes', () => {
+    expect(competitionRank([95, 95, 95, 80, 80, 60])).toEqual([
+      1, 1, 1, 4, 4, 6,
+    ])
   })
 
   it('gives no rank to a student without an average', () => {
-    expect(denseRank([80, null, 60])).toEqual([1, null, 2])
+    expect(competitionRank([80, null, 60])).toEqual([1, null, 2])
   })
 })
 
