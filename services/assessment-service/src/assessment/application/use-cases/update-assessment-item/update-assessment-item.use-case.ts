@@ -14,6 +14,7 @@ import {
 } from '../../../domain/repositories/assessment-item.repository.js'
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { TeachingActor } from '../../teaching-actor.js'
 import type { UpdateAssessmentItemInput } from './update-assessment-item.input.js'
 
@@ -23,6 +24,7 @@ export class UpdateAssessmentItemUseCase {
     private readonly assessmentItemRepository: IAssessmentItemRepository,
     private readonly employeeIdentity: IEmployeeIdentityReadPort,
     private readonly gradingScope: IGradingScopeReadPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -47,6 +49,8 @@ export class UpdateAssessmentItemUseCase {
         'You can only change items of the classes you teach',
       )
     }
+
+    await this.classroomLock.ensureAssignmentUnlocked(item.teachingAssignmentId)
 
     let name: string | undefined
     if (input.name !== undefined) {

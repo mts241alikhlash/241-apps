@@ -3,6 +3,22 @@ import type { ApiSingleResponse } from '@mts241alikhlash/web-shared/types/api'
 
 export type CocurricularLevel = 'SB' | 'B' | 'C' | 'K'
 
+export const COCURRICULAR_LEVELS: {
+  value: CocurricularLevel
+  label: string
+}[] = [
+  { value: 'SB', label: 'Sangat Baik' },
+  { value: 'B', label: 'Baik' },
+  { value: 'C', label: 'Cukup' },
+  { value: 'K', label: 'Perlu Bimbingan' },
+]
+
+export function toCocurricularLevel(value: string): CocurricularLevel | null {
+  return value === 'SB' || value === 'B' || value === 'C' || value === 'K'
+    ? value
+    : null
+}
+
 export interface CocurricularClassroom {
   id: string
   code: string
@@ -18,6 +34,8 @@ export interface CocurricularActivity {
   dimension: string
   description: string
   canEdit: boolean
+  submittedAt?: string | null
+  hasUnsentChanges?: boolean
 }
 
 export interface CocurricularStudent {
@@ -33,6 +51,7 @@ export interface CocurricularDetail {
   classroomId: string
   semesterId: string
   canManage: boolean
+  isLocked?: boolean
   activities: CocurricularActivity[]
   students: CocurricularStudent[]
 }
@@ -47,10 +66,12 @@ export const cocurricularApi = {
     api.get<ApiSingleResponse<CocurricularDimension[]>>(
       '/cocurricular-scores/dimensions',
     ),
-  classrooms: (semesterId?: string) =>
+  classrooms: (semesterId?: string, options?: { mineOnly?: boolean }) =>
     api.get<ApiSingleResponse<CocurricularClassroom[]>>(
       '/cocurricular-scores/classrooms',
-      { params: { semesterId } },
+      {
+        params: { semesterId, mineOnly: options?.mineOnly ? true : undefined },
+      },
     ),
   detail: (classroomId: string, semesterId?: string) =>
     api.get<ApiSingleResponse<CocurricularDetail>>(
@@ -86,5 +107,16 @@ export const cocurricularApi = {
     api.put<ApiSingleResponse<CocurricularDetail>>(
       `/cocurricular-scores/activities/${id}/scores`,
       { scores },
+    ),
+  submitActivity: (id: string) =>
+    api.post<ApiSingleResponse<CocurricularDetail>>(
+      `/cocurricular-scores/activities/${id}/submit`,
+      {},
+    ),
+  submitClassroom: (classroomId: string, semesterId?: string) =>
+    api.post<ApiSingleResponse<CocurricularDetail>>(
+      `/cocurricular-scores/classrooms/${classroomId}/submit`,
+      {},
+      { params: { semesterId } },
     ),
 }

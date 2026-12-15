@@ -14,6 +14,7 @@ import {
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { TeachingActor } from '../../teaching-actor.js'
 import type { CreateAssessmentItemInput } from './create-assessment-item.input.js'
 
@@ -24,6 +25,7 @@ export class CreateAssessmentItemUseCase {
     private readonly academicLookup: IAcademicLookupPort,
     private readonly employeeIdentity: IEmployeeIdentityReadPort,
     private readonly gradingScope: IGradingScopeReadPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -52,6 +54,10 @@ export class CreateAssessmentItemUseCase {
     if (!exists) {
       throw new BadRequestException('Teaching assignment not found')
     }
+
+    await this.classroomLock.ensureAssignmentUnlocked(
+      input.teachingAssignmentId,
+    )
 
     const name = input.name.trim()
     if (name.length === 0) {

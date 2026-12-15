@@ -1,4 +1,5 @@
 import {
+  BookOpenCheck,
   CalendarCheck,
   ClipboardList,
   FileText,
@@ -35,21 +36,18 @@ export const menuSections: MenuSection[] = [
     label: 'menu.section.assessment',
     items: [
       {
+        key: 'teaching-all',
+        title: 'menu.teachingAll',
+        url: '/teaching',
+        icon: BookOpenCheck,
+        requiredPermission: 'teaching-assignments.read',
+      },
+      {
         key: 'assessment-classwork',
         title: 'menu.assessmentClasswork',
         url: '#',
         icon: ListChecks,
         items: [
-          {
-            title: 'menu.assessmentTasks',
-            url: '/assessment/tasks',
-            requiredPermission: 'assessment-items.read',
-          },
-          {
-            title: 'menu.assessmentItems',
-            url: '/assessment/items',
-            requiredPermission: 'student-scores.read',
-          },
           {
             title: 'menu.scoreExchange',
             url: '/assessment/score-exchange',
@@ -89,7 +87,7 @@ export const menuSections: MenuSection[] = [
           {
             title: 'menu.extracurricularScores',
             url: '/extracurricular/scores',
-            requiredPermission: 'extracurricular-scores.read',
+            requiredPermission: 'extracurricular-scores.manage-all',
           },
         ],
       },
@@ -98,7 +96,7 @@ export const menuSections: MenuSection[] = [
         title: 'menu.cocurricular',
         url: '/cocurricular',
         icon: Trophy,
-        requiredPermission: 'cocurricular-scores.read',
+        requiredPermission: 'cocurricular-scores.manage-all',
       },
       {
         key: 'homeroom',
@@ -125,16 +123,6 @@ export const menuSections: MenuSection[] = [
         icon: FileText,
         items: [
           {
-            title: 'menu.assessmentWeights',
-            url: '/assessment/weights',
-            requiredPermission: 'assessment-items.read',
-          },
-          {
-            title: 'menu.finalScores',
-            url: '/report-card/final-scores',
-            requiredPermission: 'student-scores.read',
-          },
-          {
             title: 'menu.reportCardStudents',
             url: '/report-card',
             requiredPermission: 'report-cards.read',
@@ -142,7 +130,7 @@ export const menuSections: MenuSection[] = [
           {
             title: 'menu.printReportCard',
             url: '/report-card/print',
-            requiredPermission: 'homeroom-records.read',
+            requiredPermission: 'homeroom-records.read-all',
           },
         ],
       },

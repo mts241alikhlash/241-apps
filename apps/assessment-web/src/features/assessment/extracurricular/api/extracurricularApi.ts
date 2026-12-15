@@ -23,11 +23,31 @@ export interface ExtracurricularScore {
   description: string | null
 }
 
+export const EXTRACURRICULAR_GRADES: {
+  value: ExtracurricularGrade
+  label: string
+}[] = [
+  { value: 'A', label: 'Sangat baik' },
+  { value: 'B', label: 'Baik' },
+  { value: 'C', label: 'Cukup' },
+  { value: 'D', label: 'Perlu bimbingan' },
+]
+
+export function toExtracurricularGrade(
+  value: string,
+): ExtracurricularGrade | null {
+  return value === 'A' || value === 'B' || value === 'C' || value === 'D'
+    ? value
+    : null
+}
+
 export const extracurricularApi = {
-  list: (semesterId?: string) =>
+  list: (semesterId?: string, options?: { mineOnly?: boolean }) =>
     api.get<ApiSingleResponse<ExtracurricularScoreSummary[]>>(
       '/extracurricular-scores',
-      { params: { semesterId } },
+      {
+        params: { semesterId, mineOnly: options?.mineOnly ? true : undefined },
+      },
     ),
   scores: (id: string, semesterId?: string) =>
     api.get<ApiSingleResponse<ExtracurricularScore[]>>(

@@ -48,6 +48,7 @@ function build(options: { typeName?: string; supervises?: boolean }) {
     academic,
     enrollmentLookup,
     records,
+    { ensureClassroomUnlocked: vi.fn().mockResolvedValue(undefined) } as never,
   )
   return { useCase, upsertMany: records.upsertMany as ReturnType<typeof vi.fn> }
 }

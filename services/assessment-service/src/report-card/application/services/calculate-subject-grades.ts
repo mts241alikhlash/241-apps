@@ -187,6 +187,8 @@ export function sumatifOf<T extends { type: AssessmentType }>(
   return roundHalfUp(weighted / totalWeight)
 }
 
+export const DEFAULT_FINAL_WEIGHTS: FinalWeights = { sumatif: 60, sas: 40 }
+
 export function finalWeightsOf(
   typeWeights: SubjectGradeInput['typeWeights'],
 ): FinalWeights {
@@ -196,7 +198,7 @@ export function finalWeightsOf(
     if (isSas(type as AssessmentType)) sas += weight ?? 0
     else sumatif += weight ?? 0
   }
-  return sumatif + sas > 0 ? { sumatif, sas } : { sumatif: 1, sas: 1 }
+  return sumatif + sas > 0 ? { sumatif, sas } : { ...DEFAULT_FINAL_WEIGHTS }
 }
 
 function assessedItemsOf(input: SubjectGradeInput): AssessedItem[] {

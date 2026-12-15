@@ -46,6 +46,7 @@ function build(
     {
       findForClassSubject: vi.fn().mockResolvedValue(options.stored ?? []),
     } as never,
+    { ensureClassroomUnlocked: vi.fn().mockResolvedValue(undefined) } as never,
   )
   return { useCase, items, scores }
 }

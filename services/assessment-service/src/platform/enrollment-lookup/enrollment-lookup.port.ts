@@ -8,6 +8,8 @@ export interface EnrollmentSummary {
   studentNis: string | null
   studentNisn: string | null
   studentGender?: string | null
+  studentBirthPlace?: string | null
+  studentBirthDate?: string | null
   studentName: string | null
 }
 

@@ -34,7 +34,7 @@ function weightStatus(row: AssessmentWeightRow): {
     return { label: 'Lengkap', variant: 'success' }
   }
   if (total === 0) {
-    return { label: 'Belum Diatur (50:50)', variant: 'outline' }
+    return { label: 'Belum Diatur (60:40)', variant: 'outline' }
   }
   return { label: 'Belum Lengkap', variant: 'warning' }
 }

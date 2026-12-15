@@ -36,6 +36,7 @@ import { RdmModule } from './rdm/rdm.module.js'
 import { HomeroomModule } from './homeroom/homeroom.module.js'
 import { StudentBiodataModule } from './platform/student-biodata/student-biodata.module.js'
 import { RaporFormatModule } from './rapor-format/rapor-format.module.js'
+import { ClassroomLockModule } from './shared/classroom-lock/classroom-lock.module.js'
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { RaporFormatModule } from './rapor-format/rapor-format.module.js'
     StudentBiodataModule,
     PresenceLookupModule,
     PrismaModule,
+    ClassroomLockModule,
     LoggerModule.forRoot(pinoLoggerConfig),
     ScheduleModule.forRoot(),
     AppCacheModule,

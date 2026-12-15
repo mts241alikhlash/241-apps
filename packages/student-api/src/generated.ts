@@ -966,6 +966,8 @@ export interface components {
             id: string;
             semesterId: string;
             status: Record<string, never> | null;
+            studentBirthDate?: Record<string, never> | null;
+            studentBirthPlace?: Record<string, never> | null;
             studentGender?: Record<string, never> | null;
             studentId: string;
             /** @description Resolved from identity-service by this service, not joined. */

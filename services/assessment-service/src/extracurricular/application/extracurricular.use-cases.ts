@@ -68,12 +68,21 @@ export class ExtracurricularScoreUseCases {
   async list(
     caller: ScoreCaller,
     semesterId?: string,
+    mineOnly = false,
   ): Promise<ExtracurricularScoreSummary[]> {
     const semester = await this.semesterIdOf(semesterId)
     const [rosters, employeeId] = await Promise.all([
       this.academic.listExtracurricularRosters(semester),
-      this.employeeOf(caller),
+      mineOnly
+        ? this.employees.findEmployeeIdByUserId(caller.id)
+        : this.employeeOf(caller),
     ])
+    const scopedRosters = mineOnly
+      ? rosters.filter(
+          (roster) =>
+            employeeId !== null && roster.supervisorEmployeeId === employeeId,
+        )
+      : rosters
     const scored = await this.prisma.extracurricularScore.groupBy({
       by: ['extracurricularId'],
       where: {
@@ -86,9 +95,10 @@ export class ExtracurricularScoreUseCases {
       scored.map((s) => [s.extracurricularId, s._count._all]),
     )
     const supervisesOnly =
+      !mineOnly &&
       caller.permissions.includes('extracurricular-scores.manage') &&
       !caller.permissions.includes(MANAGE_ALL_SCORES)
-    return rosters
+    return scopedRosters
       .map((roster) => ({
         id: roster.id,
         name: roster.name,

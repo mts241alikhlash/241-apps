@@ -59,6 +59,7 @@ export interface ClassroomRef {
   gradeId: string
   academicYearId: string
   capacity: number
+  curriculumName?: string | null
   grade?: GradeRef
 }
 

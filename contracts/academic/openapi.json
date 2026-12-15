@@ -3757,6 +3757,64 @@
         ]
       }
     },
+    "/teaching-assignments/by-classroom": {
+      "get": {
+        "operationId": "TeachingAssignmentInternalController_byClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TeachingAssignmentDetailDto"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid provisioning token"
+          }
+        },
+        "summary": "Teaching assignments for one classroom and term",
+        "tags": [
+          "Teaching Assignments"
+        ]
+      }
+    },
     "/teaching-assignments/employee-ids": {
       "get": {
         "description": "hr-service filters its own roster by this. Ids alone: which employees those are is its question, not this one.",
@@ -18078,6 +18136,10 @@
           "capacity": {
             "type": "number"
           },
+          "curriculumName": {
+            "type": "string",
+            "nullable": true
+          },
           "grade": {
             "$ref": "#/components/schemas/TeachingAssignmentPageItemResponseClassroomGradeDto"
           }
@@ -19762,6 +19824,10 @@
           "capacity": {
             "type": "number"
           },
+          "curriculumName": {
+            "type": "string",
+            "nullable": true
+          },
           "grade": {
             "$ref": "#/components/schemas/TeachingAssignmentItemResponseClassroomGradeDto"
           }
@@ -20032,6 +20098,10 @@
           },
           "capacity": {
             "type": "number"
+          },
+          "curriculumName": {
+            "type": "string",
+            "nullable": true
           },
           "grade": {
             "$ref": "#/components/schemas/TeachingAssignmentBulkResultResponseCreatedClassroomGradeDto"

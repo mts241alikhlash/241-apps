@@ -5,6 +5,7 @@ import { toSubmittedRows } from '../../../../assessment/infrastructure/persisten
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import { HOMEROOM_ENROLLMENT_LIMIT } from '../../../constants/homeroom.constants.js'
 import type { HomeroomCaller } from '../../services/homeroom-access.service.js'
 import {
@@ -26,6 +27,7 @@ export class SubmitScoresUseCase {
     private readonly enrollments: IEnrollmentLookupPort,
     private readonly scores: IStudentScoreRepository,
     private readonly submissions: IScoreSubmissionRepository,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -49,6 +51,7 @@ export class SubmitScoresUseCase {
       throw new BadRequestException('Belum ada siswa aktif di kelas ini')
     }
     const active = new Set(enrollments.map((enrollment) => enrollment.id))
+    await this.classroomLock.ensureEnrollmentsUnlocked([...active])
     const rows = (
       await Promise.all(
         enrollments.map((enrollment) =>

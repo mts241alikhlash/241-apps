@@ -1,5 +1,6 @@
 import type { PrismaService } from '../../core/database/prisma.service.js'
 import {
+  COCURRICULAR_LEVELS,
   COCURRICULAR_LEVEL_WORDS,
   type CocurricularLevel,
 } from '../cocurricular.constants.js'
@@ -11,6 +12,13 @@ export interface RaporCocurricular {
   description: string
 }
 
+function isLevel(value: unknown): value is CocurricularLevel {
+  return (
+    typeof value === 'string' &&
+    (COCURRICULAR_LEVELS as readonly string[]).includes(value)
+  )
+}
+
 export async function cocurricularsByEnrollment(
   prisma: PrismaService,
   classroomId: string,
@@ -19,28 +27,30 @@ export async function cocurricularsByEnrollment(
 ): Promise<Map<string, RaporCocurricular[]>> {
   const result = new Map<string, RaporCocurricular[]>()
   const activities = await prisma.cocurricularActivity.findMany({
-    where: { classroomId, semesterId, deletedAt: null },
+    where: {
+      classroomId,
+      semesterId,
+      submittedAt: { not: null },
+      deletedAt: null,
+    },
     orderBy: { createdAt: 'asc' },
   })
   if (activities.length === 0) return result
-  const scores = await prisma.cocurricularScore.findMany({
-    where: {
-      activityId: { in: activities.map((a) => a.id) },
-      enrollmentId: { in: enrollmentIds },
-    },
-  })
-  const scoreOf = new Map(
-    scores.map((s) => [`${s.activityId}:${s.enrollmentId}`, s.level]),
-  )
   for (const enrollmentId of enrollmentIds) {
     const rows: RaporCocurricular[] = []
     for (const activity of activities) {
-      const level = scoreOf.get(`${activity.id}:${enrollmentId}`)
-      if (!level) continue
+      const snapshot =
+        activity.submittedScores &&
+        typeof activity.submittedScores === 'object' &&
+        !Array.isArray(activity.submittedScores)
+          ? (activity.submittedScores as Record<string, unknown>)
+          : null
+      const level = snapshot?.[enrollmentId]
+      if (!isLevel(level)) continue
       rows.push({
         dimension: activity.dimension,
-        level: level as CocurricularLevel,
-        predicate: COCURRICULAR_LEVEL_WORDS[level as CocurricularLevel],
+        level,
+        predicate: COCURRICULAR_LEVEL_WORDS[level],
         description: activity.description,
       })
     }

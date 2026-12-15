@@ -11,6 +11,8 @@ export interface ProfileDisplayRef extends ProfileNameRef {
 export interface ProfileRosterRef extends ProfileNameRef {
   nik: string
   gender: `${UserGender}`
+  birthPlace?: string | null
+  birthDate?: string | Date | null
 }
 
 export interface UserRef<TProfile = ProfileNameRef> {

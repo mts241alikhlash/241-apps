@@ -71,6 +71,7 @@ function build(options: {
       .fn()
       .mockResolvedValue({ id: 'sem-1', academicYearId: 'ay', typeName: null }),
     supervisesClassroom: vi.fn().mockResolvedValue(options.supervises ?? false),
+    listTeachingAssignmentsByClassroom: vi.fn().mockResolvedValue([]),
     listTeachingAssignmentsByEmployee: vi.fn().mockResolvedValue(
       (options.teaches ?? []).map((subjectId) => ({
         classroomId: 'cls-1',
@@ -131,6 +132,7 @@ function build(options: {
         .fn()
         .mockResolvedValue([{ userId: 'u9', name: 'Bu Guru' }]),
     } as unknown as IProfileLookupPort,
+    { areEnrollmentsLocked: vi.fn().mockResolvedValue(false) } as never,
   )
   return useCase
 }

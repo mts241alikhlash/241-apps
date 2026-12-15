@@ -36,6 +36,11 @@ export class FinalScoreStudentDto {
   @ApiProperty({ type: String, nullable: true }) studentName!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNis!: string | null
   @ApiProperty({ type: String, nullable: true }) studentNisn!: string | null
+  @ApiProperty({ type: String, nullable: true }) studentGender!: string | null
+  @ApiProperty({ type: String, nullable: true })
+  studentBirthPlace!: string | null
+  @ApiProperty({ type: String, nullable: true })
+  studentBirthDate!: string | null
   @ApiProperty({
     type: Number,
     nullable: true,
@@ -53,12 +58,13 @@ export class FinalScoreStudentDto {
   @ApiProperty({ type: Number, nullable: true }) score!: number | null
   @ApiProperty({ type: String, nullable: true }) predicate!: string | null
   @ApiProperty({ type: Boolean, nullable: true }) isComplete!: boolean | null
+  @ApiProperty({ type: String, nullable: true }) competency!: string | null
   @ApiProperty({ type: Number, nullable: true }) manualScore!: number | null
   @ApiProperty({ type: Number, nullable: true }) calculatedScore!: number | null
   @ApiProperty({
     type: () => FinalScoreWeightsDto,
     description:
-      'Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 1:1',
+      'Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 60:40',
   })
   weights!: FinalScoreWeightsDto
   @ApiProperty({ type: () => [FinalScoreItemDto] }) items!: FinalScoreItemDto[]
@@ -78,6 +84,7 @@ export class FinalScoreSubjectDto {
   @ApiProperty({ type: String, format: 'uuid' }) subjectId!: string
   @ApiProperty({ type: String }) name!: string
   @ApiProperty({ type: String, nullable: true }) code!: string | null
+  @ApiProperty({ type: String, nullable: true }) teacherName!: string | null
   @ApiProperty({ type: Number }) passingScore!: number
   @ApiProperty({ type: Boolean }) canEditManual!: boolean
   @ApiProperty({ type: String, format: 'uuid', nullable: true })
@@ -109,6 +116,7 @@ export class FinalScoreSubjectDto {
 export class ClassFinalScoresDto {
   @ApiProperty({ type: String, format: 'uuid' }) classroomId!: string
   @ApiProperty({ type: String, format: 'uuid' }) semesterId!: string
+  @ApiProperty({ type: Boolean }) isLocked!: boolean
   @ApiProperty({ type: () => [FinalScoreSubjectDto] })
   subjects!: FinalScoreSubjectDto[]
 }

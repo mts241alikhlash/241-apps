@@ -1,5 +1,6 @@
 import { ApiPropertyOptional } from '@nestjs/swagger'
-import { IsOptional, IsUUID } from 'class-validator'
+import { Transform } from 'class-transformer'
+import { IsBoolean, IsOptional, IsUUID } from 'class-validator'
 
 export class HomeroomSemesterQueryDto {
   @ApiPropertyOptional({
@@ -10,4 +11,17 @@ export class HomeroomSemesterQueryDto {
   @IsOptional()
   @IsUUID()
   semesterId?: string
+}
+
+export class HomeroomClassroomsQueryDto extends HomeroomSemesterQueryDto {
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Return only classrooms directly supervised by the caller',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === undefined ? undefined : value === true || value === 'true',
+  )
+  @IsBoolean()
+  mineOnly?: boolean
 }

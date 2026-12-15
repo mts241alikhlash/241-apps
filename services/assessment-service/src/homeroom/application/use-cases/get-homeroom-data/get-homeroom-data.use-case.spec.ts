@@ -92,6 +92,7 @@ function build(options: {
         count: vi.fn().mockResolvedValue(0),
       },
     } as unknown as PrismaService,
+    { areEnrollmentsLocked: vi.fn().mockResolvedValue(false) } as never,
   )
   return { useCase, supervisesClassroom, getStatusCounts, records }
 }

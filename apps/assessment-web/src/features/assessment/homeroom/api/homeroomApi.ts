@@ -92,6 +92,7 @@ export interface HomeroomData {
   classroomId: string
   semesterId: string
   isEvenSemester: boolean
+  isLocked?: boolean
   cocurricularActivityCount: number
   students: HomeroomStudent[]
 }
@@ -127,10 +128,12 @@ export interface HomeroomClassroomOption {
 }
 
 export const homeroomApi = {
-  getClassrooms: (semesterId?: string) =>
+  getClassrooms: (semesterId?: string, options?: { mineOnly?: boolean }) =>
     api.get<ApiSingleResponse<HomeroomClassroomOption[]>>(
       '/homeroom/classrooms',
-      { params: { semesterId } },
+      {
+        params: { semesterId, mineOnly: options?.mineOnly ? true : undefined },
+      },
     ),
   getLegger: (classroomId: string, semesterId?: string) =>
     api.get<ApiSingleResponse<Legger>>(
@@ -155,6 +158,18 @@ export const homeroomApi = {
     api.put<ApiSingleResponse<{ saved: number }>>(
       `/homeroom/classrooms/${classroomId}/data`,
       { students },
+      { params: { semesterId } },
+    ),
+  lockClassroom: (classroomId: string, semesterId?: string) =>
+    api.post<ApiSingleResponse<{ isLocked: boolean; published: number }>>(
+      `/homeroom/classrooms/${classroomId}/lock`,
+      {},
+      { params: { semesterId } },
+    ),
+  unlockClassroom: (classroomId: string, semesterId?: string) =>
+    api.post<ApiSingleResponse<{ isLocked: boolean; unpublished: number }>>(
+      `/homeroom/classrooms/${classroomId}/unlock`,
+      {},
       { params: { semesterId } },
     ),
 }

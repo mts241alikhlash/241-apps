@@ -8,6 +8,7 @@ import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academ
 import { IProfileLookupPort } from '../../../../platform/profile-lookup/profile-lookup.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IAttendanceRepository } from '../../../../attendance/domain/repositories/attendance.repository.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import { HOMEROOM_ENROLLMENT_LIMIT } from '../../../constants/homeroom.constants.js'
 import {
   emptyHomeroomRecordValues,
@@ -46,6 +47,7 @@ export interface HomeroomData {
   classroomId: string
   semesterId: string
   isEvenSemester: boolean
+  isLocked: boolean
   cocurricularActivityCount: number
   students: HomeroomStudentData[]
 }
@@ -60,6 +62,7 @@ export class GetHomeroomDataUseCase {
     private readonly attendance: IAttendanceRepository,
     private readonly profiles: IProfileLookupPort,
     private readonly prisma: PrismaService,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -95,8 +98,16 @@ export class GetHomeroomDataUseCase {
     )
     const cocurricularActivityCount =
       await this.prisma.cocurricularActivity.count({
-        where: { classroomId, semesterId: semester.id, deletedAt: null },
+        where: {
+          classroomId,
+          semesterId: semester.id,
+          submittedAt: { not: null },
+          deletedAt: null,
+        },
       })
+    const isLocked = await this.classroomLock.areEnrollmentsLocked(
+      enrollments.map((e) => e.id),
+    )
 
     const profileOf = new Map(
       (
@@ -152,6 +163,7 @@ export class GetHomeroomDataUseCase {
       classroomId,
       semesterId: semester.id,
       isEvenSemester: semester.isEven,
+      isLocked,
       cocurricularActivityCount,
       students,
     }

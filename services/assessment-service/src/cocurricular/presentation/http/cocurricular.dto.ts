@@ -1,8 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { Type } from 'class-transformer'
+import { Transform, Type } from 'class-transformer'
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsOptional,
   IsString,
@@ -26,6 +27,19 @@ export class CocurricularSemesterQueryDto {
   @IsOptional()
   @IsUUID()
   semesterId?: string
+}
+
+export class CocurricularClassroomsQueryDto extends CocurricularSemesterQueryDto {
+  @ApiPropertyOptional({
+    type: Boolean,
+    description: 'Return only classrooms directly assigned to the caller',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === undefined ? undefined : value === true || value === 'true',
+  )
+  @IsBoolean()
+  mineOnly?: boolean
 }
 
 export class CreateActivityDto {
@@ -104,6 +118,9 @@ export class CocurricularActivityDto {
   @ApiProperty({ type: String }) dimension!: string
   @ApiProperty({ type: String }) description!: string
   @ApiProperty({ type: Boolean }) canEdit!: boolean
+  @ApiProperty({ type: String, format: 'date-time', nullable: true })
+  submittedAt!: string | null
+  @ApiProperty({ type: Boolean }) hasUnsentChanges!: boolean
 }
 
 export class CocurricularStudentDto {
@@ -124,6 +141,7 @@ export class CocurricularDetailDto {
   @ApiProperty({ type: String }) classroomId!: string
   @ApiProperty({ type: String }) semesterId!: string
   @ApiProperty({ type: Boolean }) canManage!: boolean
+  @ApiProperty({ type: Boolean }) isLocked!: boolean
   @ApiProperty({ type: () => [CocurricularActivityDto] })
   activities!: CocurricularActivityDto[]
   @ApiProperty({ type: () => [CocurricularStudentDto] })

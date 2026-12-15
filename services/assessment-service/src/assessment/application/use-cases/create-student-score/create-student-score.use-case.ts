@@ -7,6 +7,7 @@ import { IAssessmentItemRepository } from '../../../domain/repositories/assessme
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IStudentScoreRepository } from '../../../domain/repositories/student-score.repository.js'
 import { assertScoreInRange } from '../../../domain/policies/assert-score-in-range.policy.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { CreateStudentScoreInput } from './create-student-score.input.js'
 
 @Injectable()
@@ -15,6 +16,7 @@ export class CreateStudentScoreUseCase {
     private readonly studentScoreRepository: IStudentScoreRepository,
     private readonly assessmentItemRepository: IAssessmentItemRepository,
     private readonly enrollmentLookup: IEnrollmentLookupPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
   async execute(input: CreateStudentScoreInput) {
     const assessmentItem = await this.assessmentItemRepository.findById(
@@ -45,6 +47,8 @@ export class CreateStudentScoreUseCase {
         'Student enrollment classroom does not match assessment item classroom',
       )
     }
+
+    await this.classroomLock.ensureEnrollmentsUnlocked([input.enrollmentId])
 
     const dup = await this.studentScoreRepository.findDuplicate(
       input.enrollmentId,

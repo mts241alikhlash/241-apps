@@ -17,6 +17,7 @@ export interface StudentScoreTableRow extends StudentScoreRosterItem {
 
 export interface StudentScoreInputColumnCallbacks {
   maxScore: number
+  readonly?: boolean
   onScoreChange: (enrollmentId: string, value: string) => void
   onEditNote: (row: StudentScoreTableRow) => void
 }
@@ -25,7 +26,9 @@ export const isAdjusted = (row: StudentScoreRosterItem) =>
   row.adjustedScore !== null && row.adjustedScore !== undefined
 
 export const keepsAdjustment = (row: StudentScoreRosterItem) =>
-  row.hadAdjustment === true || isAdjusted(row)
+  row.hadAdjustment === true ||
+  row.preservesOriginalScore === true ||
+  isAdjusted(row)
 
 const number = (value: number | null) =>
   value === null
@@ -100,40 +103,46 @@ export function createStudentScoreInputColumns(
         const item = row.original
         const adjusted = isAdjusted(item)
         const changeable = keepsAdjustment(item)
-        return h('div', { class: 'flex items-center justify-center gap-1' }, [
-          h(Input, {
-            type: 'number',
-            min: 0,
-            max: callbacks.maxScore,
-            modelValue: (changeable ? item.adjustedScore : item.score) ?? '',
-            placeholder: changeable
-              ? number(item.score)
-              : `0 - ${callbacks.maxScore}`,
-            class:
-              'w-14 px-1.5 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
-            'onUpdate:modelValue': (val: string | number) =>
-              callbacks.onScoreChange(item.enrollmentId, String(val)),
-          }),
-          adjusted
-            ? h(Tooltip, { delayDuration: 200 }, () => [
-                h(TooltipTrigger, { asChild: true }, () =>
-                  h(
-                    'span',
-                    {
-                      class: 'text-muted-foreground',
-                      'aria-label': 'Nilai diubah',
-                    },
-                    h(Pencil, { class: 'size-3' }),
+        return h(
+          'div',
+          { class: 'relative inline-flex items-center justify-center px-4' },
+          [
+            h(Input, {
+              type: 'number',
+              min: 0,
+              max: callbacks.maxScore,
+              step: 'any',
+              disabled: callbacks.readonly,
+              modelValue: (changeable ? item.adjustedScore : item.score) ?? '',
+              placeholder: changeable
+                ? number(item.score)
+                : `0 - ${callbacks.maxScore}`,
+              class:
+                'w-14 px-1.5 text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',
+              'onUpdate:modelValue': (val: string | number) =>
+                callbacks.onScoreChange(item.enrollmentId, String(val)),
+            }),
+            adjusted
+              ? h(Tooltip, { delayDuration: 200 }, () => [
+                  h(TooltipTrigger, { asChild: true }, () =>
+                    h(
+                      'span',
+                      {
+                        class: 'absolute right-0 text-muted-foreground',
+                        'aria-label': 'Nilai diubah',
+                      },
+                      h(Pencil, { class: 'size-3' }),
+                    ),
                   ),
-                ),
-                h(
-                  TooltipContent,
-                  { side: 'top' },
-                  () => `Nilai diubah. Nilai asli: ${number(item.score)}.`,
-                ),
-              ])
-            : null,
-        ])
+                  h(
+                    TooltipContent,
+                    { side: 'top' },
+                    () => `Nilai diubah. Nilai asli: ${number(item.score)}.`,
+                  ),
+                ])
+              : null,
+          ],
+        )
       },
     },
     {
@@ -143,6 +152,17 @@ export function createStudentScoreInputColumns(
       cell: ({ row }) => {
         const item = row.original
         const noteText = item.note?.trim() ?? ''
+
+        if (callbacks.readonly) {
+          return h(
+            'span',
+            {
+              class:
+                'block truncate text-left text-control text-muted-foreground',
+            },
+            noteText || '-',
+          )
+        }
 
         if (!noteText) {
           return h(

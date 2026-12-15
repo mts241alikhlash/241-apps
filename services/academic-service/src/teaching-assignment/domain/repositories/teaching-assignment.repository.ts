@@ -75,6 +75,10 @@ export abstract class ITeachingAssignmentRepository {
     employeeId: string,
     semesterId: string,
   ): Promise<TeachingAssignmentDetailRow[]>
+  abstract findDetailsByClassroom(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<TeachingAssignmentDetailRow[]>
   abstract listEmployeeIdsForAcademicYear(
     academicYearId: string,
   ): Promise<string[]>

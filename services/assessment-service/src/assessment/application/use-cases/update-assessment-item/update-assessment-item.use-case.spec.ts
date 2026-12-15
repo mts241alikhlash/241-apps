@@ -120,6 +120,9 @@ describe('UpdateAssessmentItemUseCase', () => {
       repository,
       employeeIdentity,
       gradingScope,
+      {
+        ensureAssignmentUnlocked: vi.fn().mockResolvedValue(undefined),
+      } as never,
     )
     return {
       items,

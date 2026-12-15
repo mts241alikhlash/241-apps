@@ -8,6 +8,7 @@ import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academ
 import { IAssessmentWeightRepository } from '../../../domain/repositories/assessment-weight.repository.js'
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { ReplaceAssessmentWeightsInput } from './replace-assessment-weights.input.js'
 import { ReplaceAssessmentWeightsUseCase } from './replace-assessment-weights.use-case.js'
 
@@ -53,6 +54,12 @@ describe('ReplaceAssessmentWeightsUseCase', () => {
         },
         { provide: IEmployeeIdentityReadPort, useValue: mockEmployeeIdentity },
         { provide: IGradingScopeReadPort, useValue: mockGradingScope },
+        {
+          provide: ClassroomLockService,
+          useValue: {
+            ensureAssignmentUnlocked: vi.fn().mockResolvedValue(undefined),
+          },
+        },
       ],
     }).compile()
 
