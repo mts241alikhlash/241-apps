@@ -244,4 +244,14 @@ describe('buildRaporHtml', () => {
     expect(html).toContain('@page { size: A4; margin: 8mm 12mm; }')
     expect(html).toContain('tr, .note, .grid.small { break-inside: avoid; }')
   })
+
+  it('lays the body out at the printed A4 width so the page split measures what prints', () => {
+    const html = buildRaporHtml(data)
+    const sideMargin = Number(
+      /@page \{ size: A4; margin: \d+mm (\d+)mm; \}/.exec(html)?.[1],
+    )
+    const bodyWidth = Number(/body \{[^}]*\bwidth: (\d+)mm;/.exec(html)?.[1])
+
+    expect(bodyWidth).toBe(210 - 2 * sideMargin)
+  })
 })

@@ -579,7 +579,7 @@ export function buildRaporHtml(
   <style>
     :root { --rapor-font: 'P052', 'Book Antiqua', 'Palatino Linotype', Palatino, P052, 'URW Palladio L', serif; }
     @page { size: A4; margin: 8mm 12mm; }
-    body { font-family: var(--rapor-font); font-size: 11pt; line-height: 1.3; color: #000; margin: 0; }
+    body { font-family: var(--rapor-font); font-size: 11pt; line-height: 1.3; color: #000; margin: 0; width: 186mm; }
     tr, .note, .grid.small { break-inside: avoid; }
     thead { display: table-header-group; }
     h3 { break-after: avoid; }
