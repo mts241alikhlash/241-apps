@@ -98,7 +98,7 @@ services:
 
   academic-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/academic-web@sha256:8a333cefdcf0aa7b5c80d8337d5e3feb6e67ca114276a5add73a2b360645c983
+    image: ghcr.io/mts241alikhlash/academic-web@sha256:e7c59d171472b4448b6eb4bd0eaf758b783ca1ad0d0d5dceb63511420cd1648c
 
   admission-web:
     <<: *web-defaults
@@ -253,7 +253,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:35a4e712190fa0c3e31dd1893e15534dfea6ef9bc75f0be414801eda677448fe
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:3536f804c388996febea4aa0a7a45d6f93cfd6beba86c27a4246e48e47f884dc
     env_file:
       - path: env/assessment-service.env
     networks:
@@ -377,7 +377,7 @@ services:
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:35a4e712190fa0c3e31dd1893e15534dfea6ef9bc75f0be414801eda677448fe
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:3536f804c388996febea4aa0a7a45d6f93cfd6beba86c27a4246e48e47f884dc
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
