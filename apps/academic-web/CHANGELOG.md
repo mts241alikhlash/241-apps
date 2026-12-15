@@ -1,5 +1,11 @@
 # academic-web
 
+## 0.3.6
+
+### Patch Changes
+
+- 3f71041: Support multiline school names on rapor headers and cover pages, fix top/left cell borders on rapor tables, use student admission date on identity page signatures, and list up to three unique competency topics with fallback to non-exam assessment names.
+
 ## 0.3.5
 
 ### Patch Changes
