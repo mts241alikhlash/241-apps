@@ -4155,6 +4155,14 @@
             "type": "object",
             "nullable": true
           },
+          "studentBirthPlace": {
+            "type": "object",
+            "nullable": true
+          },
+          "studentBirthDate": {
+            "type": "object",
+            "nullable": true
+          },
           "studentName": {
             "type": "object",
             "nullable": true,

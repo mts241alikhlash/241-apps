@@ -1,8 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { Type } from 'class-transformer'
+import { Transform, Type } from 'class-transformer'
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsOptional,
   IsString,
@@ -22,6 +23,20 @@ export class ExtracurricularSemesterQueryDto {
   @IsOptional()
   @IsUUID()
   semesterId?: string
+}
+
+export class ExtracurricularListQueryDto extends ExtracurricularSemesterQueryDto {
+  @ApiPropertyOptional({
+    type: Boolean,
+    description:
+      'Return only extracurriculars directly supervised by the caller',
+  })
+  @IsOptional()
+  @Transform(({ value }: { value: unknown }) =>
+    value === undefined ? undefined : value === true || value === 'true',
+  )
+  @IsBoolean()
+  mineOnly?: boolean
 }
 
 export class ExtracurricularScoreInputDto {

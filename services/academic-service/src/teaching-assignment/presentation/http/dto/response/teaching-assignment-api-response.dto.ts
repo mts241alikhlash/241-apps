@@ -151,6 +151,9 @@ export class TeachingAssignmentItemResponseClassroomDto {
   @ApiProperty({ type: Number })
   capacity!: number
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  curriculumName?: string | null
+
   @ApiPropertyOptional({
     type: () => TeachingAssignmentItemResponseClassroomGradeDto,
   })
@@ -166,6 +169,8 @@ export class TeachingAssignmentItemResponseClassroomDto {
     dto.gradeId = domain.gradeId
     dto.academicYearId = domain.academicYearId
     dto.capacity = domain.capacity
+    if (domain.curriculumName !== undefined)
+      dto.curriculumName = domain.curriculumName
     if (domain.grade !== undefined)
       dto.grade =
         domain.grade == null
@@ -475,6 +480,9 @@ export class TeachingAssignmentPageItemResponseClassroomDto {
   @ApiProperty({ type: Number })
   capacity!: number
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  curriculumName?: string | null
+
   @ApiPropertyOptional({
     type: () => TeachingAssignmentPageItemResponseClassroomGradeDto,
   })
@@ -490,6 +498,8 @@ export class TeachingAssignmentPageItemResponseClassroomDto {
     dto.gradeId = domain.gradeId
     dto.academicYearId = domain.academicYearId
     dto.capacity = domain.capacity
+    if (domain.curriculumName !== undefined)
+      dto.curriculumName = domain.curriculumName
     if (domain.grade !== undefined)
       dto.grade =
         domain.grade == null
@@ -856,6 +866,9 @@ export class TeachingAssignmentBulkResultResponseCreatedClassroomDto {
   @ApiProperty({ type: Number })
   capacity!: number
 
+  @ApiPropertyOptional({ type: String, nullable: true })
+  curriculumName?: string | null
+
   @ApiPropertyOptional({
     type: () => TeachingAssignmentBulkResultResponseCreatedClassroomGradeDto,
   })
@@ -875,6 +888,8 @@ export class TeachingAssignmentBulkResultResponseCreatedClassroomDto {
     dto.gradeId = domain.gradeId
     dto.academicYearId = domain.academicYearId
     dto.capacity = domain.capacity
+    if (domain.curriculumName !== undefined)
+      dto.curriculumName = domain.curriculumName
     if (domain.grade !== undefined)
       dto.grade =
         domain.grade == null

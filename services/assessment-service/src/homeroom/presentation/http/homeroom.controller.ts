@@ -2,8 +2,10 @@ import {
   Body,
   Controller,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
+  Post,
   Put,
   Query,
   Res,
@@ -27,11 +29,17 @@ import { SaveHomeroomDataUseCase } from '../../application/use-cases/save-homero
 import { ExportLeggerPdfUseCase } from '../../application/use-cases/export-legger-pdf/export-legger-pdf.use-case.js'
 import { GetLeggerUseCase } from '../../application/use-cases/get-legger/get-legger.use-case.js'
 import { ListHomeroomClassroomsUseCase } from '../../application/use-cases/list-homeroom-classrooms/list-homeroom-classrooms.use-case.js'
+import { HomeroomLockUseCase } from '../../application/use-cases/homeroom-lock/homeroom-lock.use-case.js'
 import { SaveHomeroomDataDto } from './dto/request/save-homeroom-data.dto.js'
-import { HomeroomSemesterQueryDto } from './dto/request/homeroom-semester-query.dto.js'
+import {
+  HomeroomClassroomsQueryDto,
+  HomeroomSemesterQueryDto,
+} from './dto/request/homeroom-semester-query.dto.js'
 import { LeggerResponseDto } from './dto/response/legger-response.dto.js'
 import {
   HomeroomDataResponseDto,
+  HomeroomLockResponseDto,
+  HomeroomUnlockResponseDto,
   SaveHomeroomDataResponseDto,
 } from './dto/response/homeroom-response.dto.js'
 import { HomeroomClassroomListResponseDto } from './dto/response/homeroom-classroom-response.dto.js'
@@ -47,6 +55,7 @@ export class HomeroomController {
     private readonly legger: GetLeggerUseCase,
     private readonly leggerPdf: ExportLeggerPdfUseCase,
     private readonly classrooms: ListHomeroomClassroomsUseCase,
+    private readonly homeroomLock: HomeroomLockUseCase,
   ) {}
 
   @Get('classrooms')
@@ -57,10 +66,10 @@ export class HomeroomController {
   @ApiResponse({ status: 200, type: HomeroomClassroomListResponseDto })
   async findClassrooms(
     @CurrentUser() user: HomeroomCaller,
-    @Query() query: HomeroomSemesterQueryDto,
+    @Query() query: HomeroomClassroomsQueryDto,
   ): Promise<HomeroomClassroomListResponseDto> {
     return HomeroomClassroomListResponseDto.fromDomain(
-      await this.classrooms.execute(user, query.semesterId),
+      await this.classrooms.execute(user, query.semesterId, query.mineOnly),
     )
   }
 
@@ -144,6 +153,44 @@ export class HomeroomController {
         semesterId: query.semesterId,
         students: dto.students.map((student) => student.toInput()),
       }),
+    )
+  }
+
+  @Post('classrooms/:classroomId/lock')
+  @HttpCode(200)
+  @RequirePermissions('homeroom-records.manage')
+  @ApiOperation({
+    summary:
+      'Lock a classroom for rapor history: publishes report cards and freezes writes',
+  })
+  @ApiResponse({ status: 200, type: HomeroomLockResponseDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  async lockClassroom(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<HomeroomLockResponseDto> {
+    return HomeroomLockResponseDto.fromDomain(
+      await this.homeroomLock.lock(user, classroomId, query.semesterId),
+    )
+  }
+
+  @Post('classrooms/:classroomId/unlock')
+  @HttpCode(200)
+  @RequirePermissions('homeroom-records.manage')
+  @ApiOperation({
+    summary:
+      'Unlock a classroom: returns published report cards to draft and re-enables writes',
+  })
+  @ApiResponse({ status: 200, type: HomeroomUnlockResponseDto })
+  @ApiParam({ name: 'classroomId', format: 'uuid' })
+  async unlockClassroom(
+    @CurrentUser() user: HomeroomCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: HomeroomSemesterQueryDto,
+  ): Promise<HomeroomUnlockResponseDto> {
+    return HomeroomUnlockResponseDto.fromDomain(
+      await this.homeroomLock.unlock(user, classroomId, query.semesterId),
     )
   }
 }

@@ -12,6 +12,7 @@ import {
   IAssessmentWeightRepository,
 } from '../../../domain/repositories/assessment-weight.repository.js'
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { TeachingActor } from '../../teaching-actor.js'
 import type { ReplaceAssessmentWeightsInput } from './replace-assessment-weights.input.js'
 
@@ -22,6 +23,7 @@ export class ReplaceAssessmentWeightsUseCase {
     private readonly academicLookup: IAcademicLookupPort,
     private readonly employeeIdentity: IEmployeeIdentityReadPort,
     private readonly gradingScope: IGradingScopeReadPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -52,6 +54,10 @@ export class ReplaceAssessmentWeightsUseCase {
         `Teaching assignment with ID ${input.teachingAssignmentId} not found`,
       )
     }
+
+    await this.classroomLock.ensureAssignmentUnlocked(
+      input.teachingAssignmentId,
+    )
 
     const seen = new Set<string>()
     for (const record of input.weights) {

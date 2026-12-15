@@ -11,6 +11,7 @@ import { IAssessmentItemRepository } from '../../../domain/repositories/assessme
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import { IStudentScoreRepository } from '../../../domain/repositories/student-score.repository.js'
 import { IExamScoreRepository } from '../../../../exam-score/domain/repositories/exam-score.repository.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import {
   examItemFor,
   findExamItem,
@@ -61,6 +62,7 @@ export class ExamScoreAdjustmentUseCase {
     private readonly items: IAssessmentItemRepository,
     private readonly scores: IStudentScoreRepository,
     private readonly examScores: IExamScoreRepository,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async list(
@@ -111,6 +113,10 @@ export class ExamScoreAdjustmentUseCase {
         'Hanya guru pengampu mapel ini di kelas ini yang dapat mengubah nilai',
       )
     }
+    await this.classroomLock.ensureClassroomUnlocked(
+      scope.classroomId,
+      scope.semesterId,
+    )
     const enrollmentByStudent = new Map(
       (
         await this.enrollments.listByClassroom(

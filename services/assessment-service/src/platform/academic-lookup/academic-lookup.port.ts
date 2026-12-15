@@ -142,6 +142,10 @@ export abstract class IAcademicLookupPort {
     employeeId: string,
     semesterId: string,
   ): Promise<TeachingAssignmentDetail[]>
+  abstract listTeachingAssignmentsByClassroom(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<TeachingAssignmentDetail[]>
   abstract summarizeTeachingLoad(
     employeeId: string,
     semesterId: string,

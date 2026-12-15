@@ -76,6 +76,8 @@ describe('EnrollmentInternalController', () => {
       studentNisn: '0087654321',
       studentName: 'Ahmad Fauzi',
       studentGender: null,
+      studentBirthPlace: null,
+      studentBirthDate: null,
     })
   })
 

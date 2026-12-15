@@ -22,6 +22,7 @@ import {
   type ScoreCaller,
 } from '../../application/extracurricular.use-cases.js'
 import {
+  ExtracurricularListQueryDto,
   ExtracurricularScoreDto,
   ExtracurricularScoreListResponseDto,
   ExtracurricularScoreSummaryDto,
@@ -49,9 +50,13 @@ export class ExtracurricularScoreController {
   })
   async list(
     @CurrentUser() user: ScoreCaller,
-    @Query() query: ExtracurricularSemesterQueryDto,
+    @Query() query: ExtracurricularListQueryDto,
   ): Promise<ExtracurricularScoreSummaryListResponseDto> {
-    const rows = await this.useCases.list(user, query.semesterId)
+    const rows = await this.useCases.list(
+      user,
+      query.semesterId,
+      query.mineOnly,
+    )
     return { data: rows.map((row) => ExtracurricularScoreSummaryDto.of(row)) }
   }
 

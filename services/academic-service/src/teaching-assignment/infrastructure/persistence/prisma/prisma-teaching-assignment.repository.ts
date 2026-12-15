@@ -29,7 +29,13 @@ import {
   TeachingAssignmentRow,
 } from './prisma-teaching-assignment.includes.js'
 
-type TeachingAssignmentRowWithEmployee = TeachingAssignmentRow & {
+type TeachingAssignmentRowWithEmployee = Omit<
+  TeachingAssignmentRow,
+  'classroom'
+> & {
+  classroom: TeachingAssignmentRow['classroom'] & {
+    curriculumName: string | null
+  }
   employee?: EmployeePersonRef
 }
 
@@ -48,14 +54,46 @@ export class PrismaTeachingAssignmentRepository extends ITeachingAssignmentRepos
   ): Promise<TeachingAssignmentRowWithEmployee[]> {
     if (rows.length === 0) return []
 
-    const employees = await resolveEmployeeRefs(
-      rows.map((row) => row.employeeId),
-      this.employeeLookup,
-      this.profileLookupPort,
+    const gradeIds = [...new Set(rows.map((row) => row.classroom.gradeId))]
+    const academicYearIds = [
+      ...new Set(rows.map((row) => row.classroom.academicYearId)),
+    ]
+
+    const [employees, gradeAcademicYears] = await Promise.all([
+      resolveEmployeeRefs(
+        rows.map((row) => row.employeeId),
+        this.employeeLookup,
+        this.profileLookupPort,
+      ),
+      this.prisma.gradeAcademicYear.findMany({
+        where: {
+          gradeId: { in: gradeIds },
+          academicYearId: { in: academicYearIds },
+        },
+        select: {
+          gradeId: true,
+          academicYearId: true,
+          curricula: { select: { name: true } },
+        },
+      }),
+    ])
+
+    const curriculumByKey = new Map(
+      gradeAcademicYears.map((row) => [
+        `${row.gradeId}:${row.academicYearId}`,
+        row.curricula.name,
+      ]),
     )
 
     return rows.map((row) => ({
       ...row,
+      classroom: {
+        ...row.classroom,
+        curriculumName:
+          curriculumByKey.get(
+            `${row.classroom.gradeId}:${row.classroom.academicYearId}`,
+          ) ?? null,
+      },
       employee: employees.get(row.employeeId),
     }))
   }
@@ -109,6 +147,13 @@ export class PrismaTeachingAssignmentRepository extends ITeachingAssignmentRepos
     semesterId: string,
   ): Promise<TeachingAssignmentDetailRow[]> {
     return this.findDetails({ employeeId, semesterId })
+  }
+
+  async findDetailsByClassroom(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<TeachingAssignmentDetailRow[]> {
+    return this.findDetails({ classroomId, semesterId })
   }
 
   private async findDetails(

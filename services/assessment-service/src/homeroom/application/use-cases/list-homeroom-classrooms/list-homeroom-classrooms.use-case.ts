@@ -20,9 +20,13 @@ export class ListHomeroomClassroomsUseCase {
   async execute(
     caller: HomeroomCaller,
     semesterId?: string,
+    mineOnly = false,
   ): Promise<HomeroomClassroomOption[]> {
     const semester = await resolveHomeroomSemester(this.academic, semesterId)
-    if (caller.permissions.includes(HOMEROOM_READ_ALL_PERMISSION)) {
+    if (
+      !mineOnly &&
+      caller.permissions.includes(HOMEROOM_READ_ALL_PERMISSION)
+    ) {
       return this.academic.listSemesterClassrooms(semester.id)
     }
     const employeeId = await this.employees.findEmployeeIdByUserId(caller.id)

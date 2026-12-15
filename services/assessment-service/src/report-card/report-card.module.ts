@@ -52,6 +52,10 @@ import { ReportCardInternalController } from './presentation/http/report-card-in
     PdfService,
     ExportReportCardPdfUseCase,
   ],
-  exports: [IReportCardRepository],
+  exports: [
+    IReportCardRepository,
+    PublishClassReportCardsUseCase,
+    UnpublishClassReportCardsUseCase,
+  ],
 })
 export class ReportCardModule {}

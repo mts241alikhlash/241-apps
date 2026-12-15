@@ -66,6 +66,10 @@ export class ActiveEnrollmentSummary {
 
   @ApiPropertyOptional({ nullable: true }) studentGender?: string | null
 
+  @ApiPropertyOptional({ nullable: true }) studentBirthPlace?: string | null
+
+  @ApiPropertyOptional({ nullable: true }) studentBirthDate?: string | null
+
   @ApiProperty({
     nullable: true,
     description: 'Resolved from identity-service by this service, not joined.',
@@ -450,10 +454,20 @@ function toSummary(enrollment: {
     nis?: string | null
     nisn?: string | null
     user?: {
-      profile?: { name?: string | null; gender?: string | null } | null
+      profile?: {
+        name?: string | null
+        gender?: string | null
+        birthPlace?: string | null
+        birthDate?: string | Date | null
+      } | null
     } | null
   } | null
 }): ActiveEnrollmentSummary {
+  const rawBirthDate = enrollment.student?.user?.profile?.birthDate
+  const studentBirthDate =
+    rawBirthDate instanceof Date
+      ? rawBirthDate.toISOString().slice(0, 10)
+      : (rawBirthDate ?? null)
   return {
     id: enrollment.id,
     studentId: enrollment.studentId,
@@ -464,6 +478,8 @@ function toSummary(enrollment: {
     studentNis: enrollment.student?.nis ?? null,
     studentNisn: enrollment.student?.nisn ?? null,
     studentGender: enrollment.student?.user?.profile?.gender ?? null,
+    studentBirthPlace: enrollment.student?.user?.profile?.birthPlace ?? null,
+    studentBirthDate,
     studentName: enrollment.student?.user?.profile?.name ?? null,
   }
 }

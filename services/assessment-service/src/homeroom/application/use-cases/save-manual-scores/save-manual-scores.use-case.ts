@@ -4,6 +4,7 @@ import { BulkUpsertStudentScoresUseCase } from '../../../../assessment/applicati
 import { IAssessmentItemRepository } from '../../../../assessment/domain/repositories/assessment-item.repository.js'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { HomeroomCaller } from '../../services/homeroom-access.service.js'
 import {
   assertMayWriteSubject,
@@ -26,6 +27,7 @@ export class SaveManualScoresUseCase {
     private readonly employees: IEmployeeIdentityReadPort,
     private readonly items: IAssessmentItemRepository,
     private readonly bulkUpsert: BulkUpsertStudentScoresUseCase,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -41,6 +43,10 @@ export class SaveManualScoresUseCase {
       'Hanya guru pengampu mapel ini di kelas ini yang dapat mengisi nilai manual',
     )
     const { teachingAssignmentId } = scope
+    await this.classroomLock.ensureClassroomUnlocked(
+      input.classroomId,
+      scope.semesterId,
+    )
 
     const existing = (
       await this.items.findAllByTeachingAssignment(teachingAssignmentId)

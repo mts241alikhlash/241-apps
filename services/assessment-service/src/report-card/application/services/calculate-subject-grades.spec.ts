@@ -188,7 +188,7 @@ describe('calculateSubjectScore', () => {
     ).toBe(88)
   })
 
-  it('weighs Sumatif and ASAS 1:1 when the class-subject has no weights', () => {
+  it('weighs Sumatif and ASAS 60:40 when the class-subject has no weights', () => {
     expect(
       calculateSubjectScore(
         subject({
@@ -196,7 +196,7 @@ describe('calculateSubjectScore', () => {
           assessments: [assessment('DAILY', 80), assessment('FINAL', 91)],
         }),
       ),
-    ).toBe(86)
+    ).toBe(84)
   })
 
   it('uses Sumatif alone when the class has no ASAS item', () => {
@@ -408,11 +408,11 @@ describe('finalWeightsOf', () => {
     ).toEqual({ sumatif: 60, sas: 40 })
   })
 
-  it('falls back to 1:1 when nothing is weighted', () => {
-    expect(finalWeightsOf({})).toEqual({ sumatif: 1, sas: 1 })
+  it('falls back to 60:40 when nothing is weighted', () => {
+    expect(finalWeightsOf({})).toEqual({ sumatif: 60, sas: 40 })
     expect(finalWeightsOf({ DAILY: 0, FINAL: 0 })).toEqual({
-      sumatif: 1,
-      sas: 1,
+      sumatif: 60,
+      sas: 40,
     })
   })
 })

@@ -186,6 +186,27 @@ export class TeachingAssignmentInternalController {
     }
   }
 
+  @Get('by-classroom')
+  @ApiOperation({
+    summary: 'Teaching assignments for one classroom and term',
+  })
+  @ApiResponse({ status: 200, type: TeachingAssignmentDetailListResponseDto })
+  @ApiResponse({
+    status: 401,
+    description: 'Missing or invalid provisioning token',
+  })
+  async byClassroom(
+    @Query('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query('semesterId', ParseUUIDPipe) semesterId: string,
+  ): Promise<TeachingAssignmentDetailListResponseDto> {
+    return {
+      data: await this.teachingAssignmentRepository.findDetailsByClassroom(
+        classroomId,
+        semesterId,
+      ),
+    }
+  }
+
   @Get('employee-ids')
   @ApiOperation({
     summary: 'Employees who taught or supervised in one academic year',

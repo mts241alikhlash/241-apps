@@ -154,6 +154,19 @@ export class HttpAcademicLookupAdapter extends IAcademicLookupPort {
     return this.parseList(data, toTeachingAssignment)
   }
 
+  async listTeachingAssignmentsByClassroom(
+    classroomId: string,
+    semesterId: string,
+  ): Promise<TeachingAssignmentDetail[]> {
+    const data = await this.client.getData(
+      URL_KEY,
+      '/teaching-assignments/by-classroom' +
+        `?classroomId=${encodeURIComponent(classroomId)}` +
+        `&semesterId=${encodeURIComponent(semesterId)}`,
+    )
+    return this.parseList(data, toTeachingAssignment)
+  }
+
   async listSchedules(ids: string[]): Promise<ScheduleRef[]> {
     if (ids.length === 0) return []
 

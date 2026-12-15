@@ -1,5 +1,9 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import type { HomeroomData } from '../../../../application/use-cases/get-homeroom-data/get-homeroom-data.use-case.js'
+import type {
+  HomeroomLockResult,
+  HomeroomUnlockResult,
+} from '../../../../application/use-cases/homeroom-lock/homeroom-lock.use-case.js'
 import type { SaveHomeroomDataResult } from '../../../../application/use-cases/save-homeroom-data/save-homeroom-data.use-case.js'
 
 export class HomeroomExtracurricularResponseDto {
@@ -97,6 +101,7 @@ export class HomeroomDataResponseDto {
   @ApiProperty({ type: String }) classroomId!: string
   @ApiProperty({ type: String }) semesterId!: string
   @ApiProperty({ type: Boolean }) isEvenSemester!: boolean
+  @ApiProperty({ type: Boolean }) isLocked!: boolean
   @ApiProperty({ type: Number }) cocurricularActivityCount!: number
   @ApiProperty({ type: () => [HomeroomStudentResponseDto] })
   students!: HomeroomStudentResponseDto[]
@@ -106,11 +111,38 @@ export class HomeroomDataResponseDto {
     dto.classroomId = domain.classroomId
     dto.semesterId = domain.semesterId
     dto.isEvenSemester = domain.isEvenSemester
+    dto.isLocked = domain.isLocked
     dto.cocurricularActivityCount = domain.cocurricularActivityCount
     dto.students = domain.students.map((s) =>
       HomeroomStudentResponseDto.fromDomain(s),
     )
     return dto
+  }
+}
+
+export class HomeroomLockResponseDto {
+  @ApiProperty({ type: String, format: 'uuid' }) classroomId!: string
+  @ApiProperty({ type: String, format: 'uuid' }) semesterId!: string
+  @ApiProperty({ type: Boolean }) isLocked!: boolean
+  @ApiProperty({ type: Number }) total!: number
+  @ApiProperty({ type: Number }) published!: number
+  @ApiProperty({ type: Number }) alreadyPublished!: number
+  @ApiProperty({ type: Number }) withoutScores!: number
+
+  static fromDomain(domain: HomeroomLockResult): HomeroomLockResponseDto {
+    return Object.assign(new HomeroomLockResponseDto(), domain)
+  }
+}
+
+export class HomeroomUnlockResponseDto {
+  @ApiProperty({ type: String, format: 'uuid' }) classroomId!: string
+  @ApiProperty({ type: String, format: 'uuid' }) semesterId!: string
+  @ApiProperty({ type: Boolean }) isLocked!: boolean
+  @ApiProperty({ type: Number }) total!: number
+  @ApiProperty({ type: Number }) unpublished!: number
+
+  static fromDomain(domain: HomeroomUnlockResult): HomeroomUnlockResponseDto {
+    return Object.assign(new HomeroomUnlockResponseDto(), domain)
   }
 }
 

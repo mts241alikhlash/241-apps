@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { IAcademicLookupPort } from '../../../../platform/academic-lookup/academic-lookup.port.js'
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import {
   HOMEROOM_ENROLLMENT_LIMIT,
   HOMEROOM_ENROLLMENT_NOT_IN_CLASS_MESSAGE,
@@ -25,6 +26,7 @@ export class SaveHomeroomDataUseCase {
     private readonly academic: IAcademicLookupPort,
     private readonly enrollmentLookup: IEnrollmentLookupPort,
     private readonly records: IHomeroomRecordRepository,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -37,6 +39,7 @@ export class SaveHomeroomDataUseCase {
       input.semesterId,
     )
     await this.access.ensure(caller, classroomId, semester.id, 'manage')
+    await this.classroomLock.ensureClassroomUnlocked(classroomId, semester.id)
 
     const ids = input.students.map((student) => student.enrollmentId)
     if (new Set(ids).size !== ids.length) {

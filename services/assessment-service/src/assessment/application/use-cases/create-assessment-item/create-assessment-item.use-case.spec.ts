@@ -116,6 +116,9 @@ describe('CreateAssessmentItemUseCase', () => {
       academicLookup,
       employeeIdentity,
       gradingScope,
+      {
+        ensureAssignmentUnlocked: vi.fn().mockResolvedValue(undefined),
+      } as never,
     )
     return {
       items,

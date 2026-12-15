@@ -2737,6 +2737,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/teaching-assignments/by-classroom": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Teaching assignments for one classroom and term */
+        get: operations["TeachingAssignmentInternalController_byClassroom"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/teaching-assignments/by-employee": {
         parameters: {
             query?: never;
@@ -5862,6 +5879,7 @@ export interface components {
             academicYearId: string;
             capacity: number;
             code: string;
+            curriculumName?: string | null;
             grade?: components["schemas"]["TeachingAssignmentBulkResultResponseCreatedClassroomGradeDto"];
             gradeId: string;
             id: string;
@@ -5963,6 +5981,7 @@ export interface components {
             academicYearId: string;
             capacity: number;
             code: string;
+            curriculumName?: string | null;
             grade?: components["schemas"]["TeachingAssignmentItemResponseClassroomGradeDto"];
             gradeId: string;
             id: string;
@@ -6025,6 +6044,7 @@ export interface components {
             academicYearId: string;
             capacity: number;
             code: string;
+            curriculumName?: string | null;
             grade?: components["schemas"]["TeachingAssignmentPageItemResponseClassroomGradeDto"];
             gradeId: string;
             id: string;
@@ -15496,6 +15516,41 @@ export interface operations {
                     "application/json": {
                         /** @description false when missing or soft-deleted */
                         data?: components["schemas"]["TeachingAssignmentExistsDataDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+            /** @description Missing or invalid provisioning token */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    TeachingAssignmentInternalController_byClassroom: {
+        parameters: {
+            query: {
+                classroomId: string;
+                semesterId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["TeachingAssignmentDetailDto"][];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

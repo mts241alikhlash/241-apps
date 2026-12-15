@@ -94,6 +94,9 @@ function build(
     } as unknown as IEnrollmentLookupPort,
     scores as unknown as IStudentScoreRepository,
     submissions as unknown as IScoreSubmissionRepository,
+    {
+      ensureEnrollmentsUnlocked: vi.fn().mockResolvedValue(undefined),
+    } as never,
   )
   return { useCase, submissions }
 }

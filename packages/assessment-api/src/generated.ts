@@ -394,6 +394,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/cocurricular-scores/activities/{id}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send an activity scores snapshot to the homeroom teacher / rapor */
+        post: operations["CocurricularController_submitActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/cocurricular-scores/classrooms": {
         parameters: {
             query?: never;
@@ -439,6 +456,23 @@ export interface paths {
         put?: never;
         /** Add an activity to an assigned class */
         post: operations["CocurricularController_createActivity"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cocurricular-scores/classrooms/{classroomId}/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send every scored cocurricular activity in a class to the homeroom teacher / rapor */
+        post: operations["CocurricularController_submitClassroom"];
         delete?: never;
         options?: never;
         head?: never;
@@ -804,6 +838,40 @@ export interface paths {
         get: operations["HomeroomController_findLeggerPdf"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homeroom/classrooms/{classroomId}/lock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Lock a classroom for rapor history: publishes report cards and freezes writes */
+        post: operations["HomeroomController_lockClassroom"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/homeroom/classrooms/{classroomId}/unlock": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Unlock a classroom: returns published report cards to draft and re-enables writes */
+        post: operations["HomeroomController_unlockClassroom"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1434,6 +1502,7 @@ export interface components {
         ClassFinalScoresDto: {
             /** Format: uuid */
             classroomId: string;
+            isLocked: boolean;
             /** Format: uuid */
             semesterId: string;
             subjects: components["schemas"]["FinalScoreSubjectDto"][];
@@ -1445,7 +1514,10 @@ export interface components {
             canEdit: boolean;
             description: string;
             dimension: string;
+            hasUnsentChanges: boolean;
             id: string;
+            /** Format: date-time */
+            submittedAt: string | null;
         };
         CocurricularClassroomDto: {
             activityCount: number;
@@ -1463,6 +1535,7 @@ export interface components {
             activities: components["schemas"]["CocurricularActivityDto"][];
             canManage: boolean;
             classroomId: string;
+            isLocked: boolean;
             semesterId: string;
             students: components["schemas"]["CocurricularStudentDto"][];
         };
@@ -1797,6 +1870,7 @@ export interface components {
         };
         FinalScoreStudentDto: {
             calculatedScore: number | null;
+            competency: string | null;
             /** Format: uuid */
             enrollmentId: string;
             isComplete: boolean | null;
@@ -1806,12 +1880,15 @@ export interface components {
             /** @description Rounded average of the assessed ASAS items, as sent to RDM SAS */
             sas: number | null;
             score: number | null;
+            studentBirthDate: string | null;
+            studentBirthPlace: string | null;
+            studentGender: string | null;
             studentName: string | null;
             studentNis: string | null;
             studentNisn: string | null;
             /** @description Rounded average of every assessed non-ASAS item, as RDM computes Rerata Sumatif */
             sumatif: number | null;
-            /** @description Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 1:1 */
+            /** @description Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 60:40 */
             weights: components["schemas"]["FinalScoreWeightsDto"];
         };
         FinalScoreSubjectDto: {
@@ -1826,6 +1903,7 @@ export interface components {
             subjectId: string;
             /** @description The latest send to the homeroom teacher; null when the subject was never sent */
             submission: components["schemas"]["FinalScoreSubmissionDto"] | null;
+            teacherName: string | null;
             /** Format: uuid */
             teachingAssignmentId: string | null;
         };
@@ -1871,6 +1949,7 @@ export interface components {
             classroomId: string;
             cocurricularActivityCount: number;
             isEvenSemester: boolean;
+            isLocked: boolean;
             semesterId: string;
             students: components["schemas"]["HomeroomStudentResponseDto"][];
         };
@@ -1886,6 +1965,17 @@ export interface components {
             grade: string | null;
             name: string;
             score: number | null;
+        };
+        HomeroomLockResponseDto: {
+            alreadyPublished: number;
+            /** Format: uuid */
+            classroomId: string;
+            isLocked: boolean;
+            published: number;
+            /** Format: uuid */
+            semesterId: string;
+            total: number;
+            withoutScores: number;
         };
         HomeroomStudentInputDto: {
             absentDays?: number | null;
@@ -1937,6 +2027,15 @@ export interface components {
             studentNis?: string | null;
             studentNisn?: string | null;
             worshipConduct: string | null;
+        };
+        HomeroomUnlockResponseDto: {
+            /** Format: uuid */
+            classroomId: string;
+            isLocked: boolean;
+            /** Format: uuid */
+            semesterId: string;
+            total: number;
+            unpublished: number;
         };
         InstitutionAttendanceTodayResponseDto: {
             absent: number;
@@ -3568,9 +3667,38 @@ export interface operations {
             };
         };
     };
+    CocurricularController_submitActivity: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CocurricularDetailDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
     CocurricularController_classrooms: {
         parameters: {
             query?: {
+                /** @description Return only classrooms directly assigned to the caller */
+                mineOnly?: boolean;
                 semesterId?: string;
             };
             header?: never;
@@ -3642,6 +3770,35 @@ export interface operations {
         };
         responses: {
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["CocurricularDetailDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    CocurricularController_submitClassroom: {
+        parameters: {
+            query?: {
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -4011,6 +4168,8 @@ export interface operations {
     ExtracurricularScoreController_list: {
         parameters: {
             query?: {
+                /** @description Return only extracurriculars directly supervised by the caller */
+                mineOnly?: boolean;
                 semesterId?: string;
             };
             header?: never;
@@ -4410,6 +4569,8 @@ export interface operations {
     HomeroomController_findClassrooms: {
         parameters: {
             query?: {
+                /** @description Return only classrooms directly supervised by the caller */
+                mineOnly?: boolean;
                 /** @description Defaults to the active semester */
                 semesterId?: string;
             };
@@ -4551,6 +4712,66 @@ export interface operations {
                 content: {
                     "application/json": {
                         data?: components["schemas"]["StreamableFile"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    HomeroomController_lockClassroom: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["HomeroomLockResponseDto"];
+                        /** @example Success */
+                        message?: string;
+                        /** @example 200 */
+                        statusCode?: number;
+                    };
+                };
+            };
+        };
+    };
+    HomeroomController_unlockClassroom: {
+        parameters: {
+            query?: {
+                /** @description Defaults to the active semester */
+                semesterId?: string;
+            };
+            header?: never;
+            path: {
+                classroomId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data?: components["schemas"]["HomeroomUnlockResponseDto"];
                         /** @example Success */
                         message?: string;
                         /** @example 200 */

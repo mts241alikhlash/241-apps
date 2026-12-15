@@ -8,6 +8,8 @@ import { PrismaService } from '../../core/database/prisma.service.js'
 import { IAcademicLookupPort } from '../../platform/academic-lookup/academic-lookup.port.js'
 import { IEmployeeIdentityReadPort } from '../../platform/employee-identity/employee-identity.port.js'
 import { IEnrollmentLookupPort } from '../../platform/enrollment-lookup/enrollment-lookup.port.js'
+import { ClassroomLockService } from '../../shared/classroom-lock/classroom-lock.service.js'
+import type { Prisma } from '../../generated/prisma/client.js'
 import {
   COCURRICULAR_DIMENSION_LABELS,
   COCURRICULAR_MANAGE,
@@ -35,6 +37,8 @@ export interface CocurricularActivityRow {
   dimension: string
   description: string
   canEdit: boolean
+  submittedAt: string | null
+  hasUnsentChanges: boolean
 }
 
 export interface CocurricularStudentRow {
@@ -50,6 +54,7 @@ export interface CocurricularDetail {
   classroomId: string
   semesterId: string
   canManage: boolean
+  isLocked: boolean
   activities: CocurricularActivityRow[]
   students: CocurricularStudentRow[]
 }
@@ -77,11 +82,13 @@ export class CocurricularUseCases {
     private readonly academic: IAcademicLookupPort,
     private readonly employees: IEmployeeIdentityReadPort,
     private readonly enrollments: IEnrollmentLookupPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async classrooms(
     caller: CocurricularCaller,
     semesterId?: string,
+    mineOnly = false,
   ): Promise<CocurricularClassroom[]> {
     const semester = await this.semesterIdOf(semesterId)
     const manageAll = caller.permissions.includes(COCURRICULAR_MANAGE_ALL)
@@ -95,12 +102,14 @@ export class CocurricularUseCases {
       : []
     const assignedIds = new Set(assigned.map((row) => row.classroomId))
 
-    const supervised = employeeId
-      ? await this.academic.listSupervisedClassrooms(employeeId, semester)
-      : []
-    const all = manageAll
-      ? await this.academic.listSemesterClassrooms(semester)
-      : []
+    const supervised =
+      !mineOnly && employeeId
+        ? await this.academic.listSupervisedClassrooms(employeeId, semester)
+        : []
+    const all =
+      !mineOnly && manageAll
+        ? await this.academic.listSemesterClassrooms(semester)
+        : []
 
     const byId = new Map(
       [...supervised, ...all].map((classroom) => [classroom.id, classroom]),
@@ -163,27 +172,45 @@ export class CocurricularUseCases {
       semester,
       2000,
     )
+    const isLocked = await this.classroomLock.areEnrollmentsLocked(
+      enrollments.map((enrollment) => enrollment.id),
+    )
     const scores = activities.length
       ? await this.prisma.cocurricularScore.findMany({
           where: { activityId: { in: activities.map((a) => a.id) } },
         })
       : []
     const levelsOf = new Map<string, Record<string, CocurricularLevel>>()
+    const scoredCountByActivity = new Map<string, number>()
     for (const score of scores) {
       const row = levelsOf.get(score.enrollmentId) ?? {}
       row[score.activityId] = score.level as CocurricularLevel
       levelsOf.set(score.enrollmentId, row)
+      scoredCountByActivity.set(
+        score.activityId,
+        (scoredCountByActivity.get(score.activityId) ?? 0) + 1,
+      )
     }
 
     return {
       classroomId,
       semesterId: semester,
       canManage: access.canManage,
+      isLocked,
       activities: activities.map((activity) => ({
         id: activity.id,
         dimension: activity.dimension,
         description: activity.description,
         canEdit: access.manageAll || activity.createdByUserId === caller.id,
+        submittedAt: activity.submittedAt
+          ? activity.submittedAt.toISOString()
+          : null,
+        hasUnsentChanges:
+          activity.submittedAt === null
+            ? (scoredCountByActivity.get(activity.id) ?? 0) > 0
+            : activity.scoresUpdatedAt !== null &&
+              activity.scoresUpdatedAt.getTime() >
+                activity.submittedAt.getTime(),
       })),
       students: enrollments
         .map((enrollment) => ({
@@ -210,6 +237,7 @@ export class CocurricularUseCases {
     this.checkDimension(input.dimension)
     const access = await this.accessOf(caller, classroomId, semester)
     if (!access.canManage) throw this.denied()
+    await this.classroomLock.ensureClassroomUnlocked(classroomId, semester)
     await this.prisma.cocurricularActivity.create({
       data: {
         classroomId,
@@ -229,6 +257,10 @@ export class CocurricularUseCases {
   ): Promise<CocurricularDetail> {
     const activity = await this.activityOf(id)
     await this.assertCanEdit(caller, activity)
+    await this.classroomLock.ensureClassroomUnlocked(
+      activity.classroomId,
+      activity.semesterId,
+    )
     if (input.dimension !== undefined) this.checkDimension(input.dimension)
     await this.prisma.cocurricularActivity.update({
       where: { id },
@@ -237,6 +269,7 @@ export class CocurricularUseCases {
         ...(input.description !== undefined && {
           description: input.description.trim(),
         }),
+        ...(activity.submittedAt !== null && { scoresUpdatedAt: new Date() }),
       },
     })
     return this.detail(caller, activity.classroomId, activity.semesterId)
@@ -248,6 +281,10 @@ export class CocurricularUseCases {
   ): Promise<CocurricularDetail> {
     const activity = await this.activityOf(id)
     await this.assertCanEdit(caller, activity)
+    await this.classroomLock.ensureClassroomUnlocked(
+      activity.classroomId,
+      activity.semesterId,
+    )
     await this.prisma.cocurricularActivity.update({
       where: { id },
       data: { deletedAt: new Date() },
@@ -267,6 +304,10 @@ export class CocurricularUseCases {
       activity.semesterId,
     )
     if (!access.canManage) throw this.denied()
+    await this.classroomLock.ensureClassroomUnlocked(
+      activity.classroomId,
+      activity.semesterId,
+    )
 
     const members = new Set(
       (
@@ -283,8 +324,8 @@ export class CocurricularUseCases {
       )
     }
 
-    await this.prisma.$transaction(
-      input.map((row) =>
+    await this.prisma.$transaction([
+      ...input.map((row) =>
         row.level === null
           ? this.prisma.cocurricularScore.deleteMany({
               where: { activityId: id, enrollmentId: row.enrollmentId },
@@ -304,8 +345,105 @@ export class CocurricularUseCases {
               update: { level: row.level },
             }),
       ),
-    )
+      this.prisma.cocurricularActivity.update({
+        where: { id },
+        data: { scoresUpdatedAt: new Date() },
+      }),
+    ])
     return this.detail(caller, activity.classroomId, activity.semesterId)
+  }
+
+  async submitActivity(
+    caller: CocurricularCaller,
+    id: string,
+  ): Promise<CocurricularDetail> {
+    const activity = await this.activityOf(id)
+    const access = await this.accessOf(
+      caller,
+      activity.classroomId,
+      activity.semesterId,
+    )
+    if (!access.canManage) throw this.denied()
+    await this.classroomLock.ensureClassroomUnlocked(
+      activity.classroomId,
+      activity.semesterId,
+    )
+    const scores = await this.prisma.cocurricularScore.findMany({
+      where: { activityId: id },
+    })
+    if (scores.length === 0) {
+      throw new BadRequestException(
+        'Belum ada nilai siswa untuk dikirim pada kegiatan ini',
+      )
+    }
+    const now = new Date()
+    const snapshot = Object.fromEntries(
+      scores.map((score) => [score.enrollmentId, score.level]),
+    ) as unknown as Prisma.InputJsonValue
+    await this.prisma.cocurricularActivity.update({
+      where: { id },
+      data: {
+        submittedAt: now,
+        submittedById: caller.id,
+        scoresUpdatedAt: now,
+        submittedScores: snapshot,
+      },
+    })
+    return this.detail(caller, activity.classroomId, activity.semesterId)
+  }
+
+  async submitClassroom(
+    caller: CocurricularCaller,
+    classroomId: string,
+    semesterId?: string,
+  ): Promise<CocurricularDetail> {
+    const semester = await this.semesterIdOf(semesterId)
+    const access = await this.accessOf(caller, classroomId, semester)
+    if (!access.canManage) throw this.denied()
+    await this.classroomLock.ensureClassroomUnlocked(classroomId, semester)
+    const activities = await this.prisma.cocurricularActivity.findMany({
+      where: { classroomId, semesterId: semester, deletedAt: null },
+    })
+    const scores = activities.length
+      ? await this.prisma.cocurricularScore.findMany({
+          where: { activityId: { in: activities.map((a) => a.id) } },
+        })
+      : []
+    const scoresByActivity = new Map<string, typeof scores>()
+    for (const score of scores) {
+      const list = scoresByActivity.get(score.activityId) ?? []
+      list.push(score)
+      scoresByActivity.set(score.activityId, list)
+    }
+    const ready = activities.filter(
+      (activity) => (scoresByActivity.get(activity.id)?.length ?? 0) > 0,
+    )
+    if (ready.length === 0) {
+      throw new BadRequestException(
+        'Belum ada nilai kokurikuler yang diisi untuk dikirim',
+      )
+    }
+    const now = new Date()
+    await this.prisma.$transaction(
+      ready.map((activity) => {
+        const snapshot = Object.fromEntries(
+          (scoresByActivity.get(activity.id) ?? []).map((score) => [
+            score.enrollmentId,
+            score.level,
+          ]),
+        ) as unknown as Prisma.InputJsonValue
+        return this.prisma.cocurricularActivity.update({
+          where: { id: activity.id },
+          data: {
+            submittedAt: now,
+            submittedById: caller.id,
+            scoresUpdatedAt: now,
+            submittedScores: snapshot,
+          },
+        })
+      }),
+    )
+    return this.detail(caller, classroomId, semester)
   }
 
   async teachers(

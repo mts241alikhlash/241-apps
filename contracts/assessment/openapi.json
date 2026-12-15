@@ -1653,6 +1653,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "mineOnly",
+            "required": false,
+            "in": "query",
+            "description": "Return only extracurriculars directly supervised by the caller",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -1878,6 +1887,15 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "name": "mineOnly",
+            "required": false,
+            "in": "query",
+            "description": "Return only classrooms directly assigned to the caller",
+            "schema": {
+              "type": "boolean"
             }
           }
         ],
@@ -2206,6 +2224,113 @@
           }
         ],
         "summary": "Save the level of students for an activity",
+        "tags": [
+          "Cocurricular"
+        ]
+      }
+    },
+    "/cocurricular-scores/activities/{id}/submit": {
+      "post": {
+        "operationId": "CocurricularController_submitActivity",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CocurricularDetailDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send an activity scores snapshot to the homeroom teacher / rapor",
+        "tags": [
+          "Cocurricular"
+        ]
+      }
+    },
+    "/cocurricular-scores/classrooms/{classroomId}/submit": {
+      "post": {
+        "operationId": "CocurricularController_submitClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CocurricularDetailDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send every scored cocurricular activity in a class to the homeroom teacher / rapor",
         "tags": [
           "Cocurricular"
         ]
@@ -4962,6 +5087,15 @@
               "format": "uuid",
               "type": "string"
             }
+          },
+          {
+            "name": "mineOnly",
+            "required": false,
+            "in": "query",
+            "description": "Return only classrooms directly supervised by the caller",
+            "schema": {
+              "type": "boolean"
+            }
           }
         ],
         "responses": {
@@ -5247,6 +5381,126 @@
           }
         ],
         "summary": "Save homeroom rapor data of a class (replaces each listed student record)",
+        "tags": [
+          "Homeroom"
+        ]
+      }
+    },
+    "/homeroom/classrooms/{classroomId}/lock": {
+      "post": {
+        "operationId": "HomeroomController_lockClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeroomLockResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Lock a classroom for rapor history: publishes report cards and freezes writes",
+        "tags": [
+          "Homeroom"
+        ]
+      }
+    },
+    "/homeroom/classrooms/{classroomId}/unlock": {
+      "post": {
+        "operationId": "HomeroomController_unlockClassroom",
+        "parameters": [
+          {
+            "name": "classroomId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "semesterId",
+            "required": false,
+            "in": "query",
+            "description": "Defaults to the active semester",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "statusCode": {
+                      "type": "integer",
+                      "example": 200
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Success"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/HomeroomUnlockResponseDto"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Unlock a classroom: returns published report cards to draft and re-enables writes",
         "tags": [
           "Homeroom"
         ]
@@ -7278,13 +7532,23 @@
           },
           "canEdit": {
             "type": "boolean"
+          },
+          "submittedAt": {
+            "type": "string",
+            "nullable": true,
+            "format": "date-time"
+          },
+          "hasUnsentChanges": {
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "dimension",
           "description",
-          "canEdit"
+          "canEdit",
+          "submittedAt",
+          "hasUnsentChanges"
         ]
       },
       "CocurricularStudentDto": {
@@ -7344,6 +7608,9 @@
           "canManage": {
             "type": "boolean"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "activities": {
             "type": "array",
             "items": {
@@ -7361,6 +7628,7 @@
           "classroomId",
           "semesterId",
           "canManage",
+          "isLocked",
           "activities",
           "students"
         ]
@@ -10386,6 +10654,9 @@
           "isEvenSemester": {
             "type": "boolean"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "cocurricularActivityCount": {
             "type": "number"
           },
@@ -10400,6 +10671,7 @@
           "classroomId",
           "semesterId",
           "isEvenSemester",
+          "isLocked",
           "cocurricularActivityCount",
           "students"
         ]
@@ -10580,6 +10852,72 @@
           "saved"
         ]
       },
+      "HomeroomLockResponseDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isLocked": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "published": {
+            "type": "number"
+          },
+          "alreadyPublished": {
+            "type": "number"
+          },
+          "withoutScores": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "isLocked",
+          "total",
+          "published",
+          "alreadyPublished",
+          "withoutScores"
+        ]
+      },
+      "HomeroomUnlockResponseDto": {
+        "type": "object",
+        "properties": {
+          "classroomId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "semesterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "isLocked": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "number"
+          },
+          "unpublished": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "classroomId",
+          "semesterId",
+          "isLocked",
+          "total",
+          "unpublished"
+        ]
+      },
       "FinalScoreSubmissionDto": {
         "type": "object",
         "properties": {
@@ -10670,6 +11008,18 @@
             "type": "string",
             "nullable": true
           },
+          "studentGender": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentBirthPlace": {
+            "type": "string",
+            "nullable": true
+          },
+          "studentBirthDate": {
+            "type": "string",
+            "nullable": true
+          },
           "sumatif": {
             "type": "number",
             "nullable": true,
@@ -10692,6 +11042,10 @@
             "type": "boolean",
             "nullable": true
           },
+          "competency": {
+            "type": "string",
+            "nullable": true
+          },
           "manualScore": {
             "type": "number",
             "nullable": true
@@ -10701,7 +11055,7 @@
             "nullable": true
           },
           "weights": {
-            "description": "Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 1:1",
+            "description": "Sumatif and SAS weights; Sumatif is the sum of the non-ASAS type weights, and an unset class-subject weighs 60:40",
             "allOf": [
               {
                 "$ref": "#/components/schemas/FinalScoreWeightsDto"
@@ -10720,11 +11074,15 @@
           "studentName",
           "studentNis",
           "studentNisn",
+          "studentGender",
+          "studentBirthPlace",
+          "studentBirthDate",
           "sumatif",
           "sas",
           "score",
           "predicate",
           "isComplete",
+          "competency",
           "manualScore",
           "calculatedScore",
           "weights",
@@ -10742,6 +11100,10 @@
             "type": "string"
           },
           "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "teacherName": {
             "type": "string",
             "nullable": true
           },
@@ -10781,6 +11143,7 @@
           "subjectId",
           "name",
           "code",
+          "teacherName",
           "passingScore",
           "canEditManual",
           "teachingAssignmentId",
@@ -10800,6 +11163,9 @@
             "type": "string",
             "format": "uuid"
           },
+          "isLocked": {
+            "type": "boolean"
+          },
           "subjects": {
             "type": "array",
             "items": {
@@ -10810,6 +11176,7 @@
         "required": [
           "classroomId",
           "semesterId",
+          "isLocked",
           "subjects"
         ]
       },

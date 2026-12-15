@@ -3,6 +3,7 @@ import { IAssessmentItemRepository } from '../../../domain/repositories/assessme
 import { IEnrollmentLookupPort } from '../../../../platform/enrollment-lookup/enrollment-lookup.port.js'
 import { IStudentScoreRepository } from '../../../domain/repositories/student-score.repository.js'
 import { assertScoreInRange } from '../../../domain/policies/assert-score-in-range.policy.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { BulkUpsertStudentScoresInput } from './bulk-upsert-student-scores.input.js'
 
 @Injectable()
@@ -11,6 +12,7 @@ export class BulkUpsertStudentScoresUseCase {
     private readonly studentScoreRepository: IStudentScoreRepository,
     private readonly assessmentItemRepository: IAssessmentItemRepository,
     private readonly enrollmentLookup: IEnrollmentLookupPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -51,6 +53,8 @@ export class BulkUpsertStudentScoresUseCase {
         'Some enrollments do not belong to the assessment item classroom',
       )
     }
+
+    await this.classroomLock.ensureEnrollmentsUnlocked(enrollmentIds)
 
     for (const record of input.records) {
       assertScoreInRange(record.score, assessmentItem.maxScore)

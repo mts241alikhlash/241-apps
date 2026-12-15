@@ -16,6 +16,8 @@ function toUserRef(profile: ProfileSummary): UserRef<ProfileRosterRef> {
       name: profile.name,
       gender: profile.gender,
       nik: profile.nik,
+      birthPlace: profile.birthPlace ?? null,
+      birthDate: profile.birthDate ?? null,
     },
   }
 }

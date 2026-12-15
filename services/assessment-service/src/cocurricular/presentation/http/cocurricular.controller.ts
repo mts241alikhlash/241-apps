@@ -3,6 +3,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   ParseUUIDPipe,
   Patch,
@@ -26,6 +27,7 @@ import {
 } from '../../application/cocurricular.use-cases.js'
 import {
   CocurricularClassroomListResponseDto,
+  CocurricularClassroomsQueryDto,
   CocurricularDetailDto,
   CocurricularDetailResponseDto,
   CocurricularDimensionListResponseDto,
@@ -61,9 +63,15 @@ export class CocurricularController {
   @ApiResponse({ status: 200, type: CocurricularClassroomListResponseDto })
   async classrooms(
     @CurrentUser() user: CocurricularCaller,
-    @Query() query: CocurricularSemesterQueryDto,
+    @Query() query: CocurricularClassroomsQueryDto,
   ): Promise<CocurricularClassroomListResponseDto> {
-    return { data: await this.useCases.classrooms(user, query.semesterId) }
+    return {
+      data: await this.useCases.classrooms(
+        user,
+        query.semesterId,
+        query.mineOnly,
+      ),
+    }
   }
 
   @Get('classrooms/:classroomId')
@@ -147,6 +155,48 @@ export class CocurricularController {
     return {
       data: CocurricularDetailDto.of(
         await this.useCases.saveScores(user, id, body.scores),
+      ),
+    }
+  }
+
+  @Post('activities/:id/submit')
+  @HttpCode(200)
+  @RequirePermissions('cocurricular-scores.manage')
+  @ApiOperation({
+    summary: 'Send an activity scores snapshot to the homeroom teacher / rapor',
+  })
+  @ApiResponse({ status: 200, type: CocurricularDetailResponseDto })
+  async submitActivity(
+    @CurrentUser() user: CocurricularCaller,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CocurricularDetailResponseDto> {
+    return {
+      data: CocurricularDetailDto.of(
+        await this.useCases.submitActivity(user, id),
+      ),
+    }
+  }
+
+  @Post('classrooms/:classroomId/submit')
+  @HttpCode(200)
+  @RequirePermissions('cocurricular-scores.manage')
+  @ApiOperation({
+    summary:
+      'Send every scored cocurricular activity in a class to the homeroom teacher / rapor',
+  })
+  @ApiResponse({ status: 200, type: CocurricularDetailResponseDto })
+  async submitClassroom(
+    @CurrentUser() user: CocurricularCaller,
+    @Param('classroomId', ParseUUIDPipe) classroomId: string,
+    @Query() query: CocurricularSemesterQueryDto,
+  ): Promise<CocurricularDetailResponseDto> {
+    return {
+      data: CocurricularDetailDto.of(
+        await this.useCases.submitClassroom(
+          user,
+          classroomId,
+          query.semesterId,
+        ),
       ),
     }
   }

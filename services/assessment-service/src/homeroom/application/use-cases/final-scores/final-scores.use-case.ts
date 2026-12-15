@@ -14,12 +14,14 @@ import { resolveDefaultPassingScore } from '../../services/resolve-default-passi
 import {
   calculateSubjectGrades,
   calculateSubjectScore,
+  DEFAULT_FINAL_WEIGHTS,
   finalWeightsOf,
   rdmParts,
   toRdmItemValue,
   type FinalWeights,
   type SubjectGradeInput,
 } from '../../../../report-card/application/services/calculate-subject-grades.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import { groupScoresBySubject } from '../../../../report-card/application/services/group-scores-by-subject.js'
 import { createPassingScoreResolver } from '../../../../report-card/application/services/create-enrollment-grader.js'
 import {
@@ -52,11 +54,15 @@ export interface FinalScoreStudent {
   studentName: string | null
   studentNis: string | null
   studentNisn: string | null
+  studentGender: string | null
+  studentBirthPlace: string | null
+  studentBirthDate: string | null
   sumatif: number | null
   sas: number | null
   score: number | null
   predicate: string | null
   isComplete: boolean | null
+  competency: string | null
   manualScore: number | null
   calculatedScore: number | null
   weights: FinalWeights
@@ -67,6 +73,7 @@ export interface FinalScoreSubject {
   subjectId: string
   name: string
   code: string | null
+  teacherName: string | null
   passingScore: number
   canEditManual: boolean
   teachingAssignmentId: string | null
@@ -78,6 +85,7 @@ export interface FinalScoreSubject {
 export interface ClassFinalScores {
   classroomId: string
   semesterId: string
+  isLocked: boolean
   subjects: FinalScoreSubject[]
 }
 
@@ -100,6 +108,7 @@ export class FinalScoresUseCase {
     private readonly studentScores: IStudentScoreRepository,
     private readonly submissions: IScoreSubmissionRepository,
     private readonly profiles: IProfileLookupPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async classrooms(
@@ -145,13 +154,27 @@ export class FinalScoresUseCase {
       scope.semesterId,
       HOMEROOM_ENROLLMENT_LIMIT,
     )
+    const isLocked = await this.classroomLock.areEnrollmentsLocked(
+      enrollments.map((enrollment) => enrollment.id),
+    )
+
+    const seededAssignments =
+      taught ??
+      new Map(
+        (
+          await this.academic.listTeachingAssignmentsByClassroom(
+            classroomId,
+            scope.semesterId,
+          )
+        ).map((assignment) => [assignment.subjectId, assignment]),
+      )
 
     const subjects = new Map<string, FinalScoreSubject>()
     const rowsBySubject = new Map<string, Map<string, FinalScoreStudent>>()
     const curriculumPassing = new Map(
       (
         await this.academic.findPassingScores(
-          [...(taught?.values() ?? [])]
+          [...seededAssignments.values()]
             .filter((assignment) => assignment.passingScore === null)
             .map((assignment) => ({
               gradeId: assignment.classroomGradeId,
@@ -161,17 +184,25 @@ export class FinalScoresUseCase {
         )
       ).map((row) => [row.subjectId, row.passingScore]),
     )
-    for (const assignment of taught?.values() ?? []) {
+    const teacherUserIdBySubject = new Map<string, string>()
+    for (const assignment of seededAssignments.values()) {
+      if (assignment.employeeUserId) {
+        teacherUserIdBySubject.set(
+          assignment.subjectId,
+          assignment.employeeUserId,
+        )
+      }
       subjects.set(assignment.subjectId, {
         subjectId: assignment.subjectId,
         name: assignment.subjectName,
         code: assignment.subjectCode,
+        teacherName: null,
         passingScore:
           assignment.passingScore ??
           curriculumPassing.get(assignment.subjectId) ??
           defaultPassingScore,
         canEditManual: false,
-        teachingAssignmentId: null,
+        teachingAssignmentId: assignment.id,
         submission: null,
         hasUnsentChanges: false,
         students: [],
@@ -186,7 +217,7 @@ export class FinalScoresUseCase {
     const subjectOf = (row: ReportCardScoreRow) =>
       row.assessmentItem.teachingAssignment.subject.id
     const assignmentBySubject = new Map<string, string>(
-      [...(taught?.values() ?? [])].map((a) => [a.subjectId, a.id]),
+      [...seededAssignments.values()].map((a) => [a.subjectId, a.id]),
     )
     const liveByAssignment = new Map<string, ReportCardScoreRow[]>()
 
@@ -216,6 +247,7 @@ export class FinalScoresUseCase {
           subjectId: input.subjectId,
           name: input.subjectName,
           code: input.subjectCode,
+          teacherName: null,
           passingScore: input.passingScore,
           canEditManual: false,
           teachingAssignmentId: null,
@@ -236,6 +268,7 @@ export class FinalScoresUseCase {
             subjectId: input.subjectId,
             name: input.subjectName,
             code: input.subjectCode,
+            teacherName: null,
             passingScore: input.passingScore,
             canEditManual: false,
             teachingAssignmentId: null,
@@ -257,11 +290,15 @@ export class FinalScoresUseCase {
           studentName: enrollment.studentName,
           studentNis: enrollment.studentNis,
           studentNisn: enrollment.studentNisn,
+          studentGender: enrollment.studentGender ?? null,
+          studentBirthPlace: enrollment.studentBirthPlace ?? null,
+          studentBirthDate: enrollment.studentBirthDate ?? null,
           sumatif: parts.sumatif,
           sas: parts.sas,
           score: grade?.scoreValue ?? null,
           predicate: grade?.predicate ?? null,
           isComplete: grade?.isComplete ?? null,
+          competency: grade?.competency ?? null,
           manualScore: input.manualScore ?? null,
           calculatedScore: calculatedOf(input),
           weights: finalWeightsOf(input.typeWeights),
@@ -290,15 +327,21 @@ export class FinalScoresUseCase {
     const latest = await this.submissions.latestFor([
       ...new Set(assignmentBySubject.values()),
     ])
-    const senders = [...latest.values()]
-      .map((submission) => submission.submittedById)
-      .filter((id): id is string => id !== null)
-    const senderNames = new Map(
-      senders.length === 0
+    const profileIds = [
+      ...new Set([
+        ...[...latest.values()]
+          .map((submission) => submission.submittedById)
+          .filter((id): id is string => id !== null),
+        ...teacherUserIdBySubject.values(),
+      ]),
+    ]
+    const profileNames = new Map(
+      profileIds.length === 0
         ? []
-        : (await this.profiles.findByUserIds([...new Set(senders)])).map(
-            (profile) => [profile.userId, profile.name],
-          ),
+        : (await this.profiles.findByUserIds(profileIds)).map((profile) => [
+            profile.userId,
+            profile.name,
+          ]),
     )
     const sendStatus = (subjectId: string) => {
       const assignmentId = assignmentBySubject.get(subjectId)
@@ -309,7 +352,7 @@ export class FinalScoresUseCase {
           ? {
               submittedAt: submission.submittedAt,
               submittedByName: submission.submittedById
-                ? (senderNames.get(submission.submittedById) ?? null)
+                ? (profileNames.get(submission.submittedById) ?? null)
                 : null,
             }
           : null,
@@ -326,11 +369,16 @@ export class FinalScoresUseCase {
     return {
       classroomId,
       semesterId: scope.semesterId,
+      isLocked,
       subjects: [...subjects.values()]
         .map((subject) => {
           const rows = rowsBySubject.get(subject.subjectId)
+          const teacherUserId = teacherUserIdBySubject.get(subject.subjectId)
           return {
             ...subject,
+            teacherName: teacherUserId
+              ? (profileNames.get(teacherUserId) ?? null)
+              : null,
             ...sendStatus(subject.subjectId),
             canEditManual: isEditable(subject.subjectId),
             students: enrollments
@@ -341,14 +389,18 @@ export class FinalScoresUseCase {
                     studentName: enrollment.studentName,
                     studentNis: enrollment.studentNis,
                     studentNisn: enrollment.studentNisn,
+                    studentGender: enrollment.studentGender ?? null,
+                    studentBirthPlace: enrollment.studentBirthPlace ?? null,
+                    studentBirthDate: enrollment.studentBirthDate ?? null,
                     sumatif: null,
                     sas: null,
                     score: null,
                     predicate: null,
                     isComplete: null,
+                    competency: null,
                     manualScore: null,
                     calculatedScore: null,
-                    weights: { sumatif: 1, sas: 1 },
+                    weights: { ...DEFAULT_FINAL_WEIGHTS },
                     items: [],
                   },
               )

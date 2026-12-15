@@ -7,6 +7,7 @@ import { AssessmentItemEntity } from '../../../domain/entities/assessment-item.e
 import { IAssessmentItemRepository } from '../../../domain/repositories/assessment-item.repository.js'
 import { IGradingScopeReadPort } from '../../../domain/repositories/grading-scope-read.port.js'
 import { IEmployeeIdentityReadPort } from '../../../../platform/employee-identity/employee-identity.port.js'
+import { ClassroomLockService } from '../../../../shared/classroom-lock/classroom-lock.service.js'
 import type { TeachingActor } from '../../teaching-actor.js'
 
 @Injectable()
@@ -15,6 +16,7 @@ export class DeleteAssessmentItemUseCase {
     private readonly assessmentItemRepository: IAssessmentItemRepository,
     private readonly employeeIdentity: IEmployeeIdentityReadPort,
     private readonly gradingScope: IGradingScopeReadPort,
+    private readonly classroomLock: ClassroomLockService,
   ) {}
 
   async execute(
@@ -38,6 +40,8 @@ export class DeleteAssessmentItemUseCase {
         'You can only delete items of the classes you teach',
       )
     }
+
+    await this.classroomLock.ensureAssignmentUnlocked(item.teachingAssignmentId)
 
     return this.assessmentItemRepository.remove(id)
   }

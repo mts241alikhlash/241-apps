@@ -27,6 +27,7 @@ function build(options: { items?: object[]; teaches?: boolean } = {}) {
     } as unknown as IEmployeeIdentityReadPort,
     items as unknown as IAssessmentItemRepository,
     bulk as unknown as BulkUpsertStudentScoresUseCase,
+    { ensureClassroomUnlocked: vi.fn().mockResolvedValue(undefined) } as never,
   )
   return { useCase, items, bulk }
 }
