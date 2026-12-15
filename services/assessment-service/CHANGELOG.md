@@ -1,5 +1,11 @@
 # assessment-service
 
+## 0.10.6
+
+### Patch Changes
+
+- 2d10ee7: Lay the printed rapor out at the A4 print width, so subjects that do not fit on the score page move to the next page instead of printing over it.
+
 ## 0.10.5
 
 ### Patch Changes
