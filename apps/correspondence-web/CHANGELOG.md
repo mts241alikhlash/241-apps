@@ -1,5 +1,14 @@
 # correspondence-web
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [ba1e65b]
+  - @mts241alikhlash/ui@0.7.1
+  - @mts241alikhlash/web-shared@0.4.1
+  - @mts241alikhlash/platform@0.3.4
+
 ## 0.1.3
 
 ### Patch Changes
