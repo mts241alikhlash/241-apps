@@ -95,7 +95,16 @@ provide(FORM_ITEM_INJECTION_KEY, id)
   color: var(--muted-foreground);
 }
 
-.ff.ff-empty :deep(button[aria-haspopup='dialog']) {
+.ff.ff-empty :deep(button[aria-haspopup='dialog']),
+.ff.ff-empty
+  :deep(
+    [data-slot='select-trigger'][data-placeholder] [data-slot='select-value']
+  ) {
+  color: transparent;
+}
+
+.ff.ff-empty:not(.ff-error):not(:focus-within) :deep(input::placeholder),
+.ff.ff-empty:not(.ff-error):not(:focus-within) :deep(textarea::placeholder) {
   color: transparent;
 }
 

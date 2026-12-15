@@ -19,9 +19,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarMenuSub,
-  SidebarMenuSubButton,
-  SidebarMenuSubItem,
   useSidebar,
 } from '@mts241alikhlash/ui/sidebar'
 import type {
@@ -31,14 +28,19 @@ import type {
 } from '@mts241alikhlash/web-shared/types/menu.types'
 import { ChevronRight } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
+import NavMainSubList from './NavMainSubList.vue'
 
 const props = defineProps<{
   sections: MenuSection[]
 }>()
 
 const route = useRoute()
-const { t } = useI18n()
+const i18n = useI18n()
 const { isMobile, setOpenMobile, state } = useSidebar()
+
+function label(text: string): string {
+  return i18n.te(text) ? i18n.t(text) : text
+}
 
 const iconOnly = computed(() => state.value === 'collapsed' && !isMobile.value)
 
@@ -53,7 +55,8 @@ const activeItems = computed(() => {
 
   for (const section of props.sections) {
     for (const item of section.items) {
-      if (item.items?.some((sub: SubMenuItem) => isSubActive(sub, item))) {
+      const subs = item.items ?? []
+      if (subs.some((sub) => isSubActive(sub, subs))) {
         set.add(item.title)
       }
     }
@@ -66,11 +69,14 @@ function isItemActive(item: MenuItem): boolean {
   return activeItems.value.has(item.title)
 }
 
-function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
+function isSubActive(sub: SubMenuItem, siblings: SubMenuItem[]): boolean {
+  if (sub.items?.length) {
+    return sub.items.some((child) => isSubActive(child, sub.items!))
+  }
   if (sub.url === '#') return false
   const path = route.path
 
-  const hasBetterSiblingMatch = parentItem.items?.some((sibling) => {
+  const hasBetterSiblingMatch = siblings.some((sibling) => {
     if (sibling.url === sub.url || sibling.url === '#') return false
     return sibling.url.length > sub.url.length && path.startsWith(sibling.url)
   })
@@ -79,6 +85,12 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
 
   return path === sub.url || path.startsWith(sub.url + '/')
 }
+
+function flattenSubItems(subs: SubMenuItem[]): SubMenuItem[] {
+  return subs.flatMap((sub) =>
+    sub.items?.length ? flattenSubItems(sub.items) : [sub],
+  )
+}
 </script>
 
 <template>
@@ -86,7 +98,7 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
     v-for="section in sections"
     :key="section.label"
   >
-    <SidebarGroupLabel>{{ t(section.label) }}</SidebarGroupLabel>
+    <SidebarGroupLabel>{{ label(section.label) }}</SidebarGroupLabel>
     <SidebarMenu>
       <template
         v-for="item in section.items"
@@ -95,7 +107,7 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
         <SidebarMenuItem v-if="!item.items?.length">
           <SidebarMenuButton
             as-child
-            :tooltip="t(item.title)"
+            :tooltip="label(item.title)"
             :is-active="route.path === item.url"
           >
             <RouterLink
@@ -105,8 +117,8 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
               <component :is="item.icon" />
               <span
                 class="min-w-0 truncate"
-                :title="t(item.title)"
-                >{{ t(item.title) }}</span
+                :title="label(item.title)"
+                >{{ label(item.title) }}</span
               >
             </RouterLink>
           </SidebarMenuButton>
@@ -116,15 +128,15 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
               <SidebarMenuButton
-                :tooltip="t(item.title)"
+                :tooltip="label(item.title)"
                 :is-active="isItemActive(item)"
-                :aria-label="t(item.title)"
+                :aria-label="label(item.title)"
               >
                 <component :is="item.icon" />
                 <span
                   class="min-w-0 truncate"
-                  :title="t(item.title)"
-                  >{{ t(item.title) }}</span
+                  :title="label(item.title)"
+                  >{{ label(item.title) }}</span
                 >
               </SidebarMenuButton>
             </DropdownMenuTrigger>
@@ -133,20 +145,22 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
               align="start"
               class="min-w-48"
             >
-              <DropdownMenuLabel>{{ t(item.title) }}</DropdownMenuLabel>
+              <DropdownMenuLabel>{{ label(item.title) }}</DropdownMenuLabel>
               <DropdownMenuItem
-                v-for="subItem in item.items"
-                :key="subItem.title"
+                v-for="subItem in flattenSubItems(item.items ?? [])"
+                :key="subItem.key ?? subItem.title"
                 as-child
               >
                 <RouterLink
                   :to="subItem.url"
                   :aria-current="
-                    isSubActive(subItem, item) ? 'page' : undefined
+                    isSubActive(subItem, flattenSubItems(item.items ?? []))
+                      ? 'page'
+                      : undefined
                   "
                   @click="handleLinkClick"
                 >
-                  {{ t(subItem.title) }}
+                  {{ label(subItem.title) }}
                 </RouterLink>
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -162,14 +176,14 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
           <SidebarMenuItem>
             <CollapsibleTrigger as-child>
               <SidebarMenuButton
-                :tooltip="t(item.title)"
+                :tooltip="label(item.title)"
                 :is-active="isItemActive(item)"
               >
                 <component :is="item.icon" />
                 <span
                   class="min-w-0 truncate"
-                  :title="t(item.title)"
-                  >{{ t(item.title) }}</span
+                  :title="label(item.title)"
+                  >{{ label(item.title) }}</span
                 >
                 <ChevronRight
                   class="ml-auto shrink-0 transition-transform duration-200 group-data-[state=open]/collapsible:rotate-90"
@@ -178,28 +192,11 @@ function isSubActive(sub: SubMenuItem, parentItem: MenuItem): boolean {
             </CollapsibleTrigger>
 
             <CollapsibleContent>
-              <SidebarMenuSub>
-                <SidebarMenuSubItem
-                  v-for="subItem in item.items"
-                  :key="subItem.title"
-                >
-                  <SidebarMenuSubButton
-                    as-child
-                    :is-active="isSubActive(subItem, item)"
-                  >
-                    <RouterLink
-                      :to="subItem.url"
-                      @click="handleLinkClick"
-                    >
-                      <span
-                        class="min-w-0 truncate"
-                        :title="t(subItem.title)"
-                        >{{ t(subItem.title) }}</span
-                      >
-                    </RouterLink>
-                  </SidebarMenuSubButton>
-                </SidebarMenuSubItem>
-              </SidebarMenuSub>
+              <NavMainSubList
+                :items="item.items ?? []"
+                :is-active="isSubActive"
+                @navigate="handleLinkClick"
+              />
             </CollapsibleContent>
           </SidebarMenuItem>
         </Collapsible>
