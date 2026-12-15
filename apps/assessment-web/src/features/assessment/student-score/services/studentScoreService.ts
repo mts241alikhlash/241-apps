@@ -16,10 +16,14 @@ export const studentScoreService = {
     store.loading = true
     try {
       const res = await studentScoreApi.getRoster(assessmentItemId)
-      store.assessmentItem = res.data?.data.assessmentItem ?? null
+      const item = res.data?.data.assessmentItem ?? null
+      const isExamItem = item?.type === 'MIDTERM' || item?.type === 'FINAL'
+      store.assessmentItem = item
       store.roster = (res.data?.data.items ?? []).map((row) => ({
         ...row,
         hadAdjustment: isAdjusted(row),
+        preservesOriginalScore:
+          isExamItem && row.score !== null && row.score !== undefined,
       }))
     } catch (error: unknown) {
       notifyError(error, 'Gagal memuat data penilaian.')

@@ -7,6 +7,7 @@ export default {
       mine: 'Mine',
     },
     dashboard: 'Dashboard',
+    teachingAll: 'All Teachers',
     assessmentClasswork: 'Daily Assessment',
     assessmentItems: 'Assessment Items',
     assessmentTasks: 'Task List',

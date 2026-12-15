@@ -8,6 +8,7 @@ export interface StudentScoreRosterItem {
   score: number | null
   adjustedScore?: number | null
   hadAdjustment?: boolean
+  preservesOriginalScore?: boolean
   note: string | null
 }
 
@@ -69,3 +70,8 @@ export interface StudentNoteTarget {
   nis: string
   note: string | null
 }
+
+export type SaveRosterResult =
+  | { success: true }
+  | { success: false; empty: true }
+  | { success: false; error: string }

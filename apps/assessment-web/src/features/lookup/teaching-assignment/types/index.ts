@@ -3,6 +3,7 @@ export interface TeachingAssignmentProfile {
 }
 
 export interface TeachingAssignmentUser {
+  identifier?: string | null
   profile?: TeachingAssignmentProfile | null
 }
 
@@ -30,6 +31,7 @@ export interface TeachingAssignmentClassroom {
   code?: string
   gradeId?: string
   grade?: { id: string; level: number; name: string } | null
+  curriculumName?: string | null
 }
 
 export interface TeachingAssignmentAcademicYear {

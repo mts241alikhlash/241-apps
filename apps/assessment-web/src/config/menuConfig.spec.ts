@@ -11,7 +11,7 @@ describe('menuConfig', () => {
       expect.objectContaining({
         title: 'menu.extracurricularScores',
         url: '/extracurricular/scores',
-        requiredPermission: 'extracurricular-scores.read',
+        requiredPermission: 'extracurricular-scores.manage-all',
       }),
     ])
     expect(items.some((entry) => entry.key === 'extracurricular-scores')).toBe(
@@ -25,8 +25,6 @@ describe('menuConfig', () => {
       .find((entry) => entry.key === 'rapor')
 
     expect(rapor?.items?.map((entry) => entry.url)).toEqual([
-      '/assessment/weights',
-      '/report-card/final-scores',
       '/report-card',
       '/report-card/print',
     ])

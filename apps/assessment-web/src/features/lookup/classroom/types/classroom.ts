@@ -15,6 +15,7 @@ export interface ClassroomSupervisorProfile {
 }
 
 export interface ClassroomSupervisorUser {
+  identifier?: string | null
   profile?: ClassroomSupervisorProfile | null
 }
 
@@ -38,7 +39,10 @@ export interface Classroom {
   academicYear?: AcademicYear
   grade?: Grade
   classroomLevel?: Grade
-  classroomSupervisors?: { employee?: ClassroomSupervisor | null }[]
+  classroomSupervisors?: {
+    semesterId?: string
+    employee?: ClassroomSupervisor | null
+  }[]
   supervisor?: ClassroomSupervisor
   supervisorAssignment?: ClassroomSupervisorAssignment
 }

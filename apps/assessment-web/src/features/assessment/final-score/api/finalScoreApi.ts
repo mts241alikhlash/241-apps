@@ -17,10 +17,14 @@ export interface FinalScoreStudent {
   studentName: string | null
   studentNis: string | null
   studentNisn: string | null
+  studentGender?: string | null
+  studentBirthPlace?: string | null
+  studentBirthDate?: string | null
   sumatif: number | null
   sas: number | null
   score: number | null
   predicate: string | null
+  competency?: string | null
   isComplete: boolean | null
   manualScore?: number | null
   calculatedScore?: number | null
@@ -32,6 +36,7 @@ export interface FinalScoreSubject {
   subjectId: string
   name: string
   code: string | null
+  teacherName?: string | null
   passingScore: number
   canEditManual?: boolean
   teachingAssignmentId?: string | null
@@ -43,6 +48,7 @@ export interface FinalScoreSubject {
 export interface ClassFinalScores {
   classroomId: string
   semesterId: string
+  isLocked?: boolean
   subjects: FinalScoreSubject[]
 }
 
@@ -79,4 +85,19 @@ export const finalScoreApi = {
       `/final-scores/classrooms/${classroomId}`,
       { params: { semesterId } },
     ),
+  getSubject: async (
+    classroomId: string,
+    subjectId: string,
+    semesterId?: string,
+  ): Promise<{ subject: FinalScoreSubject | null; isLocked: boolean }> => {
+    const res = await api.get<ApiSingleResponse<ClassFinalScores>>(
+      `/final-scores/classrooms/${classroomId}`,
+      { params: { semesterId } },
+    )
+    const data = res.data.data
+    return {
+      subject: data.subjects.find((s) => s.subjectId === subjectId) ?? null,
+      isLocked: data.isLocked ?? false,
+    }
+  },
 }

@@ -3,6 +3,7 @@ import { toast } from 'vue-sonner'
 import { assessmentWeightApi } from '../api/assessmentWeightApi'
 import {
   ASSESSMENT_WEIGHT_TOTAL,
+  DEFAULT_PART_WEIGHTS,
   WEIGHT_PARTS,
   emptyPartWeights,
   emptySumatifShares,
@@ -77,7 +78,7 @@ export function useAssessmentWeights() {
   }
 
   function applyDefault() {
-    weights.value = { SUMATIF: 50, FINAL: 50 }
+    weights.value = { ...DEFAULT_PART_WEIGHTS }
     shares.value = emptySumatifShares()
   }
 

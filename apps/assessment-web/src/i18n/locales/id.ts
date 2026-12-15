@@ -7,6 +7,7 @@ export default {
       mine: 'Milik Saya',
     },
     dashboard: 'Dasbor',
+    teachingAll: 'Semua Pengampu',
     assessmentClasswork: 'Penilaian Harian',
     assessmentItems: 'Butir Penilaian',
     assessmentTasks: 'Daftar Tugas',
