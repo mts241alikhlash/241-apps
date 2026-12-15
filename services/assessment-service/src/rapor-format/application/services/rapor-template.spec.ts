@@ -254,4 +254,95 @@ describe('buildRaporHtml', () => {
 
     expect(bodyWidth).toBe(210 - 2 * sideMargin)
   })
+
+  it('splits multiline school name across uniform kop header lines and prints school name bold on sampul', () => {
+    const multiline: RaporPrintData = {
+      ...data,
+      school: {
+        name: 'Madrasah Tsanawiyah\nPersis 241 Al-Ikhlash',
+        addressLines: [
+          'Kp. Sukamulya, RT. 002 RW. 008, Desa Bojongkunci',
+          'Kecamatan Pameungpeuk, Kabupaten Bandung, Jawa Barat 40376',
+        ],
+      },
+    }
+
+    const rapor = buildRaporHtml(multiline, 'rapor')
+    expect(rapor).toContain('<div class="school">MADRASAH TSANAWIYAH</div>')
+    expect(rapor).toContain('<div class="school">PERSIS 241 AL-IKHLASH</div>')
+    expect(rapor).not.toContain('school-lead')
+    expect(rapor).toContain(
+      '<div class="address">Kp. Sukamulya, RT. 002 RW. 008, Desa Bojongkunci</div>',
+    )
+    expect(rapor).toContain(
+      '<div class="address">Kecamatan Pameungpeuk, Kabupaten Bandung, Jawa Barat 40376</div>',
+    )
+    expect(rapor).toContain('align-items: center;')
+
+    const sampul = buildRaporHtml(multiline, 'sampul')
+    expect(sampul).toContain(
+      '<div class="sampul-school-name">MADRASAH TSANAWIYAH</div>',
+    )
+    expect(sampul).toContain(
+      '<div class="sampul-school-name">PERSIS 241 AL-IKHLASH</div>',
+    )
+    expect(sampul).toContain(
+      '<div class="sampul-address">Kp. Sukamulya, RT. 002 RW. 008, Desa Bojongkunci</div>',
+    )
+    expect(sampul).not.toContain('.sampul-address:first-of-type')
+  })
+
+  it('draws top and left borders directly on score table cells instead of the outer table box', () => {
+    const html = buildRaporHtml(data, 'rapor')
+
+    expect(html).toContain(
+      '.scores thead tr:first-child th { border-top: 0.35mm solid #000; }',
+    )
+    expect(html).toContain(
+      '.scores thead tr:first-child th:first-child, .scores tbody tr td:first-child:not(.indent), .scores tfoot tr td:first-child { border-left: 0.35mm solid #000; }',
+    )
+    expect(html).not.toMatch(/\.scores \{[^}]*border-top:/)
+    expect(html).not.toMatch(/\.scores \{[^}]*border-left:/)
+  })
+
+  it('signs the identity page with the student admission date and falls back to printDate', () => {
+    const withAdmission = buildRaporHtml(
+      {
+        ...data,
+        students: [
+          {
+            ...data.students[0],
+            biodata: {
+              birthPlace: null,
+              birthDate: null,
+              gender: null,
+              phone: null,
+              religion: null,
+              address: null,
+              familyStatus: null,
+              childOrder: null,
+              previousSchool: null,
+              admittedGrade: 'VII',
+              admittedAt: '2026-07-13',
+              fatherName: null,
+              motherName: null,
+              fatherJob: null,
+              motherJob: null,
+              parentAddress: null,
+              guardianName: null,
+              guardianJob: null,
+              guardianAddress: null,
+            },
+          },
+        ],
+      },
+      'identitas',
+    )
+
+    expect(withAdmission).toContain('<div>Bandung, 13 Juli 2026</div>')
+    expect(withAdmission).not.toContain('<div>Bandung, 19 Desember 2026</div>')
+
+    const withoutAdmission = buildRaporHtml(data, 'identitas')
+    expect(withoutAdmission).toContain('<div>Bandung, 19 Desember 2026</div>')
+  })
 })

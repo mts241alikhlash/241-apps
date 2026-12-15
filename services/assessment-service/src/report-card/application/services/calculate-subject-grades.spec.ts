@@ -565,3 +565,186 @@ describe('classAverages', () => {
     expect(classAverages([[row('mtk', 80)], []])).toEqual([80, null])
   })
 })
+
+describe('competency text', () => {
+  it('uses material when present', () => {
+    const [row] = calculateSubjectGrades([
+      subject({
+        typeWeights: { DAILY: 100 },
+        assessments: [
+          {
+            ...scored('d1', 'DAILY', 90),
+            name: 'UH 1',
+            material: 'Aljabar Linear',
+          },
+          {
+            ...scored('d2', 'DAILY', 60),
+            name: 'UH 2',
+            material: 'Geometri',
+          },
+        ],
+      }),
+    ])
+
+    expect(row?.competency).toBe(
+      'Menunjukkan penguasaan yang baik dalam Aljabar Linear, perlu ditingkatkan dalam Geometri',
+    )
+  })
+
+  it('falls back to non-exam assessment names when material is empty', () => {
+    const [row] = calculateSubjectGrades([
+      subject({
+        typeWeights: { DAILY: 50, PRACTICAL: 50 },
+        assessments: [
+          {
+            ...scored('d1', 'DAILY', 92),
+            name: 'Mind Map Cabang Ilmu Sains',
+            material: '   ',
+          },
+          {
+            ...scored('p1', 'PRACTICAL', 65),
+            name: 'Praktikum Pengukuran',
+            material: null,
+          },
+          {
+            ...scored('f1', 'FINAL', 100),
+            name: 'Asesmen Sumatif Akhir Semester',
+            material: null,
+          },
+        ],
+      }),
+    ])
+
+    expect(row?.competency).toBe(
+      'Menunjukkan penguasaan yang baik dalam Mind Map Cabang Ilmu Sains, perlu ditingkatkan dalam Praktikum Pengukuran',
+    )
+  })
+
+  it('prefers material over assessment name when the subject has mixed items', () => {
+    const [row] = calculateSubjectGrades([
+      subject({
+        typeWeights: { DAILY: 100 },
+        assessments: [
+          {
+            ...scored('d1', 'DAILY', 95),
+            name: 'SUM 2',
+            material: null,
+          },
+          {
+            ...scored('d2', 'DAILY', 80),
+            name: 'pohon waris',
+            material: 'nama ahli waris',
+          },
+        ],
+      }),
+    ])
+
+    expect(row?.competency).toBe(
+      'Menunjukkan penguasaan yang sangat baik dalam nama ahli waris',
+    )
+  })
+
+  it('does not fall back to MIDTERM or FINAL names when no daily item exists', () => {
+    const [row] = calculateSubjectGrades([
+      subject({
+        typeWeights: { MIDTERM: 40, FINAL: 60 },
+        assessments: [
+          {
+            ...scored('m1', 'MIDTERM', 85),
+            name: 'Asesmen Sumatif Tengah Semester',
+            material: null,
+          },
+          {
+            ...scored('f1', 'FINAL', 88),
+            name: 'Asesmen Sumatif Akhir Semester',
+            material: '',
+          },
+        ],
+      }),
+    ])
+
+    expect(row?.competency).toBeNull()
+  })
+
+  it('joins multiple passed materials with Indonesian conjunction', () => {
+    const [row] = calculateSubjectGrades([
+      subject({
+        passingScore: 75,
+        typeWeights: { DAILY: 100 },
+        assessments: [
+          {
+            ...scored('d1', 'DAILY', 95),
+            name: 'Literasi Digital',
+            material: 'Literasi Digital',
+          },
+          {
+            ...scored('d2', 'DAILY', 90),
+            name: 'Pemrograman Python Dasar',
+            material: 'Pemrograman Python Dasar',
+          },
+        ],
+      }),
+    ])
+
+    expect(row?.competency).toBe(
+      'Menunjukkan penguasaan yang sangat baik dalam Literasi Digital dan Pemrograman Python Dasar',
+    )
+  })
+
+  it('caps mastered materials at 3 unique highest-scoring items', () => {
+    const [row] = calculateSubjectGrades([
+      subject({
+        passingScore: 75,
+        typeWeights: { DAILY: 100 },
+        assessments: [
+          { ...scored('d1', 'DAILY', 98), name: '1', material: 'Aljabar' },
+          { ...scored('d2', 'DAILY', 96), name: '2', material: 'aljabar' },
+          { ...scored('d3', 'DAILY', 92), name: '3', material: 'Geometri' },
+          { ...scored('d4', 'DAILY', 88), name: '4', material: 'Statistika' },
+          { ...scored('d5', 'DAILY', 82), name: '5', material: 'Peluang' },
+        ],
+      }),
+    ])
+
+    expect(row?.competency).toBe(
+      'Menunjukkan penguasaan yang sangat baik dalam Aljabar, Geometri, dan Statistika',
+    )
+  })
+
+  it('caps below-passing items at 3 lowest and never repeats the lead item when all fail', () => {
+    const [mixed] = calculateSubjectGrades([
+      subject({
+        passingScore: 75,
+        typeWeights: { DAILY: 100 },
+        assessments: [
+          { ...scored('d1', 'DAILY', 90), name: '1', material: 'Aljabar' },
+          { ...scored('d2', 'DAILY', 85), name: '2', material: 'Geometri' },
+          { ...scored('d3', 'DAILY', 70), name: '3', material: 'Peluang' },
+          { ...scored('d4', 'DAILY', 65), name: '4', material: 'Statistika' },
+          { ...scored('d5', 'DAILY', 55), name: '5', material: 'Trigonometri' },
+          { ...scored('d6', 'DAILY', 45), name: '6', material: 'Logaritma' },
+        ],
+      }),
+    ])
+
+    expect(mixed?.competency).toBe(
+      'Menunjukkan penguasaan yang cukup dalam Aljabar dan Geometri, perlu ditingkatkan dalam Logaritma, Trigonometri, dan Statistika',
+    )
+
+    const [allFailed] = calculateSubjectGrades([
+      subject({
+        passingScore: 75,
+        typeWeights: { DAILY: 100 },
+        assessments: [
+          { ...scored('d1', 'DAILY', 70), name: '1', material: 'Aljabar' },
+          { ...scored('d2', 'DAILY', 60), name: '2', material: 'Geometri' },
+          { ...scored('d3', 'DAILY', 50), name: '3', material: 'Peluang' },
+        ],
+      }),
+    ])
+
+    expect(allFailed?.competency).toBe(
+      'Menunjukkan penguasaan yang cukup dalam Aljabar, perlu ditingkatkan dalam Peluang dan Geometri',
+    )
+  })
+})

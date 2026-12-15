@@ -282,18 +282,31 @@ const scoreRows = (
 const numberLine = (signer: Signer): string =>
   `${escapeHtml(signer.numberLabel)}. ${signer.number ? escapeHtml(signer.number) : ''}`
 
+function schoolNameLines(name: string | null): string[] {
+  if (!name) return []
+  return name
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line !== '')
+}
+
 function kopBlock(
   student: PrintedStudent,
   data: RaporPrintData,
   withLabels = true,
 ): string {
   const identity = MADRASAH_IDENTITY
+  const schoolHtml = schoolNameLines(data.school.name)
+    .map(
+      (line) => `<div class="school">${escapeHtml(line.toUpperCase())}</div>`,
+    )
+    .join('')
   return `
     <div class="kopblock">
       <header class="kop">
         <img src="${identity.logo}" alt="">
         <div>
-          ${data.school.name ? `<div class="school">${escapeHtml(data.school.name.toUpperCase())}</div>` : ''}
+          ${schoolHtml}
           ${data.school.addressLines.map((line) => `<div class="address">${escapeHtml(line)}</div>`).join('')}
         </div>
       </header>
@@ -449,9 +462,11 @@ function identitasPage(student: PrintedStudent, data: RaporPrintData): string {
   const { settings } = data
   const bio = student.biodata
   const place = escapeHtml(settings.printPlace ?? '……………')
-  const date = settings.printDate
-    ? formatPrintDate(settings.printDate)
-    : '……………………'
+  const date = bio?.admittedAt
+    ? formatPrintDate(bio.admittedAt)
+    : settings.printDate
+      ? formatPrintDate(settings.printDate)
+      : '……………………'
   const principal = data.signers.principal
   const text = (value: string | number | null | undefined): string =>
     value === null || value === undefined || value === ''
@@ -545,6 +560,12 @@ function sampulPage(student: PrintedStudent, data: RaporPrintData): string {
           </div>
           <div class="sampul-school">
             <div class="sampul-rule sampul-rule-bottom"><span></span></div>
+            ${schoolNameLines(data.school.name)
+              .map(
+                (line) =>
+                  `<div class="sampul-school-name">${escapeHtml(line.toUpperCase())}</div>`,
+              )
+              .join('')}
             ${data.school.addressLines.map((line) => `<div class="sampul-address">${escapeHtml(line)}</div>`).join('')}
           </div>
         </div>
@@ -588,11 +609,12 @@ export function buildRaporHtml(
     .kopblock { font-family: var(--rapor-font); font-size: 9pt; line-height: 1.25; }
     .kopblock * { font-family: var(--rapor-font); }
     .kop, .kop * { font-family: var(--rapor-font); }
-    .kop { display: flex; align-items: flex-end; gap: 12px; padding-bottom: 6px; border-bottom: 3px double #000; margin-bottom: 4px; }
-    .kop img { height: 15.5mm; width: auto; margin-left: 6mm; display: block; }
-    .kop > div { flex: 1; text-align: center; padding-right: 19mm; }
-    .school { font-weight: bold; font-size: 16pt; }
-    .address { font-style: italic; font-size: 9.5pt; }
+    .kop { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; border-bottom: 3px double #000; margin-bottom: 4px; }
+    .kop img { height: 20mm; width: auto; margin-left: 6mm; display: block; }
+    .kop > div { flex: 1; text-align: center; padding-right: 22.5mm; }
+    .school { font-weight: bold; font-size: 14.5pt; line-height: 1.15; }
+    .address { font-style: italic; font-size: 9pt; line-height: 1.25; }
+    .school + .address { margin-top: 2px; }
     .identity { border-bottom: 3px double #000; margin-bottom: 8px; }
     .identity td { padding: 2px 3px; vertical-align: top; }
     .identity { table-layout: fixed; }
@@ -601,8 +623,10 @@ export function buildRaporHtml(
     .identity td:nth-child(2), .identity td:nth-child(5) { width: 3mm; padding-left: 0; padding-right: 0; text-align: center; }
     .identity td:nth-child(3) { width: 50%; }
     .nilai-title { text-align: center; font-size: 11pt; margin: 6px 0; }
-    .scores { box-sizing: border-box; width: calc(100% - 0.4mm); border-collapse: separate; border-spacing: 0; border-top: 0.35mm solid #000; border-left: 0.35mm solid #000; }
+    .scores { box-sizing: border-box; width: calc(100% - 0.4mm); border-collapse: separate; border-spacing: 0; }
     .scores th, .scores td { border-right: 0.35mm solid #000; border-bottom: 0.35mm solid #000; padding: var(--row-top, 4.1px) 5px var(--row-bottom, 2.3px); }
+    .scores thead tr:first-child th { border-top: 0.35mm solid #000; }
+    .scores thead tr:first-child th:first-child, .scores tbody tr td:first-child:not(.indent), .scores tfoot tr td:first-child { border-left: 0.35mm solid #000; }
     .scores th { text-align: center; font-weight: normal; background: #f0f0f0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .scores tfoot td { background: #f7f7f7; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .scores .score-col { width: 10%; }
@@ -651,8 +675,8 @@ export function buildRaporHtml(
     .sampul-field { text-align: center; }
     .sampul-value { font-size: 13pt; font-weight: bold; margin-top: 2px; }
     .sampul-school { width: 100%; }
-    .sampul-address { font-size: 10pt; letter-spacing: 0.6px; color: #1d3a7a; line-height: 1.5; }
-    .sampul-address:first-of-type { font-weight: bold; letter-spacing: 1px; }
+    .sampul-school-name { font-size: 11pt; font-weight: bold; letter-spacing: 1px; color: #1d3a7a; line-height: 1.4; }
+    .sampul-address { font-size: 9.5pt; letter-spacing: 0.4px; color: #1d3a7a; line-height: 1.45; }
     .bio-page { font-size: 10pt; line-height: 1.3; }
     .bio-page .nilai-title { font-size: 11pt; margin: 10px 0 8px; }
     .bio { table-layout: fixed; width: calc(100% - 8mm); margin-left: 8mm; border-collapse: collapse; }
