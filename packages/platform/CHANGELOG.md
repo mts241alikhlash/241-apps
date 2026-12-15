@@ -1,5 +1,14 @@
 # @mts241alikhlash/platform
 
+## 0.3.4
+
+### Patch Changes
+
+- ba1e65b: Port the RDM-style assessment UI and backend workflow: dynamic Tugas Utama and Tugas Tambahan sidebar navigation, class teaching tabs with score submission and bulk fill, classroom score lock/unlock tied to report card publishing, cocurricular submission workflow, 60:40 default final score weights, adjustedScore preservation for exam items, and enriched teacher, curriculum, competency, gender, and birth place/date metadata.
+- Updated dependencies [ba1e65b]
+  - @mts241alikhlash/ui@0.7.1
+  - @mts241alikhlash/web-shared@0.4.1
+
 ## 0.3.3
 
 ### Patch Changes

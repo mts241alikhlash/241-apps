@@ -1,5 +1,15 @@
 # admin-web
 
+## 0.1.20
+
+### Patch Changes
+
+- Updated dependencies [ba1e65b]
+  - @mts241alikhlash/ui@0.7.1
+  - @mts241alikhlash/web-shared@0.4.1
+  - @mts241alikhlash/platform@0.3.4
+  - @mts241alikhlash/reference-data@0.1.18
+
 ## 0.1.19
 
 ### Patch Changes
