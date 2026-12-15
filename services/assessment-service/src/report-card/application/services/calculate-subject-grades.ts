@@ -265,23 +265,64 @@ function masteryLabel(score: number): string {
   return MASTERY_BANDS.find(([min]) => score >= min)?.[1] ?? 'perlu bimbingan'
 }
 
+const MAX_COMPETENCY_ITEMS = 3
+
+const isExamAssessment = (type: AssessmentType): boolean =>
+  type === AssessmentType.MIDTERM || type === AssessmentType.FINAL
+
+function joinCompetencyList(items: string[]): string {
+  if (items.length <= 1) return items[0] ?? ''
+  if (items.length === 2) return `${items[0]} dan ${items[1]}`
+  return `${items.slice(0, -1).join(', ')}, dan ${items[items.length - 1]}`
+}
+
 function competencyText(
   subject: SubjectGradeInput,
   scoreValue: number,
 ): string | null {
-  const rated = subject.assessments
+  const fromMaterial = subject.assessments
     .filter((a) => a.material?.trim() && a.maxScore > 0)
     .map((a) => ({
       text: a.material!.trim(),
       percent: (a.score / a.maxScore) * 100,
     }))
-    .sort((a, b) => b.percent - a.percent)
-  if (rated.length === 0) return null
-  const best = rated[0]
-  const worst = rated[rated.length - 1]
-  const head = `Menunjukkan penguasaan yang ${masteryLabel(scoreValue)} dalam ${best.text}`
-  return worst.text !== best.text && worst.percent < subject.passingScore
-    ? `${head}, perlu ditingkatkan dalam ${worst.text}`
+  const rated = (
+    fromMaterial.length > 0
+      ? fromMaterial
+      : subject.assessments
+          .filter(
+            (a) =>
+              !isExamAssessment(a.type) && a.name?.trim() && a.maxScore > 0,
+          )
+          .map((a) => ({
+            text: a.name.trim(),
+            percent: (a.score / a.maxScore) * 100,
+          }))
+  ).sort((a, b) => b.percent - a.percent)
+  const unique: { text: string; percent: number }[] = []
+  const seen = new Set<string>()
+  for (const entry of rated) {
+    const key = entry.text.toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(entry)
+  }
+  if (unique.length === 0) return null
+  const passed = unique.filter((entry) => entry.percent >= subject.passingScore)
+  const strong = (
+    passed.length > 0 ? passed.slice(0, MAX_COMPETENCY_ITEMS) : [unique[0]]
+  ).map((entry) => entry.text)
+  const weak = (
+    passed.length > 0
+      ? unique.filter((entry) => entry.percent < subject.passingScore)
+      : unique.slice(1)
+  )
+    .slice(-MAX_COMPETENCY_ITEMS)
+    .reverse()
+    .map((entry) => entry.text)
+  const head = `Menunjukkan penguasaan yang ${masteryLabel(scoreValue)} dalam ${joinCompetencyList(strong)}`
+  return weak.length > 0
+    ? `${head}, perlu ditingkatkan dalam ${joinCompetencyList(weak)}`
     : head
 }
 
