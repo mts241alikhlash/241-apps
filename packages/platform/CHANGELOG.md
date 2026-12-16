@@ -1,5 +1,12 @@
 # @mts241alikhlash/platform
 
+## 0.3.5
+
+### Patch Changes
+
+- Updated dependencies [2e7d372]
+  - @mts241alikhlash/ui@0.7.2
+
 ## 0.3.4
 
 ### Patch Changes
