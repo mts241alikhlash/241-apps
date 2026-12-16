@@ -1,5 +1,14 @@
 # hr-web
 
+## 0.1.21
+
+### Patch Changes
+
+- Updated dependencies [2e7d372]
+  - @mts241alikhlash/ui@0.7.2
+  - @mts241alikhlash/platform@0.3.5
+  - @mts241alikhlash/reference-data@0.1.19
+
 ## 0.1.20
 
 ### Patch Changes

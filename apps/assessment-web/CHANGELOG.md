@@ -1,5 +1,14 @@
 # assessment-web
 
+## 0.9.4
+
+### Patch Changes
+
+- 2e7d372: Add Sikap Siswa and Legger homeroom views under Wali Kelas, wire Impor / Ekspor Excel and Kirim ke RDM into Guru Pengampu, add RDM account configuration to Konfigurasi RDM, switch Daftar Kelas Mengajar to table view with cascading class filters, fix sticky card footers and centered dialog rendering, scope legacy assessment sidebar menus to admin/coordinator permissions, include Jumlah/Rata-rata/Peringkat and centered Kepala Madrasah signature in Cetak Rapor, and standardize signer numbers to NIP only.
+- Updated dependencies [2e7d372]
+  - @mts241alikhlash/ui@0.7.2
+  - @mts241alikhlash/platform@0.3.5
+
 ## 0.9.3
 
 ### Patch Changes

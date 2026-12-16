@@ -1,5 +1,13 @@
 # exam-web
 
+## 0.11.7
+
+### Patch Changes
+
+- Updated dependencies [2e7d372]
+  - @mts241alikhlash/ui@0.7.2
+  - @mts241alikhlash/platform@0.3.5
+
 ## 0.11.6
 
 ### Patch Changes
