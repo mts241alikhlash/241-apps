@@ -95,7 +95,7 @@ export function useTeachingAssessment(assignment: Ref<TeachingAssignment>) {
     canSubmit,
     submissionBadge,
     submitting: submitMutation.isPending,
-    submitScores: () => submitMutation.mutate(),
+    submitScores: () => submitMutation.mutateAsync(),
     invalidateScore,
   }
 }

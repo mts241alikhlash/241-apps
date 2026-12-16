@@ -148,8 +148,8 @@ describe('exam routes', () => {
     expect(
       exam?.items?.map((item) => [item.url, item.requiredPermission]),
     ).toEqual([
-      ['/exam-score', 'exam-scores.read'],
-      ['/exam-score/export', 'assessment-items.rdm'],
+      ['/exam-score', 'exam-scores.read-all'],
+      ['/exam-score/export', 'assessment-items.rdm-push-all'],
     ])
   })
 })

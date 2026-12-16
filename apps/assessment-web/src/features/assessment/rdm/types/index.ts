@@ -88,6 +88,11 @@ export interface RdmAccount {
   verifiedAt: string | null
 }
 
+export interface RdmAccountFormValues {
+  username: string
+  password: string
+}
+
 export type RdmPushStatus = 'SUCCESS' | 'FAILED' | 'SKIPPED'
 
 export interface RdmPushDifference {

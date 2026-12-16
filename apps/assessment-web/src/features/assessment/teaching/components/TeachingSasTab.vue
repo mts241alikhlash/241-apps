@@ -68,7 +68,10 @@ const activeSas = computed(
 </script>
 
 <template>
-  <Card gap="none">
+  <Card
+    gap="none"
+    class="flex min-h-0 flex-1 flex-col overflow-hidden"
+  >
     <CardHeader standard>
       <div class="flex min-w-0 items-center gap-3">
         <BackButton
@@ -99,7 +102,10 @@ const activeSas = computed(
       </Select>
     </CardHeader>
 
-    <CardContent variant="standard">
+    <CardContent
+      v-if="loading || !activeSas"
+      variant="standard"
+    >
       <div
         v-if="loading"
         class="space-y-2"
@@ -111,7 +117,7 @@ const activeSas = computed(
         />
       </div>
 
-      <Empty v-else-if="!activeSas">
+      <Empty v-else>
         <EmptyHeader>
           <EmptyMedia variant="icon">
             <FileCheck2 class="size-4" />
@@ -125,13 +131,13 @@ const activeSas = computed(
           </Button>
         </EmptyContent>
       </Empty>
-
-      <TeachingScorePanel
-        v-else
-        :assessment-item-id="activeSas.id"
-        @saved="emit('refresh')"
-      />
     </CardContent>
+
+    <TeachingScorePanel
+      v-else
+      :assessment-item-id="activeSas.id"
+      @saved="emit('refresh')"
+    />
   </Card>
 
   <TeachingItemDialog

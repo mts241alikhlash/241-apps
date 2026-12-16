@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { Plus } from '@lucide/vue'
+import { FileSpreadsheet, Plus } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import {
   BackButton,
@@ -23,6 +23,7 @@ import {
 } from '@/features/assessment/assessment-item'
 import { createAssessmentItemColumns } from '@/features/assessment/assessment-item/components/columns'
 import { ASSESSMENT_TYPE_ORDER } from '@/features/assessment/assessment-item/constants/category'
+import { ScoreExchangeDialog } from '@/features/assessment/rdm'
 import TeachingItemDialog from './TeachingItemDialog.vue'
 import TeachingScorePanel from './TeachingScorePanel.vue'
 
@@ -40,9 +41,11 @@ const { can } = useRoleGuard()
 const canCreate = computed(() => can('assessment-items.create'))
 const canUpdate = computed(() => can('assessment-items.update'))
 const canDelete = computed(() => can('assessment-items.delete'))
+const canExchange = computed(() => can('assessment-items.rdm'))
 
 const selectedItemId = ref<string | null>(null)
 const dialogOpen = ref(false)
+const exchangeOpen = ref(false)
 const editingItem = ref<AssessmentItem | null>(null)
 const search = ref('')
 const page = ref(1)
@@ -52,6 +55,7 @@ watch(
   () => props.teachingAssignmentId,
   () => {
     selectedItemId.value = null
+    exchangeOpen.value = false
     search.value = ''
     page.value = 1
   },
@@ -129,10 +133,11 @@ const columns = computed(() =>
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="flex min-h-0 flex-1 flex-col space-y-4">
     <Card
       v-if="selectedItem"
       gap="none"
+      class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
         <div class="flex min-w-0 items-center gap-3">
@@ -144,12 +149,10 @@ const columns = computed(() =>
         </div>
       </CardHeader>
 
-      <CardContent variant="standard">
-        <TeachingScorePanel
-          :assessment-item-id="selectedItem.id"
-          @saved="emit('refresh')"
-        />
-      </CardContent>
+      <TeachingScorePanel
+        :assessment-item-id="selectedItem.id"
+        @saved="emit('refresh')"
+      />
     </Card>
 
     <Card
@@ -165,14 +168,26 @@ const columns = computed(() =>
           />
           <CardTitle size="md">Daftar Tugas Sumatif</CardTitle>
         </div>
-        <Button
-          v-if="canCreate"
-          class="shrink-0"
-          @click="openCreate"
+        <div
+          v-if="canExchange || canCreate"
+          class="flex shrink-0 items-center gap-2"
         >
-          <Plus />
-          Tambah
-        </Button>
+          <Button
+            v-if="canExchange"
+            variant="outline"
+            @click="exchangeOpen = true"
+          >
+            <FileSpreadsheet />
+            Impor / Ekspor
+          </Button>
+          <Button
+            v-if="canCreate"
+            @click="openCreate"
+          >
+            <Plus />
+            Tambah
+          </Button>
+        </div>
       </CardHeader>
 
       <CardContent variant="standard">
@@ -223,6 +238,14 @@ const columns = computed(() =>
       :editing-item="editingItem"
       :default-kktp="defaultKktp"
       @saved="emit('refresh')"
+    />
+
+    <ScoreExchangeDialog
+      v-if="canExchange"
+      v-model:open="exchangeOpen"
+      :teaching-assignment-id="teachingAssignmentId"
+      title="Impor / Ekspor Nilai"
+      @imported="emit('refresh')"
     />
   </div>
 </template>

@@ -18,7 +18,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Download,
-  Info,
   Loader2,
 } from '@lucide/vue'
 import { toast } from 'vue-sonner'
@@ -105,14 +104,6 @@ async function handleConfirm() {
           @change="handleFileChange"
           @clear="importer.setFile(null)"
         />
-        <Alert class="border-info/30 bg-info/10 text-info">
-          <Info />
-          <AlertTitle>Penting</AlertTitle>
-          <AlertDescription class="text-info">
-            Bisa pakai file yang diunduh dari RDM atau dari Unduh Template.
-            Nilai yang ada di file akan menimpa nilai yang sudah tersimpan.
-          </AlertDescription>
-        </Alert>
 
         <div
           v-if="importer.isPreviewing.value"
@@ -126,7 +117,7 @@ async function handleConfirm() {
           v-if="importer.error.value"
           variant="destructive"
         >
-          <AlertCircle class="size-4" />
+          <AlertCircle />
           <AlertDescription>{{ importer.error.value }}</AlertDescription>
         </Alert>
 
@@ -135,7 +126,7 @@ async function handleConfirm() {
             v-if="importer.preview.value.classSubjectWarning"
             class="border-warning/30 bg-warning/10 text-warning"
           >
-            <AlertTriangle class="size-4" />
+            <AlertTriangle />
             <AlertDescription class="text-warning">
               {{ importer.preview.value.classSubjectWarning }}
             </AlertDescription>
@@ -204,7 +195,7 @@ async function handleConfirm() {
             v-if="importer.preview.value.unmatchedRows.length > 0"
             class="border-warning/30 bg-warning/10 text-warning"
           >
-            <AlertTriangle class="size-4" />
+            <AlertTriangle />
             <AlertTitle>Baris siswa tidak ditemukan</AlertTitle>
             <AlertDescription class="text-warning">
               {{
@@ -219,7 +210,7 @@ async function handleConfirm() {
             v-if="importer.preview.value.invalidValues.length > 0"
             variant="destructive"
           >
-            <AlertCircle class="size-4" />
+            <AlertCircle />
             <AlertTitle>Nilai tidak valid (dilewati)</AlertTitle>
             <AlertDescription>
               {{
@@ -234,7 +225,7 @@ async function handleConfirm() {
 
       <template v-else>
         <Alert>
-          <CheckCircle2 class="size-4 text-success" />
+          <CheckCircle2 class="text-success" />
           <AlertTitle>Impor Nilai Selesai</AlertTitle>
           <AlertDescription>
             {{ importer.importResult.value.itemsCreated }} penilaian dibuat,
@@ -270,7 +261,7 @@ async function handleConfirm() {
       >
         <Loader2
           v-if="importer.isImporting.value"
-          class="size-4 animate-spin"
+          class="animate-spin"
         />
         {{ importer.isImporting.value ? 'Memproses...' : 'Mulai Impor' }}
       </Button>

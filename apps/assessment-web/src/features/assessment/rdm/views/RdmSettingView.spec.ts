@@ -1,7 +1,9 @@
 // @vitest-environment happy-dom
+import { QueryClient, VueQueryPlugin } from '@tanstack/vue-query'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toast } from 'vue-sonner'
+import { rdmApi } from '../api/rdmApi'
 import { rdmService } from '../services/rdmService'
 import type * as RdmServiceModule from '../services/rdmService'
 import RdmSettingView from './RdmSettingView.vue'
@@ -65,9 +67,20 @@ async function waitForForm() {
   await flushPromises()
 }
 
+function mountView() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return mount(RdmSettingView, {
+    attachTo: document.body,
+    global: { plugins: [[VueQueryPlugin, { queryClient }]] },
+  })
+}
+
 describe('RdmSettingView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    vi.restoreAllMocks()
     mockPermissions.list = [
       'assessment-settings.read',
       'assessment-settings.update',
@@ -84,7 +97,7 @@ describe('RdmSettingView', () => {
       sasType: 'FINAL',
     })
 
-    const wrapper = mount(RdmSettingView, { attachTo: document.body })
+    const wrapper = mountView()
     await flushPromises()
 
     expect(rdmService.getSettings).toHaveBeenCalledTimes(1)
@@ -123,7 +136,7 @@ describe('RdmSettingView', () => {
       sasType: 'FINAL',
     })
 
-    const wrapper = mount(RdmSettingView, { attachTo: document.body })
+    const wrapper = mountView()
     await flushPromises()
 
     const checkboxes = getCheckboxes()
@@ -156,7 +169,7 @@ describe('RdmSettingView', () => {
       sasType: 'MIDTERM',
     })
 
-    const wrapper = mount(RdmSettingView, { attachTo: document.body })
+    const wrapper = mountView()
     await flushPromises()
 
     const checkboxes = getCheckboxes()
@@ -207,7 +220,7 @@ describe('RdmSettingView', () => {
       },
     })
 
-    const wrapper = mount(RdmSettingView, { attachTo: document.body })
+    const wrapper = mountView()
     await flushPromises()
 
     const checkboxes = getCheckboxes()
@@ -233,7 +246,7 @@ describe('RdmSettingView', () => {
       sasType: 'FINAL',
     })
 
-    const wrapper = mount(RdmSettingView, { attachTo: document.body })
+    const wrapper = mountView()
     await flushPromises()
 
     const saveBtn = findSaveButton()
@@ -252,7 +265,7 @@ describe('RdmSettingView', () => {
         sasType: 'FINAL',
       })
 
-    const wrapper = mount(RdmSettingView, { attachTo: document.body })
+    const wrapper = mountView()
     await flushPromises()
 
     expect(document.body.textContent).toContain('Gagal memuat pengaturan RDM.')
@@ -266,6 +279,68 @@ describe('RdmSettingView', () => {
     expect(rdmService.getSettings).toHaveBeenCalledTimes(2)
     expect(getCheckboxes()).toHaveLength(5)
 
+    wrapper.unmount()
+  })
+
+  it('shows RDM account status and saves updated credentials when assessment-items.rdm is granted', async () => {
+    mockPermissions.list = ['assessment-settings.read', 'assessment-items.rdm']
+    vi.spyOn(rdmApi, 'getAccount').mockResolvedValueOnce({
+      data: {
+        data: {
+          configured: true,
+          username: null,
+          verifiedAt: null,
+        },
+      },
+    } as never)
+    const saveAccountSpy = vi
+      .spyOn(rdmApi, 'saveAccount')
+      .mockResolvedValueOnce({
+        data: {
+          data: {
+            configured: true,
+            username: 'guru01',
+            verifiedAt: '2026-12-16T08:00:00.000Z',
+          },
+        },
+      } as never)
+    vi.mocked(rdmService.getSettings).mockResolvedValueOnce({
+      sumatifTypes: ['DAILY'],
+      sasType: 'FINAL',
+    })
+
+    const wrapper = mountView()
+    await flushPromises()
+
+    expect(document.body.textContent).toContain('Belum diatur')
+    const setupBtn = Array.from(document.body.querySelectorAll('button')).find(
+      (btn) => btn.textContent?.includes('Atur Akun'),
+    )
+    setupBtn?.click()
+    await flushPromises()
+
+    const inputs = Array.from(
+      document.body.querySelectorAll<HTMLInputElement>(
+        'form#rdm-account-form input',
+      ),
+    )
+    expect(inputs).toHaveLength(2)
+    inputs[0].value = 'guru01'
+    inputs[0].dispatchEvent(new Event('input', { bubbles: true }))
+    inputs[1].value = 'secret123'
+    inputs[1].dispatchEvent(new Event('input', { bubbles: true }))
+    await waitForForm()
+
+    const form = document.body.querySelector('form#rdm-account-form')
+    form?.dispatchEvent(
+      new Event('submit', { bubbles: true, cancelable: true }),
+    )
+    await waitForForm()
+
+    expect(saveAccountSpy).toHaveBeenCalledWith({
+      username: 'guru01',
+      password: 'secret123',
+    })
     wrapper.unmount()
   })
 })

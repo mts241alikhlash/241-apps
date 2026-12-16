@@ -33,24 +33,24 @@ function close(value: boolean) {
 <template>
   <Dialog v-model:open="open">
     <DialogContent
-      class="gap-2"
+      size="md"
       @open-auto-focus.prevent
     >
       <DialogHeader standard>
         <DialogTitle class="flex items-center gap-2">
-          <FileSpreadsheet class="text-success" />
+          <FileSpreadsheet class="size-4 text-success" />
           {{ title }}
         </DialogTitle>
         <DialogDescription>
-          Impor atau ekspor nilai penilaian harian lewat file Excel.
+          Impor atau ekspor nilai sumatif lewat file Excel.
         </DialogDescription>
       </DialogHeader>
 
       <Tabs
         v-model="tab"
-        class="px-4"
+        class="shrink-0 px-4"
       >
-        <TabsList class="grid w-full grid-cols-2">
+        <TabsList class="grid w-full grid-cols-2 overflow-visible">
           <TabsTrigger value="import">Impor</TabsTrigger>
           <TabsTrigger value="export">Ekspor</TabsTrigger>
         </TabsList>

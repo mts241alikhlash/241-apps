@@ -67,6 +67,12 @@ export function useHomeroomSidebarMenu() {
           requiredPermission: 'homeroom-records.read',
         },
         {
+          key: 'homeroom-conduct',
+          title: 'Sikap Siswa',
+          url: '/class-teacher/conduct',
+          requiredPermission: 'homeroom-records.read',
+        },
+        {
           key: 'homeroom-notes',
           title: 'Catatan Wali Kelas',
           url: '/class-teacher/notes',
@@ -82,6 +88,12 @@ export function useHomeroomSidebarMenu() {
           key: 'homeroom-status',
           title: 'Status Nilai',
           url: '/class-teacher/score-status',
+          requiredPermission: 'homeroom-records.read',
+        },
+        {
+          key: 'homeroom-my-ledger',
+          title: 'Legger',
+          url: '/class-teacher/my-ledger',
           requiredPermission: 'homeroom-records.read',
         },
         {

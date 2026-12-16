@@ -251,14 +251,14 @@ export function buildReportCardHtml(viewModel: ReportCardPdfViewModel): string {
           <div class="signature-col">
             <p>&nbsp;</p>
             <p>Wali Kelas</p>
-            <p>${signers.homeroom.numberLabel}: ${signers.homeroom.number ?? '-'}</p>
+            <p>${signers.homeroom.number?.trim() ? `NIP. ${signers.homeroom.number.trim()}` : 'NIP'}</p>
             <div class="signature-space"></div>
             <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${signers.homeroom.name ?? '...................................'}</p>
           </div>
           <div class="signature-col">
             <p>Mengetahui,</p>
             <p>Kepala Madrasah</p>
-            <p>${signers.principal.numberLabel}: ${signers.principal.number ?? '-'}</p>
+            <p>${signers.principal.number?.trim() ? `NIP. ${signers.principal.number.trim()}` : 'NIP'}</p>
             <div class="signature-space"></div>
             <p style="border-bottom: 1px solid #000; display: inline-block; min-width: 150px; font-weight: bold;">${signers.principal.name ?? '...................................'}</p>
           </div>

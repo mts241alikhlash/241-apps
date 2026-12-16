@@ -66,7 +66,7 @@ describe('Tabs', () => {
     for (const trigger of triggers(wrapper)) {
       expect(trigger.classes()).toEqual(
         expect.arrayContaining([
-          'focus-visible:bg-muted',
+          'focus-visible:bg-accent',
           'focus-visible:outline-none',
         ]),
       )

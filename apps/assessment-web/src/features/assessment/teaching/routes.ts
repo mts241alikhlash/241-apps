@@ -7,11 +7,11 @@ export const teachingRoutes: RouteRecordRaw[] = [
     component: () => import('./views/TeachingDirectoryView.vue'),
     meta: {
       requiresAuth: true,
-      title: 'Semua Pengampu',
+      title: 'Daftar Kelas Mengajar',
       requiredPermission: 'teaching-assignments.read',
       breadcrumbs: [
         { title: 'Penilaian', href: '#' },
-        { title: 'Semua Pengampu', href: '/teaching' },
+        { title: 'Daftar Kelas Mengajar', href: '/teaching' },
       ],
     },
   },
