@@ -98,47 +98,47 @@ services:
 
   academic-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/academic-web@sha256:581c8bd2f070b7385308b75f425d88260ed5170f754ef74799947cecd8e89b07
+    image: ghcr.io/mts241alikhlash/academic-web@sha256:512316960d9e73536c2b7cd2cde6cde75e7d2a5461c397e286afc8bf4498397d
 
   admission-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/admission-web@sha256:92016779024eadf408cf72da73cc0c4fcea877a58b36e42b5581ee2dc814ad08
+    image: ghcr.io/mts241alikhlash/admission-web@sha256:3840b4148480491120b7f5169c47d788ef17c4a708aed57e6f0425c0ed5cf55e
 
   admin-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/admin-web@sha256:da14db81b636f4d4f354af8725239f13309bfaf19f459b5bf46760c6a34fdd5c
+    image: ghcr.io/mts241alikhlash/admin-web@sha256:0b6eaf5828cc27f624b6b178617e33857963afa8a986093b70514fb520545519
 
   assessment-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/assessment-web@sha256:55b4cfa5b3fc68194ff038cc041e901fea9b6a0abd96e20611c784f7a73685fd
+    image: ghcr.io/mts241alikhlash/assessment-web@sha256:52cbd87bb06d82e42ef68bb0654822647a0a3736195e04d68717398a19c13b0d
 
   hr-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/hr-web@sha256:b93d8762312f60bcc3665d87c057176ce0170f39740c877592c332dc6acda581
+    image: ghcr.io/mts241alikhlash/hr-web@sha256:bede80aa334bd29af476aadb938c5805e4f866fa510a4d0b2066999d635810cb
 
   account-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/account-web@sha256:08b2b3b6d67ca236b605f22084fabddf64f3dac91033f23225afc234e2d56063
+    image: ghcr.io/mts241alikhlash/account-web@sha256:1a11400e1a437aca70ea02560f0870dd537731ef141f7f772103297fb2128df2
 
   inventory-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/inventory-web@sha256:9ba204bf72fc4667f3b559bcbbb7ea230ac8642e995193f43a8b36aa21293e18
+    image: ghcr.io/mts241alikhlash/inventory-web@sha256:d1fb23c3c2ef9132d69716a6e7e1871a0b57ffcff0671642a8ed9bebf488a697
 
   portal-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/portal-web@sha256:09517e1424ea7321fbe0a21c5308700e633029684d8c43551a1e2c0517ac457d
+    image: ghcr.io/mts241alikhlash/portal-web@sha256:ba854cd6712cbd0187d617394657a2c05d49d84964045abb73ffe9b5e8eb88c2
 
   exam-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/exam-web@sha256:3cba8a3212e6fe81f18534896a45ed8234172907a1308f2b83f89388986baa9f
+    image: ghcr.io/mts241alikhlash/exam-web@sha256:f5e835273895d25b2766114a109fc1adb647b65a045ff775cb006ce03030f107
 
   finance-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/finance-web@sha256:d67ca7f1088540e32bb6cd29c7938512715f15935aa2a4250383613bb42691b6
+    image: ghcr.io/mts241alikhlash/finance-web@sha256:bb10c6bccd9565ea3d6054cfa239581ba1b5c33414216d8845e3cbdd3e9883db
 
   correspondence-web:
     <<: *web-defaults
-    image: ghcr.io/mts241alikhlash/correspondence-web@sha256:2804655f1c2ac96b837e581172d699a2d28e81f68a16b649dc4f6301851c10ac
+    image: ghcr.io/mts241alikhlash/correspondence-web@sha256:b59fe316b74216c27f41b92fa2cf235f60fc09c8929ef57887c03fbb1d45bd28
   identity-service:
     <<: *service-defaults
     image: ghcr.io/mts241alikhlash/identity-service@sha256:aece7c09667c02404e9aad2b8114b7485ac39e91ac1eb1ee1b4de4d0a4e308d8
@@ -253,7 +253,7 @@ services:
 
   assessment-service:
     <<: *service-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:394337de42e7285c15c0254016576041d73a528aee0d30b211ab83bad4f459a2
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:e7b80c413ee7a373d8c5cc47aa7ca7118c3c314e64c5d1c72009b4f2b843643f
     env_file:
       - path: env/assessment-service.env
     networks:
@@ -377,7 +377,7 @@ services:
 
   assessment-service-migrate:
     <<: *migrate-defaults
-    image: ghcr.io/mts241alikhlash/assessment-service@sha256:394337de42e7285c15c0254016576041d73a528aee0d30b211ab83bad4f459a2
+    image: ghcr.io/mts241alikhlash/assessment-service@sha256:e7b80c413ee7a373d8c5cc47aa7ca7118c3c314e64c5d1c72009b4f2b843643f
     profiles: ['migrate']
     env_file:
       - path: env/assessment-service.env
