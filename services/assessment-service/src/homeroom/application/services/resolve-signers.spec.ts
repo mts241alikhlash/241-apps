@@ -35,23 +35,23 @@ function build(options: { principals?: string[]; supervisor?: string | null }) {
 }
 
 describe('resolveSigners', () => {
-  it('signs with the kepala madrasah and the homeroom teacher, NIP before NUPTK', async () => {
+  it('signs with the kepala madrasah and the homeroom teacher using NIP only', async () => {
     const { academic, profiles, employees } = build({})
 
     await expect(
       resolveSigners(academic, profiles, employees, 'c1', 's1'),
     ).resolves.toEqual({
       principal: { name: 'Nama kepala', numberLabel: 'NIP', number: '1970' },
-      homeroom: { name: 'Nama wali', numberLabel: 'NUPTK', number: '77' },
+      homeroom: { name: 'Nama wali', numberLabel: 'NIP', number: null },
     })
   })
 
-  it('leaves a signer blank when nobody holds the position', async () => {
+  it('leaves a signer blank with NIP label when nobody holds the position', async () => {
     const { academic, profiles, employees } = build({
       principals: [],
       supervisor: null,
     })
-    const blank = { name: null, numberLabel: 'NUPTK', number: null }
+    const blank = { name: null, numberLabel: 'NIP', number: null }
 
     await expect(
       resolveSigners(academic, profiles, employees, 'c1', 's1'),

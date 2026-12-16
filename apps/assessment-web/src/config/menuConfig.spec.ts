@@ -39,4 +39,27 @@ describe('menuConfig', () => {
       }),
     )
   })
+
+  it('scopes legacy assessment menus to admin or coordinator permissions', () => {
+    const subItems = menuSections
+      .flatMap((section) => section.items)
+      .flatMap((item) => item.items ?? [])
+
+    const permissionOf = (url: string) =>
+      subItems.find((entry) => entry.url === url)?.requiredPermission
+
+    expect(permissionOf('/assessment/score-exchange')).toBe(
+      'assessment-items.rdm-push-all',
+    )
+    expect(permissionOf('/exam-score/export')).toBe(
+      'assessment-items.rdm-push-all',
+    )
+    expect(permissionOf('/exam-score')).toBe('exam-scores.read-all')
+    expect(permissionOf('/class-teacher/report-data')).toBe(
+      'homeroom-records.read-all',
+    )
+    expect(permissionOf('/class-teacher/ledger')).toBe(
+      'homeroom-records.read-all',
+    )
+  })
 })

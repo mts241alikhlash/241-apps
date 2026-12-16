@@ -2,8 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { BookOpen } from '@lucide/vue'
-import { Badge } from '@mts241alikhlash/ui/badge'
+import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
 import {
   Card,
   CardContent,
@@ -11,36 +10,27 @@ import {
   CardHeader,
   CardTitle,
 } from '@mts241alikhlash/ui/card'
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@mts241alikhlash/ui/empty'
-import { Skeleton } from '@mts241alikhlash/ui/skeleton'
 import { PAGINATION } from '@mts241alikhlash/web-shared/constants/pagination'
 import { useSemestersQuery } from '@/features/lookup/semester'
 import { teachingAssignmentApi } from '@/features/lookup/teaching-assignment'
+import {
+  createTeachingDirectoryColumns,
+  type TeachingDirectoryRow,
+} from '../components/teachingDirectoryColumns'
 import TeachingDirectoryFilters from '../components/TeachingDirectoryFilters.vue'
-import TeachingDirectoryGroupCard from '../components/TeachingDirectoryGroupCard.vue'
 import {
   classroomLabel,
   gradeLevelOf,
-  groupTeachingAssignmentsBySubject,
   teacherNameOf,
 } from '../logic/groupTeachingAssignments'
 import { teachingQueryKeys } from '../queryKeys'
-
-const ALL_GRADES = 'ALL'
-const ALL_TEACHERS = 'ALL'
 
 const router = useRouter()
 const semestersQuery = useSemestersQuery()
 const selectedSemesterId = ref<string>('')
 const searchQuery = ref('')
-const selectedGrade = ref<string>(ALL_GRADES)
-const selectedTeacher = ref<string>(ALL_TEACHERS)
+const selectedGrade = ref<string>('')
+const selectedClassroom = ref<string>('')
 
 watch(
   () => semestersQuery.data.value,
@@ -81,45 +71,76 @@ const gradeLevels = computed(() => {
   return Array.from(levels).sort((a, b) => a - b)
 })
 
-const teacherOptions = computed(() => {
+const classroomOptions = computed(() => {
+  if (!selectedGrade.value) return []
   const map = new Map<string, string>()
   for (const item of allAssignments.value) {
-    const name = teacherNameOf(item)
-    if (name !== '-') map.set(item.employeeId, name)
+    if (String(gradeLevelOf(item)) !== selectedGrade.value) continue
+    map.set(item.classroomId, classroomLabel(item))
   }
   return Array.from(map.entries())
-    .map(([id, name]) => ({ id, name }))
-    .sort((a, b) => a.name.localeCompare(b.name, 'id'))
+    .map(([id, label]) => ({ id, label }))
+    .sort((a, b) => a.label.localeCompare(b.label, 'id', { numeric: true }))
 })
 
-const filteredGroups = computed(() => {
-  const keyword = searchQuery.value.trim().toLowerCase()
-  const filtered = allAssignments.value.filter((item) => {
-    if (
-      selectedGrade.value !== ALL_GRADES &&
-      String(gradeLevelOf(item)) !== selectedGrade.value
-    ) {
-      return false
-    }
-    if (
-      selectedTeacher.value !== ALL_TEACHERS &&
-      item.employeeId !== selectedTeacher.value
-    ) {
-      return false
-    }
-    if (!keyword) return true
-    const haystack = [
-      item.subject?.name ?? '',
-      item.subject?.code ?? '',
-      classroomLabel(item),
-      teacherNameOf(item),
-    ]
-      .join(' ')
-      .toLowerCase()
-    return haystack.includes(keyword)
-  })
-  return groupTeachingAssignmentsBySubject(filtered)
+watch(selectedSemesterId, () => {
+  selectedGrade.value = ''
+  selectedClassroom.value = ''
 })
+
+watch(selectedGrade, () => {
+  selectedClassroom.value = ''
+})
+
+const rows = computed<TeachingDirectoryRow[]>(() => {
+  if (!selectedGrade.value || !selectedClassroom.value) return []
+  const keyword = searchQuery.value.trim().toLowerCase()
+  const filtered = allAssignments.value
+    .filter((item) => {
+      if (item.classroomId !== selectedClassroom.value) return false
+      if (!keyword) return true
+      return `${item.subject?.name ?? ''} ${teacherNameOf(item)}`
+        .toLowerCase()
+        .includes(keyword)
+    })
+    .sort((left, right) =>
+      (left.subject?.name ?? '').localeCompare(
+        right.subject?.name ?? '',
+        'id',
+        {
+          numeric: true,
+        },
+      ),
+    )
+
+  return filtered.map((item, idx) => ({
+    id: item.id,
+    no: idx + 1,
+    subjectName: item.subject?.name ?? 'Mata Pelajaran',
+    teacher: teacherNameOf(item),
+  }))
+})
+
+const emptyMessage = computed(() => {
+  if (!selectedGrade.value) {
+    return 'Pilih tingkat dan kelas untuk menampilkan daftar kelas mengajar.'
+  }
+  if (!selectedClassroom.value) {
+    return 'Pilih kelas untuk menampilkan daftar kelas mengajar.'
+  }
+  if (searchQuery.value.trim()) {
+    return 'Tidak ada mata pelajaran yang cocok dengan pencarian.'
+  }
+  return 'Belum ada mata pelajaran untuk kelas ini.'
+})
+
+function openClass(id: string) {
+  setTimeout(() => {
+    void router.push(`/teaching/${id}`)
+  }, 0)
+}
+
+const columns = createTeachingDirectoryColumns(openClass)
 </script>
 
 <template>
@@ -129,62 +150,54 @@ const filteredGroups = computed(() => {
       class="flex min-h-0 flex-1 flex-col overflow-hidden"
     >
       <CardHeader standard>
-        <CardTitle size="lg">Semua Pengampu</CardTitle>
-        <Badge variant="secondary">
-          {{ allAssignments.length }} kelas mengajar
-        </Badge>
+        <CardTitle size="lg">Daftar Kelas Mengajar</CardTitle>
       </CardHeader>
 
       <CardContent
         variant="standard"
         class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
       >
-        <TeachingDirectoryFilters
-          v-model:semester-id="selectedSemesterId"
-          v-model:teacher="selectedTeacher"
-          v-model:grade="selectedGrade"
-          v-model:search="searchQuery"
-          :semesters="semestersQuery.data.value ?? []"
-          :teacher-options="teacherOptions"
-          :grade-levels="gradeLevels"
-          :all-grades-value="ALL_GRADES"
-          :all-teachers-value="ALL_TEACHERS"
-        />
-
-        <div
-          v-if="assignmentsQuery.isPending.value"
-          class="grid gap-4 md:grid-cols-2"
+        <DataTable
+          mobile="cards"
+          :columns="columns"
+          :data="rows"
+          :is-loading="assignmentsQuery.isPending.value"
+          item-label="mata pelajaran"
+          hide-pagination
+          :page-size="500"
+          :row-clickable="() => true"
+          @row-click="(row: TeachingDirectoryRow) => openClass(row.id)"
         >
-          <Skeleton
-            v-for="n in 4"
-            :key="n"
-            class="h-40 w-full rounded-lg"
-          />
-        </div>
-
-        <Empty v-else-if="filteredGroups.length === 0">
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <BookOpen class="size-4" />
-            </EmptyMedia>
-            <EmptyTitle>Belum ada penugasan mengajar</EmptyTitle>
-            <EmptyDescription>
-              Tidak ditemukan kelas mengajar yang cocok dengan filter saat ini.
-            </EmptyDescription>
-          </EmptyHeader>
-        </Empty>
-
-        <div
-          v-else
-          class="space-y-4"
-        >
-          <TeachingDirectoryGroupCard
-            v-for="group in filteredGroups"
-            :key="group.subjectId"
-            :group="group"
-            @select="(id) => router.push(`/teaching/${id}`)"
-          />
-        </div>
+          <template #filters>
+            <TeachingDirectoryFilters
+              v-model:semester-id="selectedSemesterId"
+              v-model:grade="selectedGrade"
+              v-model:classroom="selectedClassroom"
+              :semesters="semestersQuery.data.value ?? []"
+              :grade-levels="gradeLevels"
+              :classroom-options="classroomOptions"
+            />
+          </template>
+          <template #header-right>
+            <SearchInput
+              v-model="searchQuery"
+              class="sm:w-48"
+              label="Cari mapel atau guru"
+              :disabled="!selectedClassroom"
+            />
+          </template>
+          <template #mobile-toolbar>
+            <SearchInput
+              v-model="searchQuery"
+              class="w-full"
+              label="Cari mapel atau guru"
+              :disabled="!selectedClassroom"
+            />
+          </template>
+          <template #empty>
+            <DataTableEmpty :message="emptyMessage" />
+          </template>
+        </DataTable>
       </CardContent>
       <CardFooter plain />
     </Card>

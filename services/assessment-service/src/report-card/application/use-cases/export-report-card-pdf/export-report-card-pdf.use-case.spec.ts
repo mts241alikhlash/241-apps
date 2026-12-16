@@ -120,7 +120,7 @@ describe('ExportReportCardPdfUseCase', () => {
     )
     const html = mockPdfService.generatePdf.mock.calls[0][0] as string
     expect(html).toContain('Siti Aminah, S.Pd.')
-    expect(html).toContain('NIP: 1980')
+    expect(html).toContain('NIP. 1980')
   })
 
   it('leaves the homeroom signature blank when the class has no supervisor', async () => {

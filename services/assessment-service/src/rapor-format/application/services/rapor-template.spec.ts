@@ -17,7 +17,7 @@ const data: RaporPrintData = {
   },
   signers: {
     principal: { name: 'Pak Kepala', numberLabel: 'NIP', number: '1970' },
-    homeroom: { name: 'Bu Wali', numberLabel: 'NUPTK', number: '55' },
+    homeroom: { name: 'Bu Wali', numberLabel: 'NIP', number: null },
   },
   students: [
     {
@@ -214,18 +214,41 @@ describe('buildRaporHtml', () => {
     expect(html).not.toContain('Sekolah Asal')
   })
 
-  it('signs as kepala madrasah and wali kelas with the print place and date', () => {
+  it('signs as kepala madrasah and wali kelas with NIP only and prints blank NIP without dash', () => {
     const nilai = buildRaporHtml(data, 'nilai')
 
     expect(nilai).toContain(
-      'Kepala Madrasah<br><br><br><br><b>Pak Kepala</b><br>NIP. 1970',
+      'Kepala Madrasah<br><br><br><br><br><b>Pak Kepala</b><br>NIP. 1970</span>',
     )
     expect(nilai).toContain(
-      'Wali Kelas<br><br><br><br><b>Bu Wali</b><br>NUPTK. 55',
+      'Wali Kelas<br><br><br><br><br><b>Bu Wali</b><br>NIP</span>',
     )
     expect(nilai).toContain('Bandung, 19 Desember 2026')
     expect(nilai).not.toContain('Mudir')
-    expect(buildRaporHtml(data)).toContain('Orang Tua/Wali Santri')
+    expect(nilai).not.toContain('NUPTK')
+
+    const rapor = buildRaporHtml(data, 'rapor')
+    expect(rapor).toContain('Orang Tua/Wali Santri')
+    expect(rapor).toContain(
+      'Wali Kelas<br><br><br><br><br><b>Bu Wali</b><br>NIP</span>',
+    )
+    expect(rapor).toContain(
+      '<table class="sign one">\n        <tr>\n          <td class="center"><span class="sign-box">Mengetahui,<br>Kepala Madrasah<br><br><br><br><br><b>Pak Kepala</b><br>NIP. 1970</span></td>',
+    )
+
+    const blankPrincipal = buildRaporHtml(
+      {
+        ...data,
+        signers: {
+          ...data.signers,
+          principal: { name: 'Pak Kepala', numberLabel: 'NIP', number: null },
+        },
+      },
+      'rapor',
+    )
+    expect(blankPrincipal).toContain('<b>Pak Kepala</b><br>NIP</span>')
+    expect(blankPrincipal).not.toContain('NIP. </span>')
+    expect(blankPrincipal).not.toContain('NIP -')
   })
 
   it('escapes student names and leaves the promotion line out when there is none', () => {
@@ -344,5 +367,19 @@ describe('buildRaporHtml', () => {
 
     const withoutAdmission = buildRaporHtml(data, 'identitas')
     expect(withoutAdmission).toContain('<div>Bandung, 19 Desember 2026</div>')
+  })
+
+  it('prints Jumlah, Rata-rata, and Peringkat left-aligned in the rapor score footer', () => {
+    const html = buildRaporHtml(data, 'rapor')
+
+    expect(html).toContain(
+      '<tr><td colspan="2" class="right"><b>Jumlah</b></td><td colspan="2" class="summary-val"><b>78</b></td></tr>',
+    )
+    expect(html).toContain(
+      '<tr><td colspan="2" class="right"><b>Rata-rata</b></td><td colspan="2" class="summary-val"><b>78.00</b></td></tr>',
+    )
+    expect(html).toContain(
+      '<tr><td colspan="2" class="right"><b>Peringkat</b></td><td colspan="2" class="summary-val"><b>1 dari 2 siswa</b></td></tr>',
+    )
   })
 })

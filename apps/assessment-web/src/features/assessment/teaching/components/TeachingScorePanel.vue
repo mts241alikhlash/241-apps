@@ -4,6 +4,7 @@ import { AlertCircle, Loader2, Save } from '@lucide/vue'
 import { useRoleGuard } from '@mts241alikhlash/platform/auth'
 import { Alert, AlertDescription } from '@mts241alikhlash/ui/alert'
 import { Button } from '@mts241alikhlash/ui/button'
+import { CardContent, CardFooter } from '@mts241alikhlash/ui/card'
 import { toast } from 'vue-sonner'
 import StudentScoreConfirmDialog from '@/features/assessment/student-score/components/StudentScoreConfirmDialog.vue'
 import StudentScoreInputTable from '@/features/assessment/student-score/components/StudentScoreInputTable.vue'
@@ -58,7 +59,10 @@ async function confirmSave() {
 </script>
 
 <template>
-  <div class="space-y-4">
+  <CardContent
+    variant="standard"
+    class="flex min-h-0 flex-1 flex-col space-y-4 overflow-auto"
+  >
     <Alert
       v-if="formError"
       variant="destructive"
@@ -73,39 +77,39 @@ async function confirmSave() {
       :max-score="assessmentItem?.maxScore ?? 100"
       :readonly="!canManage"
     />
+  </CardContent>
 
-    <div
-      v-if="roster.length > 0 && canManage"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 px-4 py-3"
+  <CardFooter
+    v-if="roster.length > 0 && canManage"
+    class="justify-between"
+  >
+    <p class="text-xs text-muted-foreground">
+      <span class="font-medium text-foreground">{{ scoredCount }}</span>
+      dari
+      <span class="font-medium text-foreground">{{ roster.length }}</span>
+      siswa sudah dinilai
+    </p>
+
+    <Button
+      :disabled="isSaving || loading"
+      @click="confirmOpen = true"
     >
-      <p class="text-sm text-muted-foreground">
-        <span class="font-medium text-foreground">{{ scoredCount }}</span>
-        dari
-        <span class="font-medium text-foreground">{{ roster.length }}</span>
-        siswa sudah dinilai
-      </p>
+      <Loader2
+        v-if="isSaving"
+        class="animate-spin"
+      />
+      <Save v-else />
+      {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
+    </Button>
+  </CardFooter>
 
-      <Button
-        :disabled="isSaving || loading"
-        @click="confirmOpen = true"
-      >
-        <Loader2
-          v-if="isSaving"
-          class="animate-spin"
-        />
-        <Save v-else />
-        {{ isSaving ? 'Menyimpan...' : 'Simpan' }}
-      </Button>
-    </div>
-
-    <StudentScoreConfirmDialog
-      v-model:open="confirmOpen"
-      :total-count="roster.length"
-      :scored-count="scoredCount"
-      :unscored-count="unscoredCount"
-      :noted-count="notedCount"
-      :is-saving="isSaving"
-      @confirm="confirmSave"
-    />
-  </div>
+  <StudentScoreConfirmDialog
+    v-model:open="confirmOpen"
+    :total-count="roster.length"
+    :scored-count="scoredCount"
+    :unscored-count="unscoredCount"
+    :noted-count="notedCount"
+    :is-saving="isSaving"
+    @confirm="confirmSave"
+  />
 </template>

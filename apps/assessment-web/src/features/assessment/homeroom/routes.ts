@@ -57,6 +57,21 @@ export const homeroomRoutes: RouteRecordRaw[] = [
     },
   },
   {
+    path: '/class-teacher/conduct',
+    name: 'homeroom-conduct',
+    component: () => import('./views/HomeroomConductView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'homeroom-records.read',
+      title: 'Sikap Siswa',
+      breadcrumbs: [
+        { title: 'Tugas Tambahan', href: '#' },
+        { title: 'Wali Kelas', href: '#' },
+        { title: 'Sikap Siswa' },
+      ],
+    },
+  },
+  {
     path: '/class-teacher/notes',
     name: 'homeroom-notes',
     component: () => import('./views/HomeroomNotesView.vue'),
@@ -98,6 +113,21 @@ export const homeroomRoutes: RouteRecordRaw[] = [
         { title: 'Tugas Tambahan', href: '#' },
         { title: 'Wali Kelas', href: '#' },
         { title: 'Status Nilai' },
+      ],
+    },
+  },
+  {
+    path: '/class-teacher/my-ledger',
+    name: 'homeroom-my-ledger',
+    component: () => import('./views/HomeroomLeggerView.vue'),
+    meta: {
+      requiresAuth: true,
+      requiredPermission: 'homeroom-records.read',
+      title: 'Legger',
+      breadcrumbs: [
+        { title: 'Tugas Tambahan', href: '#' },
+        { title: 'Wali Kelas', href: '#' },
+        { title: 'Legger' },
       ],
     },
   },

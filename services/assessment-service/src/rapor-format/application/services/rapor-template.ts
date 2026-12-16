@@ -43,17 +43,22 @@ function pageFooter(
       </footer>`
 }
 
-function signBlock(student: PrintedStudent, data: RaporPrintData): string {
+function signBlock(_student: PrintedStudent, data: RaporPrintData): string {
   const { settings } = data
   const place = escapeHtml(settings.printPlace ?? '……………')
   const date = settings.printDate
     ? formatPrintDate(settings.printDate)
     : '……………………'
-  return `<p class="sign-date">${place}, ${date}</p>
-      <table class="sign two">
+  const principal = data.signers.principal
+  return `<table class="sign two">
         <tr>
-          <td class="left">Orang Tua/Wali Santri<br><br><br><br><span class="sign-line"></span></td>
-          <td class="right">Wali Kelas<br><br><br><br><b>${escapeHtml(data.signers.homeroom.name)}</b>${data.signers.homeroom.number ? `<br>${numberLine(data.signers.homeroom)}` : ''}</td>
+          <td class="left"><span class="sign-box">&nbsp;<br>Orang Tua/Wali Santri<br><br><br><br><br><span class="sign-line"></span></span></td>
+          <td class="right"><span class="sign-box">${place}, ${date}<br>Wali Kelas<br><br><br><br><br><b>${escapeHtml(data.signers.homeroom.name)}</b><br>${numberLine(data.signers.homeroom)}</span></td>
+        </tr>
+      </table>
+      <table class="sign one">
+        <tr>
+          <td class="center"><span class="sign-box">Mengetahui,<br>Kepala Madrasah<br><br><br><br><br><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b><br>${numberLine(principal)}</span></td>
         </tr>
       </table>`
 }
@@ -68,7 +73,15 @@ const scoreTable = (
           <tr><th colspan="2">Mata Pelajaran</th><th class="score-col">Nilai Akhir</th><th>Capaian Kompetensi</th></tr>
         </thead>
         ${rows}
-        ${withTotal ? `<tfoot><tr><td colspan="2" class="right"><b>Jumlah</b></td><td class="center"><b>${Math.round(student.total)}</b></td><td></td></tr></tfoot>` : ''}
+        ${
+          withTotal
+            ? `<tfoot>
+          <tr><td colspan="2" class="right"><b>Jumlah</b></td><td colspan="2" class="summary-val"><b>${Math.round(student.total)}</b></td></tr>
+          <tr><td colspan="2" class="right"><b>Rata-rata</b></td><td colspan="2" class="summary-val"><b>${student.average === null ? '-' : student.average.toFixed(2)}</b></td></tr>
+          <tr><td colspan="2" class="right"><b>Peringkat</b></td><td colspan="2" class="summary-val"><b>${student.rank === null ? '-' : `${student.rank} dari ${student.classSize} siswa`}</b></td></tr>
+        </tfoot>`
+            : ''
+        }
       </table>`
 
 function raporPageOne(student: PrintedStudent, data: RaporPrintData): string {
@@ -279,8 +292,10 @@ const scoreRows = (
     .map((unit) => renderUnit(unit, variant))
     .join('')
 
-const numberLine = (signer: Signer): string =>
-  `${escapeHtml(signer.numberLabel)}. ${signer.number ? escapeHtml(signer.number) : ''}`
+const numberLine = (signer: Signer): string => {
+  const num = signer.number?.trim()
+  return num ? `NIP. ${escapeHtml(num)}` : 'NIP'
+}
 
 function schoolNameLines(name: string | null): string[] {
   if (!name) return []
@@ -357,12 +372,11 @@ function nilaiPage(student: PrintedStudent, data: RaporPrintData): string {
           <tr><td colspan="2" class="right"><b>Peringkat</b></td><td colspan="2" class="center"><b>${student.rank === null ? '-' : `${student.rank} dari ${student.classSize} siswa`}</b></td></tr>
         </tfoot>
       </table>
-      <p class="sign-date">${place}, ${date}</p>
       <table class="sign">
         <tr>
-          <td class="left">Mengetahui<br>Kepala Madrasah<br><br><br><br><b>${data.signers.principal.name ? escapeHtml(data.signers.principal.name) : '&nbsp;'}</b>${data.signers.principal.number ? `<br>${numberLine(data.signers.principal)}` : ''}</td>
+          <td class="left"><span class="sign-box">Mengetahui,<br>Kepala Madrasah<br><br><br><br><br><b>${data.signers.principal.name ? escapeHtml(data.signers.principal.name) : '&nbsp;'}</b><br>${numberLine(data.signers.principal)}</span></td>
           <td></td>
-          <td class="right">&nbsp;<br>Wali Kelas<br><br><br><br><b>${escapeHtml(data.signers.homeroom.name)}</b>${data.signers.homeroom.number ? `<br>${numberLine(data.signers.homeroom)}` : ''}</td>
+          <td class="right"><span class="sign-box">${place}, ${date}<br>Wali Kelas<br><br><br><br><br><b>${escapeHtml(data.signers.homeroom.name)}</b><br>${numberLine(data.signers.homeroom)}</span></td>
         </tr>
       </table>
       ${pageFooter(student, 1)}
@@ -447,11 +461,10 @@ function rekapPage(student: PrintedStudent, data: RaporPrintData): string {
         <tbody>${rekapRows(student)}</tbody>
         <tfoot><tr><td colspan="8" class="right"><b>Jumlah</b></td><td class="center"><b>${rekapTotal(student)}</b></td></tr></tfoot>
       </table>
-      <p class="sign-date">${place}, ${date}</p>
       <table class="sign two">
         <tr>
           <td></td>
-          <td class="left">Kepala Madrasah<br><br><br><br><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b>${principal.number ? `<br>${numberLine(principal)}` : ''}</td>
+          <td class="left"><span class="sign-box">${place}, ${date}<br>Kepala Madrasah<br><br><br><br><br><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b><br>${numberLine(principal)}</span></td>
         </tr>
       </table>
       ${pageFooter(student, 1, false)}
@@ -530,7 +543,7 @@ function identitasPage(student: PrintedStudent, data: RaporPrintData): string {
           <div>Kepala Madrasah</div>
           <div class="bio-gap"></div>
           <div><b>${principal.name ? escapeHtml(principal.name) : '&nbsp;'}</b></div>
-          ${principal.number ? `<div>${numberLine(principal)}</div>` : ''}
+          <div>${numberLine(principal)}</div>
         </div>
       </div>
       ${pageFooter(student, 1, false)}
@@ -638,16 +651,20 @@ export function buildRaporHtml(
     .scores .lt { flex: none; width: 5mm; }
     .scores.rapor, .scores.nilai-table { table-layout: fixed; }
     .scores.rapor th, .scores.rapor td { padding: 2.4px 4px 0.6px; }
+    .scores.rapor tfoot td.summary-val { padding-left: 7.5mm; }
     .scores .cap { text-align: left; }
     .scores .no-col { width: 6%; }
     .scores.plain { margin-bottom: 4px; table-layout: fixed; }
     .scores .indent2 { padding-left: 18px; }
     .sign-date { text-align: right; margin: 10px 0 0; }
-    .sign { margin-top: 2px; }
+    .sign { margin-top: 10px; }
     .sign td { width: 40%; vertical-align: top; }
     .sign td:nth-child(2) { width: 20%; }
     .sign.three td, .sign.three td:nth-child(2) { width: 33.33%; }
     .sign.two td, .sign.two td:nth-child(2) { width: 50%; }
+    .sign.one { margin-top: 10px; }
+    .sign.one td { width: 100%; text-align: center; }
+    .sign-box { display: inline-block; text-align: left; }
     .sign-line { display: inline-block; width: 55mm; border-bottom: 0.35mm solid #000; }
     .sign .left { text-align: center; padding-left: 0; }
     .sign .right { text-align: center; padding-left: 0; }
@@ -686,7 +703,7 @@ export function buildRaporHtml(
     .bio-sign { display: flex; align-items: flex-start; gap: 16mm; margin-top: 14mm; padding-left: 44mm; }
     .photo { width: 28mm; height: 38mm; border: 0.35mm solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 8pt; }
     .bio-sign-text { margin-left: 0; }
-    .bio-gap { height: 18mm; }
+    .bio-gap { height: 22mm; }
     table { width: 100%; border-collapse: collapse; }
     .header td { padding: 2px 4px; }
     .grid th, .grid td { border: 1px solid #000; padding: 4px; vertical-align: top; }

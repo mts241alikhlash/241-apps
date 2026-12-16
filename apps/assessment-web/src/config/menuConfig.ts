@@ -51,7 +51,7 @@ export const menuSections: MenuSection[] = [
           {
             title: 'menu.scoreExchange',
             url: '/assessment/score-exchange',
-            requiredPermission: 'assessment-items.rdm',
+            requiredPermission: 'assessment-items.rdm-push-all',
           },
           {
             title: 'menu.rdmPushAll',
@@ -69,12 +69,12 @@ export const menuSections: MenuSection[] = [
           {
             title: 'menu.examScores',
             url: '/exam-score',
-            requiredPermission: 'exam-scores.read',
+            requiredPermission: 'exam-scores.read-all',
           },
           {
             title: 'menu.scoreExport',
             url: '/exam-score/export',
-            requiredPermission: 'assessment-items.rdm',
+            requiredPermission: 'assessment-items.rdm-push-all',
           },
         ],
       },
@@ -107,12 +107,12 @@ export const menuSections: MenuSection[] = [
           {
             title: 'menu.homeroomRapor',
             url: '/class-teacher/report-data',
-            requiredPermission: 'homeroom-records.read',
+            requiredPermission: 'homeroom-records.read-all',
           },
           {
             title: 'menu.homeroomLegger',
             url: '/class-teacher/ledger',
-            requiredPermission: 'homeroom-records.read',
+            requiredPermission: 'homeroom-records.read-all',
           },
         ],
       },

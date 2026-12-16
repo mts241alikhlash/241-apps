@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, toRef, watch } from 'vue'
-import { ClipboardList, FileCheck2, Loader2, Lock, Send } from '@lucide/vue'
-import { DataTable, DataTableEmpty, SearchInput } from '@mts241alikhlash/ui'
+import { useQuery } from '@tanstack/vue-query'
+import { ClipboardList, CloudUpload, FileCheck2, Lock, Send } from '@lucide/vue'
+import { useRoleGuard } from '@mts241alikhlash/platform/auth'
+import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
 import { Badge } from '@mts241alikhlash/ui/badge'
 import { Button } from '@mts241alikhlash/ui/button'
 import {
@@ -11,6 +13,8 @@ import {
   CardTitle,
 } from '@mts241alikhlash/ui/card'
 import type { AssessmentItem } from '@/features/assessment/assessment-item'
+import FinalScoreSendDialog from '@/features/assessment/final-score/components/FinalScoreSendDialog.vue'
+import { rdmApi, RdmPushDialog } from '@/features/assessment/rdm'
 import type { TeachingAssignment } from '@/features/lookup/teaching-assignment'
 import { useTeachingAssessment } from '../composables/useTeachingAssessment'
 import TeachingSasTab from './TeachingSasTab.vue'
@@ -29,40 +33,57 @@ const props = defineProps<{
 
 const emit = defineEmits<{ refresh: [] }>()
 
+const { can } = useRoleGuard()
 const viewMode = ref<'overview' | 'sumatif' | 'sas'>('overview')
-const search = ref('')
+const confirmSendOpen = ref(false)
+const rdmOpen = ref(false)
 
 watch(
   () => props.assignment.id,
   () => {
     viewMode.value = 'overview'
-    search.value = ''
+    confirmSendOpen.value = false
+    rdmOpen.value = false
   },
 )
 
 const state = useTeachingAssessment(toRef(props, 'assignment'))
-const columns = createTeachingAssessmentColumns()
+const canRdm = computed(() => can('assessment-items.rdm'))
 
-const rows = computed<StudentOverviewRow[]>(() => {
-  const students = state.subjectData.value?.students ?? []
-  const keyword = search.value.trim().toLowerCase()
-  const filtered = keyword
-    ? students.filter((s) =>
-        `${s.studentName ?? ''} ${s.studentNis ?? ''}`
-          .toLowerCase()
-          .includes(keyword),
-      )
-    : students
-  return filtered.map((student, index) => ({
+const rdmAccountQuery = useQuery({
+  queryKey: ['rdm', 'account'],
+  queryFn: async () => (await rdmApi.getAccount()).data.data,
+  enabled: canRdm,
+  retry: false,
+})
+
+const rdmConfigured = computed(
+  () => rdmAccountQuery.data.value?.configured ?? false,
+)
+
+const rows = computed<StudentOverviewRow[]>(() =>
+  (state.subjectData.value?.students ?? []).map((student, index) => ({
     ...student,
     id: student.enrollmentId,
     no: index + 1,
-  }))
-})
+  })),
+)
+
+const columns = createTeachingAssessmentColumns()
 
 async function handleRefresh() {
   emit('refresh')
   await state.invalidateScore()
+}
+
+async function confirmSend() {
+  try {
+    await state.submitScores()
+    confirmSendOpen.value = false
+    emit('refresh')
+  } catch {
+    return
+  }
 }
 </script>
 
@@ -107,34 +128,6 @@ async function handleRefresh() {
           {{ state.submissionBadge.value.label }}
         </Badge>
       </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <Button
-          v-if="state.canSubmit.value"
-          variant="outline"
-          :disabled="state.isLocked.value || state.submitting.value"
-          @click="state.submitScores"
-        >
-          <Loader2
-            v-if="state.submitting.value"
-            class="animate-spin"
-          />
-          <Send v-else />
-          {{
-            state.subjectData.value?.submission ? 'Kirim Ulang' : 'Kirim Nilai'
-          }}
-        </Button>
-        <Button @click="viewMode = 'sumatif'">
-          <ClipboardList />
-          Sumatif
-        </Button>
-        <Button
-          class="bg-success text-success-foreground hover:bg-success/90 focus-visible:bg-success/90"
-          @click="viewMode = 'sas'"
-        >
-          <FileCheck2 />
-          ASAS
-        </Button>
-      </div>
     </CardHeader>
 
     <CardContent variant="standard">
@@ -147,30 +140,68 @@ async function handleRefresh() {
         hide-pagination
         :page-size="500"
       >
-        <template #header-right>
-          <SearchInput
-            v-model="search"
-            class="sm:w-48"
-            label="Cari nama atau NIS"
-          />
+        <template #filters>
+          <Button @click="viewMode = 'sumatif'">
+            <ClipboardList />
+            Sumatif
+          </Button>
+          <Button
+            class="bg-success text-success-foreground hover:bg-success/90 focus-visible:bg-success/90"
+            @click="viewMode = 'sas'"
+          >
+            <FileCheck2 />
+            ASAS
+          </Button>
         </template>
-        <template #mobile-toolbar>
-          <SearchInput
-            v-model="search"
-            class="w-full"
-            label="Cari nama atau NIS"
-          />
+        <template #header-right>
+          <div
+            v-if="state.canSubmit.value"
+            class="flex flex-wrap items-center gap-2"
+          >
+            <Button
+              v-if="
+                canRdm && rdmConfigured && state.subjectData.value?.submission
+              "
+              variant="outline"
+              @click="rdmOpen = true"
+            >
+              <CloudUpload />
+              Kirim ke RDM
+            </Button>
+            <Button
+              variant="outline"
+              :disabled="
+                state.isLocked.value ||
+                rows.length === 0 ||
+                state.submitting.value
+              "
+              @click="confirmSendOpen = true"
+            >
+              <Send />
+              {{
+                state.subjectData.value?.submission ? 'Kirim Ulang' : 'Kirim'
+              }}
+            </Button>
+          </div>
         </template>
         <template #empty>
-          <DataTableEmpty
-            :message="
-              search.trim()
-                ? 'Tidak ada siswa yang cocok dengan pencarian.'
-                : 'Belum ada siswa terdaftar.'
-            "
-          />
+          <DataTableEmpty message="Belum ada siswa terdaftar." />
         </template>
       </DataTable>
     </CardContent>
   </Card>
+
+  <FinalScoreSendDialog
+    v-model:open="confirmSendOpen"
+    :subject-name="assignment.subject?.name"
+    :sending="state.submitting.value"
+    @confirm="confirmSend"
+  />
+
+  <RdmPushDialog
+    v-if="canRdm"
+    v-model:open="rdmOpen"
+    :teaching-assignment-id="assignment.id"
+    :title="assignment.subject?.name ?? 'Mata Pelajaran'"
+  />
 </template>

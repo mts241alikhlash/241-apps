@@ -7,7 +7,7 @@ const PRINCIPAL_ROLE = 'PRINCIPAL'
 
 export interface Signer {
   name: string | null
-  numberLabel: 'NIP' | 'NUPTK'
+  numberLabel: 'NIP'
   number: string | null
 }
 
@@ -16,7 +16,7 @@ export interface Signers {
   homeroom: Signer
 }
 
-const BLANK: Signer = { name: null, numberLabel: 'NUPTK', number: null }
+const BLANK: Signer = { name: null, numberLabel: 'NIP', number: null }
 
 const logger = new Logger('ResolveSigners')
 
@@ -37,11 +37,11 @@ export async function resolveSigners(
         profiles.findByUserIds([userId]),
         employees.findNumbers(userId),
       ])
-      const useNuptk = !numbers.nip
+      const nip = numbers.nip?.trim() || null
       return {
         name: profile?.name ?? null,
-        numberLabel: useNuptk ? 'NUPTK' : 'NIP',
-        number: useNuptk ? numbers.nuptk : numbers.nip,
+        numberLabel: 'NIP',
+        number: nip,
       }
     } catch (error) {
       logger.warn(

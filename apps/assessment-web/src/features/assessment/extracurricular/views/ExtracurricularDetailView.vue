@@ -136,7 +136,7 @@ useBreadcrumbs(() => [
 
             <TabsContent
               value="penilaian"
-              class="mt-0"
+              class="mt-0 flex min-h-0 flex-1 flex-col"
             >
               <ExtracurricularScoreTab
                 :extracurricular-id="selectedId"

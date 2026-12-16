@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import type { ColumnDef } from '@tanstack/vue-table'
 import { Filter, Printer } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { DataTable, DataTableEmpty } from '@mts241alikhlash/ui'
@@ -16,13 +15,11 @@ import {
   EVERY_CLASSROOM,
   EVERY_GRADE,
 } from '@/features/lookup/teaching-assignment'
+import { buildLeggerColumns, type LeggerRow } from '../components/leggerColumns'
 import { useHomeroomClassroom } from '../composables/useHomeroomClassroom'
 import { homeroomApi, type Legger } from '../api/homeroomApi'
 import HomeroomFilters from '../components/HomeroomFilters.vue'
 import HomeroomFilterDialog from '../components/HomeroomFilterDialog.vue'
-
-type LeggerStudent = Legger['students'][number]
-type LeggerRow = LeggerStudent & { no: number }
 
 const legger = ref<Legger | null>(null)
 const loading = ref(false)
@@ -54,53 +51,7 @@ const rows = computed<LeggerRow[]>(() =>
   })),
 )
 
-const decimal = (value: number | null | undefined) =>
-  value === null || value === undefined
-    ? '-'
-    : new Intl.NumberFormat('id-ID', {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-      }).format(value)
-
-const number = (
-  id: string,
-  header: string,
-  read: (row: LeggerRow) => string | number,
-): ColumnDef<LeggerRow> => ({
-  id,
-  header,
-  meta: { align: 'center', mobileLabel: header, mobileValue: read },
-  cell: ({ row }) => read(row.original),
-})
-
-const columns = computed<ColumnDef<LeggerRow>[]>(() => [
-  {
-    id: 'no',
-    header: 'No',
-    size: 48,
-    meta: { align: 'center', mobile: 'hide' },
-    cell: ({ row }) => row.original.no,
-  },
-  {
-    id: 'name',
-    header: 'Nama',
-    size: 220,
-    meta: { align: 'left', strong: true, mobile: 'title' },
-    accessorFn: (row) => row.studentName ?? '',
-    cell: ({ row }) => row.original.studentName ?? '-',
-  },
-  ...subjects.value.map((subject) =>
-    number(`subject-${subject.subjectId}`, subject.name, (row) =>
-      decimal(row.scores[subject.subjectId]),
-    ),
-  ),
-  number('total', 'Jumlah', (row) => decimal(row.total)),
-  number('average', 'Rata-rata', (row) => decimal(row.average)),
-  number('rank', 'Peringkat', (row) => row.rank ?? '-'),
-  number('sick', 'S', (row) => row.absence.sickDays),
-  number('excused', 'I', (row) => row.absence.excusedDays),
-  number('absent', 'A', (row) => row.absence.absentDays),
-])
+const columns = computed(() => buildLeggerColumns(subjects.value))
 
 const emptyMessage = computed(() => {
   if (classroomOptions.value.length === 0) {

@@ -6,12 +6,12 @@ export const rdmRoutes: RouteRecordRaw[] = [
     name: 'rdm-settings',
     component: () => import('./views/RdmSettingView.vue'),
     meta: {
-      title: 'Pengaturan Ekspor Nilai',
+      title: 'Konfigurasi RDM',
       requiresAuth: true,
       requiredPermission: 'assessment-settings.read',
       breadcrumbs: [
         { title: 'Pengaturan', href: '#' },
-        { title: 'Ekspor Nilai' },
+        { title: 'Konfigurasi RDM' },
       ],
     },
   },
