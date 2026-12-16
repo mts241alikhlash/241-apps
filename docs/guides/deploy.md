@@ -5,7 +5,7 @@ A deploy applies the pinned image digests in `infra/deployment/lock.json` to the
 ## Before you start
 
 - The change is merged to `main` and its images are released (apps, services and the gateway publish an image per release).
-- The server is provisioned ([provision-vps](provision-vps.md)) and the `production` GitHub Environment has its secrets (`DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`) and the owner as required reviewer. Server and key facts are in `AGENTS.local.md` and the owner's notes, not in this repository.
+- The server is provisioned ([provision-vps](provision-vps.md)) and the `production` GitHub Environment has its secrets (`DEPLOY_SSH_KEY`, `DEPLOY_KNOWN_HOSTS`, `DEPLOY_HOST`, and optionally `DEPLOY_PORT` when SSH listens on a non-default port) and the owner as required reviewer. Server and key facts are in `AGENTS.local.md` and the owner's notes, not in this repository.
 - Read [rollback](rollback.md) first: there is no staging to rehearse on.
 
 ## Gates the owner keeps
